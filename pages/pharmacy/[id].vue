@@ -253,11 +253,18 @@
       </button>
     </div>
 
+    <!-- A photo in the thread, full size -->
+    <Teleport to="body">
+      <div v-if="viewerUrl" class="fixed inset-0 z-[240] flex items-center justify-center bg-black/85 p-4" @click="viewerUrl = null">
+        <img :src="viewerUrl" alt="Attachment" class="max-h-[90vh] max-w-full rounded-lg object-contain" />
+      </div>
+    </Teleport>
+
     <!-- Chat sheet: the whole conversation, not just a send box -->
     <Teleport to="body">
-      <div v-if="showChat" class="fixed inset-0 z-[200] flex items-end justify-center sm:items-center">
+      <div v-if="showChat" class="fixed inset-0 z-[200] flex items-stretch justify-center sm:items-center">
         <div class="absolute inset-0 bg-gray-900/50" @click="closeChat" />
-        <div class="relative flex h-[86vh] w-full max-w-md flex-col rounded-t-2xl bg-white sm:h-[70vh] sm:rounded-2xl">
+        <div class="relative flex h-[100dvh] w-full max-w-md flex-col bg-white sm:h-[72vh] sm:rounded-2xl">
           <div class="flex items-start justify-between border-b border-gray-100 px-4 py-3">
             <div class="flex items-center gap-2.5">
               <span class="grid h-9 w-9 place-items-center rounded-full bg-[#EAF6E2] text-[#2C6B1F]">
@@ -296,7 +303,27 @@
                   <p v-if="m.sender !== 'customer'" class="mb-0.5 text-[9.5px] font-bold uppercase tracking-wider text-emerald-600">
                     {{ m.senderName || 'Pharmacist' }}
                   </p>
-                  <p class="whitespace-pre-wrap">{{ m.body }}</p>
+                  <div v-if="m.attachments?.length" class="mb-1.5 space-y-1.5">
+                    <template v-for="(a, ai) in m.attachments" :key="ai">
+                      <img
+                        v-if="a.type !== 'file'"
+                        :src="a.url"
+                        alt="Attachment"
+                        class="max-h-48 w-full cursor-zoom-in rounded-lg object-cover"
+                        @click.stop="openAttachment(a.url)"
+                      />
+                      <a
+                        v-else
+                        :href="a.url"
+                        target="_blank"
+                        rel="noopener"
+                        class="flex items-center gap-1.5 rounded-lg bg-white/10 px-2 py-1.5 text-[11px] font-bold underline"
+                      >
+                        <FileText class="h-3.5 w-3.5" /> {{ a.name || 'Attachment' }}
+                      </a>
+                    </template>
+                  </div>
+                  <p v-if="m.body && m.body !== 'Photo'" class="whitespace-pre-wrap">{{ m.body }}</p>
                   <p class="mt-1 text-[9px] opacity-60">{{ formatChatTime(m.at) }}</p>
                 </div>
               </div>
@@ -325,7 +352,31 @@
               >Start a new question</button>
             </div>
 
-            <div v-else class="flex items-end gap-2">
+            <div v-else>
+              <!-- Uploading previews: what will be sent, before it is sent. -->
+              <div v-if="pendingAttachments.length" class="mb-2 flex flex-wrap gap-1.5">
+                <div v-for="(a, i) in pendingAttachments" :key="a.url" class="relative">
+                  <img :src="a.url" alt="" class="h-14 w-14 rounded-lg object-cover" />
+                  <button
+                    type="button"
+                    class="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-gray-900 text-white"
+                    aria-label="Remove attachment"
+                    @click="pendingAttachments.splice(i, 1)"
+                  ><X class="h-3 w-3" /></button>
+                </div>
+              </div>
+
+              <div v-if="showEmoji" class="mb-2 flex flex-wrap gap-1 rounded-xl bg-gray-50 p-2">
+                <button
+                  v-for="e in EMOJIS"
+                  :key="e"
+                  type="button"
+                  class="grid h-8 w-8 place-items-center rounded-lg text-lg hover:bg-white"
+                  @click="question += e"
+                >{{ e }}</button>
+              </div>
+
+              <div class="flex items-end gap-2">
               <textarea
                 v-model="question"
                 rows="1"
@@ -335,13 +386,28 @@
               />
               <button
                 class="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-xl bg-emerald-600 text-white disabled:opacity-40"
-                :disabled="sending || question.trim().length < 5"
                 aria-label="Send"
+                :disabled="sending || (question.trim().length < 5 && !pendingAttachments.length)"
                 @click="send()"
               >
                 <Send v-if="!sending" class="h-4 w-4" />
                 <span v-else class="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
               </button>
+              </div>
+
+              <div class="mt-1.5 flex items-center gap-1">
+                <label class="grid h-8 w-8 cursor-pointer place-items-center rounded-lg text-gray-500 hover:bg-gray-50">
+                  <ImagePlus class="h-4 w-4" />
+                  <input type="file" accept="image/*" class="hidden" @change="onAttach" />
+                </label>
+                <button
+                  type="button"
+                  class="grid h-8 w-8 place-items-center rounded-lg text-gray-500 hover:bg-gray-50"
+                  aria-label="Emoji"
+                  @click="showEmoji = !showEmoji"
+                >🙂</button>
+                <span v-if="uploadingAttachment" class="text-[10px] font-semibold text-gray-400">Uploading…</span>
+              </div>
             </div>
             <p class="mt-1.5 text-center text-[9.5px] text-gray-400">Not for emergencies. If someone is unwell now, go to a hospital.</p>
           </div>
@@ -710,20 +776,66 @@ const closeChat = () => {
   stopChatPolling();
 };
 
+const pendingAttachments = ref<Array<{ url: string; type: 'image'; name?: string }>>([]);
+const uploadingAttachment = ref(false);
+const showEmoji = ref(false);
+const EMOJIS = ['🙂', '😷', '🤒', '💊', '🩺', '📷', '👍', '🙏', '😊', '😕', '✅', '⚠️'];
+
+const viewerUrl = ref<string | null>(null) as any;
+const openAttachment = (url: string) => {
+  viewerUrl.value = url;
+};
+
+/** Upload one photo. The URL is what travels with the message; the file never sits in the conversation document. */
+const onAttach = async (event: Event) => {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = '';
+  if (!file) return;
+
+  if (!file.type.startsWith('image/')) {
+    showToast({ title: 'Not an image', message: 'Send a photo of the medicine, the box or the prescription.', toastType: 'error' } as any);
+    return;
+  }
+  if (file.size > 10 * 1024 * 1024) {
+    showToast({ title: 'Too large', message: 'Photos need to be under 10MB.', toastType: 'error' } as any);
+    return;
+  }
+
+  uploadingAttachment.value = true;
+  try {
+    const form = new FormData();
+    form.append('file', file);
+    const res = await api.post('/uploads/image', form, { headers: { 'Content-Type': 'multipart/form-data' } });
+    const url = res?.data?.url || res?.data?.secure_url;
+    if (!url) throw new Error('no url');
+    pendingAttachments.value.push({ url, type: 'image', name: file.name });
+  } catch {
+    showToast({ title: 'Upload failed', message: 'Try again, or describe it in words.', toastType: 'error' } as any);
+  } finally {
+    uploadingAttachment.value = false;
+  }
+};
+
 const send = async () => {
   if (activeConversation.value?.status === 'closed') return;
   const text = question.value.trim();
-  if (text.length < 5) return;
+  const attachments = [...pendingAttachments.value];
+  if (text.length < 5 && attachments.length === 0) return;
   sending.value = true;
   try {
     if (activeConversation.value?._id) {
-      const res = await api.post(`/pharmacy-chat/${activeConversation.value._id}/messages`, { message: text });
+      const res = await api.post(`/pharmacy-chat/${activeConversation.value._id}/messages`, { message: text, attachments });
       activeConversation.value = res?.data || activeConversation.value;
       question.value = '';
+      pendingAttachments.value = [];
+      showEmoji.value = false;
     } else {
-      const res = await api.post('/pharmacy-chat', { vendorId: vendor.value._id, message: text, productId: chatProduct.value?._id });
+      const res = await api.post('/pharmacy-chat', { vendorId: vendor.value._id, message: text, productId: chatProduct.value?._id, attachments });
       activeConversation.value = res?.data || null;
       question.value = '';
+      pendingAttachments.value = [];
+      showEmoji.value = false;
       chatProduct.value = null;
       await loadConversations();
     }
