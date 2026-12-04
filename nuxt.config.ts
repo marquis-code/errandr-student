@@ -238,6 +238,11 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       buildTime: Date.now().toString(),
+      /*
+       * Which commit this build came from. Railway sets RAILWAY_GIT_COMMIT_SHA; the value is logged on load so a screenshot can be
+       * checked against the repository instead of argued about.
+       */
+      buildId: (process.env.RAILWAY_GIT_COMMIT_SHA || process.env.GIT_COMMIT_SHA || 'dev').slice(0, 7),
       apiBase: process.env.VITE_API_BASE_URL || "https://api.erranders.org",
       wsBase: process.env.WS_BASE_URL || process.env.VITE_WS_URL || "https://api.erranders.org",
       googleMapsApiKey: process.env.GOOGLE_MAPS_API_KEY || '',
