@@ -220,6 +220,16 @@ const add = (p: any) => {
     quantity: 1,
     image: p.image,
     customizations: [],
+    /*
+     * Carry the pharmacy flags into the cart.
+     *
+     * Without them the cart cannot tell that this basket contains a prescription-only medicine, so it never asks for the
+     * prescription and the order is refused by the API at payment. That is the failure students were hitting.
+     */
+    requiresPrescription: Boolean(p.requiresPrescription),
+    prescriptionType: p.prescriptionType || 'otc',
+    minimumAge: p.minimumAge ?? null,
+    isColdChain: Boolean(p.isColdChain),
   } as any);
   showToast({ title: 'Added', message: `${p.name} in your cart`, toastType: 'success' } as any);
 };
