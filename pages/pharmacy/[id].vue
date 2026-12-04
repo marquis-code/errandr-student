@@ -1,13 +1,13 @@
 <template>
   <div class="min-h-screen bg-[#FBFDF9] pb-24">
     <!-- Hero -->
-    <div class="relative overflow-hidden rounded-b-[2rem] bg-gradient-to-br from-[#D7F5C4] via-[#C4EFAE] to-[#A8E68C] px-5 pb-8 pt-6">
+    <div class="relative overflow-hidden rounded-b-[2rem] bg-gradient-to-br from-[#FFF7F2] via-[#FFEEE3] to-[#FFE1D1] px-5 pb-8 pt-6">
       <div class="mx-auto max-w-6xl">
         <div class="mb-4 flex items-center justify-between">
           <button class="flex h-9 w-9 items-center justify-center rounded-full bg-white/70 backdrop-blur" @click="router.back()">
-            <ArrowLeft class="h-4 w-4 text-[#1B3A1B]" />
+            <ArrowLeft class="h-4 w-4 text-[#14110D]" />
           </button>
-          <span class="rounded-full bg-white/70 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#1B3A1B]">
+          <span class="rounded-full bg-white/80 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#8A3B12]">
             Pharmacy
           </span>
         </div>
@@ -16,40 +16,40 @@
           <!-- The shop's own mark. A pharmacy without an uploaded logo gets its initials, not an empty square. -->
           <div class="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-2xl border border-white/60 bg-white shadow-sm">
             <img v-if="vendor?.logo" :src="vendor.logo" :alt="vendor.storeName" class="h-full w-full object-cover" />
-            <span v-else class="text-lg font-black text-[#12300F]">{{ pharmacyInitials }}</span>
+            <span v-else class="text-lg font-black text-[#14110D]">{{ pharmacyInitials }}</span>
           </div>
 
           <div class="min-w-0">
-            <h1 class="truncate text-2xl font-black leading-tight tracking-tight text-[#12300F] sm:text-4xl">
+            <h1 class="truncate text-2xl font-black leading-tight tracking-tight text-[#14110D] sm:text-4xl">
               {{ vendor?.storeName || 'Pharmacy' }}
             </h1>
-            <p class="mt-0.5 line-clamp-1 text-[11px] font-semibold text-[#2C4A26] sm:text-xs">
+            <p class="mt-0.5 line-clamp-1 text-[11px] font-semibold text-[#8A5B3E] sm:text-xs">
               Licensed pharmacy · medicines delivered to your door
             </p>
           </div>
         </div>
 
         <div class="mt-3 flex flex-wrap gap-1.5 text-[10px] font-bold">
-          <span v-if="vendor?.pharmacyLicence?.pcnPremisesLicence" class="rounded-full bg-white/70 px-2.5 py-1 text-[#12300F]">
+          <span v-if="vendor?.pharmacyLicence?.pcnPremisesLicence" class="rounded-full bg-white/80 px-2.5 py-1 text-[#14110D]">
             PCN {{ vendor.pharmacyLicence.pcnPremisesLicence }}
           </span>
-          <span v-if="vendor?.pharmacyLicence?.superintendentPharmacist" class="rounded-full bg-white/70 px-2.5 py-1 text-[#12300F]">
+          <span v-if="vendor?.pharmacyLicence?.superintendentPharmacist" class="rounded-full bg-white/80 px-2.5 py-1 text-[#14110D]">
             Supt. {{ vendor.pharmacyLicence.superintendentPharmacist }}
           </span>
-          <span class="rounded-full bg-[#12300F] px-2.5 py-1 text-white">Delivery from ₦{{ (vendor?.deliveryFee || 0).toLocaleString() }}</span>
+          <span class="rounded-full bg-[#FF5C1A] px-2.5 py-1 text-white">Delivery from ₦{{ (vendor?.deliveryFee || 0).toLocaleString() }}</span>
         </div>
 
         <!-- One action in the hero: talk to a person. Prescriptions are handled at checkout, where the medicine is. -->
-        <div class="mt-4 flex flex-col gap-2 rounded-2xl bg-white/80 p-3.5 backdrop-blur sm:flex-row sm:items-center sm:justify-between">
+        <div class="mt-4 flex flex-col gap-2 rounded-2xl border border-[#FFD9C2] bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between">
           <div class="min-w-0">
-            <p class="text-[12.5px] font-bold text-[#12300F]">Not sure it is safe for you?</p>
-            <p class="mt-0.5 text-[11px] text-[#4A6B44]">
+            <p class="text-[12.5px] font-bold text-[#14110D]">Not sure it is safe for you?</p>
+            <p class="mt-0.5 text-[11px] text-[#7A5A47]">
               A pharmacist answers questions about any medicine on this shelf.
             </p>
           </div>
           <button
             type="button"
-            class="relative flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#12300F] px-4 py-2.5 text-[11.5px] font-bold text-white"
+            class="relative flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#FF5C1A] px-4 py-2.5 text-[11.5px] font-bold text-white"
             @click="openChat()"
           >
             <MessageCircle class="h-3.5 w-3.5" />
@@ -61,7 +61,7 @@
           </button>
         </div>
 
-        <p class="mt-2 px-1 text-[10.5px] font-medium text-[#3D6B33]">
+        <p class="mt-2 px-1 text-[10.5px] font-medium text-[#8A5B3E]">
           Prescription-only medicines ask for your prescription at checkout — a pharmacist reviews it before dispatch.
         </p>
       </div>
