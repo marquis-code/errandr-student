@@ -2234,3 +2234,95 @@ useHead({
   appearance: none;
 }
 </style>
+
+<style scoped>
+/* ── "Open right now" rail, tightened ─────────────────────────────────────────
+   The cards were 240px wide with a 4:3 photo, a two-line name, a category line and a bordered footer — roughly 300px tall for four
+   short facts, so one card filled most of a phone's width and the row felt like a list. Narrower cards, a square photo and one
+   compact footer line show three stores at a glance without lying about any of them.
+   --------------------------------------------------------------------------- */
+.rail > * {
+  flex: 0 0 min(164px, 44vw);
+}
+
+.rail {
+  gap: 10px;
+}
+
+.store {
+  border: 0;
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(20, 17, 13, 0.06), 0 8px 22px -18px rgba(20, 17, 13, 0.4);
+}
+
+.store-media {
+  aspect-ratio: 1 / 1;
+}
+
+.store-media.logo {
+  padding: 14px;
+}
+
+.store-body {
+  padding: 9px 11px 11px;
+  gap: 2px;
+}
+
+.store-name {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  -webkit-line-clamp: 1;
+}
+
+.store-meta {
+  font-size: 11px;
+}
+
+.store-foot {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 0;
+  gap: 6px;
+}
+
+.store-time {
+  font-size: 10.5px;
+  gap: 3px;
+}
+
+.store-foot .rating,
+.store-foot .new {
+  font-size: 10.5px;
+}
+
+.pill {
+  font-size: 9.5px;
+  padding: 2px 7px;
+}
+
+/* Round, quiet arrows: they are navigation, not a feature. */
+.rail-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 0;
+  background: #f3f1ee;
+  color: #4a443e;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.rail-btn:hover {
+  background: #ebe7e2;
+  color: var(--accent);
+}
+
+.sec-tools {
+  gap: 6px;
+}
+
+.sec-head {
+  margin-bottom: 10px;
+}
+</style>
