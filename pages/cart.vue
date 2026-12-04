@@ -133,51 +133,63 @@
               </div>
 
               <!-- Prescription gate: this order cannot be dispatched without one. -->
-              <div v-if="requiresPrescription" class="rounded-2xl border border-amber-200 bg-amber-50/60 p-4">
-                <div class="flex items-start gap-3">
-                  <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+              <div v-if="requiresPrescription" class="overflow-hidden rounded-2xl border border-amber-200 bg-amber-50/50">
+                <div class="flex items-center gap-3 px-4 pt-4">
+                  <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-amber-100 text-amber-700">
                     <FileText class="h-4 w-4" />
-                  </div>
-                  <div class="min-w-0 flex-1">
-                    <p class="text-sm font-bold text-amber-900">This order needs a prescription</p>
-                    <p class="mt-0.5 text-[11px] text-amber-800">
-                      A pharmacist checks it before the rider collects. Without it the order cannot be placed.
-                    </p>
-
-                    <!-- What was attached, so it can be checked before paying. -->
-                    <div v-if="prescriptionImage" class="mt-3 overflow-hidden rounded-xl border border-amber-200 bg-white">
-                      <img
-                        v-if="!isPrescriptionPdf"
-                        :src="prescriptionImage"
-                        alt="Your uploaded prescription"
-                        class="max-h-44 w-full cursor-zoom-in bg-[#FAFAF7] object-contain"
-                        @click="rxPreviewOpen = true"
-                      />
-                      <div v-else class="flex items-center gap-2 px-3 py-4 text-[11px] font-semibold text-amber-800">
-                        <FileText class="h-4 w-4 shrink-0" /> A PDF prescription is attached
-                      </div>
-                      <div class="flex items-center justify-between gap-2 border-t border-amber-100 px-3 py-2">
-                        <span class="flex items-center gap-1.5 text-[11px] font-bold text-emerald-700">
-                          <CheckCircle2 class="h-3.5 w-3.5 shrink-0" /> Attached — awaiting pharmacist review
-                        </span>
-                        <div class="flex items-center gap-1">
-                          <a :href="prescriptionImage" target="_blank" rel="noopener" class="rounded-md px-2 py-1 text-[11px] font-bold text-amber-900 hover:bg-amber-50">Open</a>
-                          <button type="button" class="rounded-md px-2 py-1 text-[11px] font-bold text-rose-600 hover:bg-rose-50" @click="removePrescription">Remove</button>
-                        </div>
-                      </div>
-                    </div>
-
-                    <label class="mt-3 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-amber-300 bg-white px-3 py-2.5 text-xs font-bold text-amber-800">
-                      <ImagePlus class="h-4 w-4" />
-                      {{ prescriptionImage ? 'Replace prescription photo' : (prescriptionUploading ? 'Uploading…' : 'Upload prescription photo') }}
-                      <input type="file" accept="image/*,application/pdf" class="hidden" @change="onPrescriptionPicked" />
-                    </label>
-
-                    <p v-if="prescriptionError" class="mt-2 text-[11px] font-bold text-rose-600">{{ prescriptionError }}</p>
+                  </span>
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold leading-tight text-amber-900">This order needs a prescription</p>
+                    <p class="mt-0.5 text-[11px] leading-snug text-amber-800">A pharmacist checks it before dispatch.</p>
                   </div>
                 </div>
+
+                <!-- Attached: one card, one footer row. -->
+                <div v-if="prescriptionImage" class="mx-4 mt-3 overflow-hidden rounded-xl border border-amber-200 bg-white">
+                  <img
+                    v-if="!isPrescriptionPdf"
+                    :src="prescriptionImage"
+                    alt="Your uploaded prescription"
+                    class="h-36 w-full cursor-zoom-in bg-[#FAFAF7] object-contain"
+                    @click="rxPreviewOpen = true"
+                  />
+                  <div v-else class="flex h-24 items-center justify-center gap-2 text-[11px] font-semibold text-amber-800">
+                    <FileText class="h-4 w-4 shrink-0" /> PDF prescription attached
+                  </div>
+
+                  <div class="flex items-center justify-between gap-2 border-t border-amber-100 px-3 py-2">
+                    <div class="flex min-w-0 items-center gap-1.5">
+                      <CheckCircle2 class="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                      <span class="text-[11px] font-bold leading-tight text-emerald-700">
+                        Attached<span class="block text-[10px] font-medium text-emerald-600/80">Awaiting pharmacist review</span>
+                      </span>
+                    </div>
+
+                    <div class="flex shrink-0 items-center divide-x divide-amber-100">
+                      <button type="button" class="px-2 py-1 text-[10.5px] font-bold text-amber-900" @click="rxPreviewOpen = true">View</button>
+                      <label class="cursor-pointer px-2 py-1 text-[10.5px] font-bold text-amber-900">
+                        Replace
+                        <input type="file" accept="image/*,application/pdf" class="hidden" @change="onPrescriptionPicked" />
+                      </label>
+                      <button type="button" class="px-2 py-1 text-[10.5px] font-bold text-rose-600" @click="removePrescription">Remove</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Nothing attached: one target. -->
+                <label
+                  v-else
+                  class="mx-4 mb-4 mt-3 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-amber-300 bg-white px-3 py-3 text-[11.5px] font-bold text-amber-800"
+                >
+                  <ImagePlus class="h-4 w-4 shrink-0" />
+                  {{ prescriptionUploading ? 'Uploading…' : 'Upload prescription photo' }}
+                  <input type="file" accept="image/*,application/pdf" class="hidden" @change="onPrescriptionPicked" />
+                </label>
+
+                <p v-if="prescriptionError" class="px-4 pb-3 text-[11px] font-bold text-rose-600">{{ prescriptionError }}</p>
+                <div v-if="prescriptionImage" class="pb-1" />
               </div>
-            
+
             <!-- Split Bill Payment Progress -->
             <div v-if="groupOrder && groupOrder.status === 'locked' && groupOrder.splitType === 'split_bill'" class="bg-white rounded-none sm:rounded-2xl border-y sm:border-x border-gray-100 overflow-hidden">
               <div class="flex items-center gap-3 px-5 py-4 bg-indigo-50/50 border-b border-indigo-100">
