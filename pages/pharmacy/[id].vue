@@ -228,6 +228,22 @@
             </div>
             <button class="rounded-lg p-1.5 text-gray-400" @click="showChat = false"><X class="h-4 w-4" /></button>
           </div>
+          <!-- Most people freeze at an empty box. Give them the questions they actually ask. -->
+          <div class="mb-3">
+            <p class="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-gray-400">People usually ask</p>
+            <div class="flex flex-wrap gap-1.5">
+              <button
+                v-for="prompt in chatPrompts"
+                :key="prompt"
+                type="button"
+                class="rounded-full border border-[#DDEBD4] bg-[#F6FAF3] px-2.5 py-1 text-[11px] font-semibold text-[#3A5233] transition hover:border-emerald-400"
+                @click="question = prompt"
+              >
+                {{ prompt }}
+              </button>
+            </div>
+          </div>
+
           <textarea v-model="question" rows="3" placeholder="e.g. Is ibuprofen safe with my malaria medication?"
             class="w-full resize-none rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm outline-none focus:border-emerald-500 focus:bg-white" />
           <button class="mt-3 w-full rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white disabled:opacity-50"
@@ -375,6 +391,29 @@ const add = async (p: any, qty = 1) => {
 };
 
 const chatProduct = ref<any>(null);
+
+/**
+ * What a person actually says at a pharmacy counter.
+ *
+ * A blank box produces "hi" or nothing at all. Tapping a real question lowers the effort and gives the pharmacist a message
+ * they can answer in one reply instead of three.
+ */
+const chatPrompts = computed(() => {
+  const name = chatProduct.value?.name ? chatProduct.value.name : 'this medicine';
+  const short = String(name).split(/[(\u2013-]/)[0].trim();
+  const prompts = [
+    `Can I take ${short} with my malaria drugs?`,
+    `Is ${short} safe while pregnant or breastfeeding?`,
+    'How many times a day should I take it?',
+    'What side effects should I expect?',
+  ];
+  const rx = chatProduct.value?.requiresPrescription
+    || chatProduct.value?.prescriptionType === 'pom'
+    || chatProduct.value?.prescriptionType === 'controlled';
+  if (rx) prompts.unshift(`Will you accept my prescription for ${short}?`);
+  if (chatProduct.value?.minimumAge) prompts.push(`Can someone under ${chatProduct.value.minimumAge} take it?`);
+  return prompts.slice(0, 4);
+});
 
 const openChat = (product?: any) => {
   chatProduct.value = product || null;
