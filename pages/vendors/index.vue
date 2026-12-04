@@ -1197,7 +1197,9 @@ const getInitials = (name: string) => {
   background: #efedea;
 }
 
-.search {
+label.search {
+  display: flex;
+  align-items: center;
   height: 40px;
   padding: 0 12px;
   border: 0;
@@ -1214,6 +1216,7 @@ const getInitials = (name: string) => {
 .search-icon {
   width: 16px;
   height: 16px;
+  flex: none;
   color: #9a938c;
 }
 

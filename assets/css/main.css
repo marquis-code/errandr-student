@@ -164,7 +164,9 @@ label:not([class*="absolute"]) + .relative select {
   margin-top: 6px;
 }
 
-label:not([class*="absolute"]):not([class*="inline"]) {
+/* A stacked label is block; a label used as a control wrapper (search bars, icon buttons) declares its own display and must keep
+   it. Without these exclusions every flex/grid label collapsed to block and its icon floated above its input. */
+label:not([class*="absolute"]):not([class*="inline"]):not([class*="flex"]):not([class*="grid"]):not([class*="block"]) {
   display: block;
 }
 
