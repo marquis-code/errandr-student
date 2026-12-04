@@ -284,7 +284,7 @@
 
           <!-- Composer -->
           <div class="border-t border-gray-100 px-3 py-2.5">
-            <div v-if="!activeConversation?.messages?.length" class="mb-2 flex flex-wrap gap-1.5">
+            <div v-if="!activeConversation?.messages?.length && activeConversation?.status !== 'closed'" class="mb-2 flex flex-wrap gap-1.5">
               <button
                 v-for="prompt in chatPrompts"
                 :key="prompt"
@@ -294,7 +294,17 @@
               >{{ prompt }}</button>
             </div>
 
-            <div class="flex items-end gap-2">
+            <div v-if="activeConversation?.status === 'closed'" class="rounded-xl border border-gray-100 bg-gray-50 px-3 py-3 text-center">
+              <p class="text-[11.5px] font-bold text-gray-700">This conversation was closed by the pharmacist</p>
+              <p class="mt-0.5 text-[10.5px] text-gray-500">The transcript stays here as your record.</p>
+              <button
+                type="button"
+                class="mt-2 rounded-lg bg-[#12300F] px-3 py-2 text-[11px] font-bold text-white"
+                @click="startNewQuestion"
+              >Start a new question</button>
+            </div>
+
+            <div v-else class="flex items-end gap-2">
               <textarea
                 v-model="question"
                 rows="1"
@@ -555,10 +565,41 @@ const onRealtimePharmacyMessage = (payload: any) => {
   } as any);
 };
 
+const onRealtimePharmacyClosed = (payload: any) => {
+  if (!payload?.conversationId) return;
+
+  const matchesActive = String(activeConversation.value?._id) === String(payload.conversationId);
+  const existing = conversations.value.find((c: any) => String(c._id) === String(payload.conversationId));
+  if (existing) {
+    existing.status = 'closed';
+    if (payload.message) existing.messages = [...(existing.messages || []), payload.message];
+  }
+  if (matchesActive && activeConversation.value) {
+    activeConversation.value = {
+      ...activeConversation.value,
+      status: 'closed',
+      messages: payload.message
+        ? [...(activeConversation.value.messages || []), payload.message]
+        : activeConversation.value.messages,
+    };
+    nextTick(() => {
+      if (chatScroll.value) chatScroll.value.scrollTop = chatScroll.value.scrollHeight;
+    });
+  }
+
+  showToast({
+    title: 'Conversation closed',
+    message: 'The pharmacist has closed this conversation. Start a new question if you still need help.',
+    toastType: 'info',
+  } as any);
+};
+
 const bindRealtime = (sock: any) => {
   if (!sock) return;
   sock.off('pharmacy:message', onRealtimePharmacyMessage);
   sock.on('pharmacy:message', onRealtimePharmacyMessage);
+  sock.off('pharmacy:closed', onRealtimePharmacyClosed);
+  sock.on('pharmacy:closed', onRealtimePharmacyClosed);
 };
 
 watch(socket, (sock) => bindRealtime(sock), { immediate: true });
@@ -637,12 +678,19 @@ const openChat = (product?: any) => {
   startChatPolling();
 };
 
+const startNewQuestion = () => {
+  activeConversation.value = null;
+  chatProduct.value = null;
+  question.value = '';
+};
+
 const closeChat = () => {
   showChat.value = false;
   stopChatPolling();
 };
 
 const send = async () => {
+  if (activeConversation.value?.status === 'closed') return;
   const text = question.value.trim();
   if (text.length < 5) return;
   sending.value = true;
