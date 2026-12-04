@@ -27,9 +27,34 @@
           </div>
           <span class="shrink-0 text-sm font-black text-[#12300F]">₦{{ ((it.price || 0) * (it.quantity || 1)).toLocaleString() }}</span>
         </div>
-        <div class="mt-3 flex items-center justify-between border-t border-[#E4EFDC] pt-3">
+        <div v-if="items.length" class="mt-3 flex items-center justify-between border-t border-[#E4EFDC] pt-3">
           <span class="text-xs font-bold text-[#4A6B44]">Items total</span>
           <span class="text-base font-black text-[#12300F]">₦{{ itemsTotal.toLocaleString() }}</span>
+        </div>
+      </section>
+
+      <!-- Nothing from a pharmacy in the cart: say so rather than showing a pay button for a food order. -->
+      <section
+        v-if="!loadingItems && !items.length"
+        class="rounded-2xl border border-dashed border-[#C9E2B8] bg-white p-8 text-center"
+      >
+        <p class="text-sm font-black text-[#12300F]">No medicines in your cart</p>
+        <p class="mx-auto mt-1 max-w-xs text-[11px] text-[#4A6B44]">
+          This screen only checks out medicines. Anything else in your cart stays in the main cart.
+        </p>
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+          <button
+            class="rounded-xl bg-[#12300F] px-4 py-2.5 text-xs font-bold text-white"
+            @click="router.push('/vendors?category=pharmacy')"
+          >
+            Browse pharmacies
+          </button>
+          <button
+            class="rounded-xl border border-[#C9E2B8] px-4 py-2.5 text-xs font-bold text-[#12300F]"
+            @click="emptyCart"
+          >
+            Empty my cart
+          </button>
         </div>
       </section>
 
@@ -56,7 +81,7 @@
       </section>
 
       <!-- Review step -->
-      <section class="rounded-2xl bg-[#EAF6E2] p-4">
+      <section v-if="items.length" class="rounded-2xl bg-[#EAF6E2] p-4">
         <div class="flex items-start gap-3">
           <ShieldCheck class="mt-0.5 h-4 w-4 shrink-0 text-[#2C6B1F]" />
           <div>
@@ -78,10 +103,10 @@
         </div>
         <button
           class="flex-1 max-w-[220px] rounded-xl bg-[#12300F] py-3 text-sm font-bold text-white disabled:opacity-50"
-          :disabled="blocked"
+          :disabled="blocked || !items.length"
           @click="continueToPayment"
         >
-          {{ blocked ? 'Upload prescription first' : 'Continue to payment' }}
+          {{ !items.length ? 'No medicines to pay for' : blocked ? 'Upload prescription first' : 'Continue to payment' }}
         </button>
       </div>
     </div>
@@ -130,20 +155,54 @@ const onPick = async (e: Event) => {
   }
 };
 
+const emptyCart = () => {
+  cart.allVendorIds.value.forEach((id: string) => cart.clearCart(id));
+  items.value = [];
+  pharmacyVendorIds.value = [];
+  showToast({ title: 'Cart cleared', message: 'Your cart is empty now.', toastType: 'success' } as any);
+};
+
 const continueToPayment = () => {
-  if (blocked.value) return;
+  if (blocked.value || !items.value.length) return;
   router.push('/cart');
 };
 
-onMounted(() => {
+const { vendorsMetadata, fetchBulkMetadata } = useVendors();
+const loadingItems = ref(true);
+const pharmacyVendorIds = ref<string[]>([]);
+
+/**
+ * Only the pharmacy's basket belongs on this screen.
+ *
+ * This used to collect every vendor in the cart, so a restaurant order placed earlier appeared here as "your medicines" —
+ * a plate of chicken and chips listed for a pharmacist to review.
+ */
+const collectPharmacyItems = () => {
   const collected: any[] = [];
-  for (const id of cart.allVendorIds.value) {
+  for (const id of pharmacyVendorIds.value) {
     const stats: any = cart.getVendorStats(id);
     for (const pack of stats?.packs || []) {
       for (const it of pack.items || []) collected.push(it);
     }
   }
   items.value = collected;
+};
+
+onMounted(async () => {
   prescription.value = localStorage.getItem('errandr_prescription_image') || '';
+  const ids = [...cart.allVendorIds.value];
+  try {
+    if (ids.length) await fetchBulkMetadata(ids);
+  } catch {
+    // Metadata is a nicety here; the filter below still works when a vendor was already loaded.
+  }
+  pharmacyVendorIds.value = ids.filter((id) => {
+    const meta: any = (vendorsMetadata.value as any)[id];
+    const type = String(meta?.vendorType || '').toLowerCase();
+    const category = String(meta?.category || '').toLowerCase();
+    return type === 'pharmacy' || category === 'pharmacy';
+  });
+  collectPharmacyItems();
+  loadingItems.value = false;
 });
 </script>

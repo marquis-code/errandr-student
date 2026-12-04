@@ -209,9 +209,26 @@ const onPrescription = async (e: Event) => {
   }
 };
 
-const add = (p: any) => {
-  // addItem takes a single CartItem; the cart refuses a second vendor unless a group is active,
-  // which is the existing behaviour and is correct here.
+const { confirm } = useConfirmModal();
+
+const add = async (p: any) => {
+  /*
+   * The cart holds one store at a time. Adding a medicine used to fail silently with a toast while a restaurant basket sat
+   * in the cart — and that basket then showed up on the pharmacy checkout. Offer the swap instead of a dead end.
+   */
+  const otherVendors = cart.allVendorIds.value.filter((id: string) => id !== vendor.value?._id);
+  if (otherVendors.length) {
+    const swap = await confirm({
+      title: 'Start a pharmacy basket?',
+      message: 'Your cart has items from another store. Adding this medicine will clear them.',
+      confirmText: 'Clear and add',
+      cancelText: 'Keep my cart',
+      variant: 'warning',
+    });
+    if (!swap) return;
+    otherVendors.forEach((id: string) => cart.clearCart(id));
+  }
+
   cart.addItem({
     vendorId: vendor.value._id,
     productId: p._id,
