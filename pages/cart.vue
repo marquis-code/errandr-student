@@ -253,7 +253,7 @@
                       @click="deliveryMode = 'room_delivery'"
                     >
                       <DoorOpen class="w-4 h-4 shrink-0" aria-hidden="true" />
-                      <span class="mode-pill-title">To your room</span>
+                      <span class="mode-pill-title">{{ handoverRoomLabel }}</span>
                     </button>
                     <button
                       type="button"
@@ -263,14 +263,14 @@
                       @click="deliveryMode = 'dropoff_service'"
                     >
                       <MapPin class="w-4 h-4 shrink-0" aria-hidden="true" />
-                      <span class="mode-pill-title">Drop-off point</span>
+                      <span class="mode-pill-title">{{ handoverDropLabel }}</span>
                       <span v-if="dropoffSaving > 0" class="mode-pill-save">−₦{{ dropoffSaving }}</span>
                     </button>
                   </div>
                   <p class="mode-hint">
                     {{
                       handoverSavingPerStore <= 0
-                        ? 'Both handovers cost the same on this campus.'
+                        ? 'Both handovers cost the same here.'
                         : deliveryMode === 'dropoff_service'
                           ? 'You save because the runner hands it to the porter instead of finding your room.'
                           : 'Handed to you at your door. A drop-off point saves ₦' + dropoffSaving + ' per store.'
@@ -294,8 +294,14 @@
                           <span class="block text-sm font-bold" :class="deliveryZone === zone.id ? 'text-parentPrimary' : 'text-gray-900'">{{ zone.title }}</span>
                           <span class="mt-0.5 block text-[11px] leading-snug text-gray-500">{{ zone.hint }}</span>
                         </span>
-                        <span class="shrink-0 text-sm font-black" :class="deliveryZone === zone.id ? 'text-parentPrimary' : 'text-gray-400'">
-                          NGN {{ zone.fee.toLocaleString() }}
+                        <span class="shrink-0 text-right">
+                          <span class="block text-sm font-black" :class="deliveryZone === zone.id ? 'text-parentPrimary' : 'text-gray-500'">
+                            NGN {{ effectiveZoneFee(zone).toLocaleString() }}
+                          </span>
+                          <span
+                            v-if="effectiveZoneFee(zone) < zone.fee"
+                            class="block text-[10px] font-semibold text-gray-400 line-through"
+                          >NGN {{ zone.fee.toLocaleString() }}</span>
                         </span>
                       </button>
                     </div>
@@ -1480,6 +1486,25 @@ watch(deliveryZone, (zone) => {
  * The settings screen prices a room delivery and a drop-off separately (roomDeliveryFee, dropoffServiceFee); the gap between
  * them is the incentive. Nothing is hardcoded here, so changing either number in the admin console moves the price immediately.
  */
+/**
+ * A drop-off means different things depending on where the order is going: the porter's desk of your own hostel, the school
+ * gate, or the reception of an address outside campus. Calling all three "drop-off point" is what made an inside-hostel
+ * delivery look like it was still going to your room.
+ */
+const handoverRoomLabel = computed(() =>
+  deliveryZone.value === 'hostel' ? 'To your room' : deliveryZone.value === 'within_school' ? 'To your block' : 'To your address',
+);
+
+const handoverDropLabel = computed(() =>
+  deliveryZone.value === 'hostel' ? 'Hostel reception' : deliveryZone.value === 'within_school' ? 'School gate' : 'Reception',
+);
+
+/** The zone's price for the handover currently selected. */
+const effectiveZoneFee = (zone: any) => {
+  const discount = deliveryMode.value === 'dropoff_service' ? handoverSavingPerStore.value : 0;
+  return Math.max(0, Number(zone.fee || 0) - discount);
+};
+
 const handoverSavingPerStore = computed(() =>
   Math.max(0, Number(platformRoomDeliveryFee.value || 0) - Number(platformDropoffServiceFee.value || 0)),
 );
