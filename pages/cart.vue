@@ -238,6 +238,30 @@
                   <p class="card-sub">Where should we drop it?</p>
                 </div>
               </div>
+              <!-- Age gate: asked here, where the medicine is, not after Pay fails. -->
+              <div v-if="ageGate > 0" class="rounded-2xl border border-amber-200 bg-amber-50/50 p-4">
+                <div class="flex items-center gap-3">
+                  <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-amber-100 text-amber-700">
+                    <ShieldAlert class="h-4 w-4" />
+                  </span>
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold leading-tight text-amber-900">This order is age restricted</p>
+                    <p class="mt-0.5 text-[11px] leading-snug text-amber-800">
+                      {{ ageGateProductName }} is sold to {{ ageGate }}+ only. We check your date of birth before dispatch.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="mt-3">
+                  <p class="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-800">Date of birth</p>
+                  <UiDateField v-model="dobValue" placeholder="Select your date of birth" />
+                  <p v-if="dobError" class="mt-2 text-[11px] font-bold text-rose-600">{{ dobError }}</p>
+                  <p v-else-if="dobValue" class="mt-2 text-[11px] font-semibold text-emerald-700">
+                    You are {{ dobAge }} — old enough for this medicine.
+                  </p>
+                </div>
+              </div>
+
               <div class="p-4 sm:p-5 space-y-4">
                 <AnimatedInput v-model="recipientName" label="Full Name"  />
                 <AnimatedInput v-model="recipientPhone" label="Phone Number" type="tel" />
@@ -1178,6 +1202,8 @@ import AnimatedInput from '@/components/ui/AnimatedInput.vue';
 import SelectInput from '@/components/ui/SelectInput.vue';
 import CheckoutAuthModal from '@/components/CheckoutAuthModal.vue';
 import { useUser } from '@/composables/modules/auth/user';
+import { users_api } from '@/api_factory/modules/users';
+import UiDateField from '@/components/ui/DateField.vue';
 import { useCart } from '@/composables/modules/cart';
 import { useGroupOrder } from '@/composables/modules/group-order';
 import { useCustomToast } from '@/composables/core/useCustomToast';
@@ -1207,7 +1233,7 @@ const cartDebug = computed(() => {
     return 'unavailable';
   }
 });
-const { user } = useUser();
+const { user, setUser } = useUser();
 const { balance, fetchWallet } = useWallet();
 const { initializePayment, verifyPayment, loading: loadingPayment, payWithWallet } = usePayments();
 
@@ -1447,6 +1473,72 @@ const getGroupedCustomizations = (customizations: any[]) => {
     }
   });
   return Object.values(grouped);
+};
+
+/* ── Age gate ────────────────────────────────────────────────────────────────
+   The backend refuses an age-gated medicine when the profile has no date of birth, or when the customer is too young. Asking
+   here means the answer is available before payment, and stored on the profile so the pharmacist and the API agree.
+   --------------------------------------------------------------------------- */
+const ageGate = computed(() => {
+  const ages = (cartStore.allItems.value || [])
+    .map((item: any) => Number(item.minimumAge) || 0)
+    .filter((n: number) => n > 0);
+  return ages.length ? Math.max(...ages) : 0;
+});
+
+const ageGateProductName = computed(() => {
+  const item = (cartStore.allItems.value || []).find((it: any) => Number(it.minimumAge) === ageGate.value);
+  return item?.name || 'This medicine';
+});
+
+const dobValue = ref<string | null>(
+  (user.value as any)?.dateOfBirth ? String((user.value as any).dateOfBirth).slice(0, 10) : null,
+);
+const dobSaving = ref(false);
+
+watch(
+  () => (user.value as any)?.dateOfBirth,
+  (value) => {
+    if (!dobValue.value && value) dobValue.value = String(value).slice(0, 10);
+  },
+);
+
+const dobAge = computed(() => {
+  if (!dobValue.value) return null;
+  const born = new Date(dobValue.value);
+  if (Number.isNaN(born.getTime())) return null;
+  const now = new Date();
+  let age = now.getFullYear() - born.getFullYear();
+  const monthDiff = now.getMonth() - born.getMonth();
+  if (monthDiff < 0 || (monthDiff === 0 && now.getDate() < born.getDate())) age -= 1;
+  return age;
+});
+
+const dobError = computed(() => {
+  if (!dobValue.value) return '';
+  if (dobAge.value === null) return 'That date is not valid.';
+  if (ageGate.value > 0 && (dobAge.value as number) < ageGate.value) {
+    return `You must be ${ageGate.value} or over to buy this medicine.`;
+  }
+  return '';
+});
+
+/** Persist the date before the order is created: the backend reads it from the profile, not the request. */
+const saveDateOfBirth = async () => {
+  if (!dobValue.value || dobSaving.value) return;
+  const stored = (user.value as any)?.dateOfBirth ? String((user.value as any).dateOfBirth).slice(0, 10) : null;
+  if (stored === dobValue.value) return;
+  dobSaving.value = true;
+  try {
+    const res = await users_api.updateProfile({ dateOfBirth: dobValue.value });
+    const updated = res?.data || {};
+    if (updated?._id) setUser({ ...(user.value as any), ...updated });
+    else if (user.value) setUser({ ...(user.value as any), dateOfBirth: dobValue.value } as any);
+  } catch (error: any) {
+    console.warn('Could not save date of birth:', apiErrorMessage(error));
+  } finally {
+    dobSaving.value = false;
+  }
 };
 
 const deliveryMode = ref('room_delivery');
@@ -2309,6 +2401,22 @@ const startPayment = async () => {
   }
 
   // AT THIS POINT, THE USER IS ABOUT TO ACTUALLY PAY
+  if (ageGate.value > 0) {
+    if (!dobValue.value) {
+      showToast({
+        title: 'Date of birth needed',
+        message: `${ageGateProductName.value} is sold to ${ageGate.value}+ only. Add your date of birth to continue.`,
+        toastType: 'error',
+      });
+      return;
+    }
+    if (dobError.value) {
+      showToast({ title: 'Age check failed', message: dobError.value, toastType: 'error' });
+      return;
+    }
+    await saveDateOfBirth();
+  }
+
   if (!(await preflightOrder())) return;
 
   // Require delivery details and authentication
