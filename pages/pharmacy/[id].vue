@@ -12,14 +12,24 @@
           </span>
         </div>
 
-        <h1 class="text-3xl font-black leading-none tracking-tight text-[#12300F] sm:text-5xl">
-          {{ vendor?.storeName || 'Pharmacy' }}
-        </h1>
-        <p class="mt-2 max-w-md text-xs font-semibold text-[#2C4A26]">
-          Medicines and healthcare items delivered to your door by a licensed pharmacy.
-        </p>
+        <div class="mt-1 flex items-center gap-3">
+          <!-- The shop's own mark. A pharmacy without an uploaded logo gets its initials, not an empty square. -->
+          <div class="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-2xl border border-white/60 bg-white shadow-sm">
+            <img v-if="vendor?.logo" :src="vendor.logo" :alt="vendor.storeName" class="h-full w-full object-cover" />
+            <span v-else class="text-lg font-black text-[#12300F]">{{ pharmacyInitials }}</span>
+          </div>
 
-        <div class="mt-4 flex flex-wrap gap-2 text-[10px] font-bold">
+          <div class="min-w-0">
+            <h1 class="truncate text-2xl font-black leading-tight tracking-tight text-[#12300F] sm:text-4xl">
+              {{ vendor?.storeName || 'Pharmacy' }}
+            </h1>
+            <p class="mt-0.5 line-clamp-1 text-[11px] font-semibold text-[#2C4A26] sm:text-xs">
+              Licensed pharmacy · medicines delivered to your door
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-3 flex flex-wrap gap-1.5 text-[10px] font-bold">
           <span v-if="vendor?.pharmacyLicence?.pcnPremisesLicence" class="rounded-full bg-white/70 px-2.5 py-1 text-[#12300F]">
             PCN {{ vendor.pharmacyLicence.pcnPremisesLicence }}
           </span>
@@ -29,48 +39,31 @@
           <span class="rounded-full bg-[#12300F] px-2.5 py-1 text-white">Delivery from ₦{{ (vendor?.deliveryFee || 0).toLocaleString() }}</span>
         </div>
 
-        <!-- Prescription + consult cards -->
-        <div class="mt-5 grid gap-3 sm:grid-cols-2">
-          <div class="rounded-2xl border-2 border-dashed border-[#7FBF62] bg-white p-4">
-            <div class="flex items-start justify-between gap-3">
-              <div>
-                <p class="text-sm font-black text-[#12300F]">Upload prescription</p>
-                <p class="mt-1 text-[11px] text-[#4A6B44]">A pharmacist reviews it before the rider collects.</p>
-              </div>
-              <FileText class="h-8 w-8 shrink-0 text-[#7FBF62]" />
-            </div>
-            <div v-if="prescriptionImage" class="mt-3 overflow-hidden rounded-xl border border-[#C9E2B8] bg-[#F6FAF3]">
-              <img
-                v-if="!String(prescriptionImage).toLowerCase().split('?')[0].endsWith('.pdf')"
-                :src="prescriptionImage"
-                alt="Your uploaded prescription"
-                class="max-h-40 w-full cursor-zoom-in object-contain"
-                @click="rxPreviewOpen = true"
-              />
-              <div v-else class="flex items-center gap-2 px-3 py-3 text-[11px] font-semibold text-[#3A6B2E]">
-                <FileText class="h-4 w-4" /> PDF prescription attached
-              </div>
-              <div class="flex items-center justify-between border-t border-[#DDEBD4] bg-white px-3 py-2">
-                <span class="text-[11px] font-bold text-emerald-700">Attached — applies at checkout</span>
-                <button type="button" class="text-[11px] font-bold text-rose-600" @click="removePrescription">Remove</button>
-              </div>
-            </div>
-
-            <label class="mt-3 flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#12300F] px-3 py-2.5 text-xs font-bold text-white">
-              <ImagePlus class="h-4 w-4" />
-              {{ prescriptionImage ? 'Replace prescription' : (uploading ? 'Uploading…' : 'Choose photo') }}
-              <input type="file" accept="image/*,application/pdf" class="hidden" @change="onPrescription" />
-            </label>
+        <!-- One action in the hero: talk to a person. Prescriptions are handled at checkout, where the medicine is. -->
+        <div class="mt-4 flex flex-col gap-2 rounded-2xl bg-white/80 p-3.5 backdrop-blur sm:flex-row sm:items-center sm:justify-between">
+          <div class="min-w-0">
+            <p class="text-[12.5px] font-bold text-[#12300F]">Not sure it is safe for you?</p>
+            <p class="mt-0.5 text-[11px] text-[#4A6B44]">
+              A pharmacist answers questions about any medicine on this shelf.
+            </p>
           </div>
-
-          <div class="rounded-2xl bg-[#FCE3CD] p-4">
-            <p class="text-sm font-black text-[#5C3218]">Not sure it is safe?</p>
-            <p class="mt-1 text-[11px] text-[#7A4A28]">Ask the pharmacist before you buy — mixing medicines is a real risk.</p>
-            <button class="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[#4A2410] px-3 py-2.5 text-xs font-bold text-white" @click="openChat()">
-              <MessageCircle class="h-4 w-4" /> Speak to a pharmacist
-            </button>
-          </div>
+          <button
+            type="button"
+            class="relative flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#12300F] px-4 py-2.5 text-[11.5px] font-bold text-white"
+            @click="openChat()"
+          >
+            <MessageCircle class="h-3.5 w-3.5" />
+            Ask a pharmacist
+            <span
+              v-if="unreadTotal > 0"
+              class="grid h-4 min-w-4 place-items-center rounded-full bg-[#FF5C1A] px-1 text-[9px] font-black text-white"
+            >{{ unreadTotal }}</span>
+          </button>
         </div>
+
+        <p class="mt-2 px-1 text-[10.5px] font-medium text-[#3D6B33]">
+          Prescription-only medicines ask for your prescription at checkout — a pharmacist reviews it before dispatch.
+        </p>
       </div>
     </div>
 
@@ -239,39 +232,88 @@
       </button>
     </div>
 
-    <!-- Chat sheet -->
+    <!-- Chat sheet: the whole conversation, not just a send box -->
     <Teleport to="body">
       <div v-if="showChat" class="fixed inset-0 z-[200] flex items-end justify-center sm:items-center">
-        <div class="absolute inset-0 bg-gray-900/50" @click="showChat = false" />
-        <div class="relative w-full max-w-md rounded-t-2xl bg-white p-5 sm:rounded-2xl">
-          <div class="mb-3 flex items-start justify-between">
-            <div>
-              <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-600">Pharmacist</p>
-              <h3 class="text-base font-black text-gray-900">Ask before you buy</h3>
+        <div class="absolute inset-0 bg-gray-900/50" @click="closeChat" />
+        <div class="relative flex h-[86vh] w-full max-w-md flex-col rounded-t-2xl bg-white sm:h-[70vh] sm:rounded-2xl">
+          <div class="flex items-start justify-between border-b border-gray-100 px-4 py-3">
+            <div class="flex items-center gap-2.5">
+              <span class="grid h-9 w-9 place-items-center rounded-full bg-[#EAF6E2] text-[#2C6B1F]">
+                <MessageCircle class="h-4 w-4" />
+              </span>
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-600">Pharmacist</p>
+                <h3 class="text-sm font-black leading-tight text-gray-900">{{ activeConversation?.subject || 'Ask before you buy' }}</h3>
+              </div>
             </div>
-            <button class="rounded-lg p-1.5 text-gray-400" @click="showChat = false"><X class="h-4 w-4" /></button>
+            <button class="rounded-lg p-1.5 text-gray-400" aria-label="Close" @click="closeChat"><X class="h-4 w-4" /></button>
           </div>
-          <!-- Most people freeze at an empty box. Give them the questions they actually ask. -->
-          <div class="mb-3">
-            <p class="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-gray-400">People usually ask</p>
-            <div class="flex flex-wrap gap-1.5">
+
+          <!-- Thread -->
+          <div ref="chatScroll" class="flex-1 space-y-2 overflow-y-auto bg-[#FBFDF9] px-4 py-3">
+            <div v-if="!activeConversation" class="mt-6 text-center">
+              <p class="text-xs font-bold text-[#12300F]">Ask anything about a medicine</p>
+              <p class="mx-auto mt-1 max-w-[260px] text-[11px] leading-snug text-[#6E8A66]">
+                A pharmacist reads this, not a bot. They can see which medicine you opened.
+              </p>
+            </div>
+
+            <template v-else>
+              <div
+                v-for="(m, i) in activeConversation.messages"
+                :key="i"
+                class="flex"
+                :class="m.sender === 'customer' ? 'justify-end' : 'justify-start'"
+              >
+                <div
+                  class="max-w-[78%] rounded-2xl px-3 py-2 text-[12.5px] leading-snug"
+                  :class="m.sender === 'customer'
+                    ? 'rounded-br-md bg-[#12300F] text-white'
+                    : 'rounded-bl-md border border-[#DDEBD4] bg-white text-[#12300F]'"
+                >
+                  <p v-if="m.sender !== 'customer'" class="mb-0.5 text-[9.5px] font-bold uppercase tracking-wider text-emerald-600">
+                    {{ m.senderName || 'Pharmacist' }}
+                  </p>
+                  <p class="whitespace-pre-wrap">{{ m.body }}</p>
+                  <p class="mt-1 text-[9px] opacity-60">{{ formatChatTime(m.at) }}</p>
+                </div>
+              </div>
+            </template>
+          </div>
+
+          <!-- Composer -->
+          <div class="border-t border-gray-100 px-3 py-2.5">
+            <div v-if="!activeConversation?.messages?.length" class="mb-2 flex flex-wrap gap-1.5">
               <button
                 v-for="prompt in chatPrompts"
                 :key="prompt"
                 type="button"
-                class="rounded-full border border-[#DDEBD4] bg-[#F6FAF3] px-2.5 py-1 text-[11px] font-semibold text-[#3A5233] transition hover:border-emerald-400"
+                class="rounded-full border border-[#DDEBD4] bg-[#F6FAF3] px-2.5 py-1 text-[10.5px] font-semibold text-[#3A5233]"
                 @click="question = prompt"
+              >{{ prompt }}</button>
+            </div>
+
+            <div class="flex items-end gap-2">
+              <textarea
+                v-model="question"
+                rows="1"
+                placeholder="Type your question…"
+                class="max-h-24 min-h-[42px] flex-1 resize-none rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-[13px] outline-none focus:border-emerald-500 focus:bg-white"
+                @keydown.enter.exact.prevent="send()"
+              />
+              <button
+                class="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-xl bg-emerald-600 text-white disabled:opacity-40"
+                :disabled="sending || question.trim().length < 5"
+                aria-label="Send"
+                @click="send()"
               >
-                {{ prompt }}
+                <Send v-if="!sending" class="h-4 w-4" />
+                <span v-else class="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
               </button>
             </div>
+            <p class="mt-1.5 text-center text-[9.5px] text-gray-400">Not for emergencies. If someone is unwell now, go to a hospital.</p>
           </div>
-
-          <textarea v-model="question" rows="3" placeholder="e.g. Is ibuprofen safe with my malaria medication?"
-            class="w-full resize-none rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm outline-none focus:border-emerald-500 focus:bg-white" />
-          <button class="mt-3 w-full rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white disabled:opacity-50"
-            :disabled="sending" @click="send()">{{ sending ? 'Sending…' : 'Send to pharmacist' }}</button>
-          <p class="mt-2 text-center text-[10px] text-gray-400">Not for emergencies. If someone is unwell now, go to a hospital.</p>
         </div>
       </div>
     </Teleport>
@@ -279,9 +321,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { ArrowLeft, ArrowRight, FileText, ImagePlus, MessageCircle, Package, Plus, ShoppingCart, X } from 'lucide-vue-next';
+import { ArrowLeft, ArrowRight, FileText, ImagePlus, MessageCircle, Package, Plus, Send, ShoppingCart, X } from 'lucide-vue-next';
 import { vendors_api } from '@/api_factory/modules/vendors';
 import { products_api } from '@/api_factory/modules/products';
 import { GATEWAY_ENDPOINT_WITH_AUTH as api } from '@/api_factory/axios.config';
@@ -444,13 +486,109 @@ const chatPrompts = computed(() => {
   return prompts.slice(0, 4);
 });
 
+/* ── Pharmacist conversation ────────────────────────────────────────────────
+   A reply used to arrive with nowhere to read it: the sheet could only start a question, so every message began a new thread and
+   the student never saw the answer. This keeps the thread, shows it, and tells the student it is unread.
+   --------------------------------------------------------------------------- */
+const chatScroll = ref<HTMLElement | null>(null);
+
+const formatChatTime = (value: any) => {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  const sameDay = date.toDateString() === new Date().toDateString();
+  return sameDay
+    ? date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+    : date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+};
+
+const conversations = ref<any[]>([]);
+const activeConversation = ref<any>(null);
+const unreadTotal = ref(0);
+let chatPoll: any = null;
+
+const pharmacyInitials = computed(() => {
+  const name = String(vendor.value?.storeName || 'Pharmacy').trim();
+  return name.split(/\s+/).slice(0, 2).map((part: string) => part[0]?.toUpperCase() || '').join('') || 'P';
+});
+
+const loadConversations = async () => {
+  try {
+    const res = await api.get('/pharmacy-chat/mine');
+    const body = res?.data || {};
+    const list = Array.isArray(body) ? body : body.conversations || [];
+    conversations.value = list;
+    unreadTotal.value = Array.isArray(body) ? 0 : Number(body.unread || 0);
+  } catch {
+    // Silence: a missing badge must never stop someone ordering.
+  }
+};
+
+const markConversationRead = async (conversation: any) => {
+  if (!conversation?._id) return;
+  try {
+    await api.post(`/pharmacy-chat/${conversation._id}/read`);
+    conversation.unread = 0;
+    unreadTotal.value = Math.max(0, unreadTotal.value - 1);
+  } catch {
+    // best effort
+  }
+};
+
+const startChatPolling = () => {
+  stopChatPolling();
+  chatPoll = setInterval(async () => {
+    if (!showChat.value) return;
+    if (!activeConversation.value?._id) return;
+    try {
+      const res = await api.get('/pharmacy-chat/mine');
+      const body = res?.data || {};
+      const list = Array.isArray(body) ? body : body.conversations || [];
+      const fresh = list.find((c: any) => String(c._id) === String(activeConversation.value._id));
+      if (fresh) {
+        activeConversation.value = fresh;
+        await nextTick();
+        if (chatScroll.value) chatScroll.value.scrollTop = chatScroll.value.scrollHeight;
+      }
+      unreadTotal.value = Array.isArray(body) ? 0 : Number(body.unread || 0);
+    } catch {
+      // keep the last known thread
+    }
+  }, 7000);
+};
+
+const stopChatPolling = () => {
+  if (chatPoll) clearInterval(chatPoll);
+  chatPoll = null;
+};
+
 const openChat = (product?: any) => {
   chatProduct.value = product || null;
-  // Give the question a starting point the person would actually say out loud.
-  if (product) {
+  showChat.value = true;
+
+  // Reuse this pharmacy's thread when one exists: one conversation, not one per message.
+  const existing = conversations.value
+    .filter((c: any) => String(c.vendor) === String(vendor.value?._id))
+    .sort((a: any, b: any) => new Date(b.lastMessageAt || 0).getTime() - new Date(a.lastMessageAt || 0).getTime())[0];
+
+  activeConversation.value = existing || null;
+  if (existing) {
+    markConversationRead(existing);
+    nextTick(() => {
+      if (chatScroll.value) chatScroll.value.scrollTop = chatScroll.value.scrollHeight;
+    });
+  }
+
+  if (product && !existing) {
     question.value = `I'd like to ask about ${product.name} — is it right for me?`;
   }
-  showChat.value = true;
+
+  startChatPolling();
+};
+
+const closeChat = () => {
+  showChat.value = false;
+  stopChatPolling();
 };
 
 const send = async () => {
@@ -458,19 +596,32 @@ const send = async () => {
   if (text.length < 5) return;
   sending.value = true;
   try {
-    await api.post('/pharmacy-chat', { vendorId: vendor.value._id, message: text, productId: chatProduct.value?._id });
-    question.value = '';
-    chatProduct.value = null;
-    showChat.value = false;
-    showToast({ title: 'Sent', message: 'A pharmacist will reply.', toastType: 'success' } as any);
-  } catch {
-    showToast({ title: 'Could not send', message: 'Try again', toastType: 'error' } as any);
+    if (activeConversation.value?._id) {
+      const res = await api.post(`/pharmacy-chat/${activeConversation.value._id}/messages`, { message: text });
+      activeConversation.value = res?.data || activeConversation.value;
+      question.value = '';
+    } else {
+      const res = await api.post('/pharmacy-chat', { vendorId: vendor.value._id, message: text, productId: chatProduct.value?._id });
+      activeConversation.value = res?.data || null;
+      question.value = '';
+      chatProduct.value = null;
+      await loadConversations();
+    }
+    showToast({ title: 'Sent', message: 'A pharmacist will reply here.', toastType: 'success' } as any);
+  } catch (error: any) {
+    showToast({
+      title: 'Could not send',
+      message: error?.response?.data?.message || 'Check your connection and try again.',
+      toastType: 'error',
+    } as any);
   } finally {
     sending.value = false;
   }
 };
 
 onMounted(async () => {
+  // Thread loads in parallel: a badge should appear without waiting for the shelf.
+  loadConversations();
   try {
     const id = String(route.params.id);
     const [v, p] = await Promise.all([vendors_api.getById(id), products_api.getByVendor(id)]);
