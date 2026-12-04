@@ -256,9 +256,13 @@
                     </button>
                   </div>
                   <p class="mode-hint">
-                    {{ deliveryMode === 'dropoff_service'
-                      ? 'You save because the runner hands it to the porter instead of finding your room.'
-                      : 'Handed to you at your door. A drop-off point saves ₦' + dropoffSaving + ' per store.' }}
+                    {{
+                      handoverSavingPerStore <= 0
+                        ? 'Both handovers cost the same on this campus.'
+                        : deliveryMode === 'dropoff_service'
+                          ? 'You save because the runner hands it to the porter instead of finding your room.'
+                          : 'Handed to you at your door. A drop-off point saves ₦' + dropoffSaving + ' per store.'
+                    }}
                   </p>
                 </div>
 
@@ -1458,10 +1462,19 @@ watch(deliveryZone, (zone) => {
   isWithinLuth.value = zone !== 'outside_school';
 }, { immediate: true });
 
-/** What a drop-off actually saves, shown on the option and in the hint. */
+/**
+ * What a drop-off saves, taken from the two delivery fees the admin already sets.
+ *
+ * The settings screen prices a room delivery and a drop-off separately (roomDeliveryFee, dropoffServiceFee); the gap between
+ * them is the incentive. Nothing is hardcoded here, so changing either number in the admin console moves the price immediately.
+ */
+const handoverSavingPerStore = computed(() =>
+  Math.max(0, Number(platformRoomDeliveryFee.value || 0) - Number(platformDropoffServiceFee.value || 0)),
+);
+
 const dropoffSaving = computed(() => {
   const vendors = groupOrder.value ? activeGroupVendorIds.value.length : cartStore.allVendorIds.value.length;
-  return Math.min(100, zoneFee.value) * Math.max(1, vendors);
+  return handoverSavingPerStore.value * Math.max(1, vendors);
 });
 
 const zoneFee = computed(() => {
@@ -1763,7 +1776,7 @@ const computedTotalDeliveryFee = computed(() => {
    * Where it is going sets the price, and how it is handed over adjusts it. A drop-off at the porter's desk saves the runner
    * the walk to a room, so it costs ₦100 less per store — the saving the option promised but never applied.
    */
-  const handoverDiscount = deliveryMode.value === 'dropoff_service' ? 100 : 0;
+  const handoverDiscount = deliveryMode.value === 'dropoff_service' ? handoverSavingPerStore.value : 0;
   const perVendorFee = Math.max(0, zoneFee.value - handoverDiscount);
   let total = 0;
   
