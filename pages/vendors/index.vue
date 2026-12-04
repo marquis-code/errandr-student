@@ -1161,3 +1161,198 @@ const getInitials = (name: string) => {
   font-weight: 700;
 }
 </style>
+<style scoped>
+/* ── Store directory, reset ───────────────────────────────────────────────────
+   The page was cream with a border on every card, a 16px name, a 14px meta line and a tag sitting on top of the photo. On a phone
+   that reads as a wall of outlined boxes, and the search field looked broken because its input and label were sized independently.
+
+   White surface, no card borders, one shadow, smaller supporting type, and a single status pill that sits on the photograph instead
+   of fighting the name for the same line.
+   --------------------------------------------------------------------------- */
+.stores {
+  background: #ffffff;
+}
+
+.top {
+  /* The page runs without the app layout, so the notch is ours to clear. */
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 16px 10px;
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid #f1efec;
+}
+
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 0;
+  background: #f6f5f3;
+  color: #14110d;
+}
+
+.icon-btn:hover {
+  background: #efedea;
+}
+
+.search {
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #f6f5f3;
+  gap: 8px;
+}
+
+.search:focus-within {
+  box-shadow: 0 0 0 2px rgba(255, 92, 26, 0.25);
+  background: #ffffff;
+}
+
+.search-icon {
+  width: 16px;
+  height: 16px;
+  color: #9a938c;
+}
+
+.search-input {
+  min-width: 0;
+  height: 40px;
+  padding: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 40px;
+  color: #14110d;
+}
+
+.search-input::placeholder {
+  color: #9a938c;
+  font-weight: 500;
+}
+
+.inner {
+  padding: 16px 16px 0;
+}
+
+.tabs {
+  margin-bottom: 14px;
+}
+
+.tab {
+  padding: 7px 14px;
+  border: 0;
+  background: #f6f5f3;
+  color: #6b635c;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.tab.on {
+  background: #14110d;
+  color: #ffffff;
+}
+
+.head h1 {
+  font-size: clamp(22px, 5vw, 28px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.head-sub {
+  margin: 3px 0 14px;
+  font-size: 13px;
+  color: #7d746c;
+}
+
+.controls {
+  margin-bottom: 14px;
+}
+
+.chip {
+  padding: 7px 13px;
+  border: 0;
+  background: #f6f5f3;
+  color: #5f574f;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.chip.on {
+  background: var(--accent, #ff5c1a);
+  color: #ffffff;
+}
+
+.grid {
+  gap: 12px;
+}
+
+.card {
+  border: 0;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(20, 17, 13, 0.06), 0 8px 24px -18px rgba(20, 17, 13, 0.4);
+}
+
+.card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(20, 17, 13, 0.08), 0 12px 28px -18px rgba(20, 17, 13, 0.45);
+}
+
+.card-media {
+  height: 132px;
+  background: #f6f5f3;
+}
+
+.card-body {
+  padding: 10px 12px 12px;
+}
+
+.card-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.card-meta {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: #8b827a;
+}
+
+.new-tag {
+  padding: 2px 7px;
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: rgba(255, 92, 26, 0.1);
+  color: #c2410c;
+}
+
+.open-tag,
+.closed-tag {
+  top: auto;
+  bottom: 8px;
+  left: 8px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.94);
+  color: #14713a;
+  backdrop-filter: blur(6px);
+}
+
+.closed-tag {
+  background: rgba(20, 17, 13, 0.8);
+  color: #ffffff;
+}
+
+.heart {
+  top: 8px;
+  right: 8px;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(6px);
+}
+</style>
