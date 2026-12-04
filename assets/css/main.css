@@ -167,3 +167,31 @@ label:not([class*="absolute"]) + .relative select {
 label:not([class*="absolute"]):not([class*="inline"]) {
   display: block;
 }
+
+/* ── Autofilled fields ────────────────────────────────────────────────────────
+   A browser paints a field it has filled with its own background and text colour.
+   On a light form that produced a grey box with pale text: unreadable, and it looks
+   like the field is disabled rather than complete. The inset shadow repaints the
+   field in our own colour, and the long transition stops the browser from
+   re-applying its highlight while the person is typing.
+   --------------------------------------------------------------------------- */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus,
+select:-webkit-autofill {
+  -webkit-text-fill-color: #111827 !important;
+  -webkit-box-shadow: 0 0 0 1000px #f6f6f6 inset !important;
+  box-shadow: 0 0 0 1000px #f6f6f6 inset !important;
+  caret-color: #111827;
+  transition: background-color 600000s 0s, color 600000s 0s;
+}
+
+input:autofill,
+textarea:autofill,
+select:autofill {
+  background-image: none !important;
+}
