@@ -116,8 +116,11 @@
           <div v-else class="empty">
             <p class="empty-title">Nothing open in {{ activeCategoryLabel }}</p>
             <p class="empty-body">
-              {{ closedCount > 0 ? 'Everything in this category is closed right now. You can still order ahead.' : 'No store matches this yet. Try another category.' }}
+              {{ closedCount > 0 ? 'Everything in this category is closed right now. You can still order ahead.' : (isPharmacyCategory ? 'No pharmacy is taking orders on this campus yet. You can still send a rider for your drugs.' : 'No store matches this yet. Try another category.') }}
             </p>
+            <button v-if="isPharmacyCategory" type="button" class="empty-pharmacy-cta" @click="requestDrugsInstead">
+              Request drugs with a rider
+            </button>
           </div>
 
           <!-- Closed stores are hidden until asked for. -->
@@ -342,6 +345,22 @@ const handleNotifyVendor = (vendor: any) => {
   isNotifyModalOpen.value = true
 }
 
+const isPharmacyCategory = computed(() => String(selectedCategory.value || '').toLowerCase() === 'pharmacy')
+
+/** No pharmacy taking orders? A rider can still buy what you need, so say so rather than leaving a dead end. */
+const requestDrugsInstead = () => {
+  navigateTo({
+    path: '/errands/custom',
+    query: {
+      custom: 'Buy drugs from a pharmacy',
+    },
+  })
+}
+
+const isPharmacy = (vendor: any) =>
+  typeof vendor === 'object' &&
+  (vendor?.vendorType === 'pharmacy' || vendor?.category === 'pharmacy')
+
 const handleVendorClick = (vendor: any) => {
   const vendorId = typeof vendor === 'string' ? vendor : vendor?._id || vendor?.id;
   if (!vendorId) return;
@@ -351,7 +370,16 @@ const handleVendorClick = (vendor: any) => {
     isClosedModalOpen.value = true;
     return;
   }
-  
+
+  /*
+   * A pharmacy is not a shop. Sending students to the generic store page hid the prescription upload, the pharmacist
+   * consult and the Rx checks, so the only pharmacy on the platform could never actually be ordered from.
+   */
+  if (isPharmacy(vendor)) {
+    navigateTo(`/pharmacy/${vendorId}`);
+    return;
+  }
+
   navigateTo(`/vendors/${vendorId}`);
 }
 
@@ -1121,5 +1149,15 @@ const getInitials = (name: string) => {
     padding: 2px 7px;
     font-size: 11px;
   }
+}
+.empty-pharmacy-cta {
+  margin-top: 12px;
+  padding: 11px 18px;
+  border: 0;
+  border-radius: 11px;
+  background: #12300f;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
 }
 </style>

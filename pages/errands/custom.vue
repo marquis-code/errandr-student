@@ -786,6 +786,12 @@ onMounted(async () => {
     } catch(e){}
   }
 
+  // A pharmacy with no stock sends students here; start them off with the request already written.
+  const presetRequest = route.query.custom
+  if (typeof presetRequest === 'string' && presetRequest.trim() && !form.value.description) {
+    form.value.description = presetRequest.trim()
+  }
+
   // Handle Paystack callback: verify payment and redirect to order
   if (route.query.reference) {
     isSubmitting.value = true
