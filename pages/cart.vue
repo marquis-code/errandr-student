@@ -114,7 +114,7 @@
       </header>
 
       <!-- Main Content -->
-      <div class="flex-1 max-w-[1200px] mx-auto w-full px-0 sm:px-4 md:px-4 py-4 pb-60 lg:pb-10">
+      <div class="flex-1 max-w-[1200px] mx-auto w-full px-4 md:px-4 py-4 pb-60 lg:pb-10">
         <div class="flex flex-col lg:flex-row gap-6">
 
           <!-- LEFT: Delivery + Payment -->
@@ -445,7 +445,7 @@
               <div class="p-4 sm:p-5 space-y-3">
                 <div class="flex justify-between items-center text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors">
                   <span>Subtotal</span>
-                  <span class="text-gray-900 font-bold">₦{{ (groupOrder ? groupSubtotal : cartStore.subtotal.value)?.toLocaleString() }}</span>
+                  <span class="text-gray-900 font-bold">₦{{ (groupOrder ? groupSubtotal : cartSubtotalSafe)?.toLocaleString() }}</span>
                 </div>
                 <div v-if="computedTotalDeliveryFee > 0" class="flex justify-between items-center text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors">
                   <span>Delivery</span>
@@ -580,7 +580,7 @@
                       </div>
                       <div>
                         <h4 class="text-base font-bold text-gray-900 tracking-tight">{{ toTitleCase(vendorsMetadata[vendorId]?.storeName || 'Loading...') }}</h4>
-                        <p class="text-sm font-medium text-parentPrimary flex items-center gap-1 mt-0.5"><ShoppingBag class="w-3 h-3"/> {{ cartStore.getVendorStats(vendorId).itemCount }} items selected</p>
+                        <p class="text-sm font-medium text-parentPrimary flex items-center gap-1 mt-0.5"><ShoppingBag class="w-3 h-3"/> {{ cartStore.getVendorStats(vendorId).itemCount }} {{ cartStore.getVendorStats(vendorId).itemCount === 1 ? 'item' : 'items' }} selected</p>
                       </div>
                     </div>
                     <button @click="cartStore.clearCart(vendorId)" class="w-10 h-10 flex items-center justify-center text-gray-400 hover:text-rose-500 hover:bg-rose-50 rounded-[1rem] transition-all bg-gray-50/50 border border-transparent hover:border-rose-100" title="Remove Store">
@@ -618,7 +618,7 @@
 
                   <!-- Pack Items -->
                   <div v-for="(pack, pIndex) in cartStore.getVendorStats(vendorId).packs" :key="pack.id" class="space-y-3 mb-6 relative">
-                    <div class="flex items-center gap-3 relative z-10">
+                    <div v-if="!isPharmacyCart" class="flex items-center gap-3 relative z-10">
                       <div class="h-7 px-3 bg-gray-900 text-white rounded-lg flex items-center justify-center text-sm font-black tracking-wider whitespace-nowrap">{{ pack.name || `P${pIndex + 1}` }}</div>
                       <div class="h-px flex-1 bg-gray-100"></div>
                     </div>
@@ -705,7 +705,7 @@
                 <div class="p-6 space-y-4 relative z-10">
                   <div class="flex justify-between items-center text-[15px] font-medium text-[var(--mute)]">
                     <span>Subtotal</span>
-                    <span class="text-gray-900 font-bold">₦{{ (groupOrder ? groupSubtotal : cartStore.subtotal.value)?.toLocaleString() }}</span>
+                    <span class="text-gray-900 font-bold">₦{{ (groupOrder ? groupSubtotal : cartSubtotalSafe)?.toLocaleString() }}</span>
                   </div>
                   <div v-if="computedTotalDeliveryFee > 0" class="flex justify-between items-center text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors">
                     <span>Delivery</span>
@@ -858,7 +858,7 @@
       </div>
 
       <!-- ===== MOBILE FLOATING CHECKOUT BAR ===== -->
-      <div v-if="!cartStore.isEmpty.value" class="fixed bottom-[85px] left-4 right-4 z-40 lg:hidden">
+      <div v-if="!cartStore.isEmpty.value" class="fixed bottom-3 left-4 right-4 z-40 pb-[env(safe-area-inset-bottom)] lg:hidden">
         <div class="bg-gray-900 rounded-2xl px-5 py-4 text-white flex items-center justify-between border border-gray-50">
           <div>
             <p class="text-[9px] font-bold text-white/40 tracking-wider mb-0.5">Total</p>
@@ -1534,12 +1534,28 @@ const toTitleCase = (str: string) => {
   return str.split(' ').map(w => w ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : '').join(' ');
 };
 
+/**
+ * The basket's item total, computed from the items themselves.
+ *
+ * Reading a stored sum made the screen show ₦0 for a ₦2,500 medicine while the line below it showed the price. This walks the
+ * cart and multiplies price by quantity, so the summary cannot disagree with what is on screen.
+ */
+const cartSubtotalSafe = computed(() =>
+  cartStore.allVendorIds.value.reduce((sum: number, vId: string) => {
+    const stats: any = cartStore.getVendorStats(vId);
+    const fromItems = (stats.packs || [])
+      .flatMap((pack: any) => pack.items || [])
+      .reduce((s: number, item: any) => s + (Number(item.price) || 0) * (Number(item.quantity) || 1), 0);
+    return sum + Math.max(Number(stats.subtotal) || 0, fromItems);
+  }, 0),
+);
+
 const currentSubtotal = computed(() => {
   if (groupOrder.value && groupOrder.value.status === 'locked' && groupOrder.value.splitType === 'split_bill') {
     const base = getMyStatus.value?.items.reduce((s: number, i: any) => s + (i.price * i.quantity), 0) || 0;
     return isMysteryBox.value ? base + 800 : base;
   }
-  const base = groupOrder.value ? groupSubtotal.value : cartStore.subtotal.value;
+  const base = groupOrder.value ? groupSubtotal.value : cartSubtotalSafe.value;
   return isMysteryBox.value ? base + 800 : base;
 });
 

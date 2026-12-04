@@ -347,7 +347,16 @@ watch(isOpen, async (newVal) => {
 })
 
 
-const showChatWidget = computed(() => true)
+const route = useRoute()
+
+/*
+ * Support chat is for browsing and questions. On the cart and checkout it floats over the pay button, so it steps aside for
+ * the few screens where a person is trying to complete a payment.
+ */
+const showChatWidget = computed(() => {
+  const path = String(route?.path || '')
+  return !['/cart', '/checkout', '/pharmacy/checkout'].some((p) => path === p || path.startsWith(p + '/'))
+})
 
 watch(isLoggedIn, (logged) => {
   if (logged && user.value) {
