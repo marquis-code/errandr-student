@@ -745,9 +745,24 @@ const openChat = (product?: any) => {
   chatProduct.value = product || null;
   showChat.value = true;
 
-  // Reuse this pharmacy's thread when one exists: one conversation, not one per message.
+  /*
+   * One thread per medicine.
+   *
+   * Everything used to fold into whichever conversation with this pharmacy was newest, so a question about amoxicillin and an answer
+   * about paracetamol shared a page and the pharmacist lost track of which was which. A thread belongs to a product now: opening the
+   * same medicine returns its conversation, opening a different one starts a fresh instance. The general button (no product) keeps
+   * its own thread, separate from every medicine.
+   *
+   * A closed thread is not reopened — a closed conversation is history, and a new question deserves a new one.
+   */
+  const productKey = product?._id ? String(product._id) : null;
   const existing = conversations.value
     .filter((c: any) => String(c.vendor) === String(vendor.value?._id))
+    .filter((c: any) => c.status !== 'closed')
+    .filter((c: any) => {
+      const threadProduct = c.product ? String(c.product?._id || c.product) : null;
+      return productKey ? threadProduct === productKey : threadProduct === null;
+    })
     .sort((a: any, b: any) => new Date(b.lastMessageAt || 0).getTime() - new Date(a.lastMessageAt || 0).getTime())[0];
 
   activeConversation.value = existing || null;
