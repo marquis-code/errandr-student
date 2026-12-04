@@ -443,6 +443,7 @@
                 <h3 class="card-title">Order summary</h3>
               </div>
               <div class="p-4 sm:p-5 space-y-3">
+                <pre v-if="cartDebug" class="max-h-40 overflow-auto rounded-lg bg-gray-50 p-2 text-[9px] leading-tight text-gray-600">{{ cartDebug }}</pre>
                 <div class="flex justify-between items-center text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors">
                   <span>Subtotal</span>
                   <span class="text-gray-900 font-bold">₦{{ (groupOrder ? groupSubtotal : cartSubtotalSafe)?.toLocaleString() }}</span>
@@ -568,7 +569,7 @@
                     <p class="text-sm text-gray-500 font-medium">Review your items before checkout</p>
                   </div>
                 </div>
-                <button @click="goBack" class="px-4 py-2 bg-gray-50 hover:bg-gray-100 text-gray-700 rounded-xl text-sm font-bold transition-all border border-gray-50 active:scale-95">Edit Selection</button>
+                <button @click="goBack" class="shrink-0 rounded-lg border border-gray-100 px-3 py-1.5 text-[11.5px] font-bold text-gray-600 transition-all hover:bg-gray-50 active:scale-95">Edit</button>
               </div>
               <div class="space-y-6">
                 <div v-for="vendorId in cartStore.allVendorIds.value" :key="vendorId" class="vendor-card relative group">
@@ -1147,6 +1148,17 @@ import { useDebounceFn } from '@vueuse/core';
 definePageMeta({ layout: false });
 
 const cartStore = useCart();
+const route = useRoute();
+
+/** Open the cart with ?cartdebug=1 to see exactly what the basket holds. */
+const cartDebug = computed(() => {
+  if (!route?.query?.cartdebug) return '';
+  try {
+    return JSON.stringify(cartStore.allItems.value, null, 1).slice(0, 1200);
+  } catch {
+    return 'unavailable';
+  }
+});
 const { user } = useUser();
 const { balance, fetchWallet } = useWallet();
 const { initializePayment, verifyPayment, loading: loadingPayment, payWithWallet } = usePayments();
@@ -1189,7 +1201,6 @@ watch(() => groupOrder.value?.status, (newStatus) => {
     navigateTo('/orders');
   }
 });
-const route = useRoute();
 const router = useRouter();
 const config = useRuntimeConfig();
 
@@ -1540,15 +1551,18 @@ const toTitleCase = (str: string) => {
  * Reading a stored sum made the screen show ₦0 for a ₦2,500 medicine while the line below it showed the price. This walks the
  * cart and multiplies price by quantity, so the summary cannot disagree with what is on screen.
  */
-const cartSubtotalSafe = computed(() =>
-  cartStore.allVendorIds.value.reduce((sum: number, vId: string) => {
-    const stats: any = cartStore.getVendorStats(vId);
-    const fromItems = (stats.packs || [])
-      .flatMap((pack: any) => pack.items || [])
-      .reduce((s: number, item: any) => s + (Number(item.price) || 0) * (Number(item.quantity) || 1), 0);
-    return sum + Math.max(Number(stats.subtotal) || 0, fromItems);
-  }, 0),
-);
+const cartSubtotalSafe = computed(() => {
+  /*
+   * Same expression the item rows use: stored subtotal when it is meaningful, otherwise price × quantity. Reading the cart's
+   * own aggregates produced ₦0 beside a ₦2,500 line, so the summary and the lines now derive from one source.
+   */
+  const lineTotal = (item: any) => {
+    const stored = Number(item?.subtotal);
+    if (Number.isFinite(stored) && stored > 0) return stored;
+    return (Number(item?.price) || 0) * (Number(item?.quantity) || 1);
+  };
+  return (cartStore.allItems?.value || []).reduce((sum: number, item: any) => sum + lineTotal(item), 0);
+});
 
 const currentSubtotal = computed(() => {
   if (groupOrder.value && groupOrder.value.status === 'locked' && groupOrder.value.splitType === 'split_bill') {

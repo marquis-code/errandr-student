@@ -1,5 +1,5 @@
 <template>
-  <div class="fixed bottom-4 left-4 z-[90] flex flex-col items-start">
+  <div v-if="showWidget" class="fixed bottom-4 left-4 z-[90] flex flex-col items-start">
     <!-- Modal -->
     <Transition
       enter-active-class="transition duration-200 ease-out"
@@ -55,6 +55,17 @@
 </template>
 
 <script setup lang="ts">
+const route = useRoute()
+
+/*
+ * This bubble sits bottom-left, exactly where the cart and checkout put their total. It is support, not part of a purchase, so
+ * it steps aside on the screens where someone is paying.
+ */
+const showWidget = computed(() => {
+  const path = String(route?.path || '')
+  return !['/cart', '/checkout', '/pharmacy/checkout'].some((p) => path === p || path.startsWith(p + '/'))
+})
+
 import { ref } from 'vue'
 import { MessageCircle, X } from 'lucide-vue-next'
 
