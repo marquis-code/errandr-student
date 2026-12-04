@@ -150,3 +150,20 @@ input[type=number] {
     font-size: 16px !important;
   }
 }
+
+/* ── Field labels ─────────────────────────────────────────────────────────────
+   Every stacked label gets air above its control. Utility margins had been as small as 2px, so the label sat on the
+   field's edge, and floating-label inputs started their text where the label ended. This targets only stacked labels:
+   a label with `absolute` is the floating pattern, which spaces itself.
+   --------------------------------------------------------------------------- */
+label:not([class*="absolute"]) + input,
+label:not([class*="absolute"]) + textarea,
+label:not([class*="absolute"]) + select,
+label:not([class*="absolute"]) + .relative input,
+label:not([class*="absolute"]) + .relative select {
+  margin-top: 6px;
+}
+
+label:not([class*="absolute"]):not([class*="inline"]) {
+  display: block;
+}
