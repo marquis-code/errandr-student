@@ -232,33 +232,33 @@
                 <!-- Delivery Option is fixed to use_an_errander -->
                 <div class="mb-5 space-y-3">
                   <p class="step-label">How should it reach you?</p>
-                  <div class="grid grid-cols-2 gap-3">
+                  <div class="mode-row">
                     <button
                       type="button"
-                      class="mode-card"
+                      class="mode-pill"
                       :class="{ on: deliveryMode === 'room_delivery' }"
                       :aria-pressed="deliveryMode === 'room_delivery'"
                       @click="deliveryMode = 'room_delivery'"
                     >
-                      <DoorOpen class="w-5 h-5" aria-hidden="true" />
-                      <span class="mode-title">To your room</span>
-                      <span class="mode-note">Handed to you at the door</span>
+                      <DoorOpen class="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span class="mode-pill-title">To your room</span>
                     </button>
                     <button
                       type="button"
-                      class="mode-card"
+                      class="mode-pill"
                       :class="{ on: deliveryMode === 'dropoff_service' }"
                       :aria-pressed="deliveryMode === 'dropoff_service'"
                       @click="deliveryMode = 'dropoff_service'"
                     >
-                      <MapPin class="w-5 h-5" aria-hidden="true" />
-                      <span class="mode-title">Drop-off point</span>
-                      <span class="mode-note">Porter, gate or reception</span>
+                      <MapPin class="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span class="mode-pill-title">Drop-off point</span>
+                      <span v-if="dropoffSaving > 0" class="mode-pill-save">−₦{{ dropoffSaving }}</span>
                     </button>
                   </div>
-                  <!-- Explanatory note for delivery types -->
                   <p class="mode-hint">
-                    A drop-off point is cheaper because the runner does not have to find you.
+                    {{ deliveryMode === 'dropoff_service'
+                      ? 'You save because the runner hands it to the porter instead of finding your room.'
+                      : 'Handed to you at your door. A drop-off point saves ₦' + dropoffSaving + ' per store.' }}
                   </p>
                 </div>
 
@@ -1458,6 +1458,12 @@ watch(deliveryZone, (zone) => {
   isWithinLuth.value = zone !== 'outside_school';
 }, { immediate: true });
 
+/** What a drop-off actually saves, shown on the option and in the hint. */
+const dropoffSaving = computed(() => {
+  const vendors = groupOrder.value ? activeGroupVendorIds.value.length : cartStore.allVendorIds.value.length;
+  return Math.min(100, zoneFee.value) * Math.max(1, vendors);
+});
+
 const zoneFee = computed(() => {
   if (deliveryZone.value === 'within_school') return platformWithinSchoolFee.value;
   if (deliveryZone.value === 'outside_school') return platformOutsideSchoolFee.value;
@@ -1753,8 +1759,12 @@ const computedTotalDeliveryFee = computed(() => {
   if (currentUser?.campusPrimeActive && currentUser?.campusPrimeExpiry && new Date(currentUser.campusPrimeExpiry) > new Date()) return 0;
   if (deliveryOption.value === 'batch_run') return 150;
   
-  // Where it is going sets the price. How it is handed over does not.
-  const perVendorFee = zoneFee.value;
+  /*
+   * Where it is going sets the price, and how it is handed over adjusts it. A drop-off at the porter's desk saves the runner
+   * the walk to a room, so it costs ₦100 less per store — the saving the option promised but never applied.
+   */
+  const handoverDiscount = deliveryMode.value === 'dropoff_service' ? 100 : 0;
+  const perVendorFee = Math.max(0, zoneFee.value - handoverDiscount);
   let total = 0;
   
   const vendorList = groupOrder.value ? activeGroupVendorIds.value : cartStore.allVendorIds.value;
@@ -2765,6 +2775,55 @@ const preCreateOrders = async (): Promise<string[]> => {
   font-size: 14px;
   font-weight: 700;
   color: var(--mute);
+}
+
+.mode-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.mode-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.mode-pill:hover {
+  border-color: var(--accent);
+}
+
+.mode-pill.on {
+  border-color: var(--accent);
+  background: var(--orsoft);
+}
+
+.mode-pill-title {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mode-pill-save {
+  flex: none;
+  border-radius: 999px;
+  background: #0f6b3d;
+  color: #fff;
+  padding: 2px 6px;
+  font-size: 10.5px;
+  font-weight: 800;
 }
 
 .mode-card {
