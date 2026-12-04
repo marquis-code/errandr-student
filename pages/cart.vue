@@ -254,7 +254,7 @@
 
                 <div class="mt-3">
                   <p class="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-800">Date of birth</p>
-                  <UiDateField v-model="dobValue" placeholder="Select your date of birth" />
+                  <UiDateField v-model="dobValue" placeholder="Select your date of birth" :default-year="2000" />
                   <p v-if="dobError" class="mt-2 text-[11px] font-bold text-rose-600">{{ dobError }}</p>
                   <p v-else-if="dobValue" class="mt-2 text-[11px] font-semibold text-emerald-700">
                     You are {{ dobAge }} — old enough for this medicine.
