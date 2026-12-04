@@ -146,11 +146,31 @@
     <Teleport to="body">
       <div v-if="selected" class="fixed inset-0 z-[210] flex items-end justify-center sm:items-center">
         <div class="absolute inset-0 bg-gray-900/50" @click="selected = null" />
-        <div class="relative max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white sm:rounded-3xl">
-          <button class="absolute right-3 top-3 z-10 rounded-full bg-white/90 p-1.5 text-gray-500 shadow-sm" @click="selected = null">
-            <X class="h-4 w-4" />
-          </button>
+        <div class="relative flex max-h-[92vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-white sm:rounded-3xl">
+          <!--
+            The close button used to sit inside the scrolling content, so the first swipe on a phone carried it off the top of
+            the sheet and the only way out was the backdrop. It is in a bar that does not scroll now, with the safe-area inset
+            so it clears a notch.
+          -->
+          <div
+            class="flex shrink-0 items-center justify-between border-b border-gray-100 bg-white px-4 py-3"
+            style="padding-top: calc(0.75rem + env(safe-area-inset-top, 0px))"
+          >
+            <div class="min-w-0">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-[#FF5C1A]">Medicine</p>
+              <p class="truncate text-[13px] font-bold text-gray-900">{{ selected.name }}</p>
+            </div>
+            <button
+              type="button"
+              class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gray-50 text-gray-500 transition hover:bg-gray-100"
+              aria-label="Close"
+              @click="selected = null"
+            >
+              <X class="h-4 w-4" />
+            </button>
+          </div>
 
+          <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom,0px)]">
           <div class="relative flex h-44 items-center justify-center bg-[#F6FAF3]">
             <img v-if="selected.image" :src="selected.image" class="h-full w-full object-cover" :alt="selected.name" />
             <Package v-else class="h-10 w-10 text-[#C9DCC0]" />
@@ -213,6 +233,7 @@
             </p>
           </div>
         </div>
+          </div>
       </div>
     </Teleport>
 
