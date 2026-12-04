@@ -321,7 +321,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ArrowLeft, ArrowRight, FileText, ImagePlus, MessageCircle, Package, Plus, Send, ShoppingCart, X } from 'lucide-vue-next';
 import { vendors_api } from '@/api_factory/modules/vendors';
@@ -329,6 +329,7 @@ import { products_api } from '@/api_factory/modules/products';
 import { GATEWAY_ENDPOINT_WITH_AUTH as api } from '@/api_factory/axios.config';
 import { useCart } from '@/composables/modules/cart';
 import { useCustomToast } from '@/composables/core/useCustomToast';
+import { useRealtimeSocket } from '@/composables/core/useRealtimeSocket';
 
 const route = useRoute();
 const router = useRouter();
@@ -512,6 +513,56 @@ const pharmacyInitials = computed(() => {
   return name.split(/\s+/).slice(0, 2).map((part: string) => part[0]?.toUpperCase() || '').join('') || 'P';
 });
 
+/* ── Live delivery ──────────────────────────────────────────────────────────
+   Polling stays as a safety net, but a reply should not wait seven seconds. The same /realtime socket the rest of the app uses
+   carries pharmacy messages, so an open thread appends immediately and a closed one raises the badge.
+   --------------------------------------------------------------------------- */
+const { socket, connectSocket } = useRealtimeSocket();
+
+const onRealtimePharmacyMessage = (payload: any) => {
+  if (!payload?.conversationId) return;
+
+  const isOpenThread = showChat.value && String(activeConversation.value?._id) === String(payload.conversationId);
+
+  if (isOpenThread) {
+    activeConversation.value = {
+      ...(activeConversation.value || {}),
+      ...payload,
+      messages: payload.messages || activeConversation.value?.messages || [],
+    };
+    markConversationRead(activeConversation.value);
+    nextTick(() => {
+      if (chatScroll.value) chatScroll.value.scrollTop = chatScroll.value.scrollHeight;
+    });
+    return;
+  }
+
+  // Not looking at it: make the unread state true without another round trip.
+  unreadTotal.value += 1;
+  const existing = conversations.value.find((c: any) => String(c._id) === String(payload.conversationId));
+  if (existing) {
+    existing.unread = Number(existing.unread || 0) + 1;
+    existing.lastMessageAt = payload.at;
+  } else {
+    conversations.value.unshift({ ...payload, _id: payload.conversationId, unread: 1 });
+  }
+
+  showToast({
+    title: 'A pharmacist replied',
+    message: String(payload?.message?.body || '').slice(0, 120),
+    toastType: 'info',
+    action: () => openChat(),
+  } as any);
+};
+
+const bindRealtime = (sock: any) => {
+  if (!sock) return;
+  sock.off('pharmacy:message', onRealtimePharmacyMessage);
+  sock.on('pharmacy:message', onRealtimePharmacyMessage);
+};
+
+watch(socket, (sock) => bindRealtime(sock), { immediate: true });
+
 const loadConversations = async () => {
   try {
     const res = await api.get('/pharmacy-chat/mine');
@@ -619,9 +670,15 @@ const send = async () => {
   }
 };
 
+onBeforeUnmount(() => {
+  stopChatPolling();
+  socket.value?.off('pharmacy:message', onRealtimePharmacyMessage);
+});
+
 onMounted(async () => {
   // Thread loads in parallel: a badge should appear without waiting for the shelf.
   loadConversations();
+  connectSocket();
   try {
     const id = String(route.params.id);
     const [v, p] = await Promise.all([vendors_api.getById(id), products_api.getByVendor(id)]);
