@@ -39,12 +39,28 @@
               </div>
               <FileText class="h-8 w-8 shrink-0 text-[#7FBF62]" />
             </div>
+            <div v-if="prescriptionImage" class="mt-3 overflow-hidden rounded-xl border border-[#C9E2B8] bg-[#F6FAF3]">
+              <img
+                v-if="!String(prescriptionImage).toLowerCase().split('?')[0].endsWith('.pdf')"
+                :src="prescriptionImage"
+                alt="Your uploaded prescription"
+                class="max-h-40 w-full cursor-zoom-in object-contain"
+                @click="rxPreviewOpen = true"
+              />
+              <div v-else class="flex items-center gap-2 px-3 py-3 text-[11px] font-semibold text-[#3A6B2E]">
+                <FileText class="h-4 w-4" /> PDF prescription attached
+              </div>
+              <div class="flex items-center justify-between border-t border-[#DDEBD4] bg-white px-3 py-2">
+                <span class="text-[11px] font-bold text-emerald-700">Attached — applies at checkout</span>
+                <button type="button" class="text-[11px] font-bold text-rose-600" @click="removePrescription">Remove</button>
+              </div>
+            </div>
+
             <label class="mt-3 flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#12300F] px-3 py-2.5 text-xs font-bold text-white">
               <ImagePlus class="h-4 w-4" />
-              {{ prescriptionImage ? 'Replace photo' : (uploading ? 'Uploading…' : 'Choose photo') }}
+              {{ prescriptionImage ? 'Replace prescription' : (uploading ? 'Uploading…' : 'Choose photo') }}
               <input type="file" accept="image/*,application/pdf" class="hidden" @change="onPrescription" />
             </label>
-            <p v-if="prescriptionImage" class="mt-2 text-[11px] font-bold text-emerald-700">Attached — applies at checkout</p>
           </div>
 
           <div class="rounded-2xl bg-[#FCE3CD] p-4">
@@ -125,6 +141,13 @@
         Nothing in this category yet.
       </p>
     </div>
+
+    <!-- Uploaded prescription, full size -->
+    <Teleport to="body">
+      <div v-if="rxPreviewOpen" class="fixed inset-0 z-[220] flex items-center justify-center bg-gray-900/80 p-4" @click="rxPreviewOpen = false">
+        <img :src="prescriptionImage" alt="Prescription" class="max-h-[88vh] max-w-full rounded-xl object-contain" />
+      </div>
+    </Teleport>
 
     <!-- Medicine details: what it is, whether it is safe for you, and the two things you can do -->
     <Teleport to="body">
@@ -276,6 +299,12 @@ const loading = ref(true);
 const activeCategory = ref('All');
 const prescriptionImage = ref('');
 const uploading = ref(false);
+const rxPreviewOpen = ref(false);
+
+const removePrescription = () => {
+  prescriptionImage.value = '';
+  localStorage.removeItem('errandr_prescription_image');
+};
 const showChat = ref(false);
 const question = ref('');
 const sending = ref(false);
