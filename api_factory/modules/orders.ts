@@ -17,6 +17,11 @@ export const orders_api = {
     return GATEWAY_ENDPOINT_WITH_AUTH.post('/orders', payload);
   },
 
+  /** Answers 'can this basket be ordered?' before any money moves. */
+  preflight: (payload: any) => {
+    return GATEWAY_ENDPOINT_WITH_AUTH.post('/orders/preflight', payload);
+  },
+
   updateOrderStatus: (id: string, status: string) => {
     return GATEWAY_ENDPOINT_WITH_AUTH.put(`/orders/${id}/status`, { status });
   },

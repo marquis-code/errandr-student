@@ -2226,8 +2226,50 @@ const submitSplitMode = async () => {
     // Immediately proceed to payment for host/sponsor
     await startPayment();
   } catch (e: any) {
-    showToast({ title: 'Error', message: e.message || 'Failed to lock group order', toastType: 'error' });
+    showToast({ title: 'Could not lock this order', message: apiErrorMessage(e), toastType: 'error' });
     placing.value = false;
+  }
+};
+
+/**
+ * The backend already writes the sentence the customer needs — "Amoxicillin … can only be sold to customers aged 28 or over."
+ * Axios wraps it, and the old code showed its own "Failed to create order" instead. This digs the real message out.
+ */
+const apiErrorMessage = (error: any): string => {
+  const data = error?.response?.data;
+  const message = data?.message;
+  if (Array.isArray(message)) return message.join('. ');
+  if (typeof message === 'string' && message.trim()) return message;
+  if (typeof data?.error === 'string' && data.error.trim() && data.error !== 'Bad Request') return data.error;
+  return error?.message || 'Something went wrong. Please try again.';
+};
+
+/** Asks the backend whether this basket can be ordered, before any payment is attempted. */
+const preflightOrder = async (): Promise<boolean> => {
+  try {
+    const payload: any = {
+      vendorId: cartStore.allVendorIds.value[0],
+      prescriptionImage: prescriptionImage.value || undefined,
+    };
+    const packs = cartStore.allVendorIds.value.flatMap((vId) => {
+      const stats: any = cartStore.getVendorStats(vId);
+      return (stats.packs || []).map((pack: any) => ({
+        items: (pack.items || []).map((item: any) => ({ product: item.productId, name: item.name })),
+      }));
+    });
+    if (packs.length) payload.packs = packs;
+
+    const res = await orders_api.preflight(payload);
+    const body = res?.data || {};
+    if (body.ok === false && body.issues?.length) {
+      showToast({ title: 'Cannot place this order', message: body.issues[0].message, toastType: 'error' });
+      return false;
+    }
+    return true;
+  } catch (error: any) {
+    // A preflight failure must not block a valid order; the create call still enforces every rule.
+    console.warn('Preflight unavailable:', apiErrorMessage(error));
+    return true;
   }
 };
 
@@ -2267,6 +2309,8 @@ const startPayment = async () => {
   }
 
   // AT THIS POINT, THE USER IS ABOUT TO ACTUALLY PAY
+  if (!(await preflightOrder())) return;
+
   // Require delivery details and authentication
   if (!recipientName.value?.trim() || !recipientPhone.value?.trim()) return showToast({ title: 'Missing Info', message: 'Name and phone required', toastType: 'error' });
   if (!specificAddress.value?.trim()) return showToast({ title: 'Missing Info', message: 'Delivery address required', toastType: 'error' });
@@ -2282,14 +2326,14 @@ const startPayment = async () => {
     placing.value = true;
     try {
       const orderIds = await preCreateOrders();
-      if (!orderIds || orderIds.length === 0) throw new Error('Failed to create order');
+      if (!orderIds || orderIds.length === 0) throw new Error('The order was not created. Please try again.');
       cartStore.allVendorIds.value.forEach(vId => cartStore.clearCart(vId));
       cartStore.clearCart();
       localStorage.removeItem('errandr_checkout_data');
       localStorage.removeItem('errandr_pending_order_ids');
       navigateTo(`/negotiation?orderIds=${orderIds.join(',')}`);
     } catch (e: any) {
-      showToast({ title: 'Error', message: e.message || 'Failed to submit order', toastType: 'error' });
+      showToast({ title: 'Could not place this order', message: apiErrorMessage(e), toastType: 'error' });
     } finally {
       placing.value = false;
     }
@@ -2327,7 +2371,7 @@ const startPayment = async () => {
     let orderIds: string[] = [];
     if (!groupOrder.value) {
        orderIds = await preCreateOrders();
-       if (!orderIds || orderIds.length === 0) throw new Error('Failed to create order');
+       if (!orderIds || orderIds.length === 0) throw new Error('The order was not created. Please try again.');
        // Persist orderIds as fallback in case Paystack metadata doesn't round-trip
        if (typeof window !== 'undefined') {
          localStorage.setItem('errandr_pending_order_ids', JSON.stringify(orderIds));
@@ -2386,7 +2430,7 @@ const startPayment = async () => {
   } catch (e: any) { 
     placing.value = false; 
     paymentError.value = 'Checkout failed.'; 
-    showToast({ title: 'Error', message: e.message || 'Payment initiation failed', toastType: 'error' });
+    showToast({ title: 'Payment could not start', message: apiErrorMessage(e), toastType: 'error' });
   }
 };
 
