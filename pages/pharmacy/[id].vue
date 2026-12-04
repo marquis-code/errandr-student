@@ -73,23 +73,49 @@
       <div v-if="loading" class="py-16 text-center text-sm text-gray-400">Loading medicines…</div>
 
       <div v-else class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-        <div v-for="p in filtered" :key="p._id" class="flex flex-col overflow-hidden rounded-2xl border border-[#E7F1E0] bg-white">
-          <div class="relative flex h-32 items-center justify-center bg-[#F6FAF3]">
-            <img v-if="p.image" :src="p.image" class="h-full w-full object-cover" />
+        <div
+          v-for="p in filtered"
+          :key="p._id"
+          class="flex flex-col overflow-hidden rounded-2xl border border-[#E7F1E0] bg-white transition-shadow hover:shadow-[0_10px_24px_-16px_rgba(18,48,15,0.5)]"
+        >
+          <button type="button" class="relative flex h-32 w-full items-center justify-center bg-[#F6FAF3]" @click="openDetails(p)">
+            <img v-if="p.image" :src="p.image" class="h-full w-full object-cover" :alt="p.name" />
             <Package v-else class="h-8 w-8 text-[#C9DCC0]" />
             <span v-if="needsRx(p)" class="absolute left-2 top-2 rounded bg-rose-600 px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">Rx</span>
             <span v-if="p.minimumAge" class="absolute left-2 top-7 rounded bg-amber-500 px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">{{ p.minimumAge }}+</span>
-          </div>
+            <span v-if="p.isColdChain" class="absolute right-2 top-2 rounded bg-blue-600 px-1.5 py-0.5 text-[9px] font-bold text-white">Cold</span>
+          </button>
+
           <div class="flex flex-1 flex-col justify-between p-3">
-            <div>
-              <p class="text-xs font-bold leading-tight text-[#12300F]">{{ p.name }}</p>
+            <button type="button" class="text-left" @click="openDetails(p)">
+              <p class="line-clamp-2 text-xs font-bold leading-tight text-[#12300F]">{{ p.name }}</p>
+              <p v-if="p.description" class="mt-1 line-clamp-2 text-[10.5px] leading-snug text-[#6E8A66]">{{ p.description }}</p>
               <p v-if="p.nafdacNumber" class="mt-0.5 text-[10px] text-[#7C9075]">NAFDAC {{ p.nafdacNumber }}</p>
-            </div>
-            <div class="mt-2 flex items-center justify-between">
+              <p class="mt-1 text-[10px] font-semibold" :class="inStock(p) ? 'text-emerald-700' : 'text-rose-600'">
+                {{ inStock(p) ? 'In stock' : 'Out of stock' }}
+              </p>
+            </button>
+
+            <div class="mt-2 flex items-center justify-between gap-1.5">
               <span class="text-sm font-black text-[#12300F]">₦{{ (p.price || 0).toLocaleString() }}</span>
-              <button class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#12300F] text-white" @click="add(p)">
-                <Plus class="h-3.5 w-3.5" />
-              </button>
+              <div class="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  class="flex h-7 w-7 items-center justify-center rounded-lg border border-[#DDEBD4] text-[#3A5233]"
+                  title="Ask the pharmacist about this medicine"
+                  @click="openChat(p)"
+                >
+                  <MessageCircle class="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  class="flex h-7 items-center gap-1 rounded-lg bg-[#12300F] px-2.5 text-[11px] font-bold text-white disabled:opacity-40"
+                  :disabled="!inStock(p)"
+                  @click="add(p)"
+                >
+                  <Plus class="h-3 w-3" /> Add
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -99,6 +125,80 @@
         Nothing in this category yet.
       </p>
     </div>
+
+    <!-- Medicine details: what it is, whether it is safe for you, and the two things you can do -->
+    <Teleport to="body">
+      <div v-if="selected" class="fixed inset-0 z-[210] flex items-end justify-center sm:items-center">
+        <div class="absolute inset-0 bg-gray-900/50" @click="selected = null" />
+        <div class="relative max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white sm:rounded-3xl">
+          <button class="absolute right-3 top-3 z-10 rounded-full bg-white/90 p-1.5 text-gray-500 shadow-sm" @click="selected = null">
+            <X class="h-4 w-4" />
+          </button>
+
+          <div class="relative flex h-44 items-center justify-center bg-[#F6FAF3]">
+            <img v-if="selected.image" :src="selected.image" class="h-full w-full object-cover" :alt="selected.name" />
+            <Package v-else class="h-10 w-10 text-[#C9DCC0]" />
+          </div>
+
+          <div class="space-y-4 p-5">
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span v-if="needsRx(selected)" class="rounded bg-rose-50 px-2 py-0.5 text-[10px] font-bold uppercase text-rose-700">Prescription only</span>
+                <span v-if="selected.minimumAge" class="rounded bg-amber-50 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-700">{{ selected.minimumAge }}+</span>
+                <span v-if="selected.isColdChain" class="rounded bg-blue-50 px-2 py-0.5 text-[10px] font-bold uppercase text-blue-700">Cold chain</span>
+                <span class="rounded bg-emerald-50 px-2 py-0.5 text-[10px] font-bold uppercase" :class="inStock(selected) ? 'text-emerald-700' : 'text-rose-600'">
+                  {{ inStock(selected) ? 'In stock' : 'Out of stock' }}
+                </span>
+              </div>
+              <h3 class="mt-2 text-xl font-black leading-tight text-[#12300F]">{{ selected.name }}</h3>
+              <p class="mt-1 text-2xl font-black text-[#0F6B3D]">₦{{ (selected.price || 0).toLocaleString() }}</p>
+            </div>
+
+            <p v-if="selected.description" class="text-sm leading-relaxed text-[#3A5233]">{{ selected.description }}</p>
+
+            <div class="space-y-2 rounded-xl bg-[#F6FAF3] p-3 text-[11.5px] text-[#3A5233]">
+              <p v-if="selected.nafdacNumber"><span class="font-bold">NAFDAC:</span> {{ selected.nafdacNumber }}</p>
+              <p v-if="needsRx(selected)"><span class="font-bold">Prescription:</span> a pharmacist checks your prescription before this leaves the store.</p>
+              <p v-if="selected.minimumAge"><span class="font-bold">Age:</span> only sold to customers aged {{ selected.minimumAge }} or over.</p>
+              <p v-if="selected.isColdChain"><span class="font-bold">Handling:</span> kept cold (2–8°C) and carried by a rider with an insulated bag.</p>
+              <p v-if="!needsRx(selected)"><span class="font-bold">No prescription needed.</span> A pharmacist still reviews the order before dispatch.</p>
+              <p><span class="font-bold">Delivery:</span> to your hostel door, usually 15–30 minutes after the pharmacy confirms.</p>
+            </div>
+
+            <div v-if="inStock(selected)" class="flex items-center justify-between rounded-xl border border-[#DDEBD4] px-3 py-2">
+              <span class="text-xs font-bold text-[#12300F]">Quantity</span>
+              <div class="flex items-center gap-3">
+                <button type="button" class="grid h-7 w-7 place-items-center rounded-lg border border-[#DDEBD4]" @click="detailsQty = Math.max(1, detailsQty - 1)">−</button>
+                <span class="w-5 text-center text-sm font-black text-[#12300F]">{{ detailsQty }}</span>
+                <button type="button" class="grid h-7 w-7 place-items-center rounded-lg border border-[#DDEBD4]" @click="detailsQty = Math.min(maxPerOrder(selected), detailsQty + 1)">+</button>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <button
+                type="button"
+                class="w-full rounded-xl bg-[#12300F] py-3.5 text-sm font-bold text-white disabled:opacity-40"
+                :disabled="!inStock(selected)"
+                @click="addFromDetails()"
+              >
+                {{ inStock(selected) ? `Add ${detailsQty} to cart · ₦${((selected.price || 0) * detailsQty).toLocaleString()}` : 'Out of stock' }}
+              </button>
+              <button
+                type="button"
+                class="w-full rounded-xl border border-[#DDEBD4] py-3 text-sm font-bold text-[#12300F]"
+                @click="openChat(selected)"
+              >
+                Ask the pharmacist about this
+              </button>
+            </div>
+
+            <p class="text-center text-[10px] leading-snug text-gray-400">
+              Not for emergencies. If someone is unwell now, go to a hospital.
+            </p>
+          </div>
+        </div>
+      </div>
+    </Teleport>
 
     <!-- Cart bar: the page had add-to-cart with no route to checkout. -->
     <div v-if="cartCount > 0" class="fixed bottom-4 left-0 right-0 z-[120] px-4">
@@ -211,7 +311,30 @@ const onPrescription = async (e: Event) => {
 
 const { confirm } = useConfirmModal();
 
-const add = async (p: any) => {
+const selected = ref<any>(null);
+const detailsQty = ref(1);
+
+const inStock = (p: any) => {
+  if (!p) return false;
+  if (p.trackStock && Number(p.stockQuantity) <= 0) return false;
+  if (p.isAvailable === false || p.isActive === false) return false;
+  return true;
+};
+
+const maxPerOrder = (p: any) => Math.max(1, Number(p.maxQuantityPerOrder || p.maxPortionsPerOrder || 10));
+
+const openDetails = (p: any) => {
+  selected.value = p;
+  detailsQty.value = 1;
+};
+
+const addFromDetails = async () => {
+  if (!selected.value) return;
+  await add(selected.value, detailsQty.value);
+  selected.value = null;
+};
+
+const add = async (p: any, qty = 1) => {
   /*
    * The cart holds one store at a time. Adding a medicine used to fail silently with a toast while a restaurant basket sat
    * in the cart — and that basket then showed up on the pharmacy checkout. Offer the swap instead of a dead end.
@@ -234,7 +357,7 @@ const add = async (p: any) => {
     productId: p._id,
     name: p.name,
     price: p.price,
-    quantity: 1,
+    quantity: qty,
     image: p.image,
     customizations: [],
     /*
@@ -251,15 +374,25 @@ const add = async (p: any) => {
   showToast({ title: 'Added', message: `${p.name} in your cart`, toastType: 'success' } as any);
 };
 
-const openChat = () => { showChat.value = true; };
+const chatProduct = ref<any>(null);
+
+const openChat = (product?: any) => {
+  chatProduct.value = product || null;
+  // Give the question a starting point the person would actually say out loud.
+  if (product) {
+    question.value = `I'd like to ask about ${product.name} — is it right for me?`;
+  }
+  showChat.value = true;
+};
 
 const send = async () => {
   const text = question.value.trim();
   if (text.length < 5) return;
   sending.value = true;
   try {
-    await api.post('/pharmacy-chat', { vendorId: vendor.value._id, message: text });
+    await api.post('/pharmacy-chat', { vendorId: vendor.value._id, message: text, productId: chatProduct.value?._id });
     question.value = '';
+    chatProduct.value = null;
     showChat.value = false;
     showToast({ title: 'Sent', message: 'A pharmacist will reply.', toastType: 'success' } as any);
   } catch {
