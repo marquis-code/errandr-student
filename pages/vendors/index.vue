@@ -80,9 +80,12 @@
           <div v-if="openVendors.length" class="grid">
             <article v-for="vendor in openVendors" :key="vendor._id" class="card">
               <button type="button" class="card-hit" @click="handleVendorClick(vendor)">
-                <div class="card-media">
-                  <video v-if="isVideo(vendor.banner || vendor.logo)" :src="vendor.banner || vendor.logo" class="card-img" autoplay loop muted playsinline />
-                  <img v-else :src="vendor.banner || vendor.logo || '/placeholder-store.jpg'" class="card-img" alt="" loading="lazy" />
+                <div class="card-media" :class="{ 'is-mark': !vendor.banner && !!vendor.logo }">
+                  <video v-if="isVideo(vendor.banner)" :src="vendor.banner" class="card-img" autoplay loop muted playsinline />
+                  <!-- A shop with no banner uploaded has given us a logo, not a photograph. Cropping a wordmark to fill the card
+                       cuts the name in half; it is placed on a light tile and kept whole instead. -->
+                  <img v-else-if="!vendor.banner && vendor.logo" :src="vendor.logo" class="card-mark" :alt="vendor.storeName" loading="lazy" />
+                  <img v-else :src="vendor.banner || '/placeholder-store.jpg'" class="card-img" alt="" loading="lazy" />
                   <span class="open-tag">Open now</span>
                   <span v-if="vendor.preOrderOnly" class="floating-tag">Pre-order</span>
                   <span v-if="vendor.vendorType === 'service_provider' || vendor.type === 'service'" class="floating-tag">Service</span>
@@ -133,8 +136,9 @@
             <div class="grid">
               <article v-for="vendor in closedVendors" :key="vendor._id" class="card closed">
                 <button type="button" class="card-hit" @click="handleVendorClick(vendor)">
-                  <div class="card-media">
-                    <img :src="vendor.banner || vendor.logo || '/placeholder-store.jpg'" class="card-img dim" alt="" loading="lazy" />
+                  <div class="card-media" :class="{ 'is-mark': !vendor.banner && !!vendor.logo }">
+                    <img v-if="!vendor.banner && vendor.logo" :src="vendor.logo" class="card-mark dim" :alt="vendor.storeName" loading="lazy" />
+                    <img v-else :src="vendor.banner || '/placeholder-store.jpg'" class="card-img dim" alt="" loading="lazy" />
                     <span class="closed-tag">Closed</span>
                     <span v-if="vendor.preOrderOnly" class="floating-tag order-ahead">Order ahead</span>
                   </div>
@@ -1297,8 +1301,30 @@ const getInitials = (name: string) => {
 }
 
 .card-media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   height: 132px;
   background: #f6f5f3;
+  overflow: hidden;
+}
+
+/* A logo presented as a mark: contained, never cropped, on a quiet tile. */
+.card-media.is-mark {
+  background: #fbfaf8;
+}
+
+.card-mark {
+  max-width: 70%;
+  max-height: 72%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.card-mark.dim {
+  filter: grayscale(0.6);
+  opacity: 0.6;
 }
 
 .card-body {

@@ -15,7 +15,7 @@
         <div class="mt-1 flex items-center gap-3">
           <!-- The shop's own mark. A pharmacy without an uploaded logo gets its initials, not an empty square. -->
           <div class="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-2xl border border-white/60 bg-white shadow-sm">
-            <img v-if="vendor?.logo" :src="vendor.logo" :alt="vendor.storeName" class="h-full w-full object-cover" />
+            <img v-if="vendor?.logo" :src="vendor.logo" :alt="vendor.storeName" class="h-full w-full object-contain p-1" />
             <span v-else class="text-lg font-black text-[#14110D]">{{ pharmacyInitials }}</span>
           </div>
 
