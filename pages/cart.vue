@@ -144,15 +144,35 @@
                       A pharmacist checks it before the rider collects. Without it the order cannot be placed.
                     </p>
 
-                    <label class="mt-3 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-amber-300 bg-white px-3 py-3 text-xs font-bold text-amber-800">
+                    <!-- What was attached, so it can be checked before paying. -->
+                    <div v-if="prescriptionImage" class="mt-3 overflow-hidden rounded-xl border border-amber-200 bg-white">
+                      <img
+                        v-if="!isPrescriptionPdf"
+                        :src="prescriptionImage"
+                        alt="Your uploaded prescription"
+                        class="max-h-44 w-full cursor-zoom-in bg-[#FAFAF7] object-contain"
+                        @click="rxPreviewOpen = true"
+                      />
+                      <div v-else class="flex items-center gap-2 px-3 py-4 text-[11px] font-semibold text-amber-800">
+                        <FileText class="h-4 w-4 shrink-0" /> A PDF prescription is attached
+                      </div>
+                      <div class="flex items-center justify-between gap-2 border-t border-amber-100 px-3 py-2">
+                        <span class="flex items-center gap-1.5 text-[11px] font-bold text-emerald-700">
+                          <CheckCircle2 class="h-3.5 w-3.5 shrink-0" /> Attached — awaiting pharmacist review
+                        </span>
+                        <div class="flex items-center gap-1">
+                          <a :href="prescriptionImage" target="_blank" rel="noopener" class="rounded-md px-2 py-1 text-[11px] font-bold text-amber-900 hover:bg-amber-50">Open</a>
+                          <button type="button" class="rounded-md px-2 py-1 text-[11px] font-bold text-rose-600 hover:bg-rose-50" @click="removePrescription">Remove</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <label class="mt-3 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-amber-300 bg-white px-3 py-2.5 text-xs font-bold text-amber-800">
                       <ImagePlus class="h-4 w-4" />
                       {{ prescriptionImage ? 'Replace prescription photo' : (prescriptionUploading ? 'Uploading…' : 'Upload prescription photo') }}
                       <input type="file" accept="image/*,application/pdf" class="hidden" @change="onPrescriptionPicked" />
                     </label>
 
-                    <p v-if="prescriptionImage" class="mt-2 flex items-center gap-1.5 text-[11px] font-bold text-emerald-700">
-                      <CheckCircle2 class="h-3.5 w-3.5" /> Attached — awaiting pharmacist review
-                    </p>
                     <p v-if="prescriptionError" class="mt-2 text-[11px] font-bold text-rose-600">{{ prescriptionError }}</p>
                   </div>
                 </div>
@@ -881,6 +901,12 @@
         </div>
       </div>
     </div>
+
+    <Teleport to="body">
+      <div v-if="rxPreviewOpen" class="fixed inset-0 z-[230] flex items-center justify-center bg-gray-900/80 p-4" @click="rxPreviewOpen = false">
+        <img :src="prescriptionImage" alt="Prescription" class="max-h-[88vh] max-w-full rounded-xl object-contain" />
+      </div>
+    </Teleport>
 
     <!-- ===== MOBILE DRAWER: Review Items ===== -->
     <Teleport to="body">
@@ -2341,6 +2367,16 @@ const startTopup = async () => {
 
 // A pharmacy cart can contain medicines that cannot be sold on an upload-free order.
 const prescriptionImage = ref(typeof window !== 'undefined' ? (localStorage.getItem('errandr_prescription_image') || '') : '');
+const rxPreviewOpen = ref(false);
+
+const isPrescriptionPdf = computed(() =>
+  String(prescriptionImage.value || '').toLowerCase().split('?')[0].endsWith('.pdf'),
+);
+
+const removePrescription = () => {
+  prescriptionImage.value = '';
+  localStorage.removeItem('errandr_prescription_image');
+};
 const prescriptionUploading = ref(false);
 const prescriptionError = ref('');
 
