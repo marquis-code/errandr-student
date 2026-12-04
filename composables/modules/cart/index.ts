@@ -43,7 +43,29 @@ export const useCart = () => {
     if (stored) {
       try {
         const parsed = JSON.parse(stored);
-        carts.value = parsed.carts || {};
+        const loaded = parsed.carts || {};
+
+        /*
+         * Normalise every item on the way in.
+         *
+         * A basket saved without `subtotal` summed to zero while the item lines still showed their price, which is how a
+         * ₦2,500 medicine produced a ₦0 subtotal and a total made only of fees. Repairing on load also fixes baskets that
+         * were already saved in that state on someone's phone.
+         */
+        Object.keys(loaded).forEach((vendorId) => {
+          const cart = loaded[vendorId];
+          if (!cart || !Array.isArray(cart.packs)) return;
+          cart.packs.forEach((pack: any) => {
+            (pack.items || []).forEach((item: any) => {
+              item.price = Number(item.price) || 0;
+              item.quantity = Number(item.quantity) || 1;
+              const customTotal = (item.customizations || []).reduce((sum: number, c: any) => sum + (Number(c.price) || 0), 0);
+              item.subtotal = (item.price + customTotal) * item.quantity;
+            });
+          });
+        });
+
+        carts.value = loaded;
         vendorNotes.value = parsed.vendorNotes || {};
         packCounter = parsed.packCounter || 0;
       } catch (e) {
@@ -115,8 +137,10 @@ export const useCart = () => {
       const customTotal = (item.customizations || []).reduce((s: number, c: any) => s + (c.price || 0), 0);
       activePack.items.push({
         ...item,
+        price: Number(item.price) || 0,
+        quantity: Number(item.quantity) || 1,
         customizations: item.customizations || [],
-        subtotal: (item.price + customTotal) * item.quantity,
+        subtotal: ((Number(item.price) || 0) + customTotal) * (Number(item.quantity) || 1),
       });
     }
 
@@ -233,14 +257,20 @@ export const useCart = () => {
   const allItems = computed(() => allPacks.value.flatMap(p => p.items));
   
   const itemCount = computed(() => allItems.value.reduce((sum, item) => sum + item.quantity, 0));
-  const subtotal = computed(() => allItems.value.reduce((sum, item) => sum + item.subtotal, 0));
+  const itemSubtotal = (item: any) => {
+    const stored = Number(item?.subtotal);
+    if (Number.isFinite(stored) && stored > 0) return stored;
+    return (Number(item?.price) || 0) * (Number(item?.quantity) || 0);
+  };
+
+  const subtotal = computed(() => allItems.value.reduce((sum: number, item: any) => sum + itemSubtotal(item), 0));
   
   // Fees are per-vendor now. We'll provide a helper to get fees for a specific vendor
   const getVendorStats = (vendorId: string) => {
     const vCart = carts.value[vendorId];
     if (!vCart) return { subtotal: 0, itemCount: 0, packs: [], packagingFee: 0, serviceFee: 0 };
     const items = vCart.packs.flatMap(p => p.items);
-    const sub = items.reduce((sum, item) => sum + item.subtotal, 0);
+    const sub = items.reduce((sum: number, item: any) => sum + itemSubtotal(item), 0);
     const pFee = vCart.packs.reduce((sum, p) => sum + (p.packType?.price || 0), 0);
     return {
       subtotal: sub,

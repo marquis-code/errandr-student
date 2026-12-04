@@ -591,7 +591,7 @@
                   <!-- Packaging options: the vendor may offer more than one, and the label below
                        used to be a static badge with no way to choose. -->
                   <div
-                    v-if="availablePacks(vendorId).length > 1"
+                    v-if="!isPharmacyCart && availablePacks(vendorId).length > 1"
                     class="mb-4 rounded-2xl border border-gray-100 bg-gray-50/60 p-3"
                   >
                     <p class="pack-label">Packaging type</p>
@@ -1727,6 +1727,12 @@ const computedTotalDeliveryFee = computed(() => {
 });
 
 const getVendorPackagingFee = (vId: string, stats: any, vendorMeta: any) => {
+  /*
+   * A pharmacy does not sell packaging. Its medicines come in the manufacturer's box, so charging the ₦300 pack fee added a
+   * cost that has no meaning at the counter and made a ₦2,500 medicine look like a ₦2,800 order.
+   */
+  const kind = String(vendorMeta?.vendorType || vendorMeta?.category || '').toLowerCase();
+  if (kind === 'pharmacy') return 0;
 
   const cartItems = stats.packs.flatMap((p: any) => p.items) || [];
   const nonMoteeItems = cartItems.filter((i: any) => !i.name.toLowerCase().includes('motee chip'));
