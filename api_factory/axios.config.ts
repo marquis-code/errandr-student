@@ -213,7 +213,11 @@ instanceArray.forEach((instance) => {
         // backend does not know about (or a failing count) must fall through to
         // the normal site silently instead of shouting at every visitor.
         const isCampusLookup = err.config?.url?.includes('/institutions');
-        if (err.response.data.message && !isGroupOrderCheck && !isVendorCheck && !isCampusLookup) {
+        // A structured error that the caller renders itself (for example the wallet shortfall, which opens a card option) must not
+        // also fire a global toast — the customer would see an error and a choice at the same time.
+        const isHandledByCaller = err.response.data?.code === 'insufficient_funds';
+
+        if (err.response.data.message && !isGroupOrderCheck && !isVendorCheck && !isCampusLookup && !isHandledByCaller) {
           getToast()({
             title: "Error",
             message: err?.response?.data?.message || err?.response?.data?.error || "An error occured",

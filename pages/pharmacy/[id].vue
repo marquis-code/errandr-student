@@ -1189,6 +1189,9 @@ const payByCard = async () => {
       scheduledAt: cardPrompt.value.scheduledAt,
       callbackBase: window.location.origin,
     });
+    if ((res as any)?.type === 'ERROR') {
+      throw { response: { data: (res as any)?.data } };
+    }
     const url = res?.data?.authorizationUrl;
     if (!url) throw new Error('no url');
     window.location.href = url;
@@ -1231,6 +1234,21 @@ const performBooking = async (offering: any, scheduledAt?: string) => {
   bookingConsult.value = offering._id;
   try {
     const res = await api.post(`/consultations/${offering._id}/book`, scheduledAt ? { scheduledAt } : {});
+
+    /*
+     * The shared axios interceptor resolves failed requests as `{ type: 'ERROR', ...response }` rather than throwing, so a catch block never sees a 400.
+     * Inspect the shape: this is what silently swallowed the wallet shortfall and left only the toast.
+     */
+    if ((res as any)?.type === 'ERROR') {
+      const failure: any = (res as any)?.data || {};
+      if (failure.code === 'insufficient_funds' || String(failure.message || '').includes('wallet does not cover')) {
+        cardPrompt.value = { offering, amount: Number(failure.amount || offering?.price || 0), scheduledAt };
+        return;
+      }
+      showToast({ title: 'Could not start', message: failure.message || 'Try again, or ask a free question.', toastType: 'error' } as any);
+      return;
+    }
+
     const conversation = res?.data;
     if (conversation?._id) {
       conversations.value = [conversation, ...conversations.value.filter((c: any) => String(c._id) !== String(conversation._id))];
