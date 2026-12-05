@@ -2079,6 +2079,17 @@ useHead({
   color: var(--accent);
 }
 
+/* Breathing room between the two shelves. They read as one block when the rail's last card touches the next heading. */
+.new-arrivals {
+  margin-top: 26px;
+}
+
+@media (min-width: 640px) {
+  .new-arrivals {
+    margin-top: 32px;
+  }
+}
+
 .closed-box {
   margin-top: 16px;
   border: 1px dashed var(--line);
