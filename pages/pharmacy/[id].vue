@@ -547,6 +547,39 @@
               >{{ prompt }}</button>
             </div>
 
+            <!-- Not answering? Ping them, or call. -->
+            <div
+              v-if="activeConversation && activeConversation.status !== 'closed'"
+              class="mb-2 rounded-xl border px-3 py-2"
+              :class="awaitingPharmacyReply ? 'border-amber-200 bg-amber-50' : 'border-gray-100 bg-gray-50'"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <p class="min-w-0 text-[10.5px] leading-snug" :class="awaitingPharmacyReply ? 'font-semibold text-amber-900' : 'text-gray-500'">
+                  {{ awaitingPharmacyReply
+                    ? 'No reply yet. Ping the pharmacy, or call them on WhatsApp.'
+                    : 'Not getting an answer? Ping the pharmacy or call them.' }}
+                </p>
+                <div class="flex shrink-0 items-center gap-1.5">
+                  <button
+                    type="button"
+                    class="rounded-lg border border-amber-300 bg-white px-2 py-1.5 text-[10.5px] font-bold text-amber-800 disabled:opacity-50"
+                    :disabled="pinging"
+                    @click="pingPharmacy"
+                  >{{ pinging ? 'Pinging…' : 'Ping' }}</button>
+                  <a
+                    v-if="whatsappHref"
+                    :href="whatsappHref"
+                    target="_blank"
+                    rel="noopener"
+                    class="rounded-lg bg-[#25D366] px-2 py-1.5 text-[10.5px] font-bold text-white"
+                  >WhatsApp</a>
+                </div>
+              </div>
+              <p v-if="activeConversation?.pingCount" class="mt-1 text-[9.5px] text-amber-700">
+                Pinged {{ activeConversation.pingCount }} time{{ activeConversation.pingCount === 1 ? '' : 's' }}.
+              </p>
+            </div>
+
             <div v-if="activeConversation?.status === 'closed'" class="rounded-xl border border-gray-100 bg-gray-50 px-3 py-3 text-center">
               <p class="text-[11.5px] font-bold text-gray-700">This conversation was closed by the pharmacist</p>
               <p class="mt-0.5 text-[10.5px] text-gray-500">The transcript stays here as your record.</p>
@@ -932,6 +965,65 @@ const loadOfferings = async () => {
 };
 
 const bookingConsult = ref<string | null>(null);
+/* ── When the pharmacy goes quiet ──────────────────────────────────────────
+   A chat that nobody answers should not be a dead end: the customer can ping the pharmacy (their WhatsApp, rate-limited) or call them directly. The
+   phone number is only exposed to a customer who already has a thread with that pharmacy.
+   --------------------------------------------------------------------------- */
+const pharmacyContact = ref<any>(null);
+const pinging = ref(false);
+
+const loadContact = async (conversation: any) => {
+  if (!conversation?._id) return;
+  try {
+    const res = await api.get(`/pharmacy-chat/${conversation._id}/contact`);
+    pharmacyContact.value = res?.data || null;
+  } catch {
+    pharmacyContact.value = null;
+  }
+};
+
+/** True when the last word in the thread is the customer's and it is more than ten minutes old. */
+const awaitingPharmacyReply = computed(() => {
+  const conversation = activeConversation.value;
+  if (!conversation?.messages?.length) return false;
+  const last = conversation.messages[conversation.messages.length - 1];
+  if (last.sender === 'pharmacist') return false;
+  const lastCustomer = [...conversation.messages].reverse().find((m: any) => m.sender === 'customer');
+  if (!lastCustomer?.at) return false;
+  return Date.now() - new Date(lastCustomer.at).getTime() > 10 * 60 * 1000;
+});
+
+const whatsappHref = computed(() => {
+  const digits = pharmacyContact.value?.phone;
+  if (!digits) return '';
+  const subject = encodeURIComponent(
+    `Hello ${pharmacyContact.value?.pharmacyName || 'pharmacy'}, I asked about ${activeConversation.value?.subject || 'a medicine'} on Erranders and have not had a reply.`,
+  );
+  return `https://wa.me/${digits}?text=${subject}`;
+});
+
+const pingPharmacy = async () => {
+  if (!activeConversation.value?._id || pinging.value) return;
+  pinging.value = true;
+  try {
+    const res = await api.post(`/pharmacy-chat/${activeConversation.value._id}/ping`);
+    activeConversation.value = {
+      ...activeConversation.value,
+      pingCount: res?.data?.pingCount ?? (Number(activeConversation.value.pingCount || 0) + 1),
+      lastPingAt: new Date().toISOString(),
+      messages: [
+        ...(activeConversation.value.messages || []),
+        { sender: 'bot', senderName: 'Errander', body: 'You pinged the pharmacy — they have been notified on WhatsApp.', at: new Date().toISOString() },
+      ],
+    };
+    showToast({ title: 'Pharmacy notified', message: 'They have been pinged on WhatsApp.', toastType: 'success' } as any);
+  } catch (error: any) {
+    showToast({ title: 'Could not ping', message: error?.response?.data?.message || 'Try again in a moment.', toastType: 'error' } as any);
+  } finally {
+    pinging.value = false;
+  }
+};
+
 const scheduling = ref<any>(null);
 const scheduleDate = ref<string | null>(null);
 const scheduleHour = ref<number | null>(null);
@@ -1152,6 +1244,7 @@ const openChat = (product?: any) => {
   activeConversation.value = existing || null;
   if (existing) {
     markConversationRead(existing);
+    loadContact(existing);
     nextTick(() => {
       if (chatScroll.value) chatScroll.value.scrollTop = chatScroll.value.scrollHeight;
     });
