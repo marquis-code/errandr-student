@@ -360,6 +360,33 @@
       </button>
     </div>
 
+    <!-- Wallet short? Pay by card — the money exists, it is just not in the wallet. -->
+    <Teleport to="body">
+      <div v-if="cardPrompt" class="fixed inset-0 z-[275] flex items-end justify-center sm:items-center">
+        <div class="absolute inset-0 bg-gray-900/50" @click="cardPrompt = null" />
+        <div class="relative w-full max-w-md rounded-t-3xl bg-white p-5 sm:rounded-3xl">
+          <div class="flex items-start gap-3">
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#FFF3ED] text-[#FF5C1A]">
+              <CreditCard class="h-5 w-5" />
+            </span>
+            <div class="min-w-0">
+              <p class="text-sm font-black text-[#14110D]">Pay ₦{{ Number(cardPrompt.amount || 0).toLocaleString() }} by card</p>
+              <p class="mt-1 text-[11.5px] leading-snug text-[#7A5A47]">
+                Your wallet balance is not enough, but you can pay for this consultation directly. The pharmacy is paid the same either way.
+              </p>
+            </div>
+          </div>
+
+          <button
+            class="mt-4 w-full rounded-xl bg-[#FF5C1A] py-3 text-sm font-bold text-white disabled:opacity-50"
+            :disabled="startingCard"
+            @click="payByCard"
+          >{{ startingCard ? 'Opening Paystack…' : 'Continue to card payment' }}</button>
+          <button class="mt-2 w-full py-2 text-[11px] font-semibold text-gray-400" @click="cardPrompt = null">Not now</button>
+        </div>
+      </div>
+    </Teleport>
+
     <!-- Sign in before starting something that belongs to a person. -->
     <Teleport to="body">
       <div v-if="authPrompt" class="fixed inset-0 z-[270] flex items-end justify-center sm:items-center">
@@ -446,7 +473,7 @@
           <div class="mb-3 flex items-start justify-between">
             <div>
               <p class="text-[10px] font-bold uppercase tracking-wider text-[#FF5C1A]">
-                {{ scheduling.mode === 'call' ? 'Phone consultation' : 'In-person visit' }}
+                {{ scheduling.mode === 'call' ? 'Phone consultation' : scheduling.mode === 'video' ? 'Video consultation' : 'In-person visit' }}
               </p>
               <h3 class="text-sm font-black text-gray-900">{{ scheduling.title }}</h3>
               <p class="mt-0.5 text-[11px] text-gray-500">{{ scheduling.durationMinutes }} minutes · {{ Number(scheduling.price) > 0 ? '₦' + Number(scheduling.price).toLocaleString() : 'Free' }}</p>
@@ -542,6 +569,15 @@
                   {{ activeConversation?.consultation ? 'Paid consultation' : 'Pharmacist' }}
                 </p>
                 <h3 class="text-sm font-black leading-tight text-gray-900">{{ activeConversation?.subject || 'Ask before you buy' }}</h3>
+                <a
+                  v-if="activeConversation?.consultation?.videoLink && activeConversation.consultation.status !== 'completed'"
+                  :href="activeConversation.consultation.videoLink"
+                  target="_blank"
+                  rel="noopener"
+                  class="mt-1 inline-flex items-center gap-1 rounded-lg bg-[#0B5FFF] px-2 py-1 text-[10px] font-bold text-white"
+                >
+                  Join video room
+                </a>
                 <p v-if="activeConversation?.consultation" class="text-[9.5px] font-semibold text-[#8A5B3E]">
                   {{
                     activeConversation.consultation.refundedAt
@@ -742,7 +778,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { ArrowLeft, ArrowRight, FileText, ImagePlus, MessageCircle, Package, Plus, Send, ShoppingCart, X } from 'lucide-vue-next';
+import { ArrowLeft, ArrowRight, CreditCard, FileText, ImagePlus, MessageCircle, Package, Plus, Send, ShoppingCart, X } from 'lucide-vue-next';
 import { vendors_api } from '@/api_factory/modules/vendors';
 import { products_api } from '@/api_factory/modules/products';
 import { GATEWAY_ENDPOINT_WITH_AUTH as api } from '@/api_factory/axios.config';
@@ -1141,6 +1177,31 @@ const pingPharmacy = async () => {
   }
 };
 
+const cardPrompt = ref<any>(null);   // { offering, amount, scheduledAt }
+const startingCard = ref(false);
+
+/** Pay by card: start a Paystack transaction and leave the app for its checkout page. */
+const payByCard = async () => {
+  if (!cardPrompt.value || startingCard.value) return;
+  startingCard.value = true;
+  try {
+    const res = await api.post(`/consultations/${cardPrompt.value.offering._id}/card-checkout`, {
+      scheduledAt: cardPrompt.value.scheduledAt,
+      callbackBase: window.location.origin,
+    });
+    const url = res?.data?.authorizationUrl;
+    if (!url) throw new Error('no url');
+    window.location.href = url;
+  } catch (error: any) {
+    showToast({
+      title: 'Could not start payment',
+      message: error?.response?.data?.message || 'Try again in a moment.',
+      toastType: 'error',
+    } as any);
+    startingCard.value = false;
+  }
+};
+
 const scheduling = ref<any>(null);
 const scheduleDate = ref<string | null>(null);
 const scheduleHour = ref<number | null>(null);
@@ -1182,9 +1243,15 @@ const performBooking = async (offering: any, scheduledAt?: string) => {
       showToast({ title: 'Consultation started', message: 'A pharmacist has been notified.', toastType: 'success' } as any);
     }
   } catch (error: any) {
+    const data = error?.response?.data;
+    if (data?.code === 'insufficient_funds' || String(data?.message || '').includes('wallet does not cover')) {
+      // Money may still exist; it just is not in the wallet.
+      cardPrompt.value = { offering, amount: Number(data?.amount || offering?.price || 0), scheduledAt };
+      return;
+    }
     showToast({
       title: 'Could not start',
-      message: error?.response?.data?.message || 'Try again, or ask a free question.',
+      message: data?.message || 'Try again, or ask a free question.',
       toastType: 'error',
     } as any);
   } finally {
