@@ -569,15 +569,15 @@
                   {{ activeConversation?.consultation ? 'Paid consultation' : 'Pharmacist' }}
                 </p>
                 <h3 class="text-sm font-black leading-tight text-gray-900">{{ activeConversation?.subject || 'Ask before you buy' }}</h3>
-                <a
-                  v-if="activeConversation?.consultation?.videoLink && activeConversation.consultation.status !== 'completed'"
-                  :href="activeConversation.consultation.videoLink"
-                  target="_blank"
-                  rel="noopener"
-                  class="mt-1 inline-flex items-center gap-1 rounded-lg bg-[#0B5FFF] px-2 py-1 text-[10px] font-bold text-white"
+                <button
+                  v-if="activeConversation?.consultation?.videoRoom && activeConversation.consultation.status !== 'completed'"
+                  type="button"
+                  class="mt-1 inline-flex items-center gap-1 rounded-lg bg-[#0B5FFF] px-2 py-1 text-[10px] font-bold text-white disabled:opacity-50"
+                  :disabled="joiningVideo"
+                  @click="joinVideo"
                 >
-                  Join video room
-                </a>
+                  {{ joiningVideo ? 'Opening…' : 'Join video room' }}
+                </button>
                 <p v-if="activeConversation?.consultation" class="text-[9.5px] font-semibold text-[#8A5B3E]">
                   {{
                     activeConversation.consultation.refundedAt
@@ -1408,6 +1408,27 @@ const stopChatPolling = () => {
  * The sheet sits above the chat (z-210 vs z-200), so opening the thread while it was still mounted put the conversation behind the medicine. Closing it
  * first is the whole fix; the product is passed along so the question is drafted about that medicine.
  */
+const joiningVideo = ref(false);
+
+/**
+ * The room link is signed per person by the backend, so the token cannot be swapped between the pharmacist and the student. Opening it in a new tab keeps the
+ * conversation visible underneath.
+ */
+const joinVideo = async () => {
+  if (!activeConversation.value?._id || joiningVideo.value) return;
+  joiningVideo.value = true;
+  try {
+    const res = await api.get(`/consultations/${activeConversation.value._id}/join`);
+    const url = res?.data?.url;
+    if (url) window.open(url, '_blank', 'noopener');
+    else showToast({ title: 'Video unavailable', message: 'The room link is missing for this session.', toastType: 'error' } as any);
+  } catch (error: any) {
+    showToast({ title: 'Could not open the room', message: error?.response?.data?.message || 'Try again.', toastType: 'error' } as any);
+  } finally {
+    joiningVideo.value = false;
+  }
+};
+
 const askAboutSelected = () => {
   const product = selected.value;
   selected.value = null;
