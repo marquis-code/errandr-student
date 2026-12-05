@@ -221,6 +221,46 @@
           </NuxtLink>
         </div>
 
+        <!-- New to Erranders: the shops that just joined. Hidden entirely when nothing is new. -->
+        <section v-if="newVendors.length" class="new-arrivals">
+          <div class="sec-head">
+            <h2>New to Erranders</h2>
+            <NuxtLink to="/vendors" class="sec-link">See all</NuxtLink>
+          </div>
+
+          <div class="rail">
+            <NuxtLink
+              v-for="vendor in newVendors"
+              :key="`new-${vendor._id}`"
+              :to="`/vendors/${vendor._id}`"
+              class="store"
+            >
+              <div class="store-media" :class="vendor.banner ? 'filled' : 'logo'">
+                <img
+                  :src="vendor.banner || vendor.logo || '/placeholder-store.jpg'"
+                  class="store-img"
+                  :class="vendor.banner ? 'cover' : 'contain'"
+                  alt=""
+                  loading="lazy"
+                />
+                <span class="pill">New</span>
+              </div>
+
+              <div class="store-body">
+                <p class="store-name">{{ cleanName(vendor.storeName) }}</p>
+                <p class="store-meta">{{ vendor.category || 'Store' }}</p>
+                <div class="store-foot">
+                  <span class="store-time">
+                    <Clock class="w-3.5 h-3.5" aria-hidden="true" />
+                    {{ vendor.preparationTime || 20 }} min
+                  </span>
+                  <span class="new">Just joined</span>
+                </div>
+              </div>
+            </NuxtLink>
+          </div>
+        </section>
+
         <div v-if="closedCount" class="closed-box">
           <button v-if="!showClosed" type="button" class="closed-toggle" :aria-expanded="false" @click="showClosed = true">
             {{ closedCount }} closed {{ closedCount === 1 ? 'store' : 'stores' }}. Show them
@@ -769,6 +809,24 @@ const scrollRail = (dir: number) => {
   if (!el) return;
   el.scrollBy({ left: dir * Math.round(el.clientWidth * 0.8), behavior: 'smooth' });
 };
+/**
+ * Shops that joined recently.
+ *
+ * A student will not scroll an alphabetical list to find a new pharmacy; a "new" shelf answers "what changed" in one glance. It disappears entirely when
+ * nothing has been added in the window, rather than sitting there empty.
+ */
+const NEW_WINDOW_DAYS = 30;
+const newVendors = computed(() => {
+  const cutoff = Date.now() - NEW_WINDOW_DAYS * 24 * 60 * 60 * 1000;
+  return (onlineVendors.value || [])
+    .filter((v: any) => {
+      const created = v?.createdAt ? new Date(v.createdAt).getTime() : 0;
+      return created && created >= cutoff;
+    })
+    .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    .slice(0, 6);
+});
+
 const closedVendors = computed(() =>
   (onlineVendors.value || []).filter((v: any) => v?.isOpen === false),
 );
