@@ -63,7 +63,7 @@
 
         <div v-if="offerings.length" class="mt-2 space-y-1.5">
           <button
-            v-for="o in offerings"
+            v-for="o in topOfferings"
             :key="o._id"
             type="button"
             class="flex w-full items-center justify-between gap-3 rounded-xl border border-white/70 bg-white px-3 py-2.5 text-left"
@@ -78,6 +78,12 @@
               {{ Number(o.price) > 0 ? '₦' + Number(o.price).toLocaleString() : 'Free' }}
             </span>
           </button>
+          <button
+            v-if="offerings.length > topOfferings.length"
+            type="button"
+            class="w-full rounded-xl border border-white/70 bg-white/70 px-3 py-2 text-[11px] font-bold text-[#14110D]"
+            @click="allConsultsOpen = true"
+          >See all {{ offerings.length }} consultations</button>
         </div>
 
         <p class="mt-2 px-1 text-[10.5px] font-medium text-[#8A5B3E]">
@@ -353,6 +359,84 @@
         </span>
       </button>
     </div>
+
+    <!-- Sign in before starting something that belongs to a person. -->
+    <Teleport to="body">
+      <div v-if="authPrompt" class="fixed inset-0 z-[270] flex items-end justify-center sm:items-center">
+        <div class="absolute inset-0 bg-gray-900/50" @click="authPrompt = false" />
+        <div class="relative w-full max-w-md rounded-t-3xl bg-white p-5 sm:rounded-3xl">
+          <div class="flex items-start gap-3">
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#FFF3ED] text-[#FF5C1A]">
+              <MessageCircle class="h-5 w-5" />
+            </span>
+            <div class="min-w-0">
+              <p class="text-sm font-black text-[#14110D]">Sign in to {{ pendingAction || 'continue' }}</p>
+              <p class="mt-1 text-[11.5px] leading-snug text-[#7A5A47]">
+                A pharmacist needs to know who they are advising, and your answers and prescriptions belong to your account. It takes a minute.
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-4 space-y-2">
+            <button class="w-full rounded-xl bg-[#FF5C1A] py-3 text-sm font-bold text-white" @click="goToAuth('/auth/login')">
+              Sign in
+            </button>
+            <button class="w-full rounded-xl border border-[#E7D8CE] py-3 text-sm font-bold text-[#14110D]" @click="goToAuth('/auth/register')">
+              Create an account
+            </button>
+            <button class="w-full py-2 text-[11px] font-semibold text-gray-400" @click="authPrompt = false">
+              Just browsing for now
+            </button>
+          </div>
+        </div>
+      </div>
+    </Teleport>
+
+    <!-- All consultations: a pharmacy may offer ten, and the hero is not a directory. -->
+    <Teleport to="body">
+      <div v-if="allConsultsOpen" class="fixed inset-0 z-[250] flex items-end justify-center sm:items-center">
+        <div class="absolute inset-0 bg-gray-900/50" @click="allConsultsOpen = false" />
+        <div class="relative flex max-h-[85vh] w-full max-w-md flex-col rounded-t-3xl bg-white sm:rounded-3xl">
+          <div class="flex items-start justify-between border-b border-gray-100 px-4 py-3">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-wider text-[#FF5C1A]">Pharmacist</p>
+              <h3 class="text-sm font-black text-gray-900">All consultations</h3>
+            </div>
+            <button class="rounded-full bg-gray-50 p-2 text-gray-500" aria-label="Close" @click="allConsultsOpen = false">
+              <X class="h-4 w-4" />
+            </button>
+          </div>
+
+          <div class="min-h-0 flex-1 overflow-y-auto p-3">
+            <input
+              v-model="consultSearch"
+              type="search"
+              placeholder="Search consultations"
+              class="mb-2 w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-[12.5px] outline-none focus:border-[#FF5C1A] focus:bg-white"
+            />
+            <button
+              v-for="o in filteredOfferings"
+              :key="o._id"
+              type="button"
+              class="mb-1.5 flex w-full items-center justify-between gap-3 rounded-xl border border-gray-100 bg-white px-3 py-2.5 text-left"
+              @click="allConsultsOpen = false; bookConsultation(o)"
+            >
+              <span class="min-w-0">
+                <span class="block text-[12.5px] font-bold text-[#14110D]">{{ o.title }}</span>
+                <span class="block text-[10.5px] text-gray-500">{{ o.durationMinutes }} min · {{ o.mode === 'in_person' ? 'in person' : o.mode }}</span>
+              </span>
+              <span class="shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-bold"
+                :class="Number(o.price) > 0 ? 'bg-[#FF5C1A] text-white' : 'bg-emerald-50 text-emerald-700'">
+                {{ Number(o.price) > 0 ? '₦' + Number(o.price).toLocaleString() : 'Free' }}
+              </span>
+            </button>
+            <p v-if="!filteredOfferings.length" class="py-6 text-center text-[11.5px] text-gray-500">
+              Nothing matches that search.
+            </p>
+          </div>
+        </div>
+      </div>
+    </Teleport>
 
     <!-- Scheduling a call or a visit. A chat starts now; these happen at a time. -->
     <Teleport to="body">
@@ -949,11 +1033,44 @@ const formatChatTime = (value: any) => {
     : date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 };
 
+/* ── Sign-in gate ──────────────────────────────────────────────────────────
+   A guest can browse the shelf; they cannot start a conversation, book a consultation or ping a pharmacy, because all three are attached to a person.
+   Rather than a dead tap, they get one sentence and a way in, and the page they were on is restored after they sign in.
+   --------------------------------------------------------------------------- */
+const authPrompt = ref(false);
+const pendingAction = ref('');
+
+const requireAuth = (what: string): boolean => {
+  const { token } = useAuthUser();
+  if (token?.value) return true;
+  pendingAction.value = what;
+  authPrompt.value = true;
+  return false;
+};
+
+const goToAuth = (path: '/auth/login' | '/auth/register') => {
+  if (import.meta.client) {
+    sessionStorage.setItem('erranders_return_to', route.fullPath);
+  }
+  authPrompt.value = false;
+  navigateTo(path);
+};
+
 /* ── Paid consultations ─────────────────────────────────────────────────────
    The pharmacy sets what a block of its pharmacist's time costs; the student buys it before the thread opens. Free offerings still create a
    real consultation, because a pharmacy may use this as a service rather than a product.
    --------------------------------------------------------------------------- */
 const offerings = ref<any[]>([]);
+const allConsultsOpen = ref(false);
+const consultSearch = ref('');
+
+/* The hero shows three; a pharmacy with ten gets a list, not a wall. */
+const topOfferings = computed(() => offerings.value.slice(0, 3));
+const filteredOfferings = computed(() => {
+  const term = consultSearch.value.trim().toLowerCase();
+  if (!term) return offerings.value;
+  return offerings.value.filter((o: any) => `${o.title} ${o.description || ''}`.toLowerCase().includes(term));
+});
 
 const loadOfferings = async () => {
   try {
@@ -1037,6 +1154,7 @@ const confirmSchedule = async () => {
 };
 
 const bookConsultation = async (offering: any) => {
+  if (!requireAuth('book this consultation')) return;
   // A call or a visit needs a time first; only chat starts immediately.
   if (String(offering?.mode || 'chat') !== 'chat') {
     scheduling.value = offering;
@@ -1230,6 +1348,7 @@ const askAboutSelected = () => {
 };
 
 const openChat = (product?: any) => {
+  if (!requireAuth('chat with a pharmacist')) return;
   chatProduct.value = product || null;
   showChat.value = true;
 
@@ -1345,6 +1464,12 @@ const send = async () => {
     }
     showToast({ title: 'Sent', message: 'A pharmacist will reply here.', toastType: 'success' } as any);
   } catch (error: any) {
+    if (error?.response?.status === 401) {
+      // The session lapsed while the sheet was open: ask, do not scold.
+      pendingAction.value = 'send your question';
+      authPrompt.value = true;
+      return;
+    }
     showToast({
       title: 'Could not send',
       message: error?.response?.data?.message || 'Check your connection and try again.',
