@@ -402,31 +402,41 @@
     <Teleport to="body">
       <div v-if="cardPrompt" class="fixed inset-0 z-[275] flex items-end justify-center sm:items-center">
         <div class="absolute inset-0 bg-gray-900/50" @click="cardPrompt = null" />
-        <div class="relative w-full max-w-md rounded-t-3xl bg-white p-5 sm:rounded-3xl">
-          <div class="flex items-start gap-3">
-            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#FFF3ED] text-[#FF5C1A]">
-              <CreditCard class="h-5 w-5" />
+        <div class="relative w-full max-w-md rounded-t-3xl bg-white px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] pt-6 sm:rounded-3xl">
+          <!-- Icon on top, then the amount: this is a decision about money, not a footnote. -->
+          <div class="flex flex-col items-center text-center">
+            <span class="grid h-14 w-14 place-items-center rounded-full bg-[#FFF3ED] text-[#FF5C1A]">
+              <CreditCard class="h-6 w-6" />
             </span>
-            <div class="min-w-0">
-              <p class="text-sm font-black text-[#14110D]">
-                Pay ₦{{ (Number(cardPrompt.offering?.price || 0) + serviceFeeFor(cardPrompt.offering?.price)).toLocaleString() }} by card
-              </p>
-              <div v-if="Number(cardPrompt.offering?.price) > 0" class="mt-1.5 rounded-lg bg-gray-50 px-2.5 py-2 text-[10.5px] text-gray-600">
-                <div class="flex justify-between"><span>Consultation</span><span>₦{{ Number(cardPrompt.offering?.price || 0).toLocaleString() }}</span></div>
-                <div class="flex justify-between"><span>Service fee</span><span>₦{{ serviceFeeFor(cardPrompt.offering?.price).toLocaleString() }}</span></div>
-              </div>
-              <p class="mt-1 text-[11.5px] leading-snug text-[#7A5A47]">
-                Your wallet balance is not enough, but you can pay for this consultation directly. The pharmacy is paid the same either way.
-              </p>
+            <p class="mt-3 text-[17px] font-black leading-tight text-[#14110D]">Pay ₦{{ (Number(cardPrompt.offering?.price || 0) + serviceFeeFor(cardPrompt.offering?.price)).toLocaleString() }} by card</p>
+            <p class="mt-1 text-[11.5px] leading-snug text-gray-500">Your wallet is short — pay for this consultation directly instead.</p>
+          </div>
+
+          <div v-if="Number(cardPrompt.offering?.price) > 0" class="mt-4 space-y-1.5 rounded-xl bg-gray-50 px-4 py-3">
+            <div class="flex items-center justify-between text-[12.5px]">
+              <span class="text-gray-600">Consultation</span>
+              <span class="font-bold text-[#14110D]">₦{{ Number(cardPrompt.offering?.price || 0).toLocaleString() }}</span>
+            </div>
+            <div class="flex items-center justify-between text-[12.5px]">
+              <span class="text-gray-600">Service fee</span>
+              <span class="font-bold text-[#14110D]">₦{{ serviceFeeFor(cardPrompt.offering?.price).toLocaleString() }}</span>
+            </div>
+            <div class="flex items-center justify-between border-t border-gray-200 pt-1.5 text-[13px]">
+              <span class="font-bold text-gray-800">Total</span>
+              <span class="font-black text-[#14110D]">₦{{ (Number(cardPrompt.offering?.price || 0) + serviceFeeFor(cardPrompt.offering?.price)).toLocaleString() }}</span>
             </div>
           </div>
 
+          <p class="mt-3 text-center text-[11px] leading-snug text-gray-500">
+            The pharmacy is paid the same either way.
+          </p>
+
           <button
-            class="mt-4 w-full rounded-xl bg-[#FF5C1A] py-3 text-sm font-bold text-white disabled:opacity-50"
+            class="mt-4 w-full rounded-xl bg-[#FF5C1A] py-3.5 text-sm font-bold text-white disabled:opacity-50"
             :disabled="startingCard"
             @click="payByCard"
           >{{ startingCard ? 'Opening Paystack…' : 'Continue to card payment' }}</button>
-          <button class="mt-2 w-full py-2 text-[11px] font-semibold text-gray-400" @click="cardPrompt = null">Not now</button>
+          <button class="mt-2 w-full py-2.5 text-[11.5px] font-semibold text-gray-400" @click="cardPrompt = null">Not now</button>
         </div>
       </div>
     </Teleport>
