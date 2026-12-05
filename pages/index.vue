@@ -2329,6 +2329,25 @@ useHead({
   flex: 0 0 min(164px, 44vw);
 }
 
+/* Wider cards once there is a pointer and room: 164px on a phone is readable, on a 1440px screen it is a stamp. */
+@media (min-width: 640px) {
+  .rail > * {
+    flex: 0 0 200px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .rail > * {
+    flex: 0 0 224px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .rail > * {
+    flex: 0 0 248px;
+  }
+}
+
 .rail {
   gap: 10px;
 }
