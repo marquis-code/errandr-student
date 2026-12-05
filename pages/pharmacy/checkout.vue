@@ -26,7 +26,9 @@
             <div class="mt-1 flex flex-wrap items-center gap-1.5">
               <span v-if="line.item.requiresPrescription" class="rounded bg-rose-50 px-1.5 py-0.5 text-[9px] font-bold uppercase text-rose-700">Rx</span>
               <span v-if="line.item.minimumAge" class="rounded bg-amber-50 px-1.5 py-0.5 text-[9px] font-bold uppercase text-amber-700">{{ line.item.minimumAge }}+</span>
-              <span class="text-[10.5px] text-[#7C9075]">₦{{ Number(line.item.price).toLocaleString() }} each</span>
+              <span class="text-[10.5px] text-[#7C9075]">
+                ₦{{ Number(line.item.price).toLocaleString() }}{{ line.item.unit && line.item.unit !== 'pack' ? ' / ' + line.item.unit : ' each' }}
+              </span>
             </div>
 
             <!-- Change the quantity here, or drop the line, without leaving this screen. -->

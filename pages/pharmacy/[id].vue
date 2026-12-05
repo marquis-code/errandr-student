@@ -153,7 +153,12 @@
             </button>
 
             <div class="mt-2 flex items-center justify-between gap-1.5">
-              <span class="text-sm font-black text-[#12300F]">₦{{ (p.price || 0).toLocaleString() }}</span>
+              <span class="text-sm font-black text-[#12300F]">
+                ₦{{ (p.price || 0).toLocaleString() }}
+                <span v-if="supportsLoose(p)" class="block text-[9.5px] font-semibold text-[#6E8A66]">
+                  or ₦{{ loosePrice(p).toLocaleString() }}/{{ looseUnitLabel(p) }}
+                </span>
+              </span>
               <div class="flex items-center gap-1.5">
                 <button
                   type="button"
@@ -234,7 +239,10 @@
                 </span>
               </div>
               <h3 class="mt-2 text-xl font-black leading-tight text-[#12300F]">{{ selected.name }}</h3>
-              <p class="mt-1 text-2xl font-black text-[#0F6B3D]">₦{{ (selected.price || 0).toLocaleString() }}</p>
+              <p class="mt-1 text-2xl font-black text-[#0F6B3D]">
+                ₦{{ (purchaseMode === 'loose' ? loosePrice(selected) : (selected.price || 0)).toLocaleString() }}
+                <span v-if="purchaseMode === 'loose'" class="text-[11px] font-bold text-[#6E8A66]">per {{ looseUnitLabel(selected) }}</span>
+              </p>
             </div>
 
             <p v-if="selected.description" class="text-sm leading-relaxed text-[#3A5233]">{{ selected.description }}</p>
@@ -248,8 +256,30 @@
               <p><span class="font-bold">Delivery:</span> to your hostel door, usually 15–30 minutes after the pharmacy confirms.</p>
             </div>
 
+            <div v-if="supportsLoose(selected)" class="rounded-xl border border-[#DDEBD4] p-1">
+              <div class="grid grid-cols-2 gap-1">
+                <button
+                  type="button"
+                  class="rounded-lg px-2 py-2 text-[11.5px] font-bold transition"
+                  :class="purchaseMode === 'pack' ? 'bg-[#12300F] text-white' : 'text-[#3A5233]'"
+                  @click="purchaseMode = 'pack'; detailsQty = 1"
+                >Sealed pack</button>
+                <button
+                  type="button"
+                  class="rounded-lg px-2 py-2 text-[11.5px] font-bold transition"
+                  :class="purchaseMode === 'loose' ? 'bg-[#12300F] text-white' : 'text-[#3A5233]'"
+                  @click="purchaseMode = 'loose'; detailsQty = 1"
+                >Loose · ₦{{ loosePrice(selected).toLocaleString() }}/{{ looseUnitLabel(selected) }}</button>
+              </div>
+              <p class="px-2 pb-1.5 pt-1 text-[10px] text-[#6E8A66]">
+                {{ selected.unitsPerPack }} {{ looseUnitLabel(selected) }} in a pack. Loose units are counted out from it.
+              </p>
+            </div>
+
             <div v-if="inStock(selected)" class="flex items-center justify-between rounded-xl border border-[#DDEBD4] px-3 py-2">
-              <span class="text-xs font-bold text-[#12300F]">Quantity</span>
+              <span class="text-xs font-bold text-[#12300F]">
+                {{ purchaseMode === 'loose' ? `How many ${looseUnitLabel(selected)}` : 'Quantity' }}
+              </span>
               <div class="flex items-center gap-3">
                 <button type="button" class="grid h-7 w-7 place-items-center rounded-lg border border-[#DDEBD4]" @click="detailsQty = Math.max(1, detailsQty - 1)">−</button>
                 <span class="w-5 text-center text-sm font-black text-[#12300F]">{{ detailsQty }}</span>
@@ -264,7 +294,11 @@
                 :disabled="!inStock(selected)"
                 @click="addFromDetails()"
               >
-                {{ inStock(selected) ? `Add ${detailsQty} to cart · ₦${((selected.price || 0) * detailsQty).toLocaleString()}` : 'Out of stock' }}
+                {{
+                  inStock(selected)
+                    ? `Add ${detailsQty}${purchaseMode === 'loose' ? ' ' + looseUnitLabel(selected) : ''} · ₦${(((purchaseMode === 'loose' ? loosePrice(selected) : (selected.price || 0)) * detailsQty)).toLocaleString()}`
+                    : 'Out of stock'
+                }}
               </button>
               <button
                 type="button"
@@ -663,6 +697,26 @@ const { confirm } = useConfirmModal();
 const selected = ref<any>(null);
 const detailsQty = ref(1);
 
+/* ── Pack or loose ─────────────────────────────────────────────────────────
+   A pharmacy sells a pack of 20 tablets, or five tablets from it. Which one a student wants is a choice on the medicine, not a separate
+   listing, so the sheet switches between them and the cart carries the unit it was bought in.
+   --------------------------------------------------------------------------- */
+const supportsLoose = (p: any) => Boolean(p?.allowLooseSale) && Number(p?.unitsPerPack) > 1;
+
+const looseUnitLabel = (p: any) => {
+  const raw = String(p?.looseUnitLabel || p?.saleUnit || 'unit').toLowerCase();
+  return raw === 'pack' ? 'unit' : raw;
+};
+
+const loosePrice = (p: any) => {
+  const declared = Number(p?.looseUnitPrice) || 0;
+  if (declared > 0) return declared;
+  const units = Math.max(1, Number(p?.unitsPerPack) || 1);
+  return Math.max(1, Math.round((Number(p?.price) || 0) / units));
+};
+
+const purchaseMode = ref<'pack' | 'loose'>('pack');
+
 const inStock = (p: any) => {
   if (!p) return false;
   if (p.trackStock && Number(p.stockQuantity) <= 0) return false;
@@ -675,15 +729,16 @@ const maxPerOrder = (p: any) => Math.max(1, Number(p.maxQuantityPerOrder || p.ma
 const openDetails = (p: any) => {
   selected.value = p;
   detailsQty.value = 1;
+  purchaseMode.value = 'pack';
 };
 
 const addFromDetails = async () => {
   if (!selected.value) return;
-  await add(selected.value, detailsQty.value);
+  await add(selected.value, detailsQty.value, purchaseMode.value);
   selected.value = null;
 };
 
-const add = async (p: any, qty = 1) => {
+const add = async (p: any, qty = 1, mode: 'pack' | 'loose' = 'pack') => {
   /*
    * The cart holds one store at a time. Adding a medicine used to fail silently with a toast while a restaurant basket sat
    * in the cart — and that basket then showed up on the pharmacy checkout. Offer the swap instead of a dead end.
@@ -705,8 +760,10 @@ const add = async (p: any, qty = 1) => {
     vendorId: vendor.value._id,
     productId: p._id,
     name: p.name,
-    price: p.price,
+    price: mode === 'loose' ? loosePrice(p) : p.price,
     quantity: qty,
+    unit: mode === 'loose' ? looseUnitLabel(p) : 'pack',
+    unitsPerPack: Number(p.unitsPerPack) || 1,
     image: p.image,
     customizations: [],
     /*
