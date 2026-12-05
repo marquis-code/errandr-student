@@ -1398,4 +1398,35 @@ const getInitials = (name: string) => {
   background: rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(6px);
 }
+
+/* Sort control: a menu, not a headline. The items were set at the same size as the page title's supporting text and read as
+   four headings stacked. */
+.sort-btn {
+  padding: 8px 12px;
+  border: 0;
+  background: #f6f5f3;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #14110d;
+}
+
+.sort-menu {
+  max-width: min(220px, calc(100vw - 32px));
+  padding: 4px;
+  border: 1px solid #efedea;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px -18px rgba(20, 17, 13, 0.45);
+}
+
+.sort-item {
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.sort-item.on {
+  color: var(--accent, #ff5c1a);
+  background: rgba(255, 92, 26, 0.08);
+}
 </style>
