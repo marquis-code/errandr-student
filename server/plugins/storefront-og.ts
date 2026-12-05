@@ -78,7 +78,26 @@ export default defineNitroPlugin((nitroApp) => {
         .replace(/<meta[^>]+name="twitter:[^"]*"[^>]*>/gi, '')
         .replace(/<meta[^>]+name="description"[^>]*>/gi, '');
 
-      const html = cleaned.replace('</head>', `<title>${escapeAttr(title)}</title>${tags.join('')}</head>`);
+      // Structured data: the store as a place, so search engines have something better than a title.
+      const jsonLd = JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': vendor.category === 'pharmacy' ? 'Pharmacy' : 'Store',
+        name: vendor.storeName,
+        description,
+        url: `${origin}/`,
+        ...(image ? { image } : {}),
+        ...(vendor.phone ? { telephone: String(vendor.phone) } : {}),
+        ...(vendor.address ? { address: { '@type': 'PostalAddress', streetAddress: String(vendor.address) } } : {}),
+      }).replace(/</g, '\\u003c');
+
+      /*
+       * The headless payload also carries the app's title. Some crawlers read it, so it is rewritten too rather than left to contradict the <title>.
+       */
+      const withTitle = cleaned
+        .replace(/"title":"Errander"/g, `"title":${JSON.stringify(title)}`)
+        .replace('</head>', `<title>${escapeAttr(title)}</title>${tags.join('')}<script type="application/ld+json">${jsonLd}</script></head>`);
+
+      const html = withTitle;
 
       event.node.res.statusCode = 200;
       event.node.res.setHeader('content-type', 'text/html; charset=utf-8');
