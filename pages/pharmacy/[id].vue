@@ -76,9 +76,10 @@
                 <span v-if="Number(o.price) > 0">· +₦{{ serviceFeeFor(o.price).toLocaleString() }} fee</span>
               </span>
             </span>
-            <span class="shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-bold"
+            <span class="flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-bold"
               :class="Number(o.price) > 0 ? 'bg-[#FF5C1A] text-white' : 'bg-emerald-50 text-emerald-700'">
-              {{ Number(o.price) > 0 ? '₦' + Number(o.price).toLocaleString() : 'Free' }}
+              <span v-if="confirmingConsult === o._id" class="h-3 w-3 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+              {{ Number(o.price) > 0 ? '₦' + (Number(o.price) + serviceFeeFor(o.price)).toLocaleString() : 'Free' }}
             </span>
           </button>
           <button
@@ -362,6 +363,19 @@
         </span>
       </button>
     </div>
+
+    <!-- Confirming: the tap starts a real request, so say so instead of appearing frozen. -->
+    <Teleport to="body">
+      <div v-if="confirmingConsult" class="fixed inset-0 z-[280] flex items-center justify-center bg-gray-900/40 px-6">
+        <div class="flex w-full max-w-xs flex-col items-center gap-3 rounded-2xl bg-white px-5 py-6 text-center shadow-xl">
+          <span class="h-8 w-8 animate-spin rounded-full border-2 border-[#FF5C1A]/25 border-t-[#FF5C1A]" />
+          <p class="text-[13px] font-bold text-[#14110D]">Confirming with the pharmacy…</p>
+          <p class="text-[11px] leading-snug text-gray-500">
+            Checking the price, the slot and your wallet. This takes a moment.
+          </p>
+        </div>
+      </div>
+    </Teleport>
 
     <!-- Wallet short? Pay by card — the money exists, it is just not in the wallet. -->
     <Teleport to="body">
@@ -1159,6 +1173,8 @@ const loadOfferings = async () => {
 };
 
 const bookingConsult = ref<string | null>(null);
+/* A consultation costs money and creates a session, so the tap is not instant. This drives the overlay and the row spinner. */
+const confirmingConsult = ref<string | null>(null);
 /* ── When the pharmacy goes quiet ──────────────────────────────────────────
    A chat that nobody answers should not be a dead end: the customer can ping the pharmacy (their WhatsApp, rate-limited) or call them directly. The
    phone number is only exposed to a customer who already has a thread with that pharmacy.
@@ -1264,6 +1280,8 @@ const confirmSchedule = async () => {
 
 const bookConsultation = async (offering: any) => {
   if (!requireAuth('book this consultation')) return;
+  // The sheet for a call or visit opens instantly; a chat booking hits the API, and that is where the overlay matters.
+
   // A call or a visit needs a time first; only chat starts immediately.
   if (String(offering?.mode || 'chat') !== 'chat') {
     scheduling.value = offering;
@@ -1277,6 +1295,7 @@ const bookConsultation = async (offering: any) => {
 const performBooking = async (offering: any, scheduledAt?: string) => {
   if (bookingConsult.value) return;
   bookingConsult.value = offering._id;
+  confirmingConsult.value = offering._id;
   try {
     const res = await api.post(`/consultations/${offering._id}/book`, scheduledAt ? { scheduledAt } : {});
 
@@ -1319,6 +1338,7 @@ const performBooking = async (offering: any, scheduledAt?: string) => {
     } as any);
   } finally {
     bookingConsult.value = null;
+    confirmingConsult.value = null;
   }
 };
 
