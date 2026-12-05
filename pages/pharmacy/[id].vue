@@ -48,30 +48,40 @@
             </p>
           </div>
 
-          <div class="mt-3 grid grid-cols-2 gap-2">
+          <!-- Two rows, one tap each: a list reads faster than two heavy blocks side by side. -->
+          <div class="mt-2.5 divide-y divide-[#F1E7DE] rounded-xl border border-[#F1E7DE] bg-white">
             <button
               type="button"
-              class="relative flex items-center justify-center gap-1.5 rounded-xl bg-[#FF5C1A] px-2 py-2.5 text-[11.5px] font-bold text-white"
+              class="flex w-full items-center gap-2.5 px-3 py-2.5 text-left"
               @click="openChat()"
             >
-              <MessageCircle class="h-3.5 w-3.5" />
-              Ask a pharmacist
-              <span
-                v-if="unreadTotal > 0"
-                class="grid h-4 min-w-4 place-items-center rounded-full bg-white/25 px-1 text-[9px] font-black text-white"
-              >{{ unreadTotal }}</span>
+              <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#FFF3ED] text-[#FF5C1A]">
+                <MessageCircle class="h-4 w-4" />
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="block text-[12.5px] font-bold text-[#14110D]">Ask a pharmacist</span>
+                <span class="block text-[10.5px] text-[#7A5A47]">Free · usually replies in minutes</span>
+              </span>
+              <span v-if="unreadTotal > 0" class="grid h-4 min-w-4 place-items-center rounded-full bg-[#FF5C1A] px-1 text-[9px] font-black text-white">{{ unreadTotal }}</span>
+              <ChevronRight class="h-4 w-4 shrink-0 text-[#C0A392]" />
             </button>
 
             <button
               v-if="offerings.length"
               type="button"
-              class="flex items-center justify-center gap-1.5 rounded-xl border border-[#E7D8CE] bg-white px-2 py-2.5 text-[11.5px] font-bold text-[#14110D]"
+              class="flex w-full items-center gap-2.5 px-3 py-2.5 text-left"
               @click="allConsultsOpen = true"
             >
-              Book a consultation
-              <span v-if="cheapestConsultPrice !== null" class="text-[10px] font-semibold text-[#7A5A47]">
-                from ₦{{ cheapestConsultPrice.toLocaleString() }}
+              <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#EAF6E2] text-[#2C6B1F]">
+                <CalendarDays class="h-4 w-4" />
               </span>
+              <span class="min-w-0 flex-1">
+                <span class="block text-[12.5px] font-bold text-[#14110D]">Book a consultation</span>
+                <span class="block text-[10.5px] text-[#6E8A66]">
+                  {{ offerings.length }} option{{ offerings.length === 1 ? '' : 's' }}<template v-if="cheapestConsultPrice !== null"> · from ₦{{ cheapestConsultPrice.toLocaleString() }}</template>
+                </span>
+              </span>
+              <ChevronRight class="h-4 w-4 shrink-0 text-[#C0A392]" />
             </button>
           </div>
         </div>
@@ -902,7 +912,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { ArrowLeft, ArrowRight, CreditCard, FileText, ImagePlus, MessageCircle, Package, Plus, Search, Send, ShoppingCart, X } from 'lucide-vue-next';
+import { ArrowLeft, ArrowRight, CalendarDays, ChevronRight, CreditCard, FileText, ImagePlus, MessageCircle, Package, Plus, Search, Send, ShoppingCart, X } from 'lucide-vue-next';
 import { vendors_api } from '@/api_factory/modules/vendors';
 import { products_api } from '@/api_factory/modules/products';
 import { GATEWAY_ENDPOINT_WITH_AUTH as api } from '@/api_factory/axios.config';
@@ -1183,7 +1193,7 @@ const add = async (p: any, qty = 1, mode: 'pack' | 'loose' = 'pack', variant: an
     quantity: qty,
     unit: mode === 'loose' ? looseUnitLabel(p) : 'pack',
     unitsPerPack: Number(p.unitsPerPack) || 1,
-    image: p.image,
+    image: p.image || (Array.isArray(p.images) ? p.images[0] : '') || '',
     customizations: [],
     /*
      * Carry the pharmacy flags into the cart.

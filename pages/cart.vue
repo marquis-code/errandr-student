@@ -730,7 +730,10 @@
                       <div v-for="(item, iIndex) in pack.items" :key="item.productId + iIndex" class="group/item flex items-start gap-4 p-3 bg-gray-50/50 rounded-2xl hover:bg-gray-50 transition-colors border border-gray-50 hover:border-gray-200">
                         <div class="w-14 h-14 rounded-[1rem] overflow-hidden shrink-0 border border-gray-25/60 bg-white relative group-hover/item:shadow-md transition-shadow">
                           <video v-if="item.image && item.image.match(/\.(mp4|webm|ogg|mov)/i)" :src="item.image" class="w-full h-full object-cover" autoplay loop muted playsinline></video>
-                          <img v-else :src="item.image || '/placeholder-store.jpg'" @error="$event.target.src = '/placeholder-store.jpg'" class="w-full h-full object-cover transform group-hover/item:scale-105 transition-transform duration-500" />
+                          <img v-else-if="item.image" :src="item.image" @error="item.image = ''" class="w-full h-full object-cover transform group-hover/item:scale-105 transition-transform duration-500" />
+                          <div v-else class="flex h-full w-full items-center justify-center bg-[#F6FAF3]">
+                            <Package class="h-5 w-5 text-[#C9DCC0]" />
+                          </div>
                           <div class="absolute top-0 right-0 bg-gray-900/80 backdrop-blur-sm text-white text-[9px] font-black px-1.5 py-0.5 rounded-bl-lg">x{{ item.quantity }}</div>
                         </div>
                         <div class="flex-1 min-w-0 pt-0.5">
@@ -1063,7 +1066,10 @@
                 <div v-for="(item, iIndex) in pack.items" :key="'mb-item-'+iIndex" class="flex items-start gap-3">
                   <div class="w-11 h-11 bg-gray-50 rounded-lg overflow-hidden border border-gray-50 shrink-0 mt-1">
                     <video v-if="item.image && item.image.match(/\.(mp4|webm|ogg|mov)/i)" :src="item.image" class="w-full h-full object-cover" autoplay loop muted playsinline></video>
-                    <img v-else :src="item.image || '/placeholder-store.jpg'" @error="$event.target.src = '/placeholder-store.jpg'" class="w-full h-full object-cover" />
+                    <img v-else-if="item.image" :src="item.image" @error="item.image = ''" class="w-full h-full object-cover" />
+                          <div v-else class="flex h-full w-full items-center justify-center bg-[#F6FAF3]">
+                            <Package class="h-5 w-5 text-[#C9DCC0]" />
+                          </div>
                   </div>
                   <div class="flex-1 min-w-0">
                     <div class="flex justify-between items-start mb-1 gap-2">
