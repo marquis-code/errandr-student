@@ -354,6 +354,54 @@
       </button>
     </div>
 
+    <!-- Scheduling a call or a visit. A chat starts now; these happen at a time. -->
+    <Teleport to="body">
+      <div v-if="scheduling" class="fixed inset-0 z-[235] flex items-end justify-center sm:items-center">
+        <div class="absolute inset-0 bg-gray-900/50" @click="scheduling = null" />
+        <div class="relative w-full max-w-md rounded-t-3xl bg-white p-4 sm:rounded-3xl">
+          <div class="mb-3 flex items-start justify-between">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-wider text-[#FF5C1A]">
+                {{ scheduling.mode === 'call' ? 'Phone consultation' : 'In-person visit' }}
+              </p>
+              <h3 class="text-sm font-black text-gray-900">{{ scheduling.title }}</h3>
+              <p class="mt-0.5 text-[11px] text-gray-500">{{ scheduling.durationMinutes }} minutes · {{ Number(scheduling.price) > 0 ? '₦' + Number(scheduling.price).toLocaleString() : 'Free' }}</p>
+            </div>
+            <button class="rounded-full bg-gray-50 p-2 text-gray-500" aria-label="Close" @click="scheduling = null">
+              <X class="h-4 w-4" />
+            </button>
+          </div>
+
+          <p class="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-gray-400">Date</p>
+          <UiDateField v-model="scheduleDate" placeholder="Pick a date" :default-year="new Date().getFullYear()" />
+
+          <p class="mb-1.5 mt-3 text-[10px] font-bold uppercase tracking-wider text-gray-400">Time</p>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button
+              v-for="hour in scheduleHours"
+              :key="hour"
+              type="button"
+              class="rounded-lg border px-1 py-1.5 text-[11px] font-bold"
+              :class="scheduleHour === hour ? 'border-[#12300F] bg-[#12300F] text-white' : 'border-[#DDEBD4] bg-white text-[#3A5233]'"
+              @click="scheduleHour = hour"
+            >{{ String(hour).padStart(2, '0') }}:00</button>
+          </div>
+
+          <button
+            type="button"
+            class="mt-4 w-full rounded-xl bg-[#12300F] py-3 text-sm font-bold text-white disabled:opacity-40"
+            :disabled="!scheduleDate || scheduleHour === null || bookingConsult"
+            @click="confirmSchedule"
+          >
+            {{ bookingConsult ? 'Booking…' : `Pay ₦${Number(scheduling.price || 0).toLocaleString()} and book` }}
+          </button>
+          <p class="mt-2 text-center text-[10px] text-gray-400">
+            Refunded automatically if the session is never opened.
+          </p>
+        </div>
+      </div>
+    </Teleport>
+
     <!-- Symptom routing: helps someone who does not know a drug name, and escalates danger instead of guessing. -->
     <Teleport to="body">
       <div v-if="triageOpen" class="fixed inset-0 z-[230] flex items-end justify-center sm:items-center">
@@ -411,9 +459,13 @@
                 </p>
                 <h3 class="text-sm font-black leading-tight text-gray-900">{{ activeConversation?.subject || 'Ask before you buy' }}</h3>
                 <p v-if="activeConversation?.consultation" class="text-[9.5px] font-semibold text-[#8A5B3E]">
-                  {{ activeConversation.consultation.refundedAt
-                    ? 'Refunded — no pharmacist replied in time'
-                    : `${activeConversation.consultation.minutes} min window · closes ${formatChatTime(activeConversation.consultation.expiresAt)}` }}
+                  {{
+                    activeConversation.consultation.refundedAt
+                      ? 'Refunded — the session was not delivered'
+                      : activeConversation.consultation.mode && activeConversation.consultation.mode !== 'chat'
+                        ? `${activeConversation.consultation.mode === 'call' ? 'Call' : 'Visit'} · ${formatChatTime(activeConversation.consultation.scheduledAt)}${activeConversation.consultation.status === 'in_progress' ? ' · in progress' : activeConversation.consultation.status === 'completed' ? ' · completed' : ''}`
+                        : `${activeConversation.consultation.minutes} min window · closes ${formatChatTime(activeConversation.consultation.expiresAt)}`
+                  }}
                 </p>
               </div>
             </div>
@@ -430,6 +482,17 @@
             </div>
 
             <template v-else>
+              <div v-if="activeConversation.consultation?.mode === 'in_person' && activeConversation.consultation.checkInCode"
+                class="rounded-xl border border-[#DDEBD4] bg-white p-3 text-center">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-[#7C9075]">Show this code at the pharmacy</p>
+                <p class="mt-1 font-mono text-2xl font-black tracking-[0.3em] text-[#12300F]">
+                  {{ activeConversation.consultation.checkInCode }}
+                </p>
+                <p class="mt-1 text-[10px] text-[#6E8A66]">
+                  {{ activeConversation.consultation.checkedInAt ? 'Checked in' : 'They record your arrival with it' }}
+                </p>
+              </div>
+
               <div
                 v-for="(m, i) in activeConversation.messages"
                 :key="i"
@@ -570,6 +633,7 @@ import { useCart } from '@/composables/modules/cart';
 import { useUser as useAuthUser } from '@/composables/modules/auth/user';
 import { useCustomToast } from '@/composables/core/useCustomToast';
 import { useRealtimeSocket } from '@/composables/core/useRealtimeSocket';
+import UiDateField from '@/components/ui/DateField.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -868,12 +932,34 @@ const loadOfferings = async () => {
 };
 
 const bookingConsult = ref<string | null>(null);
+const scheduling = ref<any>(null);
+const scheduleDate = ref<string | null>(null);
+const scheduleHour = ref<number | null>(null);
+const scheduleHours = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
+
+const confirmSchedule = async () => {
+  if (!scheduling.value || !scheduleDate.value || scheduleHour.value === null) return;
+  const when = new Date(`${scheduleDate.value}T${String(scheduleHour.value).padStart(2, '0')}:00:00`);
+  await performBooking(scheduling.value, when.toISOString());
+  if (!bookingConsult.value) scheduling.value = null;
+};
 
 const bookConsultation = async (offering: any) => {
+  // A call or a visit needs a time first; only chat starts immediately.
+  if (String(offering?.mode || 'chat') !== 'chat') {
+    scheduling.value = offering;
+    scheduleDate.value = null;
+    scheduleHour.value = null;
+    return;
+  }
+  await performBooking(offering);
+};
+
+const performBooking = async (offering: any, scheduledAt?: string) => {
   if (bookingConsult.value) return;
   bookingConsult.value = offering._id;
   try {
-    const res = await api.post(`/consultations/${offering._id}/book`);
+    const res = await api.post(`/consultations/${offering._id}/book`, scheduledAt ? { scheduledAt } : {});
     const conversation = res?.data;
     if (conversation?._id) {
       conversations.value = [conversation, ...conversations.value.filter((c: any) => String(c._id) !== String(conversation._id))];
