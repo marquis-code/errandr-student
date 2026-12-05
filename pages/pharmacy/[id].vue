@@ -71,7 +71,10 @@
           >
             <span class="min-w-0">
               <span class="block text-[12px] font-bold text-[#14110D]">{{ o.title }}</span>
-              <span class="block text-[10.5px] text-[#7A5A47]">{{ o.durationMinutes }} minutes · {{ o.mode }}</span>
+              <span class="block text-[10.5px] text-[#7A5A47]">
+                {{ o.durationMinutes }} minutes · {{ o.mode }}
+                <span v-if="Number(o.price) > 0">· +₦{{ consultationServiceFee.toLocaleString() }} fee</span>
+              </span>
             </span>
             <span class="shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-bold"
               :class="Number(o.price) > 0 ? 'bg-[#FF5C1A] text-white' : 'bg-emerald-50 text-emerald-700'">
@@ -370,7 +373,13 @@
               <CreditCard class="h-5 w-5" />
             </span>
             <div class="min-w-0">
-              <p class="text-sm font-black text-[#14110D]">Pay ₦{{ Number(cardPrompt.amount || 0).toLocaleString() }} by card</p>
+              <p class="text-sm font-black text-[#14110D]">
+                Pay ₦{{ (Number(cardPrompt.offering?.price || 0) + consultationServiceFee).toLocaleString() }} by card
+              </p>
+              <div v-if="Number(cardPrompt.offering?.price) > 0" class="mt-1.5 rounded-lg bg-gray-50 px-2.5 py-2 text-[10.5px] text-gray-600">
+                <div class="flex justify-between"><span>Consultation</span><span>₦{{ Number(cardPrompt.offering?.price || 0).toLocaleString() }}</span></div>
+                <div class="flex justify-between"><span>Service fee</span><span>₦{{ consultationServiceFee.toLocaleString() }}</span></div>
+              </div>
               <p class="mt-1 text-[11.5px] leading-snug text-[#7A5A47]">
                 Your wallet balance is not enough, but you can pay for this consultation directly. The pharmacy is paid the same either way.
               </p>
@@ -476,7 +485,15 @@
                 {{ scheduling.mode === 'call' ? 'Phone consultation' : scheduling.mode === 'video' ? 'Video consultation' : 'In-person visit' }}
               </p>
               <h3 class="text-sm font-black text-gray-900">{{ scheduling.title }}</h3>
-              <p class="mt-0.5 text-[11px] text-gray-500">{{ scheduling.durationMinutes }} minutes · {{ Number(scheduling.price) > 0 ? '₦' + Number(scheduling.price).toLocaleString() : 'Free' }}</p>
+              <p class="mt-0.5 text-[11px] text-gray-500">
+                {{ scheduling.durationMinutes }} minutes ·
+                {{ Number(scheduling.price) > 0
+                  ? '₦' + (Number(scheduling.price) + consultationServiceFee).toLocaleString()
+                  : 'Free' }}
+                <span v-if="Number(scheduling.price) > 0" class="text-gray-400">
+                  (₦{{ Number(scheduling.price).toLocaleString() }} + ₦{{ consultationServiceFee.toLocaleString() }} fee)
+                </span>
+              </p>
             </div>
             <button class="rounded-full bg-gray-50 p-2 text-gray-500" aria-label="Close" @click="scheduling = null">
               <X class="h-4 w-4" />
@@ -504,7 +521,7 @@
             :disabled="!scheduleDate || scheduleHour === null || bookingConsult"
             @click="confirmSchedule"
           >
-            {{ bookingConsult ? 'Booking…' : `Pay ₦${Number(scheduling.price || 0).toLocaleString()} and book` }}
+            {{ bookingConsult ? 'Booking…' : `Pay ₦${(Number(scheduling.price || 0) + (Number(scheduling.price) > 0 ? consultationServiceFee : 0)).toLocaleString()} and book` }}
           </button>
           <p class="mt-2 text-center text-[10px] text-gray-400">
             Refunded automatically if the session is never opened.
@@ -1097,6 +1114,18 @@ const goToAuth = (path: '/auth/login' | '/auth/register') => {
    real consultation, because a pharmacy may use this as a service rather than a product.
    --------------------------------------------------------------------------- */
 const offerings = ref<any[]>([]);
+/* The platform fee added at checkout. Shown before payment, never buried in the pharmacist's price. */
+const consultationServiceFee = ref(150);
+
+const loadConsultationFees = async () => {
+  try {
+    const res = await api.get('/consultations/fees');
+    const fee = Number(res?.data?.serviceFee);
+    if (Number.isFinite(fee)) consultationServiceFee.value = fee;
+  } catch {
+    // keep the default; the backend still charges the configured amount
+  }
+};
 const allConsultsOpen = ref(false);
 const consultSearch = ref('');
 
@@ -1609,6 +1638,7 @@ onMounted(async () => {
     vendor.value = v?.data || v;
     products.value = p?.data || [];
     await loadOfferings();
+    await loadConsultationFees();
   } catch {
     showToast({ title: 'Could not load', message: 'This pharmacy is unavailable', toastType: 'error' } as any);
   } finally {
