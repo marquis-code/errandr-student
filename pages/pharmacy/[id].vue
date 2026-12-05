@@ -40,65 +40,70 @@
         </div>
 
         <!-- One action in the hero: talk to a person. Prescriptions are handled at checkout, where the medicine is. -->
-        <div class="mt-4 flex flex-col gap-2 rounded-2xl border border-[#FFD9C2] bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <div class="mt-4 rounded-2xl border border-[#FFD9C2] bg-white p-3.5">
           <div class="min-w-0">
             <p class="text-[12.5px] font-bold text-[#14110D]">Not sure it is safe for you?</p>
-            <p class="mt-0.5 text-[11px] text-[#7A5A47]">
-              A pharmacist answers questions about any medicine on this shelf.
+            <p class="mt-0.5 text-[11px] leading-snug text-[#7A5A47]">
+              Ask free, or book a pharmacist's time when you need a proper review.
             </p>
           </div>
-          <button
-            type="button"
-            class="relative flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#FF5C1A] px-4 py-2.5 text-[11.5px] font-bold text-white"
-            @click="openChat()"
-          >
-            <MessageCircle class="h-3.5 w-3.5" />
-            Ask a pharmacist
-            <span
-              v-if="unreadTotal > 0"
-              class="grid h-4 min-w-4 place-items-center rounded-full bg-[#FF5C1A] px-1 text-[9px] font-black text-white"
-            >{{ unreadTotal }}</span>
-          </button>
-        </div>
 
-        <div v-if="offerings.length" class="mt-2 space-y-1.5">
-          <button
-            v-for="o in topOfferings"
-            :key="o._id"
-            type="button"
-            class="flex w-full items-center justify-between gap-3 rounded-xl border border-white/70 bg-white px-3 py-2.5 text-left"
-            @click="bookConsultation(o)"
-          >
-            <span class="min-w-0">
-              <span class="block text-[12px] font-bold text-[#14110D]">{{ o.title }}</span>
-              <span class="block text-[10.5px] text-[#7A5A47]">
-                {{ o.durationMinutes }} minutes · {{ o.mode }}
-                <span v-if="Number(o.price) > 0">· +₦{{ serviceFeeFor(o.price).toLocaleString() }} fee</span>
+          <div class="mt-3 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              class="relative flex items-center justify-center gap-1.5 rounded-xl bg-[#FF5C1A] px-2 py-2.5 text-[11.5px] font-bold text-white"
+              @click="openChat()"
+            >
+              <MessageCircle class="h-3.5 w-3.5" />
+              Ask a pharmacist
+              <span
+                v-if="unreadTotal > 0"
+                class="grid h-4 min-w-4 place-items-center rounded-full bg-white/25 px-1 text-[9px] font-black text-white"
+              >{{ unreadTotal }}</span>
+            </button>
+
+            <button
+              v-if="offerings.length"
+              type="button"
+              class="flex items-center justify-center gap-1.5 rounded-xl border border-[#E7D8CE] bg-white px-2 py-2.5 text-[11.5px] font-bold text-[#14110D]"
+              @click="allConsultsOpen = true"
+            >
+              Book a consultation
+              <span v-if="cheapestConsultPrice !== null" class="text-[10px] font-semibold text-[#7A5A47]">
+                from ₦{{ cheapestConsultPrice.toLocaleString() }}
               </span>
-            </span>
-            <span class="flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-bold"
-              :class="Number(o.price) > 0 ? 'bg-[#FF5C1A] text-white' : 'bg-emerald-50 text-emerald-700'">
-              <span v-if="confirmingConsult === o._id" class="h-3 w-3 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-              {{ Number(o.price) > 0 ? '₦' + (Number(o.price) + serviceFeeFor(o.price)).toLocaleString() : 'Free' }}
-            </span>
-          </button>
-          <button
-            v-if="offerings.length > topOfferings.length"
-            type="button"
-            class="w-full rounded-xl border border-white/70 bg-white/70 px-3 py-2 text-[11px] font-bold text-[#14110D]"
-            @click="allConsultsOpen = true"
-          >See all {{ offerings.length }} consultations</button>
+            </button>
+          </div>
         </div>
 
-        <p class="mt-2 px-1 text-[10.5px] font-medium text-[#8A5B3E]">
-          Prescription-only medicines ask for your prescription at checkout — a pharmacist reviews it before dispatch.
-        </p>
+
       </div>
     </div>
 
-    <!-- Categories -->
+    <!-- Categories and search -->
     <div class="mx-auto max-w-6xl px-3.5">
-      <div class="mt-5 flex gap-2 overflow-x-auto pb-2">
+      <div class="relative mt-5">
+        <Search class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A9E82]" />
+        <input
+          v-model="medSearch"
+          type="search"
+          placeholder="Search medicines, strengths or what they treat"
+          class="w-full rounded-xl border border-[#DDEBD4] bg-white py-2.5 pl-10 pr-9 text-[13px] font-medium text-[#12300F] outline-none focus:border-[#7FBF62]"
+        />
+        <button
+          v-if="medSearch"
+          type="button"
+          class="absolute right-2.5 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full bg-[#F0F6EC] text-[#5C7A52]"
+          aria-label="Clear search"
+          @click="medSearch = ''"
+        >×</button>
+      </div>
+
+      <p v-if="medSearch.trim()" class="mt-1.5 text-[10.5px] font-semibold text-[#7C9075]">
+        {{ filtered.length }} {{ filtered.length === 1 ? 'medicine' : 'medicines' }} for "{{ medSearch.trim() }}"
+      </p>
+
+      <div class="mt-3 flex gap-2 overflow-x-auto pb-2">
         <button
           v-for="c in categories" :key="c"
           class="shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition"
@@ -211,9 +216,22 @@
         </div>
       </div>
 
-      <p v-if="!loading && !filtered.length" class="py-16 text-center text-sm text-gray-400">
-        Nothing in this category yet.
-      </p>
+      <div v-if="!loading && !filtered.length" class="py-14 text-center">
+        <p class="text-sm font-bold text-[#12300F]">
+          {{ medSearch.trim() ? 'No medicine matches that search' : 'Nothing in this category yet' }}
+        </p>
+        <p class="mx-auto mt-1 max-w-[260px] text-[11.5px] leading-snug text-[#6E8A66]">
+          {{ medSearch.trim()
+            ? 'Try the generic name, the strength, or what it treats — or ask the pharmacist, they may have it behind the counter.'
+            : 'The pharmacy has not listed anything here yet.' }}
+        </p>
+        <button
+          v-if="medSearch.trim()"
+          type="button"
+          class="mt-3 rounded-lg bg-[#12300F] px-3 py-2 text-[11px] font-bold text-white"
+          @click="openChat()"
+        >Ask the pharmacist</button>
+      </div>
     </div>
 
     <!-- Uploaded prescription, full size -->
@@ -517,10 +535,13 @@
               <span class="min-w-0">
                 <span class="block text-[12.5px] font-bold text-[#14110D]">{{ o.title }}</span>
                 <span class="block text-[10.5px] text-gray-500">{{ o.durationMinutes }} min · {{ o.mode === 'in_person' ? 'in person' : o.mode }}</span>
+                <span v-if="Number(o.price) > 0" class="mt-0.5 block text-[10px] text-gray-400">
+                  ₦{{ Number(o.price).toLocaleString() }} + ₦{{ serviceFeeFor(o.price).toLocaleString() }} fee
+                </span>
               </span>
               <span class="shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-bold"
                 :class="Number(o.price) > 0 ? 'bg-[#FF5C1A] text-white' : 'bg-emerald-50 text-emerald-700'">
-                {{ Number(o.price) > 0 ? '₦' + Number(o.price).toLocaleString() : 'Free' }}
+                {{ Number(o.price) > 0 ? '₦' + (Number(o.price) + serviceFeeFor(o.price)).toLocaleString() : 'Free' }}
               </span>
             </button>
             <p v-if="!filteredOfferings.length" class="py-6 text-center text-[11.5px] text-gray-500">
@@ -881,7 +902,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { ArrowLeft, ArrowRight, CreditCard, FileText, ImagePlus, MessageCircle, Package, Plus, Send, ShoppingCart, X } from 'lucide-vue-next';
+import { ArrowLeft, ArrowRight, CreditCard, FileText, ImagePlus, MessageCircle, Package, Plus, Search, Send, ShoppingCart, X } from 'lucide-vue-next';
 import { vendors_api } from '@/api_factory/modules/vendors';
 import { products_api } from '@/api_factory/modules/products';
 import { GATEWAY_ENDPOINT_WITH_AUTH as api } from '@/api_factory/axios.config';
@@ -941,6 +962,8 @@ const categories = computed(() => {
    each carries the signs that mean "stop, go to hospital". No entry names a diagnosis or a medicine as a conclusion.
    --------------------------------------------------------------------------- */
 const quickLane = ref<string | null>(null);
+/* Free-text search across the shelf — nobody should scroll to find paracetamol. */
+const medSearch = ref('');
 const triageOpen = ref(false);
 const laneNotice = ref('');
 
@@ -1023,6 +1046,20 @@ const filtered = computed(() => {
     list = list.filter((p) => {
       const haystack = `${p.name || ''} ${p.description || ''} ${p.category || ''}`.toLowerCase();
       return keywords.some((k) => haystack.includes(k));
+    });
+  }
+
+  /*
+   * Search covers everything a student might type: the brand, what it treats, the strength, the NAFDAC number. Searching only the name means 'malaria' finds nothing
+   * if the box says 'Coartem'.
+   */
+  const term = medSearch.value.trim().toLowerCase();
+  if (term) {
+    const words = term.split(/\s+/).filter(Boolean);
+    list = list.filter((p) => {
+      const strengths = (p.variants || []).map((v: any) => v.label).join(' ');
+      const haystack = `${p.name || ''} ${p.description || ''} ${p.category || ''} ${strengths} ${p.nafdacNumber || ''}`.toLowerCase();
+      return words.every((word) => haystack.includes(word));
     });
   }
 
@@ -1260,6 +1297,10 @@ const consultSearch = ref('');
 
 /* The hero shows three; a pharmacy with ten gets a list, not a wall. */
 const topOfferings = computed(() => offerings.value.slice(0, 3));
+const cheapestConsultPrice = computed(() => {
+  const prices = offerings.value.map((o: any) => Number(o.price) + serviceFeeFor(o.price)).filter((n: number) => n > 0);
+  return prices.length ? Math.min(...prices) : null;
+});
 const filteredOfferings = computed(() => {
   const term = consultSearch.value.trim().toLowerCase();
   if (!term) return offerings.value;
