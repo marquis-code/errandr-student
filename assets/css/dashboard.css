@@ -107,6 +107,18 @@
   outline-offset: 2px;
 }
 
+/*
+ * A field that draws its own container — the store search sits inside a pill — must not also receive this outline. It was
+ * painting an orange rounded box inside the pill, around an input that had its own 12px radius and card background from the
+ * form rule below. Two surfaces for one field.
+ */
+.dash .search-input:focus,
+.dash .search-input:focus-visible {
+  border-radius: 0;
+  outline: none;
+  outline-offset: 0;
+}
+
 /* ─── Dark mode ───
    Pages that hardcode white surfaces would otherwise stay bright in dark mode. These overrides
    catch the common cases; anything with an explicit `bg-white` utility becomes the surface token. */
@@ -143,7 +155,7 @@ html.dark .dash .border-\[\#E7E2DA\] {
 
 /* ─── FORMS ───
    Profile and Settings are mostly fields. One radius, one border, one focus ring, 15px text. */
-.dash input:not([type='checkbox']):not([type='radio']):not([type='range']),
+.dash input:not([type='checkbox']):not([type='radio']):not([type='range']):not(.search-input),
 .dash select,
 .dash textarea {
   border-radius: 12px;
