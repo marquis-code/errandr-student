@@ -824,7 +824,9 @@ useHead({
   --muted: var(--mute);
   --faint: var(--mute);
   --surface: var(--card);
-  --page: var(--bg);
+  /* White page, not the warm cream the theme uses elsewhere: the landing page is the first thing a student sees and the tint read as a
+     filter over the whole site. */
+  --page: #ffffff;
   --dark: var(--ink);
   --soft-orange: var(--orsoft);
   --soft-green: var(--green-soft);
