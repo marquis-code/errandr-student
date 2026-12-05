@@ -3,24 +3,39 @@
 
     <!-- ===== EMPTY STATE ===== -->
     <div v-if="cartStore.isEmpty.value" class="empty-wrap">
-      <header class="empty-head">
-        <h1>Your cart</h1>
-        <p>Nothing here yet, and that is fine.</p>
-      </header>
-
-      <!-- One slim dark card instead of a full screen of nothing. -->
-      <section class="empty-card">
-        <div class="empty-card-main">
-          <p class="empty-card-title">Nothing in here yet.</p>
-          <p class="empty-card-sub">
-            {{ openVendors.length }}
-            {{ openVendors.length === 1 ? 'store is' : 'stores are' }} open right now.
-          </p>
+      <!-- An empty cart is a first impression, not an error. One picture, one sentence, two ways forward. -->
+      <section class="empty-hero">
+        <div class="empty-art" aria-hidden="true">
+          <span class="ring ring-a" />
+          <span class="ring ring-b" />
+          <span class="spark spark-a" />
+          <span class="spark spark-b" />
+          <span class="spark spark-c" />
+          <span class="art-basket">
+            <ShoppingBasket class="h-9 w-9" />
+          </span>
         </div>
-        <NuxtLink to="/vendors" class="empty-btn">
-          Browse open vendors
-          <ArrowRight class="w-4 h-4" aria-hidden="true" />
-        </NuxtLink>
+
+        <h1>Your cart is empty</h1>
+        <p class="empty-copy">
+          Nothing in the basket yet. Most stores around you deliver to the hostel in 15–30 minutes.
+        </p>
+
+        <div class="empty-actions">
+          <NuxtLink to="/vendors" class="empty-primary">
+            Browse stores
+            <ArrowRight class="h-4 w-4" aria-hidden="true" />
+          </NuxtLink>
+          <NuxtLink to="/errands/custom" class="empty-secondary">
+            <Package class="h-4 w-4" aria-hidden="true" />
+            Request an errand
+          </NuxtLink>
+        </div>
+
+        <p class="empty-meta">
+          <span class="dot-live" />
+          {{ openVendors.length }} {{ openVendors.length === 1 ? 'store' : 'stores' }} open right now
+        </p>
       </section>
 
       <!-- Open now: photos, name, category, time, rating. Closed stores are not cards here. -->
@@ -1218,7 +1233,7 @@
 </template>
 
 <script setup lang="ts">
-import { ShoppingCart, Repeat, ArrowLeft, Moon, ArrowRight, Home, Building2, MapPin, Search, Plus, Calendar, Clock, Lock, CreditCard, ChevronDown, Check, FileText, Gift, Wallet, Loader2, RefreshCw, Trash2, Tag, Percent, Users, Package, Ticket, Store, Receipt, Box, Info, ShoppingBag, ImagePlus, CheckCircle2, ShieldCheck, DoorOpen } from 'lucide-vue-next';
+import { ShoppingCart, Repeat, ArrowLeft, Moon, ArrowRight, Home, Building2, MapPin, Search, Plus, Calendar, Clock, Lock, CreditCard, ChevronDown, Check, FileText, Gift, Wallet, Loader2, RefreshCw, Trash2, Tag, Percent, Users, Package, Ticket, Store, Receipt, Box, Info, ShoppingBag, ImagePlus, CheckCircle2, ShieldCheck, DoorOpen, ShoppingBasket } from 'lucide-vue-next';
 import AnimatedInput from '@/components/ui/AnimatedInput.vue';
 import SelectInput from '@/components/ui/SelectInput.vue';
 import CheckoutAuthModal from '@/components/CheckoutAuthModal.vue';
@@ -2726,6 +2741,175 @@ const preCreateOrders = async (): Promise<string[]> => {
   display: flex;
   flex-direction: column;
   gap: 22px;
+}
+
+/* ── Empty cart ──────────────────────────────────────────────────────────────
+   A blank page with a dark card read like an error. This is a welcome: a drawn basket, one line of copy, and the two things a person actually wants to do.
+   --------------------------------------------------------------------------- */
+.empty-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 22px 8px 6px;
+}
+
+.empty-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 150px;
+  height: 150px;
+  margin-bottom: 14px;
+}
+
+.ring {
+  position: absolute;
+  border-radius: 999px;
+  border: 1px dashed #E7DED4;
+  animation: ring-pulse 5s ease-in-out infinite;
+}
+
+.ring-a {
+  inset: 0;
+}
+
+.ring-b {
+  inset: 18px;
+  border-style: solid;
+  border-color: #F3E9DF;
+  animation-delay: -1.6s;
+}
+
+.art-basket {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 24px;
+  background: #FFF3ED;
+  color: #FF5C1A;
+  box-shadow: 0 12px 28px -18px rgba(255, 92, 26, 0.65);
+  animation: basket-float 3.6s ease-in-out infinite;
+}
+
+.spark {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #FFC7A6;
+}
+
+.spark-a {
+  top: 14px;
+  right: 20px;
+  animation: spark-drift 4.4s ease-in-out infinite;
+}
+
+.spark-b {
+  bottom: 26px;
+  left: 14px;
+  width: 5px;
+  height: 5px;
+  background: #C9E2B8;
+  animation: spark-drift 5.2s ease-in-out infinite reverse;
+}
+
+.spark-c {
+  top: 40px;
+  left: 26px;
+  width: 4px;
+  height: 4px;
+  background: #E7DED4;
+  animation: spark-drift 6s ease-in-out infinite;
+}
+
+@keyframes basket-float {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-7px) rotate(2deg); }
+}
+
+@keyframes ring-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.04); opacity: 0.55; }
+}
+
+@keyframes spark-drift {
+  0%, 100% { transform: translateY(0); opacity: 0.5; }
+  50% { transform: translateY(-6px); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art-basket, .ring, .spark { animation: none; }
+}
+
+.empty-hero h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.empty-copy {
+  margin: 6px auto 0;
+  max-width: 280px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--mute);
+}
+
+.empty-actions {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 300px;
+}
+
+.empty-primary,
+.empty-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.empty-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.empty-secondary {
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+}
+
+.empty-meta {
+  margin: 14px 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--mute);
+}
+
+.dot-live {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #22C55E;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.16);
 }
 
 .empty-head h1 {
