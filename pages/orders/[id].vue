@@ -213,6 +213,22 @@
  <span class="font-bold text-gray-900">₦{{ (order.customDetails?.estimatedItemCost || 0).toLocaleString() }}</span>
  </div>
 
+ <!-- Sealed by the pharmacy, photographed before dispatch -->
+ <div v-if="order.dispenseProofImage" class="mt-4 pt-4 border-t border-gray-200">
+   <div class="p-4 rounded-xl border border-emerald-100 bg-emerald-50/40 flex flex-col items-center">
+     <h4 class="text-[11px] font-bold text-emerald-800 mb-3 uppercase flex items-center gap-1.5 w-full">
+       <ShieldCheck class="w-3.5 h-3.5" /> Sealed by the pharmacist
+     </h4>
+     <div class="w-full h-48 rounded-xl overflow-hidden bg-white border border-emerald-100 mb-3 cursor-pointer"
+          @click="window.open(order.dispenseProofImage, '_blank')">
+       <img :src="order.dispenseProofImage" class="w-full h-full object-contain" />
+     </div>
+     <p class="text-[11px] text-emerald-800 text-center">
+       Photographed in the pharmacy, sealed, before a rider collected it.
+     </p>
+   </div>
+ </div>
+
  <!-- Proof of Items Photo -->
  <div v-if="order.itemsPhoto" class="mt-4 pt-4 border-t border-gray-200">
    <div class="p-4 rounded-xl border border-gray-50 flex flex-col items-center">

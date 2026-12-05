@@ -112,6 +112,16 @@
  ]">
  {{ order.status?.replace(/_/g, ' ') }}
  </div>
+ <button
+ v-if="canReorder(order)"
+ type="button"
+ class="flex h-10 items-center gap-1.5 rounded-xl border border-gray-100 bg-white px-3 text-[11px] font-bold text-gray-700 transition-all hover:border-[#FF5C1A] hover:text-[#FF5C1A]"
+ title="Order these again"
+ @click="reorder(order)"
+ >
+ <RefreshCw class="w-3.5 h-3.5" /> Again
+ </button>
+
  <NuxtLink 
  :to="`/orders/${order._id}`"
  class="w-10 h-10 bg-gray-50 text-gray-900 rounded-xl flex items-center justify-center border border-gray-50 hover:bg-gray-900 hover:text-white hover:border-gray-25 transition-all shrink-0"
@@ -128,7 +138,7 @@
 
 <script setup lang="ts">
 import { 
- ArrowLeft, ShoppingBag, ChevronRight, Clock, 
+ ArrowLeft, ShoppingBag, ChevronRight, RefreshCw, Clock, 
  CheckCircle2, Package, Truck, AlertCircle, ShieldCheck
 } from 'lucide-vue-next';
 import { useStudentOrders } from '@/composables/modules/orders';
@@ -136,6 +146,41 @@ import { ref, computed, onMounted } from 'vue';
 
 const { orders, loading, fetchOrders } = useStudentOrders();
 const activeFilter = ref('all');
+
+/* ── Refill ────────────────────────────────────────────────────────────────
+   Chronic medicine is monthly: an inhaler, an antihistamine, a contraceptive. Rebuilding that basket item by item is the reason people
+   drop off, so a delivered order can be put back in the cart in one tap.
+   --------------------------------------------------------------------------- */
+const cart = useCart();
+const router = useRouter();
+
+const canReorder = (order: any) => {
+  const items = order?.items || [];
+  return items.length > 0 && ['delivered', 'completed'].includes(String(order?.status || '').toLowerCase());
+};
+
+const reorder = (order: any) => {
+  const vendorId = String(order?.vendor?._id || order?.vendor || '');
+  if (!vendorId) return;
+
+  const otherVendors = cart.allVendorIds.value.filter((id: string) => id !== vendorId);
+  otherVendors.forEach((id: string) => cart.clearCart(id));
+
+  order.items.forEach((item: any) => {
+    cart.addItem({
+      productId: String(item.product?._id || item.product || item._id),
+      vendorId,
+      name: item.name,
+      price: Number(item.price) || 0,
+      image: item.image || '',
+      quantity: Number(item.quantity) || 1,
+      customizations: item.customizations || [],
+    } as any);
+  });
+
+  cart.saveToStorage?.();
+  router.push('/cart');
+};
 
 onMounted(() => {
  fetchOrders();

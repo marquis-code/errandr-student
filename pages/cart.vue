@@ -238,6 +238,27 @@
                   <p class="card-sub">Where should we drop it?</p>
                 </div>
               </div>
+              <!-- Discretion: the names never reach a notification, a rider or a shared phone. -->
+              <div v-if="isPharmacyCart" class="flex items-start justify-between gap-3 rounded-2xl border border-gray-100 bg-white p-4">
+                <div class="min-w-0">
+                  <p class="text-sm font-bold text-gray-900">Keep this order private</p>
+                  <p class="mt-0.5 text-[11px] leading-snug text-gray-500">
+                    No medicine names in notifications, WhatsApp or rider notes. The rider is told it is a pharmacy parcel.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  :aria-checked="isDiscreetOrder"
+                  aria-label="Keep this order private"
+                  class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors"
+                  :class="isDiscreetOrder ? 'bg-[#12300F]' : 'bg-gray-300'"
+                  @click="isDiscreetOrder = !isDiscreetOrder"
+                >
+                  <span class="inline-block h-5 w-5 rounded-full bg-white shadow-sm transition-transform" :class="isDiscreetOrder ? 'translate-x-[22px]' : 'translate-x-0.5'" />
+                </button>
+              </div>
+
               <!-- Age gate: asked here, where the medicine is, not after Pay fails. -->
               <div v-if="ageGate > 0" class="rounded-2xl border border-amber-200 bg-amber-50/50 p-4">
                 <div class="flex items-center gap-3">
@@ -1542,6 +1563,12 @@ const saveDateOfBirth = async () => {
 };
 
 const deliveryMode = ref('room_delivery');
+
+/*
+ * Discretion for a pharmacy basket. Sensitive medicines force it on the server regardless of this switch; this is for the customer who
+ * wants privacy for an ordinary order — a shared phone, a hostel bunk, a rider who talks.
+ */
+const isDiscreetOrder = ref(true);
 const platformProcessingFee = ref(0);
 const platformServiceFeePercentage = ref(5);
 const platformConvenienceFee = ref(100);
@@ -2641,7 +2668,7 @@ const preCreateOrders = async (): Promise<string[]> => {
       const res = await createOrder({
         vendorId, customer: participant.user._id, items: participant.items.map((i: any) => ({ product: i.productId, name: i.name, price: i.price, image: i.image, quantity: i.quantity, subtotal: i.price * i.quantity, customizations: i.customizations || [] })),
         subtotal, deliveryFee, serviceFee: sFee, platformProcessingFee: pFee, packagingFee: actualPackFee, total: subtotal + sFee + actualPackFee + deliveryFee + pFee,
-        deliveryOption: deliveryOption.value, deliveryMode: deliveryMode.value, recipientName: recipientName.value, recipientPhone: recipientPhone.value, specificAddress: specificAddress.value, deliveryAddress: specificAddress.value, deliveryLocation: deliveryCoordinates.value ? { type: 'Point', coordinates: deliveryCoordinates.value } : undefined, isGroupOrder: true, groupId: activeCode.value, isGroupLeader: participant.user._id === groupOrder.value.host._id,
+        deliveryOption: deliveryOption.value, deliveryMode: deliveryMode.value, isDiscreet: isDiscreetOrder.value, recipientName: recipientName.value, recipientPhone: recipientPhone.value, specificAddress: specificAddress.value, deliveryAddress: specificAddress.value, deliveryLocation: deliveryCoordinates.value ? { type: 'Point', coordinates: deliveryCoordinates.value } : undefined, isGroupOrder: true, groupId: activeCode.value, isGroupLeader: participant.user._id === groupOrder.value.host._id,
         isPreOrder: isPreOrderCart.value, scheduledDate: scheduledDate.value,
         vendorNote: cartStore.vendorNotes.value[vendorId] || '',
         promoCode: promoCodeObj.value?.code || undefined,
@@ -2662,7 +2689,7 @@ const preCreateOrders = async (): Promise<string[]> => {
       const res = await createOrder({
         vendorId: vId, packs: stats.packs.map((p: any, i: number) => ({ packId: p.id, name: p.name || `Pack ${i + 1}`, packType: p.packType, items: p.items.map((item: any) => ({ product: item.productId, name: item.name, price: item.price, image: item.image, quantity: item.quantity, subtotal: item.subtotal, customizations: item.customizations || [] })) })),
         subtotal: stats.subtotal, deliveryFee, serviceFee: sFee, platformProcessingFee: pFee, packagingFee: actualPackFee, selectedPack: selectedPacks.value[vId] || { name: 'Standard', price: actualPackFee },
-        isMysteryBox: isMysteryBox.value, isDormDelivery: isDormDelivery.value, deliveryOption: deliveryOption.value, deliveryMode: deliveryMode.value, recipientName: recipientName.value, recipientPhone: recipientPhone.value, specificAddress: specificAddress.value, deliveryAddress: specificAddress.value, deliveryLocation: deliveryCoordinates.value ? { type: 'Point', coordinates: deliveryCoordinates.value } : undefined, weight: 1.0,
+        isMysteryBox: isMysteryBox.value, isDormDelivery: isDormDelivery.value, isDiscreet: isDiscreetOrder.value, deliveryOption: deliveryOption.value, deliveryMode: deliveryMode.value, recipientName: recipientName.value, recipientPhone: recipientPhone.value, specificAddress: specificAddress.value, deliveryAddress: specificAddress.value, deliveryLocation: deliveryCoordinates.value ? { type: 'Point', coordinates: deliveryCoordinates.value } : undefined, weight: 1.0,
         isPreOrder: isPreOrderCart.value, scheduledDate: scheduledDate.value, wantsNotification: wantsNotification.value, notifyEmail: notifyEmail.value, useFreeDeliveryToken: useFreeDeliveryToken.value,
         ...(prescriptionImage.value ? { prescriptionImage: prescriptionImage.value } : {}),
         vendorNote: cartStore.vendorNotes.value[vId] || '',

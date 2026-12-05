@@ -78,6 +78,53 @@
         >{{ c }}</button>
       </div>
 
+      <!-- Time-critical lanes: the window in which this app beats a chemist and a hospital queue. -->
+      <div class="mt-3 flex gap-2 overflow-x-auto pb-1">
+        <button
+          v-for="lane in fastLanes"
+          :key="lane.id"
+          type="button"
+          class="shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-bold transition"
+          :class="quickLane === lane.id ? 'border-[#12300F] bg-[#12300F] text-white' : 'border-[#DDEBD4] bg-white text-[#3A5233]'"
+          @click="applyLane(lane)"
+        >
+          {{ lane.label }}
+        </button>
+        <button
+          type="button"
+          class="shrink-0 rounded-full border border-[#FF5C1A] bg-[#FF5C1A]/10 px-3 py-1.5 text-[11px] font-bold text-[#C2410C]"
+          @click="triageOpen = true"
+        >
+          What's wrong?
+        </button>
+      </div>
+
+      <p v-if="laneNotice" class="mt-2 rounded-xl bg-[#F6FAF3] px-3 py-2 text-[11px] leading-snug text-[#3A5233]">
+        {{ laneNotice }}
+      </p>
+
+      <!-- Red flags: stop shopping. This is the escalation the app owes someone who is actually unwell. -->
+      <div v-if="triageEntry?.redFlags?.length" class="mt-2 rounded-xl border border-rose-200 bg-rose-50 p-3">
+        <p class="text-[11.5px] font-black text-rose-900">Go to a hospital now if any of these apply</p>
+        <ul class="mt-1 space-y-0.5">
+          <li v-for="flag in triageEntry.redFlags" :key="flag" class="text-[11px] leading-snug text-rose-800">• {{ flag }}</li>
+        </ul>
+        <div class="mt-2 flex gap-2">
+          <a
+            :href="hospitalDirections"
+            target="_blank"
+            rel="noopener"
+            class="rounded-lg bg-rose-600 px-2.5 py-1.5 text-[11px] font-bold text-white"
+          >Directions to LUTH</a>
+          <button type="button" class="rounded-lg border border-rose-300 px-2.5 py-1.5 text-[11px] font-bold text-rose-800" @click="openChat()">
+            Ask a pharmacist
+          </button>
+        </div>
+        <p class="mt-1.5 text-[10px] leading-snug text-rose-700">
+          This screen is a shop, not a clinic. Nothing here is a diagnosis.
+        </p>
+      </div>
+
       <!-- Products -->
       <div v-if="loading" class="py-16 text-center text-sm text-gray-400">Loading medicines…</div>
 
@@ -252,6 +299,40 @@
         </span>
       </button>
     </div>
+
+    <!-- Symptom routing: helps someone who does not know a drug name, and escalates danger instead of guessing. -->
+    <Teleport to="body">
+      <div v-if="triageOpen" class="fixed inset-0 z-[230] flex items-end justify-center sm:items-center">
+        <div class="absolute inset-0 bg-gray-900/50" @click="triageOpen = false" />
+        <div class="relative max-h-[88vh] w-full max-w-md overflow-hidden rounded-t-3xl bg-white sm:rounded-3xl">
+          <div class="flex items-start justify-between border-b border-gray-100 px-4 py-3">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-wider text-[#FF5C1A]">Not a diagnosis</p>
+              <h3 class="text-sm font-black text-gray-900">What is happening?</h3>
+            </div>
+            <button class="rounded-full bg-gray-50 p-2 text-gray-500" aria-label="Close" @click="triageOpen = false">
+              <X class="h-4 w-4" />
+            </button>
+          </div>
+
+          <div class="max-h-[70vh] overflow-y-auto px-4 py-3">
+            <button
+              v-for="entry in triageEntries"
+              :key="entry.id"
+              type="button"
+              class="mb-2 w-full rounded-xl border border-gray-100 bg-white p-3 text-left"
+              @click="applyTriage(entry)"
+            >
+              <p class="text-[13px] font-bold text-[#12300F]">{{ entry.label }}</p>
+              <p class="mt-0.5 text-[11px] leading-snug text-gray-500">{{ entry.hint }}</p>
+            </button>
+            <p class="mt-2 text-center text-[10.5px] leading-snug text-gray-400">
+              We are not diagnosing anything. A pharmacist decides what is safe; for red-flag symptoms, go to a hospital.
+            </p>
+          </div>
+        </div>
+      </div>
+    </Teleport>
 
     <!-- A photo in the thread, full size -->
     <Teleport to="body">
@@ -474,9 +555,91 @@ const categories = computed(() => {
   return ['All', ...Array.from(set)];
 });
 
-const filtered = computed(() =>
-  activeCategory.value === 'All' ? products.value : products.value.filter((p) => String(p.category || 'Pharmacy') === activeCategory.value),
-);
+/* ── Routing by symptom, not by drug name ──────────────────────────────────
+   A student knows "I have malaria", not "artemether-lumefantrine". These lanes filter the shelf to what a pharmacist would start with, and
+   each carries the signs that mean "stop, go to hospital". No entry names a diagnosis or a medicine as a conclusion.
+   --------------------------------------------------------------------------- */
+const quickLane = ref<string | null>(null);
+const triageOpen = ref(false);
+const laneNotice = ref('');
+
+/** LUTH is the teaching hospital on the CMUL campus; directions, not a phone tree. */
+const hospitalDirections = 'https://www.google.com/maps/search/?api=1&query=LUTH+Idi-Araba+Lagos';
+const triageEntry = ref<any>(null);
+
+const fastLanes = [
+  { id: 'ec', label: 'Emergency contraception', keywords: ['contracept', 'levonorgestrel', 'emergency'], notice: 'Most effective the sooner it is taken. A pharmacist will confirm the right option privately.' },
+  { id: 'pep', label: 'PEP after exposure', keywords: ['pep', 'hiv', 'antiretroviral'], notice: 'PEP must start within 72 hours. Tell the pharmacist in chat now — do not wait for a delivery.' },
+  { id: 'malaria', label: 'Malaria treatment', keywords: ['malaria', 'artemether', 'act', 'artesunate'], notice: 'Malaria needs a test. A pharmacist will ask about symptoms and may refer you for a rapid test.' },
+  { id: 'pain', label: 'Pain or injury', keywords: ['paracetamol', 'ibuprofen', 'diclofenac', 'pain'], notice: 'For pain relief while you arrange care. Severe or sudden pain is not a delivery problem.' },
+  { id: 'breath', label: 'Breathing or allergy', keywords: ['salbutamol', 'inhaler', 'asthma', 'antihistamine', 'cetirizine', 'loratadine'], notice: 'If breathing is difficult now, go to a hospital — do not order and wait.' },
+];
+
+const triageEntries = [
+  { id: 'fever', label: 'Fever, chills, body ache', hint: 'Common around exam season. May need a malaria test.',
+    keywords: ['malaria', 'paracetamol', 'artemether'],
+    redFlags: ['Confusion or unusual sleepiness', 'Stiff neck or rash that does not fade', 'Fever above 39°C that will not come down'] },
+  { id: 'stomach', label: 'Stomach pain, vomiting, diarrhoea', hint: 'Fluids first. Some causes need a clinician.',
+    keywords: ['ors', 'oral rehydration', 'zinc', 'antacid', 'omeprazole'],
+    redFlags: ['Blood in stool or vomit', 'Unable to keep water down for hours', 'Pain that is severe or one-sided'] },
+  { id: 'pain', label: 'Headache, cramps, injury pain', hint: 'Relief while you arrange care.',
+    keywords: ['paracetamol', 'ibuprofen', 'diclofenac'],
+    redFlags: ['Worst headache of your life', 'Weakness on one side or slurred speech', 'Pain after a fall with swelling'] },
+  { id: 'allergy', label: 'Rash, itching, sneezing', hint: 'Antihistamines help mild reactions.',
+    keywords: ['antihistamine', 'cetirizine', 'loratadine', 'hydrocortisone'],
+    redFlags: ['Swelling of lips, tongue or throat', 'Difficulty breathing', 'Dizziness or collapse'] },
+  { id: 'sexual', label: 'Sexual health, contraception', hint: 'Handled privately by a pharmacist.',
+    keywords: ['contracept', 'levonorgestrel', 'condom', 'pep', 'hiv'],
+    redFlags: ['Possible exposure within 72 hours (PEP window)', 'Pain or bleeding you are worried about'] },
+  { id: 'breath', label: 'Wheeze, tight chest, asthma', hint: 'Relievers are time-critical.',
+    keywords: ['salbutamol', 'inhaler', 'asthma', 'prednisolone'],
+    redFlags: ['Cannot finish a sentence', 'Lips or fingertips turning blue', 'Reliever not working'] },
+  { id: 'skin', label: 'Wound, boil, skin infection', hint: 'Dressings and antiseptics; some need antibiotics from a clinician.',
+    keywords: ['antiseptic', 'bandage', 'plaster', 'wound', 'mupirocin'],
+    redFlags: ['Spreading redness or red streaks', 'Pus with fever', 'Deep or dirty wound'] },
+];
+
+const laneKeywords = computed(() => {
+  if (triageEntry.value) return triageEntry.value.keywords as string[];
+  const lane = fastLanes.find((l) => l.id === quickLane.value);
+  return lane ? lane.keywords : [];
+});
+
+const applyLane = (lane: any) => {
+  quickLane.value = quickLane.value === lane.id ? null : lane.id;
+  triageEntry.value = null;
+  laneNotice.value = quickLane.value ? lane.notice : '';
+};
+
+const applyTriage = (entry: any) => {
+  triageEntry.value = entry;
+  quickLane.value = null;
+  triageOpen.value = false;
+  laneNotice.value = entry.redFlags?.length
+    ? `Go to a hospital now if: ${entry.redFlags.join('; ')}.`
+    : '';
+};
+
+const filtered = computed(() => {
+  let list = activeCategory.value === 'All'
+    ? products.value
+    : products.value.filter((p) => String(p.category || 'Pharmacy') === activeCategory.value);
+
+  const keywords = laneKeywords.value;
+  if (keywords.length) {
+    list = list.filter((p) => {
+      const haystack = `${p.name || ''} ${p.description || ''} ${p.category || ''}`.toLowerCase();
+      return keywords.some((k) => haystack.includes(k));
+    });
+  }
+
+  return [...list].sort((a: any, b: any) => {
+    // In a time-critical lane, what is actually in stock comes first.
+    const aIn = inStock(a) ? 0 : 1;
+    const bIn = inStock(b) ? 0 : 1;
+    return aIn - bIn;
+  });
+});
 
 const onPrescription = async (e: Event) => {
   const file = (e.target as HTMLInputElement).files?.[0];
