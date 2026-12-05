@@ -175,7 +175,7 @@
               <span class="text-sm font-black text-[#12300F]">
                 ₦{{ (p.price || 0).toLocaleString() }}
                 <span v-if="supportsLoose(p)" class="block text-[9.5px] font-semibold text-[#6E8A66]">
-                  or ₦{{ loosePrice(p).toLocaleString() }}/{{ looseUnitLabel(p) }}
+                  or ₦{{ loosePrice(p).toLocaleString() }}/{{ looseUnitLabel(p) }} · min {{ minLoose(p) }}
                 </span>
               </span>
               <div class="flex items-center gap-1.5">
@@ -287,11 +287,12 @@
                   type="button"
                   class="rounded-lg px-2 py-2 text-[11.5px] font-bold transition"
                   :class="purchaseMode === 'loose' ? 'bg-[#12300F] text-white' : 'text-[#3A5233]'"
-                  @click="purchaseMode = 'loose'; detailsQty = 1"
+                  @click="purchaseMode = 'loose'; detailsQty = minLoose(selected)"
                 >Loose · ₦{{ loosePrice(selected).toLocaleString() }}/{{ looseUnitLabel(selected) }}</button>
               </div>
               <p class="px-2 pb-1.5 pt-1 text-[10px] text-[#6E8A66]">
-                {{ selected.unitsPerPack }} {{ looseUnitLabel(selected) }} in a pack. Loose units are counted out from it.
+                {{ selected.unitsPerPack }} {{ looseUnitLabel(selected) }} in a pack. Loose sales start at
+                {{ minLoose(selected) }} {{ looseUnitLabel(selected) }}.
               </p>
             </div>
 
@@ -300,7 +301,7 @@
                 {{ purchaseMode === 'loose' ? `How many ${looseUnitLabel(selected)}` : 'Quantity' }}
               </span>
               <div class="flex items-center gap-3">
-                <button type="button" class="grid h-7 w-7 place-items-center rounded-lg border border-[#DDEBD4]" @click="detailsQty = Math.max(1, detailsQty - 1)">−</button>
+                <button type="button" class="grid h-7 w-7 place-items-center rounded-lg border border-[#DDEBD4]" @click="detailsQty = Math.max(purchaseMode === 'loose' ? minLoose(selected) : 1, detailsQty - 1)">−</button>
                 <span class="w-5 text-center text-sm font-black text-[#12300F]">{{ detailsQty }}</span>
                 <button type="button" class="grid h-7 w-7 place-items-center rounded-lg border border-[#DDEBD4]" @click="detailsQty = Math.min(maxPerOrder(selected), detailsQty + 1)">+</button>
               </div>
@@ -724,6 +725,8 @@ const detailsQty = ref(1);
    --------------------------------------------------------------------------- */
 const supportsLoose = (p: any) => Boolean(p?.allowLooseSale) && Number(p?.unitsPerPack) > 1;
 
+const minLoose = (p: any) => Math.max(1, Number(p?.minLooseQty) || 1);
+
 const looseUnitLabel = (p: any) => {
   const raw = String(p?.looseUnitLabel || p?.saleUnit || 'unit').toLowerCase();
   return raw === 'pack' ? 'unit' : raw;
@@ -740,7 +743,9 @@ const purchaseMode = ref<'pack' | 'loose'>('pack');
 
 const inStock = (p: any) => {
   if (!p) return false;
-  if (p.trackStock && Number(p.stockQuantity) <= 0) return false;
+  const units = p.stockUnits;
+  if (units !== null && units !== undefined && Number(units) >= 0 && Number(units) <= 0) return false;
+  if ((units === null || units === undefined) && p.trackStock && Number(p.stockQuantity) <= 0) return false;
   if (p.isAvailable === false || p.isActive === false) return false;
   return true;
 };
