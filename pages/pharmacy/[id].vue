@@ -410,6 +410,11 @@
                   {{ activeConversation?.consultation ? 'Paid consultation' : 'Pharmacist' }}
                 </p>
                 <h3 class="text-sm font-black leading-tight text-gray-900">{{ activeConversation?.subject || 'Ask before you buy' }}</h3>
+                <p v-if="activeConversation?.consultation" class="text-[9.5px] font-semibold text-[#8A5B3E]">
+                  {{ activeConversation.consultation.refundedAt
+                    ? 'Refunded — no pharmacist replied in time'
+                    : `${activeConversation.consultation.minutes} min window · closes ${formatChatTime(activeConversation.consultation.expiresAt)}` }}
+                </p>
               </div>
             </div>
             <button class="rounded-lg p-1.5 text-gray-400" aria-label="Close" @click="closeChat"><X class="h-4 w-4" /></button>
