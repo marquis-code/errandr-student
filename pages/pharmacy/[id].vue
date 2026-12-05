@@ -425,6 +425,7 @@ import { vendors_api } from '@/api_factory/modules/vendors';
 import { products_api } from '@/api_factory/modules/products';
 import { GATEWAY_ENDPOINT_WITH_AUTH as api } from '@/api_factory/axios.config';
 import { useCart } from '@/composables/modules/cart';
+import { useUser as useAuthUser } from '@/composables/modules/auth/user';
 import { useCustomToast } from '@/composables/core/useCustomToast';
 import { useRealtimeSocket } from '@/composables/core/useRealtimeSocket';
 
@@ -692,6 +693,8 @@ const bindRealtime = (sock: any) => {
 watch(socket, (sock) => bindRealtime(sock), { immediate: true });
 
 const loadConversations = async () => {
+  const { token } = useAuthUser();
+  if (!token?.value) return; // no session, no threads — and no 401
   try {
     const res = await api.get('/pharmacy-chat/mine');
     const body = res?.data || {};

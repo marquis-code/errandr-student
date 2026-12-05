@@ -7,6 +7,14 @@ export const useFavorites = () => {
   const favoriteVendorIds = ref<string[]>([]);
 
   const fetchFavorites = async () => {
+    // Guests have no favourites. Calling the endpoint without a session only produced a 401 in the console.
+    const { token } = useUser();
+    if (!token.value) {
+      favorites.value = [];
+      favoriteVendorIds.value = [];
+      loading.value = false;
+      return;
+    }
     loading.value = true;
     try {
       const res = await favorites_api.getFavorites();
