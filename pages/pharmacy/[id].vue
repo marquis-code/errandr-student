@@ -73,7 +73,7 @@
               <span class="block text-[12px] font-bold text-[#14110D]">{{ o.title }}</span>
               <span class="block text-[10.5px] text-[#7A5A47]">
                 {{ o.durationMinutes }} minutes · {{ o.mode }}
-                <span v-if="Number(o.price) > 0">· +₦{{ consultationServiceFee.toLocaleString() }} fee</span>
+                <span v-if="Number(o.price) > 0">· +₦{{ serviceFeeFor(o.price).toLocaleString() }} fee</span>
               </span>
             </span>
             <span class="shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-bold"
@@ -374,11 +374,11 @@
             </span>
             <div class="min-w-0">
               <p class="text-sm font-black text-[#14110D]">
-                Pay ₦{{ (Number(cardPrompt.offering?.price || 0) + consultationServiceFee).toLocaleString() }} by card
+                Pay ₦{{ (Number(cardPrompt.offering?.price || 0) + serviceFeeFor(cardPrompt.offering?.price)).toLocaleString() }} by card
               </p>
               <div v-if="Number(cardPrompt.offering?.price) > 0" class="mt-1.5 rounded-lg bg-gray-50 px-2.5 py-2 text-[10.5px] text-gray-600">
                 <div class="flex justify-between"><span>Consultation</span><span>₦{{ Number(cardPrompt.offering?.price || 0).toLocaleString() }}</span></div>
-                <div class="flex justify-between"><span>Service fee</span><span>₦{{ consultationServiceFee.toLocaleString() }}</span></div>
+                <div class="flex justify-between"><span>Service fee</span><span>₦{{ serviceFeeFor(cardPrompt.offering?.price).toLocaleString() }}</span></div>
               </div>
               <p class="mt-1 text-[11.5px] leading-snug text-[#7A5A47]">
                 Your wallet balance is not enough, but you can pay for this consultation directly. The pharmacy is paid the same either way.
@@ -488,10 +488,10 @@
               <p class="mt-0.5 text-[11px] text-gray-500">
                 {{ scheduling.durationMinutes }} minutes ·
                 {{ Number(scheduling.price) > 0
-                  ? '₦' + (Number(scheduling.price) + consultationServiceFee).toLocaleString()
+                  ? '₦' + (Number(scheduling.price) + serviceFeeFor(scheduling.price)).toLocaleString()
                   : 'Free' }}
                 <span v-if="Number(scheduling.price) > 0" class="text-gray-400">
-                  (₦{{ Number(scheduling.price).toLocaleString() }} + ₦{{ consultationServiceFee.toLocaleString() }} fee)
+                  (₦{{ Number(scheduling.price).toLocaleString() }} + ₦{{ serviceFeeFor(scheduling.price).toLocaleString() }} fee)
                 </span>
               </p>
             </div>
@@ -521,7 +521,7 @@
             :disabled="!scheduleDate || scheduleHour === null || bookingConsult"
             @click="confirmSchedule"
           >
-            {{ bookingConsult ? 'Booking…' : `Pay ₦${(Number(scheduling.price || 0) + (Number(scheduling.price) > 0 ? consultationServiceFee : 0)).toLocaleString()} and book` }}
+            {{ bookingConsult ? 'Booking…' : `Pay ₦${(Number(scheduling.price || 0) + serviceFeeFor(scheduling.price)).toLocaleString()} and book` }}
           </button>
           <p class="mt-2 text-center text-[10px] text-gray-400">
             Refunded automatically if the session is never opened.
@@ -1115,13 +1115,25 @@ const goToAuth = (path: '/auth/login' | '/auth/register') => {
    --------------------------------------------------------------------------- */
 const offerings = ref<any[]>([]);
 /* The platform fee added at checkout. Shown before payment, never buried in the pharmacist's price. */
-const consultationServiceFee = ref(150);
+const consultationFeeRule = ref<{ type: 'flat' | 'percentage'; value: number }>({ type: 'flat', value: 150 });
+
+/** The fee for a given price, using whatever rule the platform is configured with. */
+const serviceFeeFor = (price: number) => {
+  const value = Math.max(0, Number(consultationFeeRule.value.value) || 0);
+  if (consultationFeeRule.value.type === 'percentage') {
+    return Math.round((Math.max(0, Number(price) || 0) * Math.min(100, value)) / 100);
+  }
+  return (Number(price) || 0) > 0 ? value : 0;
+};
 
 const loadConsultationFees = async () => {
   try {
     const res = await api.get('/consultations/fees');
-    const fee = Number(res?.data?.serviceFee);
-    if (Number.isFinite(fee)) consultationServiceFee.value = fee;
+    const data = res?.data || {};
+    consultationFeeRule.value = {
+      type: data.type === 'percentage' ? 'percentage' : 'flat',
+      value: Number(data.value ?? data.serviceFee ?? 150) || 0,
+    };
   } catch {
     // keep the default; the backend still charges the configured amount
   }
