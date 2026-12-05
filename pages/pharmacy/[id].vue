@@ -225,9 +225,9 @@
 
     <!-- Medicine details: what it is, whether it is safe for you, and the two things you can do -->
     <Teleport to="body">
-      <div v-if="selected" class="fixed inset-0 z-[210] flex items-end justify-center sm:items-center">
+      <div v-if="selected" class="fixed inset-0 z-[210] flex items-stretch justify-center sm:items-center">
         <div class="absolute inset-0 bg-gray-900/50" @click="selected = null" />
-        <div class="relative flex max-h-[92vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-white sm:rounded-3xl">
+        <div class="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-white sm:h-[92vh] sm:max-w-lg sm:rounded-3xl">
           <!--
             The close button used to sit inside the scrolling content, so the first swipe on a phone carried it off the top of
             the sheet and the only way out was the backdrop. It is in a bar that does not scroll now, with the safe-area inset
@@ -285,23 +285,28 @@
               <p><span class="font-bold">Delivery:</span> to your hostel door, usually 15–30 minutes after the pharmacy confirms.</p>
             </div>
 
-            <div v-if="hasVariants(selected)" class="rounded-xl border border-[#DDEBD4] p-2">
+            <!-- Strengths as one scannable row: label, price, and whether it is available. -->
+            <div v-if="hasVariants(selected)">
               <p class="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#7C9075]">Strength</p>
-              <div class="grid grid-cols-3 gap-1">
+              <div class="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
                 <button
                   v-for="v in selected.variants"
                   :key="v.label"
                   type="button"
-                  class="rounded-lg px-1.5 py-2 text-[11px] font-bold transition"
+                  class="min-w-[84px] shrink-0 rounded-xl border px-3 py-2 text-left transition"
                   :class="[
-                    selectedVariant?.label === v.label ? 'bg-[#12300F] text-white' : 'bg-[#F6FAF3] text-[#3A5233]',
-                    !variantStock(selected, v) ? 'opacity-40 line-through' : '',
+                    selectedVariant?.label === v.label
+                      ? 'border-[#12300F] bg-[#12300F] text-white'
+                      : 'border-[#E4EFDC] bg-white text-[#12300F]',
+                    !variantStock(selected, v) ? 'opacity-40' : '',
                   ]"
                   :disabled="!variantStock(selected, v)"
                   @click="selectedVariant = v"
                 >
-                  {{ v.label }}
-                  <span class="mt-0.5 block text-[9.5px] font-semibold opacity-80">₦{{ Number(v.price).toLocaleString() }}</span>
+                  <span class="block text-[13px] font-black" :class="!variantStock(selected, v) ? 'line-through' : ''">{{ v.label }}</span>
+                  <span class="mt-0.5 block text-[11px] font-bold" :class="selectedVariant?.label === v.label ? 'text-white/80' : 'text-[#6E8A66]'">
+                    ₦{{ Number(v.price).toLocaleString() }}
+                  </span>
                 </button>
               </div>
             </div>
@@ -338,34 +343,41 @@
               </div>
             </div>
 
-            <div class="space-y-2">
-              <button
-                type="button"
-                class="w-full rounded-xl bg-[#12300F] py-3.5 text-sm font-bold text-white disabled:opacity-40"
-                :disabled="!inStock(selected)"
-                @click="addFromDetails()"
-              >
-                {{
-                  inStock(selected)
-                    ? `Add ${detailsQty}${selectedVariant ? ' × ' + selectedVariant.label : purchaseMode === 'loose' ? ' ' + looseUnitLabel(selected) : ''} · ₦${(((selectedVariant ? Number(selectedVariant.price) : purchaseMode === 'loose' ? loosePrice(selected) : (selected.price || 0)) * detailsQty)).toLocaleString()}`
-                    : 'Out of stock'
-                }}
-              </button>
-              <button
-                type="button"
-                class="w-full rounded-xl border border-[#DDEBD4] py-3 text-sm font-bold text-[#12300F]"
-                @click="askAboutSelected"
-              >
-                Ask the pharmacist about this
-              </button>
-            </div>
-
             <p class="text-center text-[10px] leading-snug text-gray-400">
               Not for emergencies. If someone is unwell now, go to a hospital.
             </p>
           </div>
-        </div>
           </div>
+
+          <!-- Sticky actions: the price and the button stay visible however far the safety notes are scrolled. -->
+          <div class="shrink-0 border-t border-gray-100 bg-white px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]">
+            <div class="flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Total</p>
+                <p class="text-lg font-black leading-tight text-[#12300F]">
+                  ₦{{ ((selectedVariant ? Number(selectedVariant.price) : purchaseMode === 'loose' ? loosePrice(selected) : (selected.price || 0)) * detailsQty).toLocaleString() }}
+                </p>
+              </div>
+              <button
+                type="button"
+                class="shrink-0 rounded-xl bg-[#12300F] px-4 py-3 text-sm font-bold text-white disabled:opacity-40"
+                :disabled="!inStock(selected)"
+                @click="addFromDetails()"
+              >
+                {{ inStock(selected)
+                  ? `Add ${detailsQty}${selectedVariant ? ' × ' + selectedVariant.label : purchaseMode === 'loose' ? ' ' + looseUnitLabel(selected) : ''}`
+                  : 'Out of stock' }}
+              </button>
+            </div>
+            <button
+              type="button"
+              class="mt-2 w-full rounded-xl border border-[#DDEBD4] py-2.5 text-[12px] font-bold text-[#12300F]"
+              @click="askAboutSelected"
+            >
+              Ask the pharmacist about this
+            </button>
+          </div>
+        </div>
       </div>
     </Teleport>
 
