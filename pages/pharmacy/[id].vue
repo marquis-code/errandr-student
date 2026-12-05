@@ -61,6 +61,25 @@
           </button>
         </div>
 
+        <div v-if="offerings.length" class="mt-2 space-y-1.5">
+          <button
+            v-for="o in offerings"
+            :key="o._id"
+            type="button"
+            class="flex w-full items-center justify-between gap-3 rounded-xl border border-white/70 bg-white px-3 py-2.5 text-left"
+            @click="bookConsultation(o)"
+          >
+            <span class="min-w-0">
+              <span class="block text-[12px] font-bold text-[#14110D]">{{ o.title }}</span>
+              <span class="block text-[10.5px] text-[#7A5A47]">{{ o.durationMinutes }} minutes · {{ o.mode }}</span>
+            </span>
+            <span class="shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-bold"
+              :class="Number(o.price) > 0 ? 'bg-[#FF5C1A] text-white' : 'bg-emerald-50 text-emerald-700'">
+              {{ Number(o.price) > 0 ? '₦' + Number(o.price).toLocaleString() : 'Free' }}
+            </span>
+          </button>
+        </div>
+
         <p class="mt-2 px-1 text-[10.5px] font-medium text-[#8A5B3E]">
           Prescription-only medicines ask for your prescription at checkout — a pharmacist reviews it before dispatch.
         </p>
@@ -386,7 +405,9 @@
                 <MessageCircle class="h-4 w-4" />
               </span>
               <div>
-                <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-600">Pharmacist</p>
+                <p class="text-[10px] font-bold uppercase tracking-wider" :class="activeConversation?.consultation ? 'text-[#FF5C1A]' : 'text-emerald-600'">
+                  {{ activeConversation?.consultation ? 'Paid consultation' : 'Pharmacist' }}
+                </p>
                 <h3 class="text-sm font-black leading-tight text-gray-900">{{ activeConversation?.subject || 'Ask before you buy' }}</h3>
               </div>
             </div>
@@ -821,6 +842,50 @@ const formatChatTime = (value: any) => {
     : date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 };
 
+/* ── Paid consultations ─────────────────────────────────────────────────────
+   The pharmacy sets what a block of its pharmacist's time costs; the student buys it before the thread opens. Free offerings still create a
+   real consultation, because a pharmacy may use this as a service rather than a product.
+   --------------------------------------------------------------------------- */
+const offerings = ref<any[]>([]);
+
+const loadOfferings = async () => {
+  try {
+    const res = await api.get(`/consultations/vendor/${vendor.value?._id}/list`);
+    offerings.value = res?.data || [];
+  } catch {
+    offerings.value = [];
+  }
+};
+
+const bookingConsult = ref<string | null>(null);
+
+const bookConsultation = async (offering: any) => {
+  if (bookingConsult.value) return;
+  bookingConsult.value = offering._id;
+  try {
+    const res = await api.post(`/consultations/${offering._id}/book`);
+    const conversation = res?.data;
+    if (conversation?._id) {
+      conversations.value = [conversation, ...conversations.value.filter((c: any) => String(c._id) !== String(conversation._id))];
+      activeConversation.value = conversation;
+      showChat.value = true;
+      startChatPolling();
+      nextTick(() => {
+        if (chatScroll.value) chatScroll.value.scrollTop = chatScroll.value.scrollHeight;
+      });
+      showToast({ title: 'Consultation started', message: 'A pharmacist has been notified.', toastType: 'success' } as any);
+    }
+  } catch (error: any) {
+    showToast({
+      title: 'Could not start',
+      message: error?.response?.data?.message || 'Try again, or ask a free question.',
+      toastType: 'error',
+    } as any);
+  } finally {
+    bookingConsult.value = null;
+  }
+};
+
 const conversations = ref<any[]>([]);
 const activeConversation = ref<any>(null);
 const unreadTotal = ref(0);
@@ -1103,6 +1168,7 @@ onMounted(async () => {
     const [v, p] = await Promise.all([vendors_api.getById(id), products_api.getByVendor(id)]);
     vendor.value = v?.data || v;
     products.value = p?.data || [];
+    await loadOfferings();
   } catch {
     showToast({ title: 'Could not load', message: 'This pharmacy is unavailable', toastType: 'error' } as any);
   } finally {
