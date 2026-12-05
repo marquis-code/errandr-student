@@ -855,7 +855,7 @@ const offerings = ref<any[]>([]);
 
 const loadOfferings = async () => {
   try {
-    const res = await api.get(`/consultations/vendor/${vendor.value?._id}/list`);
+    const res = await api.get(`/consultations/public/${vendor.value?._id}`);
     offerings.value = res?.data || [];
   } catch {
     offerings.value = [];
