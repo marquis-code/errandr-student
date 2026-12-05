@@ -323,7 +323,7 @@
               <button
                 type="button"
                 class="w-full rounded-xl border border-[#DDEBD4] py-3 text-sm font-bold text-[#12300F]"
-                @click="openChat(selected)"
+                @click="askAboutSelected"
               >
                 Ask the pharmacist about this
               </button>
@@ -445,7 +445,7 @@
 
     <!-- Chat sheet: the whole conversation, not just a send box -->
     <Teleport to="body">
-      <div v-if="showChat" class="fixed inset-0 z-[200] flex items-stretch justify-center sm:items-center">
+      <div v-if="showChat" class="fixed inset-0 z-[260] flex items-stretch justify-center sm:items-center">
         <div class="absolute inset-0 bg-gray-900/50" @click="closeChat" />
         <div class="relative flex h-[100dvh] w-full max-w-md flex-col bg-white sm:h-[72vh] sm:rounded-2xl">
           <div class="flex items-start justify-between border-b border-gray-100 px-4 py-3">
@@ -617,9 +617,9 @@
               <div class="flex items-end gap-2">
               <textarea
                 v-model="question"
-                rows="1"
+                rows="3"
                 placeholder="Type your question…"
-                class="max-h-24 min-h-[42px] flex-1 resize-none rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-[13px] outline-none focus:border-emerald-500 focus:bg-white"
+                class="max-h-40 min-h-[76px] flex-1 resize-none rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-[13px] leading-relaxed outline-none focus:border-emerald-500 focus:bg-white"
                 @keydown.enter.exact.prevent="send()"
               />
               <button
@@ -1215,6 +1215,18 @@ const startChatPolling = () => {
 const stopChatPolling = () => {
   if (chatPoll) clearInterval(chatPoll);
   chatPoll = null;
+};
+
+/**
+ * From the medicine sheet into the conversation.
+ *
+ * The sheet sits above the chat (z-210 vs z-200), so opening the thread while it was still mounted put the conversation behind the medicine. Closing it
+ * first is the whole fix; the product is passed along so the question is drafted about that medicine.
+ */
+const askAboutSelected = () => {
+  const product = selected.value;
+  selected.value = null;
+  nextTick(() => openChat(product));
 };
 
 const openChat = (product?: any) => {
