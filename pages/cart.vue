@@ -523,7 +523,7 @@
             </div>
 
             <!-- MOBILE: Group Order Banner -->
-            <div v-if="!groupOrder" class="lg:hidden relative overflow-hidden bg-gray-900 sm:rounded-[1.5rem] p-5 mb-4 flex items-center justify-between cursor-pointer active:scale-[0.98] transition-all group border border-gray-800" @click="router.push('/dashboard/group-orders')">
+            <div v-if="!groupOrder" class="lg:hidden relative overflow-hidden bg-gray-900 rounded-[1.5rem] p-5 mb-4 flex items-center justify-between cursor-pointer active:scale-[0.98] transition-all group border border-gray-800" @click="router.push('/dashboard/group-orders')">
               <div class="absolute -right-4 -top-4 w-32 h-32 bg-parentPrimary/20 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-700"></div>
               <div class="flex-1 relative z-10">
                 <h4 class="text-sm font-black text-white mb-1 flex items-center gap-2">Save on delivery? <Users class="w-4 h-4" aria-hidden="true" /></h4>
