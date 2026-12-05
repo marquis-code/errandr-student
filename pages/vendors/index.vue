@@ -6,7 +6,9 @@
         <ArrowLeft class="w-5 h-5" aria-hidden="true" />
       </button>
 
-      <label class="search">
+      <!-- A div, not a label: the icon and the input are a control, and a global rule about stacked labels kept overriding the
+           wrapper's layout. Nothing here depends on label behaviour. -->
+      <div class="search" role="search">
         <Search class="search-icon" aria-hidden="true" />
         <input
           v-model="searchQuery"
@@ -15,7 +17,7 @@
           placeholder="Search stores or food"
           aria-label="Search stores"
         />
-      </label>
+      </div>
 
       <NuxtLink to="/cart" class="icon-btn cart-btn" aria-label="Cart">
         <ShoppingBag class="w-5 h-5" aria-hidden="true" />
@@ -1197,7 +1199,7 @@ const getInitials = (name: string) => {
   background: #efedea;
 }
 
-label.search {
+.top .search {
   display: flex;
   align-items: center;
   height: 40px;
@@ -1220,14 +1222,26 @@ label.search {
   color: #9a938c;
 }
 
-.search-input {
+.top .search-input {
+  flex: 1;
   min-width: 0;
   height: 40px;
+  margin: 0;
   padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
   font-size: 16px;
   font-weight: 500;
-  line-height: 40px;
+  line-height: normal;
   color: #14110d;
+  appearance: none;
+}
+
+.top .search-input:focus,
+.top .search-input:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 
 .search-input::placeholder {
