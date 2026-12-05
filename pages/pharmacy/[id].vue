@@ -591,6 +591,35 @@
               <p class="text-[13px] font-bold text-[#12300F]">{{ entry.label }}</p>
               <p class="mt-0.5 text-[11px] leading-snug text-gray-500">{{ entry.hint }}</p>
             </button>
+            <!-- None of the above. A list can never cover everyone, and a student who does not see their problem should not be stuck. -->
+            <div class="mt-3 rounded-xl border border-[#DDEBD4] bg-[#F6FAF3] p-3">
+              <p class="text-[12px] font-bold text-[#12300F]">None of these?</p>
+              <p class="mt-0.5 text-[11px] leading-snug text-[#4A6B44]">
+                Describe it in your own words — how long it has been going on, and anything you are already taking.
+              </p>
+              <textarea
+                v-model="customConcern"
+                rows="3"
+                maxlength="400"
+                placeholder="e.g. My left ear has been blocked and painful since Monday, I take loratadine daily"
+                class="mt-2 w-full resize-none rounded-lg border border-[#C9E2B8] bg-white px-3 py-2 text-[12.5px] leading-relaxed outline-none focus:border-[#7FBF62]"
+              />
+              <div class="mt-2 flex items-center justify-between gap-2">
+                <span class="text-[10px] text-[#6E8A66]">{{ customConcern.length }}/400</span>
+                <button
+                  type="button"
+                  class="rounded-lg bg-[#12300F] px-3 py-2 text-[11px] font-bold text-white disabled:opacity-40"
+                  :disabled="customConcern.trim().length < 5"
+                  @click="sendCustomConcern"
+                >
+                  Ask a pharmacist
+                </button>
+              </div>
+              <p class="mt-1.5 text-[10px] leading-snug text-[#6E8A66]">
+                This opens a conversation with the pharmacist. If something is severe or getting worse quickly, go to a hospital instead of waiting for a reply.
+              </p>
+            </div>
+
             <p class="mt-2 text-center text-[10.5px] leading-snug text-gray-400">
               We are not diagnosing anything. A pharmacist decides what is safe; for red-flag symptoms, go to a hospital.
             </p>
@@ -896,6 +925,18 @@ const laneNotice = ref('');
 /** LUTH is the teaching hospital on the CMUL campus; directions, not a phone tree. */
 const hospitalDirections = 'https://www.google.com/maps/search/?api=1&query=LUTH+Idi-Araba+Lagos';
 const triageEntry = ref<any>(null);
+/* A free-text concern for anything the list does not cover. It goes straight into the pharmacist thread. */
+const customConcern = ref('');
+
+const sendCustomConcern = () => {
+  const text = customConcern.value.trim();
+  if (text.length < 5) return;
+  triageOpen.value = false;
+  question.value = text;
+  customConcern.value = '';
+  // The thread is opened without a product: this is a symptom question, not a question about one box.
+  nextTick(() => openChat());
+};
 
 const fastLanes = [
   { id: 'ec', label: 'Emergency contraception', keywords: ['contracept', 'levonorgestrel', 'emergency'], notice: 'Most effective the sooner it is taken. A pharmacist will confirm the right option privately.' },
