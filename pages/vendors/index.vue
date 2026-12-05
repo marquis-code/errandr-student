@@ -530,6 +530,7 @@ const resetAllFilters = () => {
 };
 
 import { vendors_api } from '@/api_factory/modules/vendors';
+import { GATEWAY_ENDPOINT } from '@/api_factory/axios.config';
 
 const fetchVendorsData = async () => {
   loading.value = true;
@@ -556,6 +557,17 @@ const fetchVendorsData = async () => {
       ...v, 
       offers: v.offers?.length > 0 ? v.offers : (Math.random() > 0.7 ? ['Special Discount'] : []) 
     }));
+
+    /*
+     * Tell the pharmacy side what people searched for and did not find.
+     *
+     * A shop cannot stock what nobody tells it about, and a search that returns nothing is the clearest signal of demand you will ever get. Best effort: a
+     * failed log must never break the directory.
+     */
+    const term = String(searchQuery.value || '').trim();
+    if (term.length >= 2) {
+      GATEWAY_ENDPOINT.post('/insights/search-log', { term, results: vendors.value.length }).catch(() => undefined);
+    }
   } catch (e) {
     console.error('API failed', e);
   } finally {
