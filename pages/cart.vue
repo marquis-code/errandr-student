@@ -2373,7 +2373,7 @@ const preflightOrder = async (): Promise<boolean> => {
     const packs = cartStore.allVendorIds.value.flatMap((vId) => {
       const stats: any = cartStore.getVendorStats(vId);
       return (stats.packs || []).map((pack: any) => ({
-        items: (pack.items || []).map((item: any) => ({ product: item.productId, name: item.name })),
+        items: (pack.items || []).map((item: any) => ({ product: item.productId, name: item.name, quantity: item.quantity, unit: item.unit || 'pack' })),
       }));
     });
     if (packs.length) payload.packs = packs;
