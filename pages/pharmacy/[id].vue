@@ -183,7 +183,7 @@
 
             <div class="mt-2 flex items-center justify-between gap-1.5">
               <span class="text-sm font-black text-[#12300F]">
-                ₦{{ (p.price || 0).toLocaleString() }}
+                <span v-if="hasVariants(p)" class="text-[10px] font-semibold text-[#6E8A66]">from </span>₦{{ (hasVariants(p) ? lowestVariantPrice(p) : (p.price || 0)).toLocaleString() }}
                 <span v-if="supportsLoose(p)" class="block text-[9.5px] font-semibold text-[#6E8A66]">
                   or ₦{{ loosePrice(p).toLocaleString() }}/{{ looseUnitLabel(p) }} · min {{ minLoose(p) }}
                 </span>
@@ -201,7 +201,7 @@
                   type="button"
                   class="flex h-7 items-center gap-1 rounded-lg bg-[#12300F] px-2.5 text-[11px] font-bold text-white disabled:opacity-40"
                   :disabled="!inStock(p)"
-                  @click="add(p)"
+                  @click="add(p, 1, 'pack', hasVariants(p) ? (p.variants.find((v: any) => variantStock(p, v)) || null) : null)"
                 >
                   <Plus class="h-3 w-3" /> Add
                 </button>
@@ -269,7 +269,7 @@
               </div>
               <h3 class="mt-2 text-xl font-black leading-tight text-[#12300F]">{{ selected.name }}</h3>
               <p class="mt-1 text-2xl font-black text-[#0F6B3D]">
-                ₦{{ (purchaseMode === 'loose' ? loosePrice(selected) : (selected.price || 0)).toLocaleString() }}
+                ₦{{ (selectedVariant ? Number(selectedVariant.price) : purchaseMode === 'loose' ? loosePrice(selected) : (selected.price || 0)).toLocaleString() }}
                 <span v-if="purchaseMode === 'loose'" class="text-[11px] font-bold text-[#6E8A66]">per {{ looseUnitLabel(selected) }}</span>
               </p>
             </div>
@@ -285,7 +285,28 @@
               <p><span class="font-bold">Delivery:</span> to your hostel door, usually 15–30 minutes after the pharmacy confirms.</p>
             </div>
 
-            <div v-if="supportsLoose(selected)" class="rounded-xl border border-[#DDEBD4] p-1">
+            <div v-if="hasVariants(selected)" class="rounded-xl border border-[#DDEBD4] p-2">
+              <p class="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#7C9075]">Strength</p>
+              <div class="grid grid-cols-3 gap-1">
+                <button
+                  v-for="v in selected.variants"
+                  :key="v.label"
+                  type="button"
+                  class="rounded-lg px-1.5 py-2 text-[11px] font-bold transition"
+                  :class="[
+                    selectedVariant?.label === v.label ? 'bg-[#12300F] text-white' : 'bg-[#F6FAF3] text-[#3A5233]',
+                    !variantStock(selected, v) ? 'opacity-40 line-through' : '',
+                  ]"
+                  :disabled="!variantStock(selected, v)"
+                  @click="selectedVariant = v"
+                >
+                  {{ v.label }}
+                  <span class="mt-0.5 block text-[9.5px] font-semibold opacity-80">₦{{ Number(v.price).toLocaleString() }}</span>
+                </button>
+              </div>
+            </div>
+
+            <div v-if="supportsLoose(selected) && !hasVariants(selected)" class="rounded-xl border border-[#DDEBD4] p-1">
               <div class="grid grid-cols-2 gap-1">
                 <button
                   type="button"
@@ -326,7 +347,7 @@
               >
                 {{
                   inStock(selected)
-                    ? `Add ${detailsQty}${purchaseMode === 'loose' ? ' ' + looseUnitLabel(selected) : ''} · ₦${(((purchaseMode === 'loose' ? loosePrice(selected) : (selected.price || 0)) * detailsQty)).toLocaleString()}`
+                    ? `Add ${detailsQty}${selectedVariant ? ' × ' + selectedVariant.label : purchaseMode === 'loose' ? ' ' + looseUnitLabel(selected) : ''} · ₦${(((selectedVariant ? Number(selectedVariant.price) : purchaseMode === 'loose' ? loosePrice(selected) : (selected.price || 0)) * detailsQty)).toLocaleString()}`
                     : 'Out of stock'
                 }}
               </button>
@@ -992,6 +1013,22 @@ const loosePrice = (p: any) => {
   return Math.max(1, Math.round((Number(p?.price) || 0) / units));
 };
 
+/* A medicine with strengths: each is a real option with its own price and stock. */
+const selectedVariant = ref<any>(null);
+
+const hasVariants = (p: any) => Array.isArray(p?.variants) && p.variants.length > 0;
+
+const lowestVariantPrice = (p: any) => {
+  const prices = (p?.variants || []).map((v: any) => Number(v.price) || 0).filter((n: number) => n > 0);
+  return prices.length ? Math.min(...prices) : Number(p?.price) || 0;
+};
+
+const variantStock = (p: any, v: any) => {
+  if (!v) return inStock(p);
+  if (v.stockUnits === null || v.stockUnits === undefined) return true;
+  return Number(v.stockUnits) > 0;
+};
+
 const purchaseMode = ref<'pack' | 'loose'>('pack');
 
 const inStock = (p: any) => {
@@ -1009,15 +1046,16 @@ const openDetails = (p: any) => {
   selected.value = p;
   detailsQty.value = 1;
   purchaseMode.value = 'pack';
+  selectedVariant.value = hasVariants(p) ? (p.variants.find((v: any) => variantStock(p, v)) || p.variants[0]) : null;
 };
 
 const addFromDetails = async () => {
   if (!selected.value) return;
-  await add(selected.value, detailsQty.value, purchaseMode.value);
+  await add(selected.value, detailsQty.value, purchaseMode.value, selectedVariant.value);
   selected.value = null;
 };
 
-const add = async (p: any, qty = 1, mode: 'pack' | 'loose' = 'pack') => {
+const add = async (p: any, qty = 1, mode: 'pack' | 'loose' = 'pack', variant: any = null) => {
   /*
    * The cart holds one store at a time. Adding a medicine used to fail silently with a toast while a restaurant basket sat
    * in the cart — and that basket then showed up on the pharmacy checkout. Offer the swap instead of a dead end.
@@ -1038,8 +1076,10 @@ const add = async (p: any, qty = 1, mode: 'pack' | 'loose' = 'pack') => {
   cart.addItem({
     vendorId: vendor.value._id,
     productId: p._id,
-    name: p.name,
-    price: mode === 'loose' ? loosePrice(p) : p.price,
+    // The strength travels in the line name so the cart, the pharmacist and the receipt all read the same thing.
+    name: variant ? `${p.name} — ${variant.label}` : p.name,
+    price: variant ? Number(variant.price) || 0 : mode === 'loose' ? loosePrice(p) : p.price,
+    variant: variant?.label || '',
     quantity: qty,
     unit: mode === 'loose' ? looseUnitLabel(p) : 'pack',
     unitsPerPack: Number(p.unitsPerPack) || 1,
