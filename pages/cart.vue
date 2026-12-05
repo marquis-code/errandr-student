@@ -1984,36 +1984,35 @@ const computedTotalDeliveryFee = computed(() => {
 
 const getVendorPackagingFee = (vId: string, stats: any, vendorMeta: any) => {
   /*
-   * A pharmacy does not sell packaging. Its medicines come in the manufacturer's box, so charging the ₦300 pack fee added a
-   * cost that has no meaning at the counter and made a ₦2,500 medicine look like a ₦2,800 order.
+   * A pharmacy does not sell packaging — its medicines come in the manufacturer's box.
    */
   const kind = String(vendorMeta?.vendorType || vendorMeta?.category || '').toLowerCase();
   if (kind === 'pharmacy') return 0;
 
-  const cartItems = stats.packs.flatMap((p: any) => p.items) || [];
-  const nonMoteeItems = cartItems.filter((i: any) => !i.name.toLowerCase().includes('motee chip'));
-  if (nonMoteeItems.length === 0) {
-    return 0; // Pack does not apply if they only order Motee Chips
+  const cartItems: any[] = (stats?.packs || []).flatMap((p: any) => p.items || []);
+
+  // A pack of chips needs no packaging.
+  if (cartItems.length && cartItems.every((i: any) => String(i.name || '').toLowerCase().includes('motee chip'))) {
+    return 0;
   }
 
-  const fallbackPack = selectedPacks.value[vId];
-  const fallbackPrice = fallbackPack ? fallbackPack.price : (vendorMeta?.packagingFee ?? 0);
-  
-  let total = 0;
-  if (stats.packs.length > 0) {
-    stats.packs.forEach((pack: any) => {
-      const hasFeeIncluded = pack.items.some((i: any) => i.isPackagingFeeIncluded === true);
-      if (!hasFeeIncluded) {
-        total += pack.packType?.price ?? fallbackPrice;
-      }
-    });
-  } else {
-    const hasFeeIncluded = cartItems.some((i: any) => i.isPackagingFeeIncluded === true);
-    if (!hasFeeIncluded) {
-      total += fallbackPrice;
-    }
+  // If the vendor already builds packaging into the item price, charging again would double-bill.
+  if (cartItems.some((i: any) => i.isPackagingFeeIncluded === true)) {
+    return 0;
   }
-  return total;
+
+  /*
+   * One packaging charge per store, taken from the pack the customer actually chose.
+   *
+   * This used to sum `pack.packType.price` once per internal pack group, so the number depended on how the cart happened to be split and a selected pack could be missed
+   * entirely — the label said "Big Pack · ₦200" while the total ignored it. The chosen pack is now the single source of truth, with the vendor's first active pack and
+   * then the vendor's default fee as fallbacks, so a choice always reaches the total.
+   */
+  const chosen = selectedPacks.value[vId];
+  const activePacks = (vendorMeta?.packs || []).filter((p: any) => p && p.isActive !== false);
+  const price = Number(chosen?.price ?? activePacks[0]?.price ?? vendorMeta?.packagingFee ?? 0);
+
+  return Math.max(0, Math.round(price));
 };
 
 const computedTotalPackagingFee = computed(() => {
@@ -2685,7 +2684,7 @@ const preCreateOrders = async (): Promise<string[]> => {
       const deliveryFee = vendorMeta?.deliveryFee ?? 150;
       const sFee = isFirstOrder ? platformConvenienceFee.value : 0;
       const pFee = isFirstOrder ? platformProcessingFee.value : 0;
-      const actualPackFee = getVendorPackagingFee(vendorId, { packs: [] }, vendorMeta);
+      const actualPackFee = getVendorPackagingFee(vendorId, cartStore.getVendorStats(vendorId), vendorMeta);
       const res = await createOrder({
         vendorId, customer: participant.user._id, items: participant.items.map((i: any) => ({ product: i.productId, name: i.name, price: i.price, image: i.image, quantity: i.quantity, unit: i.unit || 'pack', subtotal: i.price * i.quantity, customizations: i.customizations || [] })),
         subtotal, deliveryFee, serviceFee: sFee, platformProcessingFee: pFee, packagingFee: actualPackFee, total: subtotal + sFee + actualPackFee + deliveryFee + pFee,
