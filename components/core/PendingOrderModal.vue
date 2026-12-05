@@ -14,22 +14,24 @@
       </TransitionChild>
 
       <div class="fixed inset-0 overflow-y-auto">
-        <div class="flex min-h-full items-center justify-center p-4 text-center">
+        <div class="flex min-h-full items-end justify-center p-0 text-center sm:items-center sm:p-4">
           <TransitionChild
             as="template"
             enter="duration-300 ease-out"
-            enter-from="opacity-0 scale-95 translate-y-4"
-            enter-to="opacity-100 scale-100 translate-y-0"
+            enter-from="opacity-0 translate-y-full sm:translate-y-4 sm:scale-95"
+            enter-to="opacity-100 translate-y-0 sm:scale-100"
             leave="duration-200 ease-in"
-            leave-from="opacity-100 scale-100 translate-y-0"
-            leave-to="opacity-0 scale-95 translate-y-4"
+            leave-from="opacity-100 translate-y-0 sm:scale-100"
+            leave-to="opacity-0 translate-y-full sm:translate-y-4 sm:scale-95"
           >
-            <DialogPanel class="w-full max-w-md transform overflow-hidden rounded-[2rem] bg-white p-6 text-left align-middle shadow-xl transition-all border border-gray-50 relative">
+            <DialogPanel class="relative max-h-[92dvh] w-full max-w-md transform overflow-y-auto rounded-t-[2rem] border border-gray-50 bg-white px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pt-3 text-left align-middle shadow-xl transition-all sm:rounded-[2rem] sm:p-6">
+              <!-- Grab handle: this is a sheet on a phone, not a floating card. -->
+              <div class="mx-auto mb-2 h-1.5 w-10 rounded-full bg-gray-200 sm:hidden" />
               <button @click="closeModal" class="absolute top-4 right-4 p-2 bg-gray-50 hover:bg-gray-100 text-gray-500 rounded-full transition-colors z-10">
                 <X class="w-5 h-5" />
               </button>
 
-              <div class="flex flex-col items-center text-center mt-4">
+              <div class="mt-2 flex flex-col items-center text-center sm:mt-4">
                 <div class="w-16 h-16 rounded-full bg-orange-50 border-4 border-orange-100 flex items-center justify-center mb-4">
                   <ShoppingCart class="w-7 h-7 text-orange-500" />
                 </div>
