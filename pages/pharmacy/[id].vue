@@ -1143,6 +1143,10 @@ const purchaseMode = ref<'pack' | 'loose'>('pack');
 
 const inStock = (p: any) => {
   if (!p) return false;
+  // Strength products keep their counts per strength; the parent figure is not the shelf.
+  if (Array.isArray(p.variants) && p.variants.length) {
+    return p.variants.some((v: any) => v.stockUnits === null || v.stockUnits === undefined || Number(v.stockUnits) > 0);
+  }
   const units = p.stockUnits;
   if (units !== null && units !== undefined && Number(units) >= 0 && Number(units) <= 0) return false;
   if ((units === null || units === undefined) && p.trackStock && Number(p.stockQuantity) <= 0) return false;
