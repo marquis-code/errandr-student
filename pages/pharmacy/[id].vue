@@ -1,7 +1,7 @@
 <template>
   <div class="min-h-screen bg-[#FBFDF9] pb-24">
     <!-- Hero -->
-    <div class="relative overflow-hidden rounded-b-[2rem] bg-gradient-to-br from-[#FFF7F2] via-[#FFEEE3] to-[#FFE1D1] px-5 pb-8 pt-6">
+    <div class="relative overflow-hidden rounded-b-[2rem] bg-gradient-to-br from-[#FFF7F2] via-[#FFEEE3] to-[#FFE1D1] px-4 pb-7 pt-6">
       <div class="mx-auto max-w-6xl">
         <div class="mb-4 flex items-center justify-between">
           <button class="flex h-9 w-9 items-center justify-center rounded-full bg-white/70 backdrop-blur" @click="router.back()">
@@ -68,8 +68,8 @@
     </div>
 
     <!-- Categories -->
-    <div class="mx-auto max-w-6xl px-5">
-      <div class="mt-6 flex gap-2 overflow-x-auto pb-2">
+    <div class="mx-auto max-w-6xl px-3.5">
+      <div class="mt-5 flex gap-2 overflow-x-auto pb-2">
         <button
           v-for="c in categories" :key="c"
           class="shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition"
