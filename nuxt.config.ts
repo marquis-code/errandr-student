@@ -180,28 +180,19 @@ export default defineNuxtConfig({
       skipWaiting: true,
       clientsClaim: true,
       runtimeCaching: [
-        {
-          // Pages: network first, but keep only a small window so the cache cannot grow unbounded.
-          urlPattern: ({ request }) => request.mode === 'navigate',
-          handler: 'NetworkFirst',
-          options: {
-            cacheName: 'student-pages-cache-v5',
-            networkTimeoutSeconds: 3,
-            expiration: {
-              maxEntries: 12,
-              maxAgeSeconds: 60 * 60,
-            },
-            cacheableResponse: {
-              statuses: [0, 200],
-            },
-          },
-        },
+        /*
+         * Pages are never cached.
+         *
+         * A cached HTML shell references the chunk names of the build it was cached with, and those chunks stay in the runtime
+         * cache for thirty days. The result is a page that looks unchanged after a deploy — which cost hours of debugging today:
+         * the new build was live, and the browser was rendering last week's JavaScript from cache.
+         */
         {
           // Hashed build files never change, so a cache hit is always correct.
           urlPattern: /\/_nuxt\/.*\.(js|css|woff2)$/,
           handler: 'CacheFirst',
           options: {
-            cacheName: 'student-build-v1',
+            cacheName: 'student-build-v2',
             expiration: {
               maxEntries: 120,
               maxAgeSeconds: 60 * 60 * 24 * 30,
