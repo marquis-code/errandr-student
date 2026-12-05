@@ -1475,7 +1475,20 @@ useHead({
   margin-bottom: 16px;
 }
 
-.sec-head h2,
+/* Section labels, not headlines: 'Open right now' sits above a rail of cards, and at 22-30px it competed with them. */
+.sec-head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+
+@media (min-width: 640px) {
+  .sec-head h2 {
+    font-size: 18px;
+  }
+}
+
 .how h2 {
   margin: 0;
   font-size: clamp(22px, 3.4vw, 30px);
