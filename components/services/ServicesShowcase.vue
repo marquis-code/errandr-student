@@ -1,38 +1,29 @@
 <template>
-  <div class="w-full max-w-7xl mx-auto px-4 lg:px-10 py-6 sm:py-8 space-y-8 animate-fade-in">
-    <!-- Header with Spotlight -->
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-      <div>
-        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FF5C1A]/10 border border-[#FF5C1A]/20 text-[#FF5C1A] text-xs font-bold uppercase tracking-wider mb-2">
-          <Sparkles class="w-3.5 h-3.5" />
-          <span>Campus Pros & Gigs</span>
-        </div>
-        <h2 class="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight">
-          Book Campus Services & Skills
-        </h2>
-        <p class="text-xs sm:text-sm text-slate-500 font-medium mt-1 max-w-2xl">
-          Barbers, stylists, hostel movers, cleaners, fumigators, phone repairers & academic tutors — verified student providers ready to deliver.
-        </p>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <span class="text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200">
+  <div class="w-full py-1 space-y-4 animate-fade-in">
+    <!-- One line of context. The page title and the tabs above already say where this is. -->
+    <div class="flex items-end justify-between gap-3">
+      <div class="min-w-0">
+        <h2 class="text-base font-black leading-tight text-slate-900">Campus services</h2>
+        <p class="mt-0.5 text-[11.5px] font-medium text-slate-500">
           {{ groupedProviders.length }} {{ groupedProviders.length === 1 ? 'provider' : 'providers' }}
           · {{ filteredServices.length }} {{ filteredServices.length === 1 ? 'service' : 'services' }}
-        </span>
+        </p>
       </div>
+      <NuxtLink to="/errands/custom" class="shrink-0 rounded-lg bg-[#FF5C1A]/10 px-2.5 py-1.5 text-[11px] font-bold text-[#FF5C1A]">
+        Request a service
+      </NuxtLink>
     </div>
 
     <!-- Search & Filters Toolbar -->
-    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-white p-3 rounded-2xl border border-slate-200 shadow-2xs">
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-center bg-white p-2.5 rounded-xl border border-slate-200">
       <!-- Search Input -->
       <div class="relative flex-1">
-        <Search class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+        <Search class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
         <input
           v-model="searchQuery"
           type="text"
           placeholder="Search barbers, hostel movers, fumigators, tutors..."
-          class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 focus:border-[#FF5C1A] focus:bg-white rounded-xl text-xs sm:text-sm font-semibold text-slate-900 placeholder:text-slate-400 outline-none transition-all"
+          class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 focus:border-[#FF5C1A] focus:bg-white rounded-lg text-[13px] font-semibold text-slate-900 placeholder:text-slate-400 outline-none transition-all"
         />
         <button
           v-if="searchQuery"
@@ -47,7 +38,7 @@
       <button
         type="button"
         @click="comesToYouOnly = !comesToYouOnly"
-        class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all border shrink-0 cursor-pointer"
+        class="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-[11.5px] font-bold transition-all border cursor-pointer"
         :class="comesToYouOnly ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'"
       >
         <Navigation class="w-3.5 h-3.5 text-emerald-600" />
@@ -74,7 +65,7 @@
         v-for="cat in categoryList"
         :key="cat.id"
         @click="selectedCategory = cat.id"
-        class="px-4 py-2 rounded-full text-xs font-black transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer shrink-0"
+        class="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer"
         :class="selectedCategory === cat.id
           ? 'bg-[#FF5C1A] text-white shadow-md shadow-[#FF5C1A]/20 scale-102'
           : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'"
@@ -85,7 +76,7 @@
     </div>
 
     <!-- Loading Skeletons -->
-    <div v-if="loading" class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
+    <div v-if="loading" class="grid grid-cols-2 gap-2.5 lg:grid-cols-3 xl:grid-cols-4 sm:gap-4">
       <div v-for="i in 8" :key="i" class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 p-2.5 sm:p-4 space-y-2 sm:space-y-3 animate-pulse">
         <div class="w-full aspect-[16/11] bg-slate-100 rounded-xl sm:rounded-2xl"></div>
         <div class="h-3 sm:h-4 bg-slate-100 rounded w-3/4"></div>
@@ -94,12 +85,12 @@
     </div>
 
     <!-- Services Grid -->
-    <div v-else-if="groupedProviders.length > 0" class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
+    <div v-else-if="groupedProviders.length > 0" class="grid grid-cols-2 gap-2.5 lg:grid-cols-3 xl:grid-cols-4 sm:gap-4">
       <div
         v-for="provider in groupedProviders"
         :key="provider.key"
         @click="provider.vendorId ? router.push(`/vendors/${provider.vendorId}`) : openService(provider.services[0])"
-        class="group cursor-pointer bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 hover:border-[#FF5C1A] hover:shadow-xl hover:shadow-[#FF5C1A]/5 transition-all duration-300 p-2.5 sm:p-3.5 flex flex-col justify-between"
+        class="group flex cursor-pointer flex-col justify-between rounded-xl border border-slate-200/80 bg-white p-2 transition-all duration-300 hover:border-[#FF5C1A] hover:shadow-lg hover:shadow-[#FF5C1A]/5 sm:p-2.5"
       >
         <!-- Top Media Area -->
         <div class="relative w-full aspect-[16/11] rounded-xl sm:rounded-2xl overflow-hidden bg-slate-100 mb-2 sm:mb-3 shadow-inner">
