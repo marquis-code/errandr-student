@@ -1160,6 +1160,10 @@ const pingPharmacy = async () => {
   pinging.value = true;
   try {
     const res = await api.post(`/pharmacy-chat/${activeConversation.value._id}/ping`);
+    if ((res as any)?.type === 'ERROR') {
+      showToast({ title: 'Could not ping', message: (res as any)?.data?.message || 'Try again shortly.', toastType: 'error' } as any);
+      return;
+    }
     activeConversation.value = {
       ...activeConversation.value,
       pingCount: res?.data?.pingCount ?? (Number(activeConversation.value.pingCount || 0) + 1),
@@ -1555,6 +1559,10 @@ const send = async () => {
   try {
     if (activeConversation.value?._id) {
       const res = await api.post(`/pharmacy-chat/${activeConversation.value._id}/messages`, { message: text, attachments });
+      if ((res as any)?.type === 'ERROR') {
+        showToast({ title: 'Could not send', message: (res as any)?.data?.message || 'Try again.', toastType: 'error' } as any);
+        return;
+      }
       activeConversation.value = res?.data || activeConversation.value;
       question.value = '';
       pendingAttachments.value = [];
