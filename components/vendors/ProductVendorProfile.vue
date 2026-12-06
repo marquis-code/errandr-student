@@ -3565,3 +3565,20 @@ onUnmounted(() => {
   stroke: var(--accent) !important;
 }
 </style>
+
+
+/* Final say on the product sheet: its height is its content, never the viewport. */
+.sheet-overlay.tall {
+  align-items: center !important;
+}
+
+.sheet-overlay.tall .sheet {
+  height: auto !important;
+  max-height: 88vh;
+}
+
+@media (max-width: 640px) {
+  .sheet-overlay.tall {
+    align-items: flex-end !important;
+  }
+}
