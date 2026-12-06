@@ -1,6 +1,6 @@
 :root {
   /* Consumed by tailwind's font-sans. Undefined it fell back to Arial. */
-  --font-family: 'Onest', sans-serif;
+  --font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
 @tailwind base;
@@ -20,12 +20,12 @@
 
 html,
 body {
-  font-family: 'Onest', sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   @apply bg-gray-50 text-gray-900 antialiased selection:bg-parentPrimary selection:text-white;
 }
 
 * {
-  font-family: 'Onest', sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
 h1,
@@ -34,7 +34,7 @@ h3,
 h4,
 .font-display,
 .font-onest {
-  font-family: 'Onest', sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   @apply font-bold tracking-tight;
 }
 

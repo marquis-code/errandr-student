@@ -111,11 +111,7 @@ module.exports = {
           925: "#0d0d0d",
         },
       },
-      fontFamily: {
-        sans: ['var(--font-family)', 'Helvetica Neue', 'Arial', 'sans-serif'],
-        heading: ['var(--font-heading)', 'Helvetica Neue', 'Arial', 'sans-serif'],
-        body: ['var(--font-body)', 'Helvetica Neue', 'Arial', 'sans-serif'],
-      },
+      fontFamily: { sans: ["'Plus Jakarta Sans'", 'ui-sans-serif', 'system-ui', 'sans-serif'] },
       keyframes: {
         marquee: {
           '0%': { transform: 'translateX(0)' },

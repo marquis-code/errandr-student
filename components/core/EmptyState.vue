@@ -36,6 +36,6 @@ defineEmits(['action']);
 }
 
 .font-display {
-  font-family: var(--font-family, 'Onest', sans-serif);
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 </style>
