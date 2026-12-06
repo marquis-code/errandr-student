@@ -1197,7 +1197,8 @@ const getInitials = (name: string) => {
 
 .top {
   /* The page runs without the app layout, so the notch is ours to clear. */
-  padding: calc(env(safe-area-inset-top, 0px) + 10px) 16px 10px;
+  /* Same inset as the 1200px listing column, so the arrow sits above the first card. */
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) max(16px, calc((100% - 1200px) / 2 + 16px)) 10px;
   background: rgba(255, 255, 255, 0.96);
   border-bottom: 1px solid #f1efec;
 }
