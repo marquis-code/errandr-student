@@ -53,14 +53,6 @@
   </div>
 </template>
 
-<style>
-body {
-  /* 'Roobert PRO' was never loaded by any @font-face or font link, so the whole app
-     rendered in the browser's default sans-serif. Use the self-hosted Onest that the
-     font stylesheet actually provides. */
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-}
-</style>
 
 <script setup lang="ts">
 // Global app configuration
@@ -195,18 +187,42 @@ useSeoMeta({
 
 
 <style>
-/* Self-hosted Plus Jakarta Sans: no network round trip before the first heading, so no swap flash. */
+/* Self-hosted variable Plus Jakarta Sans (200–800, upright and italic, latin + latin-ext). */
 @font-face {
   font-family: 'Plus Jakarta Sans';
-  src: url('/fonts/PlusJakartaSans.woff2') format('woff2');
-  font-weight: 200 800;
   font-style: normal;
+  font-weight: 200 800;
   font-display: swap;
+  src: url('/fonts/pjs-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+25A0, U+25CF, U+2665, U+2666, U+2705, U+2713, U+2717, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('/fonts/pjs-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('/fonts/pjs-latin-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('/fonts/pjs-latin-ext-italic.woff2') format('woff2');
 }
 
 :root { --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
 
 html, body, #__nuxt, button, input, select, textarea, h1, h2, h3, h4, label, .btn, .font-sans {
   font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif !important;
+  font-optical-sizing: auto;
 }
 </style>
