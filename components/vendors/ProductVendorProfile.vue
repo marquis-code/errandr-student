@@ -3363,7 +3363,14 @@ onUnmounted(() => {
 }
 
 .sheet-overlay.tall {
-  align-items: stretch;
+  /* The product sheet is sized by its content: stretching it to the viewport left a block of empty space under the Add button. */
+  align-items: flex-end;
+}
+
+@media (min-width: 640px) {
+  .sheet-overlay.tall {
+    align-items: center;
+  }
 }
 
 .sheet {
