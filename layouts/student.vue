@@ -13,7 +13,7 @@
         <!-- Brand row -->
         <div class="px-5 pt-5 pb-4 flex items-center justify-between">
           <NuxtLink to="/" class="flex items-center gap-2">
-            <img src="@/assets/img/logo-light.png" class="h-8 w-auto" />
+            <img src="@/assets/img/logo-light.png" class="h-10 w-auto" />
           </NuxtLink>
           <span class="relative flex h-2 w-2">
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60"></span>
@@ -211,7 +211,7 @@
           <!-- Brand row -->
           <div class="px-5 pt-5 pb-4 flex items-center justify-between">
             <NuxtLink to="/" @click="isMobileSidebarOpen = false" class="flex items-center gap-2">
-              <img src="@/assets/img/logo-light.png" class="h-8 w-auto" />
+              <img src="@/assets/img/logo-light.png" class="h-10 w-auto" />
             </NuxtLink>
             <button @click="isMobileSidebarOpen = false" class="p-2 hover:bg-white rounded-lg transition-colors border border-transparent hover:border-[#E7E2DA]">
               <X class="w-4.5 h-4.5 text-[#171310]" />
