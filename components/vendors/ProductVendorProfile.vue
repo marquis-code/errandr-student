@@ -2907,23 +2907,31 @@ onUnmounted(() => {
 /* ─── Hero ───
    The photo is the shop's; the card is ours. State, rating and actions all live in one place so the
    banner is not asked to carry text over a photo the vendor chose. */
+/* Full-bleed cover: the shop's own picture is the page's first impression, not a thumbnail in a gutter. */
 .hero {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 12px 16px 0;
+  max-width: none;
+  margin: 0;
+  padding: 0;
 }
 
 .hero-media {
   position: relative;
-  height: 200px;
-  border-radius: 20px;
+  height: 260px;
+  border-radius: 0 0 28px 28px;
   overflow: hidden;
-  background: var(--bg);
+  background: #0d0b09;
 }
 
 @media (min-width: 768px) {
   .hero-media {
-    height: 260px;
+    height: 340px;
+    border-radius: 0 0 36px 36px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .hero-media {
+    height: 400px;
   }
 }
 
@@ -2931,12 +2939,26 @@ onUnmounted(() => {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transform: scale(1.02);
+  animation: hero-drift 18s ease-in-out infinite alternate;
+}
+
+/* A slow drift makes a still banner feel alive without ever stealing attention from the shop name. */
+@keyframes hero-drift {
+  from { transform: scale(1.02) translateY(0); }
+  to { transform: scale(1.08) translateY(-8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-img { animation: none; }
 }
 
 .hero-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(23, 19, 15, 0.45), rgba(23, 19, 15, 0.05) 60%);
+  background:
+    linear-gradient(to top, rgba(13, 11, 9, 0.78) 0%, rgba(13, 11, 9, 0.35) 38%, rgba(13, 11, 9, 0.05) 70%),
+    linear-gradient(to bottom, rgba(13, 11, 9, 0.35) 0%, transparent 30%);
 }
 
 .hero-dim {
