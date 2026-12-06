@@ -1,5 +1,23 @@
 <template>
 
+  <!-- The shop's till decided the final number: say what moved, in the customer's words. -->
+  <div v-if="order?.hostedReceipt?.settledAt" class="mx-auto mb-3 max-w-3xl px-4">
+    <div class="flex items-start justify-between gap-3 rounded-2xl border px-4 py-3"
+      :class="order.hostedReceipt.delta < 0 ? 'border-emerald-200 bg-emerald-50' : order.hostedReceipt.delta > 0 ? 'border-rose-200 bg-rose-50' : 'border-gray-200 bg-gray-50'">
+      <div class="min-w-0">
+        <p class="text-[12.5px] font-bold text-gray-900">
+          {{ order.hostedReceipt.delta < 0 ? 'Refunded' : order.hostedReceipt.delta > 0 ? 'Charged' : 'Receipt matched' }}
+        </p>
+        <p class="mt-0.5 text-[11px] text-gray-600">
+          The shop charged ₦{{ Number(order.hostedReceipt.actualAmount).toLocaleString() }}.
+          <template v-if="order.hostedReceipt.refunded">₦{{ Number(order.hostedReceipt.refunded).toLocaleString() }} is back in your wallet.</template>
+          <template v-else-if="order.hostedReceipt.charged">₦{{ Number(order.hostedReceipt.charged).toLocaleString() }} was charged to your wallet.</template>
+          <template v-else>Exactly what was reserved.</template>
+        </p>
+      </div>
+    </div>
+  </div>
+
   <!-- Hosted store: the ninja proposed a fee. Accepting locks it into the order; declining lets them propose again. -->
   <div v-if="order?.erranderFeeProposal?.status === 'pending'" class="mx-auto mb-3 max-w-3xl px-4">
     <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4">
