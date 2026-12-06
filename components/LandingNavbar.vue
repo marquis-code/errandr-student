@@ -120,21 +120,7 @@
                     </NuxtLink>
                   </MenuItem>
 
-                  <!-- Campus Services & Bookings -->
-                  <MenuItem v-slot="{ active }">
-                    <NuxtLink to="/?tab=services" :class="[active ? 'bg-teal-50/80 scale-[0.99]' : 'hover:bg-gray-50', 'w-full text-left flex items-center gap-3 p-2.5 rounded-2xl transition-all group']">
-                      <div class="w-9 h-9 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-                        <Calendar class="w-4 h-4" />
-                      </div>
-                      <div class="flex-1 min-w-0">
-                        <div class="flex items-center gap-2">
-                          <span class="text-xs font-bold text-gray-900 group-hover:text-teal-700 transition-colors">Campus Services</span>
-                          <span class="text-[9px] font-bold text-teal-700 bg-teal-100/70 px-1.5 py-0.2 rounded-full">BOOKING</span>
-                        </div>
-                        <p class="text-[11px] text-gray-500 truncate mt-0.5">Barbers, tutors, laundry, movers & more</p>
-                      </div>
-                    </NuxtLink>
-                  </MenuItem>
+                  <!-- Campus Services menu entry removed at the founder's request. -->
 
                   <!-- Barter Campus Trade -->
                   <MenuItem v-slot="{ active }">
@@ -156,15 +142,7 @@
             </Transition>
           </Menu>
 
-          <!-- Campus Services Direct Tab (Desktop) -->
-          <NuxtLink
-            to="/?tab=services"
-            class="hidden md:flex cursor-pointer items-center gap-1.5 rounded-full border border-teal-200/90 bg-teal-50/90 px-3.5 py-1.5 text-xs font-bold text-teal-800 shadow-2xs transition-all hover:-translate-y-0.5 hover:bg-teal-100 hover:text-teal-900 hover:shadow-sm"
-          >
-            <Calendar class="h-3.5 w-3.5 text-teal-600" />
-            <span>Campus Services</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[9px] font-black uppercase bg-teal-600 text-white">New</span>
-          </NuxtLink>
+          <!-- Campus Services pill removed at the founder's request; the tab still opens via /?tab=services. -->
         </div>
         
         <!-- Actions & Menu -->
