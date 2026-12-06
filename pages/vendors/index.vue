@@ -659,7 +659,11 @@ const getInitials = (name: string) => {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 16px;
+  /* The back button lines up with the first store card, not the viewport edge. */
+  padding-left: max(16px, calc((100% - 1200px) / 2 + 16px));
+  padding-right: max(16px, calc((100% - 1200px) / 2 + 16px));
+  padding-top: 10px;
+  padding-bottom: 10px;
   background: color-mix(in srgb, var(--bg) 92%, transparent);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line);
