@@ -2916,22 +2916,22 @@ onUnmounted(() => {
 
 .hero-media {
   position: relative;
-  height: 260px;
-  border-radius: 0 0 28px 28px;
+  height: 300px;
+  border-radius: 0;
+  border: 0;
   overflow: hidden;
   background: #0d0b09;
 }
 
 @media (min-width: 768px) {
   .hero-media {
-    height: 340px;
-    border-radius: 0 0 36px 36px;
+    height: 420px;
   }
 }
 
 @media (min-width: 1280px) {
   .hero-media {
-    height: 400px;
+    height: 480px;
   }
 }
 
@@ -2958,7 +2958,8 @@ onUnmounted(() => {
   inset: 0;
   background:
     linear-gradient(to top, rgba(13, 11, 9, 0.78) 0%, rgba(13, 11, 9, 0.35) 38%, rgba(13, 11, 9, 0.05) 70%),
-    linear-gradient(to bottom, rgba(13, 11, 9, 0.35) 0%, transparent 30%);
+    linear-gradient(to bottom, rgba(13, 11, 9, 0.45) 0%, transparent 28%),
+    linear-gradient(to top, #ffffff 0%, rgba(255, 255, 255, 0) 14%);
 }
 
 .hero-dim {
