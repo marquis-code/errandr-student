@@ -1,4 +1,27 @@
 <template>
+
+  <!-- Hosted store: the ninja proposed a fee. Accepting locks it into the order; declining lets them propose again. -->
+  <div v-if="order?.erranderFeeProposal?.status === 'pending'" class="mx-auto mb-3 max-w-3xl px-4">
+    <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-[13px] font-extrabold text-gray-900">Your ninja proposed a fee</p>
+          <p class="mt-0.5 text-[11.5px] leading-snug text-gray-600">
+            ₦{{ Number(order.erranderFeeProposal.amount).toLocaleString() }} to collect and pay this store on your behalf.
+          </p>
+        </div>
+        <span class="shrink-0 rounded-lg bg-white px-2 py-1 text-[13px] font-black text-amber-800">
+          ₦{{ Number(order.erranderFeeProposal.amount).toLocaleString() }}
+        </span>
+      </div>
+      <div class="mt-3 grid grid-cols-2 gap-2">
+        <button type="button" class="rounded-lg bg-[#12300F] py-2.5 text-[12px] font-bold text-white disabled:opacity-50"
+          :disabled="answeringFee" @click="answerFee(true)">{{ answeringFee ? 'Accepting…' : 'Accept fee' }}</button>
+        <button type="button" class="rounded-lg border border-amber-300 bg-white py-2.5 text-[12px] font-bold text-amber-800 disabled:opacity-50"
+          :disabled="answeringFee" @click="answerFee(false)">{{ answeringFee ? 'Working…' : 'Decline' }}</button>
+      </div>
+    </div>
+  </div>
  <div class="min-h-screen bg-[#FDFDFD] pb-32 font-sans selection:bg-parentPrimary/10">
  <!-- Immersive Header -->
  <div class="bg-white/80 backdrop-blur-md border-b border-gray-100 sticky top-0 z-50">
@@ -1067,6 +1090,21 @@ const getGroupedCustomizations = (customizations: any[]) => {
   return Object.values(grouped);
 };
 const order = ref<any>(null);
+const answeringFee = ref(false);
+
+const answerFee = async (accept: boolean) => {
+  if (!order.value?._id || answeringFee.value) return;
+  answeringFee.value = true;
+  try {
+    await api.post(`/orders/${order.value._id}/hosted-fee/respond`, { accept });
+    order.value.erranderFeeProposal = { ...order.value.erranderFeeProposal, status: accept ? 'accepted' : 'rejected' };
+    if (accept) order.value.total = Number(order.value.total || 0) + Number(order.value.erranderFeeProposal.amount || 0);
+  } catch {
+    // leave the banner up so they can try again
+  } finally {
+    answeringFee.value = false;
+  }
+};
 const loading = ref(true);
 const reordering = ref(false);
 const processingPayment = ref(false);
