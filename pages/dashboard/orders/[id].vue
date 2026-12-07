@@ -1,6 +1,6 @@
 <template>
-  <div class="min-h-screen w-full bg-white pb-24 font-sans" v-if="order">
-    <div class="w-full max-w-7xl mx-auto px-2.5 sm:px-4 pt-5 sm:pt-8">
+  <div class="order-page min-h-screen w-full bg-transparent sm:bg-white pb-24 font-sans" v-if="order">
+    <div class="w-full max-w-7xl mx-auto px-0 sm:px-4 pt-0 sm:pt-8">
 
       <!-- Status hero: one surface that says what is happening, coloured by state. -->
       <section class="hero" :class="heroTone">
@@ -15,7 +15,7 @@
         <p v-if="isCancelled && refundNote" class="hero-refund">{{ refundNote }}</p>
 
         <!-- Stepper lives inside the hero so status and progress never disagree. -->
-        <ol v-if="!isCancelled" class="steps">
+        <ol v-if="!isCancelled" class="steps" :style="{ '--step-progress': stepProgress }">
           <li
             v-for="(step, idx) in orderSteps"
             :key="idx"
@@ -31,6 +31,12 @@
             <span class="step-label">{{ step.label }}</span>
           </li>
         </ol>
+
+        <!-- Phones: the dots are the map; one caption says where you are. -->
+        <div v-if="!isCancelled" class="step-caption">
+          <span class="step-caption-now">{{ currentStep?.label || 'Order' }}</span>
+          <span class="step-caption-meta">Step {{ currentStepIndex + 1 }} of {{ orderSteps.length }}</span>
+        </div>
       </section>
 
       <!-- Main Content -->
@@ -2145,6 +2151,27 @@ const orderSteps = computed(() => {
   ];
 });
 
+/*
+ * Where the journey currently stands.
+ *
+ * `_current` drives the dot; the caption and the progress fill use the same index, so the
+ * three can never disagree.
+ */
+const currentStepIndex = computed(() => {
+  const steps = orderSteps.value;
+  const current = steps.findIndex((step: any) => step._current);
+  if (current >= 0) return current;
+  const lastDone = steps.reduce((acc: number, step: any, index: number) => (step._completed ? index : acc), 0);
+  return Math.min(lastDone, steps.length - 1);
+});
+
+const currentStep = computed(() => orderSteps.value[currentStepIndex.value] || orderSteps.value[0]);
+
+const stepProgress = computed(() => {
+  const total = Math.max(1, orderSteps.value.length - 1);
+  return Math.min(1, Math.max(0, currentStepIndex.value / total));
+});
+
 useHead({ title: 'Order Details - Errandr' });
 </script>
 
@@ -2262,13 +2289,12 @@ useHead({ title: 'Order Details - Errandr' });
   flex: 1 1 0;
   min-width: 0;
   padding-top: 22px;
-  font-size: 10px;
+  font-size: 12.5px;
   line-height: 1.2;
   font-weight: 650;
   letter-spacing: -0.01em;
   color: var(--hero-ink);
   opacity: 0.42;
-  overflow-wrap: anywhere;
 }
 
 .step::before {
@@ -2335,24 +2361,124 @@ useHead({ title: 'Order Details - Errandr' });
   line-height: 1;
 }
 
-/* Phones need every pixel for the tracker; the layout already supplies page padding. */
-@media (min-width: 640px) {
-  .step {
-    font-size: 12.5px;
-  }
+/* The caption is the phone's version of the labels, so desktop keeps the row of labels. */
+.step-caption {
+  display: none;
 }
 
+/*
+ * PHONES — the tracker is part of the page, not a card inside a card.
+ *
+ * The hero bleeds to both edges (the layout already insets the page by 16px), the labels are
+ * replaced by a single caption under a six-node track, and no label can ever wrap mid-word.
+ */
 @media (max-width: 639px) {
   .hero {
-    padding: 16px;
-  }
-
-  .step {
-    font-size: 10px;
+    margin-left: -16px;
+    margin-right: -16px;
+    margin-bottom: 14px;
+    padding: 18px 16px 16px;
+    border: 0;
+    border-radius: 0;
   }
 
   .hero-title {
     font-size: 26px;
   }
+
+  .hero-sub {
+    font-size: 14px;
+  }
+
+  .steps {
+    position: relative;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0;
+    margin-top: 18px;
+  }
+
+  .steps::before,
+  .steps::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 7px;
+    height: 2px;
+    transform: translateY(-50%);
+    border-radius: 999px;
+  }
+
+  .steps::before {
+    right: 7px;
+    background: var(--hero-ink);
+    opacity: 0.18;
+  }
+
+  .steps::after {
+    width: calc((100% - 14px) * var(--step-progress, 0));
+    background: var(--hero-accent);
+  }
+
+  .step {
+    flex: 0 0 auto;
+    width: 14px;
+    padding-top: 0;
+    opacity: 1;
+  }
+
+  .step::before {
+    display: none;
+  }
+
+  .step-label {
+    display: none;
+  }
+
+  .step-dot {
+    position: static;
+    width: 14px;
+    height: 14px;
+    background: var(--hero-ink);
+    opacity: 0.22;
+  }
+
+  .step.done .step-dot,
+  .step.current .step-dot {
+    background: var(--hero-accent);
+    opacity: 1;
+  }
+
+  .step.current .step-dot {
+    box-shadow: 0 0 0 4px rgba(242, 106, 46, 0.18);
+    animation: stepPulse 2.4s ease-in-out infinite;
+  }
+
+  .step-caption {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .step-caption-now {
+    font-size: 13px;
+    font-weight: 750;
+    color: var(--hero-ink);
+  }
+
+  .step-caption-meta {
+    font-size: 11.5px;
+    font-weight: 650;
+    color: var(--hero-ink);
+    opacity: 0.55;
+  }
 }
+
+@keyframes stepPulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(242, 106, 46, 0.16); }
+  50% { box-shadow: 0 0 0 6px rgba(242, 106, 46, 0.06); }
+}
+
 </style>
