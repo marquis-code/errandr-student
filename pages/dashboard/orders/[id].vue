@@ -1,6 +1,6 @@
 <template>
   <div class="min-h-screen w-full bg-white pb-24 font-sans" v-if="order">
-    <div class="w-full max-w-7xl mx-auto px-4 md:px-4 pt-8">
+    <div class="w-full max-w-7xl mx-auto px-2.5 sm:px-4 pt-5 sm:pt-8">
 
       <!-- Status hero: one surface that says what is happening, coloured by state. -->
       <section class="hero" :class="heroTone">
@@ -48,7 +48,7 @@
                    <div class="inline-flex items-center gap-2 bg-[#FF5C1A] text-white text-[11px] font-black px-3 py-1 rounded-full uppercase tracking-wider shadow-sm">
                      <ShieldCheck class="w-3.5 h-3.5" /> Security Verification PIN
                    </div>
-                   <h3 class="text-xl md:text-2xl font-black tracking-tight text-white mt-1">
+                   <h3 class="keep-type text-xl md:text-2xl font-black tracking-tight text-white mt-1">
                      Give this 4-digit code to your Errand Ninja
                    </h3>
                    <p class="text-xs md:text-sm text-gray-300 font-medium max-w-lg leading-relaxed">
@@ -276,7 +276,7 @@
                 <div class="w-12 h-12 rounded-xl bg-[#FF5C1A] flex items-center justify-center mb-4">
                    <Check class="w-6 h-6 text-white" />
                 </div>
-                <h3 class="text-lg font-bold tracking-tight mb-1">{{ order.status === 'awaiting_payment' ? 'Rider Accepted' : 'Payment still due' }}</h3>
+                <h3 class="keep-type text-lg font-bold tracking-tight mb-1 text-white">{{ order.status === 'awaiting_payment' ? 'Rider Accepted' : 'Payment still due' }}</h3>
 
                   <p class="text-gray-400 text-sm max-w-sm mb-5">{{ order.status === 'awaiting_payment' ? 'Secure the rider by paying the escrow fee. This covers their labor and our platform convenience fee.' : 'The errand is already in progress but unpaid. Settle the bill so the rider is paid for the work.' }}</p>
                   <div class="flex flex-col sm:flex-row items-center justify-center gap-3 w-full max-w-sm">
@@ -376,7 +376,7 @@
                 <div class="p-5 rounded-2xl bg-gray-900 text-white">
                    <div class="flex items-center gap-2 mb-4">
                       <MapPin class="w-4 h-4 text-[#FF5C1A]" />
-                      <h4 class="text-[11px] font-bold text-white/50 uppercase ">Delivery Address</h4>
+                      <h4 class="keep-type text-[11px] font-bold text-white/50 uppercase ">Delivery Address</h4>
                    </div>
                    <h3 class="keep-type text-base font-bold leading-snug mb-4 text-white" style="color:#fff">{{ order.deliveryAddress || 'Campus Residency' }}</h3>
 
@@ -796,7 +796,7 @@
               <div class="w-12 h-12 bg-[#FF5C1A]/20 backdrop-blur-sm rounded-2xl flex items-center justify-center mx-auto mb-2 border border-[#FF5C1A]/30">
                 <CreditCard class="w-6 h-6 text-[#FF5C1A]" />
               </div>
-              <h3 class="text-lg font-bold text-white tracking-tight mb-0.5">Fund Your Wallet</h3>
+              <h3 class="keep-type text-lg font-bold text-white tracking-tight mb-0.5">Fund Your Wallet</h3>
               <p class="text-xs text-white/60">Top up directly to secure your errand escrow</p>
             </div>
           </div>
@@ -2013,11 +2013,11 @@ onBeforeUnmount(() => {
 
 // Order Tracking Stepper Logic
 const CUSTOM_ERRAND_STEPS = [
-  { status: 'pending', label: 'Errand Broadcasted', description: 'Waiting for riders to respond' },
-  { status: 'awaiting_payment', label: 'Rider Negotiated', description: 'Waiting for payment' },
+  { status: 'pending', label: 'Broadcast', description: 'Waiting for riders to respond' },
+  { status: 'awaiting_payment', label: 'Negotiated', description: 'Waiting for payment' },
   { status: 'confirmed', label: 'In Progress', description: 'Rider is currently running your errand' },
   { status: 'picked_up', label: 'Picked Up', description: 'Rider has picked up the items' },
-  { status: 'in_transit', label: 'Heading to you', description: 'Rider is on their way with the items' },
+  { status: 'in_transit', label: 'On the Way', description: 'Rider is on their way with the items' },
   { status: 'delivered', label: 'Delivered', description: 'Errand completed successfully' }
 ];
 
@@ -2250,20 +2250,25 @@ useHead({ title: 'Order Details - Errandr' });
 
 .steps {
   list-style: none;
-  margin: 20px 0 0;
+  margin: 18px 0 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
+  display: flex;
+  gap: 4px;
+  align-items: flex-start;
 }
 
 .step {
   position: relative;
+  flex: 1 1 0;
+  min-width: 0;
   padding-top: 22px;
-  font-size: 12.5px;
+  font-size: 10px;
+  line-height: 1.2;
   font-weight: 650;
+  letter-spacing: -0.01em;
   color: var(--hero-ink);
   opacity: 0.42;
+  overflow-wrap: anywhere;
 }
 
 .step::before {
@@ -2282,7 +2287,8 @@ useHead({ title: 'Order Details - Errandr' });
 }
 
 .step:last-child::before {
-  border-radius: 0 999px 999px 0;
+  /* A line after the final dot points at nothing. */
+  display: none;
 }
 
 .step.done,
@@ -2290,8 +2296,8 @@ useHead({ title: 'Order Details - Errandr' });
   opacity: 1;
 }
 
-.step.done::before,
-.step.current::before {
+.step.done::before {
+  /* Only the segment behind the current dot is complete; the one after it is not. */
   background: var(--hero-accent);
   opacity: 1;
 }
@@ -2327,5 +2333,26 @@ useHead({ title: 'Order Details - Errandr' });
   font-size: 9px;
   font-weight: 800;
   line-height: 1;
+}
+
+/* Phones need every pixel for the tracker; the layout already supplies page padding. */
+@media (min-width: 640px) {
+  .step {
+    font-size: 12.5px;
+  }
+}
+
+@media (max-width: 639px) {
+  .hero {
+    padding: 16px;
+  }
+
+  .step {
+    font-size: 10px;
+  }
+
+  .hero-title {
+    font-size: 26px;
+  }
 }
 </style>
