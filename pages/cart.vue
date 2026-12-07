@@ -342,6 +342,17 @@
                     <span>It is raining right now: ₦50 is added to the delivery and ₦50 to the service charge.</span>
                   </div>
 
+                  <div v-if="outsideCampus" class="space-y-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-[11px] font-medium leading-snug text-amber-900">
+                    <p>
+                      <span class="font-bold">You appear to be about {{ (Number(customerDistanceMeters || 0) / 1000).toFixed(1) }} km from campus.</span>
+                      If this order is not going to a campus point, choose <b>Other</b> — a rider will quote the trip.
+                    </p>
+                    <label v-if="selectedLocation && !isNegotiatedLocation" class="flex items-start gap-2 font-semibold">
+                      <input v-model="locationConsent" type="checkbox" class="mt-0.5 h-3.5 w-3.5 rounded border-amber-300" />
+                      <span>I confirm this drop-off is on campus. A rider verifies it; a wrong location is reviewed and charged the difference.</span>
+                    </label>
+                  </div>
+
                   <div v-if="isNegotiatedLocation" class="space-y-3">
                     <div>
                       <p class="step-label">Delivery address or landmark</p>
@@ -1711,7 +1722,53 @@ const locationFloor = computed(() => {
   return base + extra + rain;
 });
 
+/*
+ * Where the browser says the customer is. This is a deterrent, not proof: it warns a customer
+ * who is far from campus, and the rider checks the door. The decision is recorded on the order.
+ */
+const customerLocation = ref<{ latitude: number; longitude: number } | null>(null);
+const customerDistanceMeters = ref<number | null>(null);
+const locationConsent = ref(false);
+
+const haversineMeters = (a: number[], b: number[]) => {
+  const toRad = (degrees: number) => (degrees * Math.PI) / 180;
+  const R = 6371000;
+  const dLat = toRad(b[1] - a[1]);
+  const dLng = toRad(b[0] - a[0]);
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(a[1])) * Math.cos(toRad(b[1])) * Math.sin(dLng / 2) ** 2;
+  return Math.round(2 * R * Math.asin(Math.min(1, Math.sqrt(h))));
+};
+
+const outsideCampus = computed(() => {
+  if (customerDistanceMeters.value == null) return false;
+  return customerDistanceMeters.value > Number(deliverySettings.value?.campusRadiusMeters ?? 1500);
+});
+
+const captureCustomerLocation = () => {
+  if (typeof navigator === 'undefined' || !navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(
+    (position) => {
+      const point = { latitude: position.coords.latitude, longitude: position.coords.longitude };
+      customerLocation.value = point;
+      const center = deliverySettings.value?.coordinates;
+      if (Array.isArray(center) && center.length === 2) {
+        customerDistanceMeters.value = haversineMeters(
+          [Number(center[0]), Number(center[1])],
+          [point.longitude, point.latitude],
+        );
+      }
+    },
+    () => {
+      /* Denied or unavailable: no warning, no false accusation. */
+    },
+    { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 },
+  );
+};
+
 const chooseLocation = (location: any) => {
+  locationConsent.value = false;
   deliveryLocationKey.value = location.key;
   deliveryZone.value = location.negotiated ? 'outside_school' : 'hostel';
   deliveryMode.value = 'room_delivery';
@@ -1839,6 +1896,7 @@ const fetchPlatformSettings = async () => {
         platformConvenienceFee.value =
           Number(config.settings.serviceCharge) + (rainNow.value ? Number(config.settings.rainServiceSurcharge) : 0);
         platformProcessingFee.value = Number(config.settings.platformFee);
+        captureCustomerLocation();
       }
     } catch (e) {
       console.warn('Delivery points are unavailable; keeping the generic zones.', e);
@@ -2635,6 +2693,13 @@ const startPayment = async () => {
     if (location.negotiated && (!proposedDeliveryFee.value || proposedDeliveryFee.value < locationFloor.value)) {
       return showToast({ title: 'Offer too low', message: `The minimum delivery offer for this address is ₦${locationFloor.value.toLocaleString()}.`, toastType: 'error' });
     }
+    if (outsideCampus.value && !location.negotiated && !locationConsent.value) {
+      return showToast({
+        title: 'Confirm your drop-off',
+        message: 'You appear to be off campus. Confirm the campus point, or choose Other to negotiate the trip.',
+        toastType: 'error',
+      });
+    }
   }
 
   if (!specificAddress.value?.trim()) return showToast({ title: 'Missing Info', message: 'Delivery address required', toastType: 'error' });
@@ -2860,6 +2925,7 @@ const preCreateOrders = async (): Promise<string[]> => {
         subtotal, deliveryFee, serviceFee: sFee, platformProcessingFee: pFee, packagingFee: actualPackFee, total: subtotal + sFee + actualPackFee + deliveryFee + pFee,
         deliveryLocationKey: deliveryLocationKey.value || undefined, deliveryRoom: deliveryRoom.value.trim() || undefined,
         deliveryPricing: selectedLocation.value ? (selectedLocation.value.negotiated ? 'negotiated' : 'zone') : undefined,
+        customerLocation: customerLocation.value || undefined,
         deliveryOption: deliveryOption.value, deliveryMode: deliveryMode.value, isDiscreet: isDiscreetOrder.value, recipientName: recipientName.value, recipientPhone: recipientPhone.value, specificAddress: specificAddress.value, deliveryAddress: specificAddress.value, deliveryLocation: deliveryCoordinates.value ? { type: 'Point', coordinates: deliveryCoordinates.value } : undefined, isGroupOrder: true, groupId: activeCode.value, isGroupLeader: participant.user._id === groupOrder.value.host._id,
         isPreOrder: isPreOrderCart.value, scheduledDate: scheduledDate.value,
         vendorNote: cartStore.vendorNotes.value[vendorId] || '',
@@ -2927,6 +2993,7 @@ const preCreateOrders = async (): Promise<string[]> => {
       deliveryLocationKey: deliveryLocationKey.value || undefined,
       deliveryRoom: deliveryRoom.value.trim() || undefined,
       deliveryPricing: selectedLocation.value ? (selectedLocation.value.negotiated ? 'negotiated' : 'zone') : undefined,
+      customerLocation: customerLocation.value || undefined,
       isMysteryBox: isMysteryBox.value && groups.length === 1,
       isDormDelivery: isDormDelivery.value,
       isDiscreet: isDiscreetOrder.value,
