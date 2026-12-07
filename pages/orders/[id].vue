@@ -358,6 +358,28 @@
  </div>
  <!-- If packs exist -->
  <div v-else-if="order.packs?.length > 0" class="space-y-5 md:space-y-8">
+ <!-- One payment, several counters: say so before the item lines. -->
+ <div v-if="order.stores?.length > 1" class="rounded-xl border border-orange-100 bg-orange-50/60 p-3">
+   <p class="text-[11px] font-bold uppercase tracking-wide text-orange-700">
+     {{ order.stores.length }} stores · one delivery
+   </p>
+   <div class="mt-1.5 flex flex-wrap gap-1.5">
+     <span
+       v-for="store in order.stores"
+       :key="store.vendorId || store.storeName"
+       class="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-gray-700"
+     >
+       {{ store.storeName }}
+       <span v-if="store.hasRated" class="text-yellow-600">· {{ store.rating }}★</span>
+       <span v-else-if="store.collected" class="text-emerald-600">· collected</span>
+       <span v-else-if="store.ready" class="text-orange-600">· ready</span>
+       <span v-else-if="store.status === 'preparing'" class="text-amber-600">· preparing</span>
+     </span>
+   </div>
+   <p class="mt-1.5 text-[11px] font-medium text-orange-800/80">
+     Your rider collects from each store, then brings everything to your address.
+   </p>
+ </div>
  <div v-for="(pack, pIdx) in order.packs" :key="pack._id || pIdx" class="space-y-4">
  <div class="flex items-center gap-3">
  <div class="w-6 h-6 rounded-lg bg-gray-900 text-white flex items-center justify-center text-sm font-medium ">
@@ -519,7 +541,7 @@
  </div>
  <div class="flex-1 min-w-0">
  <h4 class="text-lg font-medium text-gray-900 tracking-tight truncate">
- {{ order.type === 'custom_errand' ? (order.errander?.user?.firstName || order.errander?.firstName) + ' ' + (order.errander?.user?.lastName || order.errander?.lastName || '') : (order.vendor?.storeName || 'Vendor') }}
+ {{ order.type === 'custom_errand' ? (order.errander?.user?.firstName || order.errander?.firstName) + ' ' + (order.errander?.user?.lastName || order.errander?.lastName || '') : (order.storeCount > 1 ? `${order.storeCount} stores` : (order.vendor?.storeName || 'Vendor')) }}
  </h4>
  <p class="text-sm font-bold text-parentPrimary flex items-center gap-1 truncate">
  <ShieldCheck class="w-3 h-3 flex-shrink-0" /> Verified {{ order.type === 'custom_errand' ? 'Errander' : 'Errandr Vendor' }}
@@ -851,11 +873,11 @@
  <div class="w-16 h-16 bg-parentPrimary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
  <Star class="w-8 h-8 text-parentPrimary fill-parentPrimary" />
  </div>
- <h3 class="text-xl font-medium text-gray-900 tracking-tight">Rate your experience</h3>
- <p class="text-[13px] text-gray-500 mt-2">How was your delivery with Erranders?</p>
+ <h3 class="text-xl font-medium text-gray-900 tracking-tight">{{ storeCount > 1 ? 'Rate your stores' : 'Rate your experience' }}</h3>
+ <p class="text-[13px] text-gray-500 mt-2">{{ storeCount > 1 ? 'Each store is rated separately. Your rider is rated once.' : 'How was your delivery with Erranders?' }}</p>
  </div>
 
- <div class="flex justify-center gap-2 mb-6" @mouseleave="hoverRating = 0">
+ <div v-if="storeCount <= 1" class="flex justify-center gap-2 mb-6" @mouseleave="hoverRating = 0">
  <button 
  v-for="star in 5" 
  :key="star"
@@ -870,17 +892,62 @@
  </button>
  </div>
 
+ <!-- Multi-store: one score per store, plus one for the rider. -->
+ <div v-else class="mb-6 space-y-3">
+   <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-gray-400">Stores</p>
+   <div v-for="store in order.stores" :key="store.vendorId" class="rounded-2xl bg-gray-50 p-3">
+     <div class="flex items-center justify-between gap-2">
+       <p class="truncate text-sm font-bold text-gray-900">{{ store.storeName }}</p>
+       <span v-if="store.hasRated" class="rounded-md bg-emerald-50 px-1.5 py-0.5 text-[9px] font-bold uppercase text-emerald-700">Rated</span>
+     </div>
+     <div class="mt-1 flex gap-1">
+       <button
+         v-for="star in 5"
+         :key="star"
+         type="button"
+         :disabled="store.hasRated"
+         class="p-0.5 transition-transform hover:scale-110 disabled:opacity-60"
+         @click="setStoreRating(store.vendorId, star)"
+       >
+         <Star
+           class="h-6 w-6 transition-colors"
+           :class="(storeRatings[store.vendorId]?.rating || 0) >= star ? 'text-yellow-400 fill-yellow-400' : 'text-gray-200 fill-gray-200'"
+         />
+       </button>
+     </div>
+   </div>
+
+   <div v-if="order.errander" class="border-t border-gray-100 pt-3">
+     <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-gray-400">Your rider</p>
+     <div class="mt-1 flex justify-center gap-2" @mouseleave="hoverRating = 0">
+       <button
+         v-for="star in 5"
+         :key="star"
+         type="button"
+         class="p-1 transition-transform hover:scale-110 focus:outline-none"
+         @click="rating = star"
+         @mouseover="hoverRating = star"
+       >
+         <Star
+           class="h-8 w-8 transition-colors"
+           :class="(hoverRating || rating) >= star ? 'text-yellow-400 fill-yellow-400' : 'text-gray-100 fill-gray-100 hover:text-gray-200'"
+         />
+       </button>
+     </div>
+   </div>
+ </div>
+
  <div class="space-y-4">
  <textarea
  v-model="reviewText"
  rows="3"
- placeholder="Tell us what you loved (or what needs improvement)..."
+ :placeholder="storeCount > 1 ? 'Tell your rider what stood out (optional)...' : 'Tell us what you loved (or what needs improvement)...'"
  class="w-full bg-gray-50 border border-gray-50 rounded-2xl p-4 text-sm font-medium focus:border-parentPrimary focus:ring-1 focus:ring-parentPrimary transition-all outline-none resize-none placeholder:text-gray-400 "
  ></textarea>
 
  <button 
  @click="submitRating"
- :disabled="submittingRating || rating === 0"
+ :disabled="submittingRating || !hasAnyNewRating"
  class="w-full py-4 bg-gray-900 text-white rounded-2xl text-[11px] font-medium tracking-[0.2em] hover:bg-parentPrimary active:scale-95 transition-all shadow-black/10 flex items-center justify-center gap-3 disabled:opacity-50"
  >
  <div v-if="submittingRating" class="w-4 h-4 border border-white/20 border-t-white rounded-full animate-spin" />
@@ -1224,6 +1291,49 @@ const rating = ref(0);
 const hoverRating = ref(0);
 const reviewText = ref('');
 const submittingRating = ref(false);
+
+/*
+ * Multi-store orders are rated store by store. `rating` stays the rider score; each store's
+ * stars live here, keyed by vendor id, and already-rated stores are shown as done.
+ */
+const storeRatings = ref<Record<string, { rating: number; review: string; hasRated: boolean }>>({});
+const storeCount = computed(() => order.value?.stores?.length || order.value?.vendors?.length || 1);
+const pendingStoreRatings = computed(() =>
+  (order.value?.stores || []).filter((store: any) => !store.hasRated),
+);
+const needsRiderRating = computed(() =>
+  Boolean(order.value?.errander) && !order.value?.hasRatedErrander,
+);
+const hasAnyNewRating = computed(() => {
+  if (storeCount.value <= 1) return rating.value > 0;
+  const everyStoreRated = pendingStoreRatings.value.every(
+    (store: any) => (storeRatings.value[store.vendorId]?.rating || 0) > 0,
+  );
+  return pendingStoreRatings.value.length > 0
+    ? everyStoreRated && (!needsRiderRating.value || rating.value > 0)
+    : !needsRiderRating.value || rating.value > 0;
+});
+
+const initStoreRatings = () => {
+  const next: Record<string, { rating: number; review: string; hasRated: boolean }> = {};
+  for (const store of order.value?.stores || []) {
+    next[store.vendorId] = {
+      rating: Number(store.rating) || 0,
+      review: store.review || '',
+      hasRated: store.hasRated === true,
+    };
+  }
+  storeRatings.value = next;
+};
+
+const setStoreRating = (vendorId: string, star: number) => {
+  const current = storeRatings.value[vendorId];
+  if (!vendorId || current?.hasRated) return;
+  storeRatings.value = {
+    ...storeRatings.value,
+    [vendorId]: { rating: star, review: current?.review || '', hasRated: false },
+  };
+};
 const cancelling = ref(false);
 const approvingReconciliation = ref(false);
 const showRatingModal = ref(false);
@@ -1278,6 +1388,48 @@ const handleCancelOrderClick = () => {
 };
 
 const submitRating = async () => {
+ if (storeCount.value > 1) {
+   const pending = pendingStoreRatings.value;
+   const vendorRatings = pending
+     .map((store: any) => ({
+       vendorId: store.vendorId,
+       rating: Number(storeRatings.value[store.vendorId]?.rating) || 0,
+       review: storeRatings.value[store.vendorId]?.review || '',
+     }))
+     .filter((entry: any) => entry.rating > 0);
+
+   if (pending.length && vendorRatings.length !== pending.length) {
+     showToast({ title: 'Rating needed', message: 'Tap the stars for each store first.', toastType: 'error' });
+     return;
+   }
+   if (needsRiderRating.value && rating.value === 0) {
+     showToast({ title: 'Rating needed', message: 'Tap the stars to rate your rider.', toastType: 'error' });
+     return;
+   }
+
+   const payload: any = { vendorRatings };
+   if (rating.value > 0) {
+     payload.erranderRating = rating.value;
+     payload.erranderReview = reviewText.value;
+   }
+   if (!vendorRatings.length && !payload.erranderRating) return;
+
+   submittingRating.value = true;
+   try {
+     const res = await orders_api.rateOrder(route.params.id as string, payload);
+     order.value = res.data;
+     initStoreRatings();
+     showRatingModal.value = false;
+     showThankYouModal.value = true;
+   } catch (error) {
+     console.error('Failed to submit rating', error);
+     showToast({ title: 'Could not submit', message: 'Please try again.', toastType: 'error' });
+   } finally {
+     submittingRating.value = false;
+   }
+   return;
+ }
+
  if (rating.value === 0) return;
  submittingRating.value = true;
  try {
@@ -1318,6 +1470,7 @@ const fetchOrder = async () => {
  try {
  const res = await orders_api.getOrder(route.params.id as string);
  order.value = res.data;
+ initStoreRatings();
  setupSupportTimer();
  } catch (e) {
  console.error('Failed to fetch order', e);

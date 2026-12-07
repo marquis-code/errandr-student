@@ -333,7 +333,7 @@
                         ? 'Both handovers cost the same here.'
                         : deliveryMode === 'dropoff_service'
                           ? 'You save because the runner hands it to the porter instead of finding your room.'
-                          : 'Handed to you at your door. A drop-off point saves ₦' + dropoffSaving + ' per store.'
+                          : 'Handed to you at your door. A drop-off point saves ₦' + dropoffSaving + ' on the trip.'
                     }}
                   </p>
                 </div>
@@ -551,7 +551,7 @@
                   <span class="text-gray-900 font-bold">₦{{ (groupOrder ? groupSubtotal : cartSubtotalSafe)?.toLocaleString() }}</span>
                 </div>
                 <div v-if="computedTotalDeliveryFee > 0" class="flex justify-between items-center text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors">
-                  <span>Delivery</span>
+                  <span>Delivery <span v-if="!groupOrder && cartStore.allVendorIds.length > 1" class="text-[10px] font-medium text-gray-400">· {{ cartStore.allVendorIds.length }} stores</span></span>
                   <span :class="isBirthday ? 'line-through text-gray-400' : 'text-gray-900 font-bold'">₦{{ computedTotalDeliveryFee.toLocaleString() }}</span>
                 </div>
                 <div v-if="computedTotalPackagingFee > 0" class="flex justify-between items-center text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors">
@@ -814,7 +814,7 @@
                     <span class="text-gray-900 font-bold">₦{{ (groupOrder ? groupSubtotal : cartSubtotalSafe)?.toLocaleString() }}</span>
                   </div>
                   <div v-if="computedTotalDeliveryFee > 0" class="flex justify-between items-center text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors">
-                    <span>Delivery</span>
+                    <span>Delivery <span v-if="!groupOrder && cartStore.allVendorIds.length > 1" class="text-[10px] font-medium text-gray-400">· {{ cartStore.allVendorIds.length }} stores</span></span>
                     <span :class="isBirthday ? 'line-through text-gray-400' : 'text-gray-900 font-bold'">₦{{ computedTotalDeliveryFee.toLocaleString() }}</span>
                   </div>
                   <div v-if="computedTotalPackagingFee > 0" class="flex justify-between items-center text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors">
@@ -1649,10 +1649,7 @@ const handoverSavingPerStore = computed(() =>
   Math.max(0, Number(platformRoomDeliveryFee.value || 0) - Number(platformDropoffServiceFee.value || 0)),
 );
 
-const dropoffSaving = computed(() => {
-  const vendors = groupOrder.value ? activeGroupVendorIds.value.length : cartStore.allVendorIds.value.length;
-  return handoverSavingPerStore.value * Math.max(1, vendors);
-});
+const dropoffSaving = computed(() => handoverSavingPerStore.value);
 
 const zoneFee = computed(() => {
   if (deliveryZone.value === 'within_school') return platformWithinSchoolFee.value;
@@ -1948,35 +1945,25 @@ const computedTotalDeliveryFee = computed(() => {
   const currentUser = user.value as any;
   if (currentUser?.campusPrimeActive && currentUser?.campusPrimeExpiry && new Date(currentUser.campusPrimeExpiry) > new Date()) return 0;
   if (deliveryOption.value === 'batch_run') return 150;
-  
+
   /*
-   * Where it is going sets the price, and how it is handed over adjusts it. A drop-off at the porter's desk saves the runner
-   * the walk to a room, so it costs ₦100 less per store — the saving the option promised but never applied.
+   * One trip, not one delivery per store.
+   *
+   * The first store pays the zone's base fee and every additional store on the same trip adds
+   * ₦150 — the runner is already going that way. Charging a full zone fee per store made a
+   * two-store basket cost two deliveries for one journey.
    */
   const handoverDiscount = deliveryMode.value === 'dropoff_service' ? handoverSavingPerStore.value : 0;
-  const perVendorFee = Math.max(0, zoneFee.value - handoverDiscount);
-  let total = 0;
-  
-  const vendorList = groupOrder.value ? activeGroupVendorIds.value : cartStore.allVendorIds.value;
-  vendorList.forEach(vId => {
-    total += perVendorFee;
-  });
-  
+  const baseFee = Math.max(0, zoneFee.value - handoverDiscount);
+
+  const storeCount = groupOrder.value
+    ? Math.max(1, activeGroupVendorIds.value.length)
+    : Math.max(1, cartStore.allVendorIds.value.length);
+  let total = baseFee + Math.max(0, storeCount - 1) * 150;
+
   if (groupOrder.value && groupOrder.value.status === 'locked' && groupOrder.value.splitType === 'split_bill') {
-     const activeParticipants = groupOrder.value.participants.filter((p: any) => p.items.length > 0).length || 1;
-     total = total / activeParticipants;
-  }
-  
-  const addrLower = (specificAddress.value || '').toLowerCase();
-  if (
-    addrLower.includes('college of medicine') || 
-    addrLower.includes('luth') || 
-    addrLower.includes('idi araba') || 
-    addrLower.includes('idi-araba') ||
-    addrLower.includes('cmul') ||
-    addrLower.includes('unilag')
-  ) {
-    total = perVendorFee;
+    const activeParticipants = groupOrder.value.participants.filter((p: any) => p.items.length > 0).length || 1;
+    total = total / activeParticipants;
   }
 
   return isDormDelivery.value ? Math.round(total * 0.5) : Math.round(total);
@@ -2397,6 +2384,16 @@ const preflightOrder = async (): Promise<boolean> => {
       }));
     });
     if (packs.length) payload.packs = packs;
+    // Multi-store rules (age gates, loose minimums) must see every store's lines too.
+    payload.vendors = cartStore.allVendorIds.value.map((vId) => {
+      const stats: any = cartStore.getVendorStats(vId);
+      return {
+        vendorId: vId,
+        packs: (stats.packs || []).map((pack: any) => ({
+          items: (pack.items || []).map((item: any) => ({ product: item.productId, name: item.name, quantity: item.quantity, unit: item.unit || 'pack' })),
+        })),
+      };
+    });
 
     const res = await orders_api.preflight(payload);
     const body = res?.data || {};
@@ -2699,29 +2696,75 @@ const preCreateOrders = async (): Promise<string[]> => {
       isFirstOrder = false;
     }
   } else {
-    for (const vId of [...cartStore.allVendorIds.value]) {
-      const stats = cartStore.getVendorStats(vId) as any;
-      const vendor = vendorsMetadata.value[vId];
-      const deliveryFee = !isWithinLuth.value ? (proposedDeliveryFee.value || 0) : (vendor?.deliveryFee ?? 150);
-      const sFee = isFirstOrder ? platformConvenienceFee.value : 0;
-      const pFee = isFirstOrder ? platformProcessingFee.value : 0;
-      const actualPackFee = getVendorPackagingFee(vId, stats, vendor);
-      const res = await createOrder({
-        vendorId: vId, packs: stats.packs.map((p: any, i: number) => ({ packId: p.id, name: p.name || `Pack ${i + 1}`, packType: p.packType, items: p.items.map((item: any) => ({ product: item.productId, name: item.name, price: item.price, image: item.image, quantity: item.quantity, unit: item.unit || 'pack', subtotal: item.subtotal, customizations: item.customizations || [] })) })),
-        subtotal: stats.subtotal, deliveryFee, serviceFee: sFee, platformProcessingFee: pFee, packagingFee: actualPackFee, selectedPack: selectedPacks.value[vId] || { name: 'Standard', price: actualPackFee },
-        isMysteryBox: isMysteryBox.value, isDormDelivery: isDormDelivery.value, isDiscreet: isDiscreetOrder.value, deliveryOption: deliveryOption.value, deliveryMode: deliveryMode.value, recipientName: recipientName.value, recipientPhone: recipientPhone.value, specificAddress: specificAddress.value, deliveryAddress: specificAddress.value, deliveryLocation: deliveryCoordinates.value ? { type: 'Point', coordinates: deliveryCoordinates.value } : undefined, weight: 1.0,
-        isPreOrder: isPreOrderCart.value, scheduledDate: scheduledDate.value, wantsNotification: wantsNotification.value, notifyEmail: notifyEmail.value, useFreeDeliveryToken: useFreeDeliveryToken.value,
-        ...(prescriptionImage.value ? { prescriptionImage: prescriptionImage.value } : {}),
-        vendorNote: cartStore.vendorNotes.value[vId] || '',
-        promoCode: promoCodeObj.value?.code || undefined,
-        locationType: isWithinLuth.value ? 'inside_campus' : outsideCampusLocation.value,
-        proposedDeliveryFee: !isWithinLuth.value ? proposedDeliveryFee.value : undefined,
-      });
-      if (res?._id || res?.data?._id) { 
-        createdIds.push(res?._id || res?.data?._id); 
-      }
+    /*
+     * One order for the whole basket, one payment.
+     *
+     * Each store is sent as a group; the backend prices the trip once (base + ₦150 per extra
+     * store), charges the platform fee once, and records one payout per store. Sending them as
+     * separate orders used to produce several payments and several delivery fees for one trip.
+     */
+    const groups = [...cartStore.allVendorIds.value]
+      .map((vId) => {
+        const stats = cartStore.getVendorStats(vId) as any;
+        const vendor = vendorsMetadata.value[vId];
+        const chosenPack = selectedPacks.value[vId]
+          || (vendor?.packs || []).find((p: any) => p.isActive)
+          || (vendor?.packs || [])[0]
+          || null;
+        return {
+          vendorId: vId,
+          packs: (stats.packs || []).map((p: any, i: number) => ({
+            packId: p.id,
+            name: p.name || `Pack ${i + 1}`,
+            packType: p.packType,
+            items: (p.items || []).map((item: any) => ({
+              product: item.productId,
+              name: item.name,
+              price: item.price,
+              image: item.image,
+              quantity: item.quantity,
+              unit: item.unit || 'pack',
+              subtotal: item.subtotal,
+              customizations: item.customizations || [],
+            })),
+          })),
+          selectedPack: chosenPack
+            ? { name: chosenPack.name, price: Number(chosenPack.price) || 0 }
+            : undefined,
+          vendorNote: cartStore.vendorNotes.value[vId] || '',
+        };
+      })
+      .filter((group) => group.packs.some((pack: any) => (pack.items || []).length > 0));
 
-      isFirstOrder = false;
+    if (!groups.length) return [];
+
+    const res = await createOrder({
+      vendors: groups,
+      deliveryOption: deliveryOption.value,
+      deliveryMode: deliveryMode.value,
+      recipientName: recipientName.value,
+      recipientPhone: recipientPhone.value,
+      specificAddress: specificAddress.value,
+      deliveryAddress: specificAddress.value,
+      deliveryLocation: deliveryCoordinates.value ? { type: 'Point', coordinates: deliveryCoordinates.value } : undefined,
+      serviceFee: platformConvenienceFee.value,
+      platformProcessingFee: platformProcessingFee.value,
+      isMysteryBox: isMysteryBox.value && groups.length === 1,
+      isDormDelivery: isDormDelivery.value,
+      isDiscreet: isDiscreetOrder.value,
+      isPreOrder: isPreOrderCart.value,
+      scheduledDate: scheduledDate.value,
+      wantsNotification: wantsNotification.value,
+      notifyEmail: notifyEmail.value,
+      useFreeDeliveryToken: useFreeDeliveryToken.value,
+      ...(prescriptionImage.value ? { prescriptionImage: prescriptionImage.value } : {}),
+      promoCode: promoCodeObj.value?.code || undefined,
+      locationType: isWithinLuth.value ? 'inside_campus' : outsideCampusLocation.value,
+      proposedDeliveryFee: !isWithinLuth.value ? proposedDeliveryFee.value : undefined,
+    });
+
+    if (res?._id || res?.data?._id) {
+      createdIds.push(res?._id || res?.data?._id);
     }
   }
   return createdIds;

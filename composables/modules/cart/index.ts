@@ -1,6 +1,4 @@
 import { ref, computed } from 'vue';
-import { useVendors } from '@/composables/modules/vendors';
-import { useCustomToast } from '@/composables/core/useCustomToast';
 
 interface CartItem {
   productId: string;
@@ -97,23 +95,8 @@ export const useCart = () => {
   };
 
   const addItem = (item: Omit<CartItem, 'subtotal'>) => {
-    const { vendorsMetadata } = useVendors();
-    const { showToast } = useCustomToast();
-
-    // Prevent multi-vendor checkout by ensuring only one vendor in cart EXCEPT during a group order
-    const isGroupOrderActive = typeof window !== 'undefined' && Boolean(localStorage.getItem('errandr_active_group_code'));
-    if (!isGroupOrderActive) {
-      const otherVendorIds = allVendorIds.value.filter(id => id !== item.vendorId);
-      if (otherVendorIds.length > 0) {
-        showToast({
-          title: 'Cart Conflict',
-          message: 'You can only order from one vendor at a time. Please clear or checkout your current cart first.',
-          toastType: 'error'
-        });
-        return;
-      }
-    }
-
+    // One basket can hold several stores. Checkout sends them as one order with one payment,
+    // so adding a second store no longer asks the customer to empty the basket first.
     const vCart = ensureVendorCart(item.vendorId);
     
     let activePack = vCart.packs.find(p => p.id === vCart.activePackId);

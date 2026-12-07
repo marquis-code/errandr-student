@@ -79,7 +79,7 @@
  <img :src="order.vendor?.logo || '/placeholder-vendor.jpg'" class="w-full h-full object-cover" />
  </div>
  <div>
- <h4 class="font-medium text-gray-900 text-sm tracking-tight truncate max-w-[150px]">{{ order.vendor?.storeName }}</h4>
+ <h4 class="font-medium text-gray-900 text-sm tracking-tight truncate max-w-[150px]">{{ order.storeCount > 1 ? `${order.storeCount} stores` : (order.vendor?.storeName || 'Store') }}</h4>
  <p class="text-sm font-bold text-gray-400 mt-0.5">#{{ order.orderNumber }}</p>
  </div>
  </div>
