@@ -272,13 +272,13 @@
             </div>
 
 <!-- AWAITING PAYMENT -->
-             <div v-if="order.status === 'awaiting_payment'" class="p-4 rounded-2xl bg-gray-900 text-white flex flex-col items-center text-center">
+             <div v-if="showPaymentCard" class="p-4 rounded-2xl bg-gray-900 text-white flex flex-col items-center text-center">
                 <div class="w-12 h-12 rounded-xl bg-[#FF5C1A] flex items-center justify-center mb-4">
                    <Check class="w-6 h-6 text-white" />
                 </div>
-                <h3 class="text-lg font-bold tracking-tight mb-1">Rider Accepted</h3>
+                <h3 class="text-lg font-bold tracking-tight mb-1">{{ order.status === 'awaiting_payment' ? 'Rider Accepted' : 'Payment still due' }}</h3>
 
-                  <p class="text-gray-400 text-sm max-w-sm mb-5">Secure the rider by paying the escrow fee. This covers their labor and our platform convenience fee.</p>
+                  <p class="text-gray-400 text-sm max-w-sm mb-5">{{ order.status === 'awaiting_payment' ? 'Secure the rider by paying the escrow fee. This covers their labor and our platform convenience fee.' : 'The errand is already in progress but unpaid. Settle the bill so the rider is paid for the work.' }}</p>
                   <div class="flex flex-col sm:flex-row items-center justify-center gap-3 w-full max-w-sm">
                     <button @click="payForErrand" :disabled="isInitializingPayment || isPayingWithWallet" class="w-full sm:flex-1 h-12 bg-[#FF5C1A] text-white font-bold px-4 rounded-lg hover:bg-[#e6511a] transition-colors disabled:opacity-50 flex items-center justify-center gap-2 text-sm shrink-0">
                        <Zap v-if="!isInitializingPayment" class="w-3.5 h-3.5" />
@@ -1323,6 +1323,25 @@ const handleFeeInput = (e: Event) => {
 const isIncreasingFee = ref(false);
 const isInitializingPayment = ref(false);
 const viewersCount = ref(0);
+
+/*
+ * A custom errand stays payable while it is unpaid and alive.
+ *
+ * The rider can collect the item before the payment (the backend now also refuses that), and an
+ * order already in that state used to have no button here at all — the customer could not settle
+ * the bill the rider was already working on.
+ */
+const customPaymentDue = computed(() => {
+  const o: any = order.value;
+  return (
+    o?.type === 'custom_errand' &&
+    o?.paymentStatus !== 'paid' &&
+    !['cancelled', 'refunded', 'delivered'].includes(String(o?.status))
+  );
+});
+const showPaymentCard = computed(
+  () => order.value?.status === 'awaiting_payment' || customPaymentDue.value,
+);
 
 const pendingBids = computed(() => {
   if (!order.value?.bids) return [];
