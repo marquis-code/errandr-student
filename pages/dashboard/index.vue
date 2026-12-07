@@ -261,7 +261,7 @@ import {
   UtensilsCrossed,
   WifiOff,
 } from 'lucide-vue-next';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useCustomToast } from '@/composables/core/useCustomToast';
 import RedeemPointsModal from '@/components/core/RedeemPointsModal.vue';
@@ -307,14 +307,39 @@ const greeting = computed(() => {
   return 'Good evening,';
 });
 
+/*
+ * An order is only "live" if nothing about it says it is over.
+ *
+ * The status is the primary signal, but a refunded payment or a recorded cancellation is just
+ * as final — support can refund without the order status moving, and a stale card on the home
+ * screen made a cancelled errand look like it was still coming.
+ */
+const CLOSED_STATUSES = ['cancelled', 'refunded', 'delivered', 'failed', 'disputed'];
+
+const isClosedOrder = (order: any) => {
+  const status = String(order?.status || '').toLowerCase();
+  if (CLOSED_STATUSES.includes(status)) return true;
+  if (String(order?.paymentStatus || '').toLowerCase() === 'refunded') return true;
+  if (order?.cancelledAt) return true;
+  return false;
+};
+
 const activeOrder = computed(() => {
   const live = ['picked_up', 'in_transit', 'ready_for_pickup', 'confirmed', 'preparing', 'interception_in_progress'];
-  return (studentOrders.value || []).find((o: any) => live.includes(String(o.status || '').toLowerCase()) && o.deliveryPin) || null;
+  return (
+    (studentOrders.value || []).find(
+      (o: any) => live.includes(String(o.status || '').toLowerCase()) && o.deliveryPin && !isClosedOrder(o),
+    ) || null
+  );
 });
 
 const unpaidOrder = computed(() => {
   const waiting = ['awaiting_payment', 'awaiting_payment_confirmation'];
-  return (studentOrders.value || []).find((o: any) => waiting.includes(String(o.status || '').toLowerCase())) || null;
+  return (
+    (studentOrders.value || []).find(
+      (o: any) => waiting.includes(String(o.status || '').toLowerCase()) && !isClosedOrder(o),
+    ) || null
+  );
 });
 
 const stepIndex = computed(() => {
@@ -384,8 +409,33 @@ const handlePointsRedeemed = (newPoints: number) => {
   if (user.value) user.value.points = newPoints;
 };
 
+/*
+ * A cancellation can happen while this screen is open (support, the rider, another tab). Keep
+ * the live card honest: re-read the orders on focus and every 20 seconds while visible, so a
+ * cancelled errand disappears instead of sitting there looking active.
+ */
+let ordersTimer: ReturnType<typeof setInterval> | null = null;
+
+const refreshOrders = async () => {
+  if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+  try {
+    await fetchOrders();
+  } catch {
+    // Offline or a transient API error: keep what is on screen until the next tick.
+  }
+};
+
 onMounted(async () => {
   await Promise.allSettled([fetchProfile(), fetchOrders(), fetchHomeData()]);
+  ordersTimer = setInterval(refreshOrders, 20000);
+  document.addEventListener('visibilitychange', refreshOrders);
+  window.addEventListener('focus', refreshOrders);
+});
+
+onBeforeUnmount(() => {
+  if (ordersTimer) clearInterval(ordersTimer);
+  document.removeEventListener('visibilitychange', refreshOrders);
+  window.removeEventListener('focus', refreshOrders);
 });
 
 useHead({
