@@ -301,6 +301,77 @@
               <div class="p-4 sm:p-5 space-y-4">
                 <AnimatedInput v-model="recipientName" label="Full Name"  />
                 <AnimatedInput v-model="recipientPhone" label="Phone Number" type="tel" />
+                <!-- Campus delivery points (CMUL), configured in admin -->
+                <div v-if="deliveryLocations.length" class="animate-fade-in relative z-30 space-y-4">
+                  <div class="space-y-2">
+                    <p class="step-label">Where is it going?</p>
+                    <button
+                      v-for="location in deliveryLocations"
+                      :key="location.key"
+                      type="button"
+                      @click="chooseLocation(location)"
+                      class="flex w-full items-start justify-between gap-3 rounded-xl border p-3 text-left transition-all"
+                      :class="deliveryLocationKey === location.key ? 'border-parentPrimary bg-parentPrimary/5' : 'border-gray-100 bg-white hover:border-gray-200'"
+                    >
+                      <span class="min-w-0">
+                        <span class="block text-sm font-bold" :class="deliveryLocationKey === location.key ? 'text-parentPrimary' : 'text-gray-900'">{{ location.label }}</span>
+                        <span class="mt-0.5 block text-[11px] leading-snug text-gray-500">{{ location.hint }}</span>
+                      </span>
+                      <span class="shrink-0 text-right">
+                        <span class="block text-sm font-black" :class="deliveryLocationKey === location.key ? 'text-parentPrimary' : 'text-gray-500'">
+                          <template v-if="location.negotiated">From ₦{{ locationFloor.toLocaleString() }}</template>
+                          <template v-else>NGN {{ (location.fee + (rainNow ? Number(deliverySettings?.rainDeliverySurcharge || 0) : 0)).toLocaleString() }}</template>
+                        </span>
+                        <span v-if="rainNow && !location.negotiated" class="block text-[10px] font-semibold text-sky-600">incl. rain</span>
+                      </span>
+                    </button>
+                  </div>
+
+                  <div v-if="selectedLocation?.requiresRoom">
+                    <p class="step-label">{{ selectedLocation.roomLabel || 'Room number' }}</p>
+                    <input
+                      v-model="deliveryRoom"
+                      type="text"
+                      :placeholder="`Enter your ${selectedLocation.roomLabel || 'room number'}`"
+                      class="w-full bg-white border border-gray-50 focus:border-parentPrimary/50 rounded-xl px-4 py-3 text-sm font-medium text-gray-900 outline-none transition-all"
+                    />
+                  </div>
+
+                  <div v-if="rainNow" class="flex items-start gap-2 rounded-xl border border-sky-100 bg-sky-50 px-3 py-2.5 text-[11px] font-medium leading-snug text-sky-800">
+                    <CloudRain class="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>It is raining right now: ₦50 is added to the delivery and ₦50 to the service charge.</span>
+                  </div>
+
+                  <div v-if="isNegotiatedLocation" class="space-y-3">
+                    <div>
+                      <p class="step-label">Delivery address or landmark</p>
+                      <input
+                        v-model="specificAddress"
+                        type="text"
+                        placeholder="e.g. 12 Alubarika Street, off campus"
+                        class="w-full bg-white border border-gray-50 focus:border-parentPrimary/50 rounded-xl px-4 py-3 text-sm font-medium text-gray-900 outline-none transition-all"
+                      />
+                    </div>
+                    <div>
+                      <p class="step-label">Your delivery offer</p>
+                      <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold text-gray-400">₦</span>
+                        <input
+                          v-model.number="proposedDeliveryFee"
+                          type="number"
+                          :min="locationFloor"
+                          class="w-full bg-white border border-gray-50 focus:border-parentPrimary/50 rounded-xl px-4 py-3 pl-8 text-sm font-medium text-gray-900 outline-none transition-all"
+                        />
+                      </div>
+                      <p class="mt-1 text-[11px] leading-snug text-gray-500">
+                        Minimum ₦{{ locationFloor.toLocaleString() }}. Riders can accept it or counter — you only pay once you accept a rider.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Campuses without configured points keep the generic zones -->
+                <div v-else>
                 <!-- Delivery Option is fixed to use_an_errander -->
                 <div class="mb-5 space-y-3">
                   <p class="step-label">How should it reach you?</p>
@@ -376,6 +447,7 @@
                     />
                     </div>
                   </div>
+                </div>
                 </div>
               </div>
             </div>
@@ -1239,7 +1311,7 @@
 </template>
 
 <script setup lang="ts">
-import { ShoppingCart, Repeat, ArrowLeft, Moon, ArrowRight, Home, Building2, MapPin, Search, Plus, Calendar, Clock, Lock, CreditCard, ChevronDown, Check, FileText, Gift, Wallet, Loader2, RefreshCw, Trash2, Tag, Percent, Users, Package, Ticket, Store, Receipt, Box, Info, ShoppingBag, ImagePlus, CheckCircle2, ShieldCheck, DoorOpen, ShoppingBasket } from 'lucide-vue-next';
+import { ShoppingCart, Repeat, ArrowLeft, Moon, ArrowRight, Home, Building2, MapPin, Search, Plus, Calendar, Clock, Lock, CreditCard, ChevronDown, Check, FileText, Gift, Wallet, Loader2, RefreshCw, Trash2, Tag, Percent, Users, Package, Ticket, Store, Receipt, Box, Info, ShoppingBag, ImagePlus, CheckCircle2, ShieldCheck, DoorOpen, ShoppingBasket, CloudRain } from 'lucide-vue-next';
 import AnimatedInput from '@/components/ui/AnimatedInput.vue';
 import SelectInput from '@/components/ui/SelectInput.vue';
 import CheckoutAuthModal from '@/components/CheckoutAuthModal.vue';
@@ -1613,6 +1685,53 @@ const platformOutsideSchoolFee = ref(700);
 /** Where the delivery is going. This is the only thing that decides the price. */
 const deliveryZone = ref<'hostel' | 'within_school' | 'outside_school'>('hostel');
 
+/*
+ * Named campus delivery points (CMUL). When the campus has them, they replace the generic
+ * three-zone picker: the price, the room requirement and the negotiated floor all come from
+ * the admin configuration, not from this file.
+ */
+const deliveryLocations = ref<any[]>([]);
+const deliveryLocationKey = ref('');
+const deliveryRoom = ref('');
+const deliverySettings = ref<any>(null);
+const rainNow = ref(false);
+
+const selectedLocation = computed(() =>
+  deliveryLocations.value.find((loc) => loc.key === deliveryLocationKey.value) || null,
+);
+const isNegotiatedLocation = computed(() => selectedLocation.value?.negotiated === true);
+
+/** Floor for "Other": minimum + extra stores + rain, exactly as the server will enforce it. */
+const locationFloor = computed(() => {
+  const settings = deliverySettings.value;
+  const stores = Math.max(1, cartStore.allVendorIds.value.length);
+  const base = Number(settings?.minimumNegotiatedFee ?? 400);
+  const extra = Math.max(0, stores - 1) * Number(settings?.extraStoreFee ?? 150);
+  const rain = rainNow.value ? Number(settings?.rainDeliverySurcharge ?? 50) : 0;
+  return base + extra + rain;
+});
+
+const chooseLocation = (location: any) => {
+  deliveryLocationKey.value = location.key;
+  deliveryZone.value = location.negotiated ? 'outside_school' : 'hostel';
+  deliveryMode.value = 'room_delivery';
+
+  if (location.negotiated) {
+    proposedDeliveryFee.value = Math.max(Number(proposedDeliveryFee.value) || 0, locationFloor.value);
+  } else {
+    syncLocationAddress();
+  }
+};
+
+const syncLocationAddress = () => {
+  const location = selectedLocation.value;
+  if (!location || location.negotiated) return;
+  const room = String(deliveryRoom.value || '').trim();
+  specificAddress.value = `${location.label}${room ? ` · ${room}` : ''}`;
+};
+
+watch([deliveryLocationKey, deliveryRoom], () => syncLocationAddress());
+
 // The zone is the single source of truth. Anything still asking "within the school?" is
 // derived from it rather than from a separate toggle that could disagree. Declared here,
 // after both refs, because reading deliveryZone earlier throws at render time.
@@ -1652,6 +1771,14 @@ const handoverSavingPerStore = computed(() =>
 const dropoffSaving = computed(() => handoverSavingPerStore.value);
 
 const zoneFee = computed(() => {
+  const location = selectedLocation.value;
+  if (location) {
+    if (location.negotiated) {
+      return Math.max(locationFloor.value, Number(proposedDeliveryFee.value) || 0);
+    }
+    const rain = rainNow.value ? Number(deliverySettings.value?.rainDeliverySurcharge ?? 0) : 0;
+    return Number(location.fee) + rain;
+  }
   if (deliveryZone.value === 'within_school') return platformWithinSchoolFee.value;
   if (deliveryZone.value === 'outside_school') return platformOutsideSchoolFee.value;
   return platformHostelDeliveryFee.value;
@@ -1691,6 +1818,30 @@ const fetchPlatformSettings = async () => {
       platformHostelDeliveryFee.value = res.data.hostelDeliveryFee ?? platformRoomDeliveryFee.value;
       platformWithinSchoolFee.value = res.data.withinSchoolFee ?? 450;
       platformOutsideSchoolFee.value = res.data.outsideSchoolFee ?? 700;
+    }
+
+    /*
+     * Campus delivery points. CMUL prices a delivery by the actual point (Block, OPH, …) and
+     * adds a rain surcharge to both the delivery and the service charge, so the generic zone
+     * fees above are replaced when the campus has configured points.
+     */
+    try {
+      const institutionId =
+        (user.value as any)?.institution?._id || (user.value as any)?.institution || undefined;
+      const deliveryRes = await orders_api.getDeliveryConfig(
+        typeof institutionId === 'string' ? institutionId : undefined,
+      );
+      const config = deliveryRes?.data;
+      if (config?.locations?.length) {
+        deliveryLocations.value = config.locations;
+        deliverySettings.value = config.settings;
+        rainNow.value = config.rain?.rain === true;
+        platformConvenienceFee.value =
+          Number(config.settings.serviceCharge) + (rainNow.value ? Number(config.settings.rainServiceSurcharge) : 0);
+        platformProcessingFee.value = Number(config.settings.platformFee);
+      }
+    } catch (e) {
+      console.warn('Delivery points are unavailable; keeping the generic zones.', e);
     }
     
     try {
@@ -1953,13 +2104,20 @@ const computedTotalDeliveryFee = computed(() => {
    * ₦150 — the runner is already going that way. Charging a full zone fee per store made a
    * two-store basket cost two deliveries for one journey.
    */
-  const handoverDiscount = deliveryMode.value === 'dropoff_service' ? handoverSavingPerStore.value : 0;
+  const handoverDiscount = !deliveryLocations.value.length && deliveryMode.value === 'dropoff_service'
+    ? handoverSavingPerStore.value
+    : 0;
   const baseFee = Math.max(0, zoneFee.value - handoverDiscount);
 
   const storeCount = groupOrder.value
     ? Math.max(1, activeGroupVendorIds.value.length)
     : Math.max(1, cartStore.allVendorIds.value.length);
-  let total = baseFee + Math.max(0, storeCount - 1) * 150;
+  /*
+   * A negotiated offer is the whole trip: the floor already includes the extra-store fee, so it
+   * must not be added twice. A named point is a base fee, and each extra store adds its share.
+   */
+  const extraStores = isNegotiatedLocation.value ? 0 : Math.max(0, storeCount - 1) * 150;
+  let total = baseFee + extraStores;
 
   if (groupOrder.value && groupOrder.value.status === 'locked' && groupOrder.value.splitType === 'split_bill') {
     const activeParticipants = groupOrder.value.participants.filter((p: any) => p.items.length > 0).length || 1;
@@ -2465,12 +2623,27 @@ const startPayment = async () => {
 
   // Require delivery details and authentication
   if (!recipientName.value?.trim() || !recipientPhone.value?.trim()) return showToast({ title: 'Missing Info', message: 'Name and phone required', toastType: 'error' });
+
+  if (deliveryLocations.value.length) {
+    const location = selectedLocation.value;
+    if (!location) {
+      return showToast({ title: 'Choose a delivery point', message: 'Pick where this order is going.', toastType: 'error' });
+    }
+    if (location.requiresRoom && location.roomRequired && !deliveryRoom.value.trim()) {
+      return showToast({ title: 'Room needed', message: `Enter your ${location.roomLabel || 'room number'}.`, toastType: 'error' });
+    }
+    if (location.negotiated && (!proposedDeliveryFee.value || proposedDeliveryFee.value < locationFloor.value)) {
+      return showToast({ title: 'Offer too low', message: `The minimum delivery offer for this address is ₦${locationFloor.value.toLocaleString()}.`, toastType: 'error' });
+    }
+  }
+
   if (!specificAddress.value?.trim()) return showToast({ title: 'Missing Info', message: 'Delivery address required', toastType: 'error' });
   if (!user.value && !guestEmail.value) return (showAuthModal.value = true);
 
   if (!isWithinLuth.value) {
-    if (!proposedDeliveryFee.value || proposedDeliveryFee.value < activeMinOutsideFee.value) {
-      return showToast({ title: 'Invalid Fee', message: `Proposed delivery fee must be at least ₦${activeMinOutsideFee.value}`, toastType: 'error' });
+    const minimum = isNegotiatedLocation.value ? locationFloor.value : activeMinOutsideFee.value;
+    if (!proposedDeliveryFee.value || proposedDeliveryFee.value < minimum) {
+      return showToast({ title: 'Invalid Fee', message: `Proposed delivery fee must be at least ₦${minimum}`, toastType: 'error' });
     }
   }
 
@@ -2685,6 +2858,8 @@ const preCreateOrders = async (): Promise<string[]> => {
       const res = await createOrder({
         vendorId, customer: participant.user._id, items: participant.items.map((i: any) => ({ product: i.productId, name: i.name, price: i.price, image: i.image, quantity: i.quantity, unit: i.unit || 'pack', subtotal: i.price * i.quantity, customizations: i.customizations || [] })),
         subtotal, deliveryFee, serviceFee: sFee, platformProcessingFee: pFee, packagingFee: actualPackFee, total: subtotal + sFee + actualPackFee + deliveryFee + pFee,
+        deliveryLocationKey: deliveryLocationKey.value || undefined, deliveryRoom: deliveryRoom.value.trim() || undefined,
+        deliveryPricing: selectedLocation.value ? (selectedLocation.value.negotiated ? 'negotiated' : 'zone') : undefined,
         deliveryOption: deliveryOption.value, deliveryMode: deliveryMode.value, isDiscreet: isDiscreetOrder.value, recipientName: recipientName.value, recipientPhone: recipientPhone.value, specificAddress: specificAddress.value, deliveryAddress: specificAddress.value, deliveryLocation: deliveryCoordinates.value ? { type: 'Point', coordinates: deliveryCoordinates.value } : undefined, isGroupOrder: true, groupId: activeCode.value, isGroupLeader: participant.user._id === groupOrder.value.host._id,
         isPreOrder: isPreOrderCart.value, scheduledDate: scheduledDate.value,
         vendorNote: cartStore.vendorNotes.value[vendorId] || '',
@@ -2749,6 +2924,9 @@ const preCreateOrders = async (): Promise<string[]> => {
       deliveryLocation: deliveryCoordinates.value ? { type: 'Point', coordinates: deliveryCoordinates.value } : undefined,
       serviceFee: platformConvenienceFee.value,
       platformProcessingFee: platformProcessingFee.value,
+      deliveryLocationKey: deliveryLocationKey.value || undefined,
+      deliveryRoom: deliveryRoom.value.trim() || undefined,
+      deliveryPricing: selectedLocation.value ? (selectedLocation.value.negotiated ? 'negotiated' : 'zone') : undefined,
       isMysteryBox: isMysteryBox.value && groups.length === 1,
       isDormDelivery: isDormDelivery.value,
       isDiscreet: isDiscreetOrder.value,

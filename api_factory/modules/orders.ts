@@ -17,6 +17,22 @@ export const orders_api = {
     return GATEWAY_ENDPOINT_WITH_AUTH.post('/orders', payload);
   },
 
+  /** Delivery points, service/platform fees and the live rain state for the campus. */
+  getDeliveryConfig: (institutionId?: string) => {
+    return GATEWAY_ENDPOINT.get('/delivery/locations', {
+      params: institutionId ? { institutionId } : {},
+    });
+  },
+
+  quoteDelivery: (payload: {
+    locationKey?: string;
+    storeCount?: number;
+    pricing?: 'zone' | 'negotiated';
+    proposedFee?: number;
+  }) => {
+    return GATEWAY_ENDPOINT.post('/delivery/quote', payload);
+  },
+
   /** Answers 'can this basket be ordered?' before any money moves. */
   preflight: (payload: any) => {
     return GATEWAY_ENDPOINT_WITH_AUTH.post('/orders/preflight', payload);
