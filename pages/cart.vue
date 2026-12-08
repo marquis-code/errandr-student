@@ -374,6 +374,7 @@
                           <option v-for="loc in campusPointOptions" :key="loc.key" :value="loc.key">
                             {{ loc.label }} — ₦{{ (loc.fee + (rainNow ? Number(deliverySettings?.rainDeliverySurcharge || 0) : 0)).toLocaleString() }}
                           </option>
+                          <option value="other">Other / another address</option>
                         </select>
                         <input
                           v-if="stopLocationFor(vendorId)?.requiresRoom"
@@ -382,8 +383,32 @@
                           :placeholder="stopLocationFor(vendorId)?.roomLabel || 'Room number'"
                           class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-[12.5px] font-semibold text-gray-900 outline-none transition-colors focus:border-parentPrimary"
                         />
+                        <input
+                          v-if="stopAssignments[vendorId]?.locationKey === 'other'"
+                          v-model="stopAssignments[vendorId].address"
+                          type="text"
+                          placeholder="Off-campus address or landmark"
+                          class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-[12.5px] font-semibold text-gray-900 outline-none transition-colors focus:border-parentPrimary sm:col-span-2"
+                        />
                       </div>
                     </div>
+
+                    <div v-if="multiStopHasOther" class="rounded-xl border border-amber-200 bg-amber-50 p-3">
+                      <p class="text-[11px] font-semibold leading-snug text-amber-900">
+                        One store is off campus, so the rider quotes the whole trip.
+                      </p>
+                      <label class="mt-2.5 block text-[10px] font-bold uppercase tracking-wider text-amber-800">Your delivery offer</label>
+                      <input
+                        v-model.number="multiStopProposedFee"
+                        type="number"
+                        :min="multiStopFloor"
+                        class="mt-1 w-full rounded-lg border border-amber-200 bg-white px-3 py-2.5 text-[12.5px] font-bold text-gray-900 outline-none focus:border-parentPrimary"
+                      />
+                      <p class="mt-1 text-[10.5px] font-semibold text-amber-800">
+                        Minimum ₦{{ multiStopFloor.toLocaleString() }} for {{ stopVendorIds.length }} stores and {{ multiStopExtraStopCount + 1 }} stops.
+                      </p>
+                    </div>
+
                     <p v-if="multiStopExtraStopCount" class="text-[11px] font-semibold text-gray-500">
                       {{ multiStopExtraStopCount }} extra stop{{ multiStopExtraStopCount === 1 ? '' : 's' }} · ₦{{ multiStopExtraStopFee.toLocaleString() }}
                     </p>
@@ -1933,7 +1958,7 @@ const rainNow = ref(false);
  * the trip as the highest point fee + extra-store + extra-stop, so the preview here mirrors it.
  */
 const multiStopEnabled = ref(false);
-const stopAssignments = ref<Record<string, { locationKey: string; room: string }>>({});
+const stopAssignments = ref<Record<string, { locationKey: string; room: string; address?: string }>>({});
 
 const stopVendorIds = computed(() =>
   groupOrder.value ? [] : (cartStore.allVendorIds.value || []),
@@ -1953,27 +1978,39 @@ const stopLocations = computed(() =>
     return { vendorId, assignment, location };
   }),
 );
+const primaryStopAssignment = computed(
+  () => stopAssignments.value[stopVendorIds.value[0]] || null,
+);
+const multiStopHasOther = computed(() =>
+  stopLocations.value.some((stop) => stop.assignment?.locationKey === 'other'),
+);
 const multiStopReady = computed(
   () =>
     multiStopEnabled.value &&
     stopLocations.value.length > 0 &&
-    stopLocations.value.every(
-      (stop) =>
+    stopLocations.value.every((stop) => {
+      if (stop.assignment?.locationKey === 'other') {
+        return Boolean(stop.assignment?.address?.trim());
+      }
+      return (
         stop.location &&
         (!stop.location.requiresRoom ||
           stop.location.roomRequired === false ||
-          Boolean(stop.assignment?.room?.trim())),
-    ),
+          Boolean(stop.assignment?.room?.trim()))
+      );
+    }),
 );
 const multiStopExtraStopCount = computed(() => {
   if (!multiStopEnabled.value) return 0;
   const destinations = new Set(
     stopLocations.value
-      .filter((stop) => stop.location)
-      .map(
-        (stop) =>
-          `${stop.location!.key}|${(stop.assignment?.room || '').trim().toLowerCase()}`,
-      ),
+      .filter((stop) => stop.assignment?.locationKey)
+      .map((stop) => {
+        if (stop.assignment?.locationKey === 'other') {
+          return `other|${(stop.assignment?.address || '').trim().toLowerCase()}`;
+        }
+        return `${stop.assignment?.locationKey}|${(stop.assignment?.room || '').trim().toLowerCase()}`;
+      }),
   );
   return Math.max(0, destinations.size - 1);
 });
@@ -1988,6 +2025,35 @@ const multiStopBaseFee = computed(() => {
   return Math.max(0, ...pointFees) + rain;
 });
 
+/** When any store is off-campus, the whole trip is quoted. This is its floor. */
+const multiStopFloor = computed(() => {
+  const base = Math.max(
+    Number(deliverySettings.value?.minimumNegotiatedFee ?? 400),
+    Math.max(0, ...stopLocations.value.map((stop) => Number(stop.location?.fee) || 0)),
+  );
+  const extraStores =
+    Math.max(0, stopVendorIds.value.length - 1) *
+    Number(deliverySettings.value?.extraStoreFee ?? 150);
+  const rain = rainNow.value ? Number(deliverySettings.value?.rainDeliverySurcharge || 0) : 0;
+  return base + extraStores + multiStopExtraStopFee.value + rain;
+});
+const multiStopProposedFee = ref<number | ''>('');
+
+watch(
+  [multiStopHasOther, multiStopFloor],
+  () => {
+    if (!multiStopHasOther.value) {
+      multiStopProposedFee.value = '';
+      return;
+    }
+    const current = Number(multiStopProposedFee.value) || 0;
+    if (!current || current < multiStopFloor.value) {
+      multiStopProposedFee.value = multiStopFloor.value;
+    }
+  },
+  { immediate: true },
+);
+
 const vendorStoreName = (vendorId: string) =>
   vendorsMetadata.value?.[vendorId]?.storeName || 'Store';
 
@@ -1996,10 +2062,13 @@ const stopLocationFor = (vendorId: string) =>
 
 const onStopLocationChange = (vendorId: string) => {
   const location = stopLocationFor(vendorId);
-  if (!location?.requiresRoom) {
-    const assignment = stopAssignments.value[vendorId];
-    if (assignment) assignment.room = '';
+  const assignment = stopAssignments.value[vendorId];
+  if (!assignment) return;
+  if (assignment.locationKey === 'other') {
+    assignment.room = '';
+    return;
   }
+  if (!location?.requiresRoom) assignment.room = '';
 };
 
 const toggleMultiStop = () => {
@@ -2023,11 +2092,12 @@ const toggleMultiStop = () => {
     });
     return;
   }
-  const next: Record<string, { locationKey: string; room: string }> = {};
+  const next: Record<string, { locationKey: string; room: string; address?: string }> = {};
   for (const vendorId of stopVendorIds.value) {
     next[vendorId] = {
       locationKey: deliveryLocationKey.value,
       room: deliveryRoom.value,
+      address: '',
     };
   }
   stopAssignments.value = next;
@@ -2045,6 +2115,7 @@ watch(
         next[vendorId] = {
           locationKey: deliveryLocationKey.value || campusPointOptions.value[0]?.key || '',
           room: '',
+          address: '',
         };
       }
     }
@@ -2530,8 +2601,15 @@ const computedTotalDeliveryFee = computed(() => {
   if (currentUser?.campusPrimeActive && currentUser?.campusPrimeExpiry && new Date(currentUser.campusPrimeExpiry) > new Date()) return 0;
   if (deliveryOption.value === 'batch_run') return 150;
 
-  // Multi-drop: highest point fee + one extra-store share per store + extra-stop fee per stop.
+  // Multi-drop: a mixed trip is quoted as a whole; all-named trips use the point formula.
   if (multiStopEnabled.value && multiStopReady.value) {
+    if (multiStopHasOther.value) {
+      const proposed = Math.max(
+        Number(multiStopProposedFee.value) || 0,
+        multiStopFloor.value,
+      );
+      return isDormDelivery.value ? Math.round(proposed * 0.5) : Math.round(proposed);
+    }
     const stores = Math.max(1, stopVendorIds.value.length);
     const extraStores =
       Math.max(0, stores - 1) * Number(deliverySettings.value?.extraStoreFee ?? 150);
@@ -3415,15 +3493,30 @@ const preCreateOrders = async (): Promise<string[]> => {
       deliveryLocation: deliveryCoordinates.value ? { type: 'Point', coordinates: deliveryCoordinates.value } : undefined,
       serviceFee: platformConvenienceFee.value,
       platformProcessingFee: platformProcessingFee.value,
-      deliveryLocationKey: deliveryLocationKey.value || undefined,
-      deliveryRoom: deliveryRoom.value.trim() || undefined,
-      deliveryPricing: selectedLocation.value ? (selectedLocation.value.negotiated ? 'negotiated' : 'zone') : undefined,
+      deliveryLocationKey:
+        (multiStopEnabled.value
+          ? primaryStopAssignment.value?.locationKey
+          : deliveryLocationKey.value) || undefined,
+      deliveryRoom:
+        (multiStopEnabled.value
+          ? primaryStopAssignment.value?.room
+          : deliveryRoom.value.trim()) || undefined,
+      deliveryPricing: multiStopEnabled.value
+        ? multiStopHasOther.value
+          ? 'negotiated'
+          : 'zone'
+        : selectedLocation.value
+          ? selectedLocation.value.negotiated
+            ? 'negotiated'
+            : 'zone'
+          : undefined,
       deliveryStops:
         multiStopEnabled.value && multiStopReady.value
           ? stopVendorIds.value.map((vendorId) => ({
               vendorId,
               locationKey: stopAssignments.value[vendorId]?.locationKey,
               room: stopAssignments.value[vendorId]?.room?.trim() || undefined,
+              address: stopAssignments.value[vendorId]?.address?.trim() || undefined,
             }))
           : undefined,
       customerLocation: customerLocation.value || undefined,
@@ -3438,8 +3531,18 @@ const preCreateOrders = async (): Promise<string[]> => {
       useFreeDeliveryToken: useFreeDeliveryToken.value,
       ...(prescriptionImage.value ? { prescriptionImage: prescriptionImage.value } : {}),
       promoCode: promoCodeObj.value?.code || undefined,
-      locationType: isWithinLuth.value ? 'inside_campus' : outsideCampusLocation.value,
-      proposedDeliveryFee: !isWithinLuth.value ? proposedDeliveryFee.value : undefined,
+      locationType:
+        multiStopEnabled.value && multiStopHasOther.value
+          ? 'outside_campus'
+          : isWithinLuth.value
+            ? 'inside_campus'
+            : outsideCampusLocation.value,
+      proposedDeliveryFee:
+        multiStopEnabled.value && multiStopHasOther.value
+          ? Number(multiStopProposedFee.value) || multiStopFloor.value
+          : !isWithinLuth.value
+            ? proposedDeliveryFee.value
+            : undefined,
     });
 
     if (res?._id || res?.data?._id) {
