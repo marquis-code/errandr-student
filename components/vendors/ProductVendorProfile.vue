@@ -1333,7 +1333,7 @@
     <!-- ============================================ -->
     <!-- LEAVE CONFIRMATION MODAL                     -->
     <!-- ============================================ -->
-    <UiModal :isOpen="showLeaveConfirmationModal" @close="!isLeaving && (showLeaveConfirmationModal = false)" title="Leave Group Order?">
+    <UiModal :isOpen="showLeaveConfirmationModal" @close="!isLeaving && (showLeaveConfirmationModal = false)" title="Leave Group Order?" size="sm">
       <div class="space-y-6 pt-2">
         <div class="text-center">
           <div class="w-16 h-16 bg-rose-50 rounded-full flex items-center justify-center mx-auto border border-rose-100 mb-4">
