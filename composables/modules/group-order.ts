@@ -316,6 +316,17 @@ export const useGroupOrder = () => {
     })
   }
 
+  const deleteGroupOrder = async (code: string) => {
+    await api.delete(`/group-orders/${code}`)
+    if (activeCode.value === code) {
+      groupOrder.value = null
+      activeCode.value = null
+      try {
+        if (typeof window !== 'undefined') localStorage.removeItem('errandr_active_group_code')
+      } catch { /* storage blocked */ }
+    }
+  }
+
   const fetchHistory = async () => {
     try {
       const { data } = await api.get('/group-orders/history', { params: guestPayload() })
@@ -339,6 +350,7 @@ export const useGroupOrder = () => {
     joinGroupOrder,
     fetchGroupOrder,
     fetchHistory,
+    deleteGroupOrder,
     updateItems,
     toggleReady,
     checkout,
