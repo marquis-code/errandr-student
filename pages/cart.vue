@@ -592,8 +592,15 @@
                       <span class="font-bold">You appear to be about {{ (Number(customerDistanceMeters || 0) / 1000).toFixed(1) }} km from campus.</span>
                       If this order is not going to a campus point, choose <b>Other</b> — a rider will quote the trip.
                     </p>
-                    <label v-if="selectedLocation && !isNegotiatedLocation" class="flex items-start gap-2 font-semibold">
-                      <input v-model="locationConsent" type="checkbox" class="mt-0.5 h-3.5 w-3.5 rounded border-amber-300" />
+                    <label v-if="selectedLocation && !isNegotiatedLocation" class="flex cursor-pointer items-start gap-2.5 font-semibold">
+                      <input v-model="locationConsent" type="checkbox" class="peer sr-only" />
+                      <span
+                        class="mt-0.5 grid h-[18px] w-[18px] shrink-0 place-items-center rounded-[5px] border transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-parentPrimary/30 peer-focus-visible:ring-offset-1"
+                        :class="locationConsent ? 'border-parentPrimary bg-parentPrimary' : 'border-amber-400 bg-white'"
+                        aria-hidden="true"
+                      >
+                        <Check v-if="locationConsent" class="h-3 w-3 text-white" />
+                      </span>
                       <span>I confirm this drop-off is on campus. A rider verifies it; a wrong location is reviewed and charged the difference.</span>
                     </label>
                   </div>
