@@ -1,5 +1,5 @@
 <template>
-  <div class="landing">
+  <div class="landing" :class="{ 'is-christmas': isChristmasSeason }">
     <!-- Sticky header: four links, one action. Nothing else. -->
     <!-- Original landing navigation. -->
     <LandingNavbar />
@@ -40,6 +40,8 @@
               animationDelay: piece.delay + 's',
             }"
           />
+
+          <CoreSantaSleigh />
         </div>
 
         <div class="hero-copy">
@@ -204,10 +206,15 @@
         </div>
       </section>
 
+      <CoreChristmasRibbonDivider />
+
       <!-- Open right now -->
       <section class="open">
         <div class="sec-head">
-          <h2>Open right now</h2>
+          <div class="sec-title-wrap">
+            <p v-if="isChristmasSeason" class="xmas-kicker">✦ Christmas picks · open now</p>
+            <h2>Open right now</h2>
+          </div>
           <div class="sec-tools">
             <button type="button" class="rail-btn" aria-label="Scroll left" @click="scrollRail(-1)">‹</button>
             <button type="button" class="rail-btn" aria-label="Scroll right" @click="scrollRail(1)">›</button>
@@ -261,7 +268,10 @@
         <!-- New to Erranders: the shops that just joined. Hidden entirely when nothing is new. -->
         <section v-if="newVendors.length" class="new-arrivals">
           <div class="sec-head">
-            <h2>New to Erranders</h2>
+            <div class="sec-title-wrap">
+              <p v-if="isChristmasSeason" class="xmas-kicker">✦ New this Christmas</p>
+              <h2>New to Erranders</h2>
+            </div>
             <NuxtLink to="/vendors" class="sec-link">See all</NuxtLink>
           </div>
 
@@ -333,8 +343,11 @@
         </div>
       </section>
 
+      <CoreChristmasRibbonDivider />
+
       <!-- How it works: a real sequence, so numbers earn their place. -->
       <section class="how">
+        <p v-if="isChristmasSeason" class="xmas-kicker">✦ Three little Christmas steps</p>
         <h2>How it works</h2>
         <ol class="steps">
           <li class="step">
@@ -355,7 +368,10 @@
         </ol>
       </section>
 
+      <CoreChristmasRibbonDivider />
+
       <!-- More than food: one bento, three ways in. -->
+      <p v-if="isChristmasSeason" class="xmas-kicker bento-kicker">✦ More than food · more ways to Christmas</p>
       <section class="bento">
         <NuxtLink to="/errands/custom" class="tile tile-errand">
           <p class="tile-tag">Errands</p>
@@ -396,7 +412,10 @@
         </NuxtLink>
       </section>
 
+      <CoreChristmasRibbonDivider />
+
       <!-- One closing banner, not two. -->
+      <p v-if="isChristmasSeason" class="xmas-kicker closer-kicker">✦ One last Christmas errand</p>
       <section class="closer">
         <h2>Running late? Errand it.</h2>
         <NuxtLink :to="isLoggedIn ? '/dashboard' : '/auth/signup'" class="closer-btn">
@@ -442,7 +461,9 @@
 
       <div class="foot-base">
         <p class="foot-copy">© {{ year }} Erranders. All rights reserved.</p>
-        <p class="foot-note">Built for campus life.</p>
+        <p class="foot-note">
+          {{ isChristmasSeason ? '🎄 Merry Christmas from Erranders.' : 'Built for campus life.' }}
+        </p>
       </div>
     </footer>
   </div>
@@ -1682,6 +1703,82 @@ useHead({
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 16px;
+}
+
+.sec-title-wrap {
+  min-width: 0;
+}
+
+.xmas-kicker {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 7px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: #b3862f;
+}
+
+.xmas-kicker::before {
+  content: '';
+  width: 20px;
+  height: 1px;
+  flex: none;
+  background: linear-gradient(90deg, transparent, #d8a94e);
+}
+
+.bento-kicker {
+  max-width: 1120px;
+  margin: 0 auto 12px;
+  padding: 0 20px;
+}
+
+.closer-kicker {
+  max-width: 1120px;
+  margin: 40px auto -28px;
+  padding: 0 20px;
+}
+
+.is-christmas .closer h2::after {
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.is-christmas .open .sec-head h2::after,
+.is-christmas .new-arrivals .sec-head h2::after,
+.is-christmas .how h2::after,
+.is-christmas .closer h2::after {
+  content: '';
+  display: block;
+  width: 54px;
+  height: 2px;
+  margin-top: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #d8a94e, #2f6b4f);
+}
+
+.is-christmas .closer h2::after {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.is-christmas .tile {
+  position: relative;
+  overflow: hidden;
+}
+
+.is-christmas .tile::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 22px;
+  width: 44px;
+  height: 4px;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(90deg, #d8a94e, #2f6b4f);
+  opacity: 0.8;
+  pointer-events: none;
 }
 
 /* Section labels, not headlines: 'Open right now' sits above a rail of cards, and at 22-30px it competed with them. */
