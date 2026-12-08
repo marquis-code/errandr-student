@@ -147,6 +147,10 @@
                 <span>for you</span>
               </div>
             </div>
+            <p class="refer-cap">
+              <span class="cap-dot" aria-hidden="true" />
+              33 referral places · ₦50,000 campaign budget
+            </p>
             <div class="refer-share">
               <button type="button" class="btn-gold" @click="shareReferral">
                 <Share2 class="h-4 w-4" aria-hidden="true" />
@@ -893,6 +897,24 @@ onMounted(() => {
   width: 1px;
   height: 32px;
   background: rgba(245, 212, 138, 0.22);
+}
+
+.refer-cap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 0 !important;
+  font-size: 9.5px !important;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: rgba(255, 255, 255, 0.42) !important;
+}
+
+.cap-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: #f5d48a;
 }
 
 .refer-share {
