@@ -685,7 +685,7 @@
                   />
                   <button 
                     @click="validatePromo"
-                    :disabled="isValidatingPromo || !promoCodeInput"
+                    :disabled="isValidatingPromo"
                     class="promo-apply"
                   >
                     <Loader2 v-if="isValidatingPromo" class="w-3 h-3 animate-spin" />
@@ -882,17 +882,17 @@
               </div>
 
               <!-- Premium Order Summary -->
-              <div class="bg-white rounded-[2rem] border border-gray-100 overflow-hidden relative">
+              <div class="bg-white rounded-2xl border border-gray-200/70 overflow-hidden relative shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
 
-                <div class="card-head">
+                <div class="card-head summary-head">
                   <div class="card-icon">
                     <Receipt class="w-4 h-4" aria-hidden="true" />
                   </div>
                   <h3 class="card-title">Order summary</h3>
                 </div>
                 
-                <div class="p-6 space-y-4 relative z-10">
-                  <div class="flex justify-between items-center text-[15px] font-medium text-[var(--mute)]">
+                <div class="px-6 py-5 space-y-3.5 relative z-10">
+                  <div class="flex justify-between items-center text-sm font-medium text-[var(--mute)]">
                     <span>Subtotal</span>
                     <span class="text-gray-900 font-bold">₦{{ (groupOrder ? groupSubtotal : cartSubtotalSafe)?.toLocaleString() }}</span>
                   </div>
@@ -910,16 +910,19 @@
                   </div>
                   
                   <!-- Discounts Area -->
-                  <div class="pt-4 mt-4 border-t border-white/10 border-dashed space-y-3">
-                    <div v-if="isBirthday" class="flex justify-between items-center text-sm font-bold text-emerald-400 bg-emerald-500/10 px-3 py-2 rounded-lg">
+                  <div
+                    v-if="isBirthday || computedTokenDiscount > 0 || computedComboPromoDiscount > 0 || computedBrethrenDiscount > 0 || computedPromoDiscount > 0"
+                    class="pt-4 mt-4 border-t border-gray-100 border-dashed space-y-2.5"
+                  >
+                    <div v-if="isBirthday" class="flex justify-between items-center text-sm font-bold text-emerald-700 bg-emerald-50 px-3 py-2 rounded-lg">
                       <span class="flex items-center gap-2"><Gift class="w-4 h-4" aria-hidden="true" /> Birthday treat</span>
                       <span class="font-black">-₦{{ computedBirthdayDiscount.toLocaleString() }}</span>
                     </div>
-                    <div v-if="computedTokenDiscount > 0" class="flex justify-between items-center text-sm font-bold text-orange-400 bg-orange-500/10 px-3 py-2 rounded-lg">
+                    <div v-if="computedTokenDiscount > 0" class="flex justify-between items-center text-sm font-bold text-orange-700 bg-orange-50 px-3 py-2 rounded-lg">
                       <span class="flex items-center gap-2"><Ticket class="w-4 h-4" aria-hidden="true" /> Streak free delivery</span>
                       <span class="font-black">-₦{{ computedTokenDiscount.toLocaleString() }}</span>
                     </div>
-                    <div v-if="computedComboPromoDiscount > 0" class="flex justify-between items-center text-sm font-bold text-teal-400 bg-teal-500/10 px-3 py-2 rounded-lg">
+                    <div v-if="computedComboPromoDiscount > 0" class="flex justify-between items-center text-sm font-bold text-teal-700 bg-teal-50 px-3 py-2 rounded-lg">
                       <span class="flex items-center gap-2"><Percent class="w-4 h-4" aria-hidden="true" /> Exam combo discount</span>
                       <span class="font-black">-₦{{ computedComboPromoDiscount.toLocaleString() }}</span>
                     </div>
@@ -927,14 +930,14 @@
                       <span class="flex items-center gap-2"><Users class="w-3.5 h-3.5" /> Brethren Split</span>
                       <span class="font-black">-₦{{ computedBrethrenDiscount.toLocaleString() }}</span>
                     </div>
-                    <div v-if="computedPromoDiscount > 0" class="flex justify-between items-center text-sm font-bold text-blue-400 bg-blue-500/10 px-3 py-2 rounded-lg">
+                    <div v-if="computedPromoDiscount > 0" class="flex justify-between items-center text-sm font-bold text-blue-700 bg-blue-50 px-3 py-2 rounded-lg">
                       <span class="flex items-center gap-2"><Tag class="w-3.5 h-3.5" /> Promo ({{ promoCodeObj.code }})</span>
                       <span class="font-black">-₦{{ computedPromoDiscount.toLocaleString() }}</span>
                     </div>
                   </div>
                 </div>
                 
-                <div class="px-6 pb-6 pt-4 border-t border-gray-100 space-y-6 relative z-10 bg-gray-50/50">
+                <div class="px-6 pb-6 pt-5 border-t border-gray-100 space-y-5 relative z-10 bg-[#FBFAF8]">
                   <div v-if="isNightOwl" class="p-3 bg-indigo-50 border border-indigo-100 rounded-xl flex items-center gap-3">
                     <FileText class="w-5 h-5" aria-hidden="true" />
                     <div>
@@ -943,23 +946,28 @@
                     </div>
                   </div>
 
-                  <div v-if="!promoCodeObj" class="flex gap-2 relative group/promo">
-                    <div class="absolute inset-0 bg-gradient-to-r from-parentPrimary/20 to-purple-500/20 rounded-xl blur transition-opacity opacity-0 group-hover/promo:opacity-100"></div>
-                    <input 
-                      v-model="promoCodeInput"
-                      @input="handlePromoInput"
-                      type="text"
-                      placeholder="Enter Promo Code"
-                      class="relative flex-1 px-4 py-3.5 bg-white border border-gray-25 focus:border-parentPrimary/50 focus:ring-2 focus:ring-parentPrimary/20 rounded-xl text-sm font-bold text-gray-900 outline-none uppercase placeholder:text-gray-400 placeholder:normal-case transition-all"
-                    />
-                    <button 
-                      @click="validatePromo"
-                      :disabled="isValidatingPromo || !promoCodeInput"
-                      class="relative px-5 py-3.5 bg-gray-900 text-white rounded-xl text-sm font-black hover:bg-gray-800 disabled:opacity-50 transition-all active:scale-95"
-                    >
-                      <Loader2 v-if="isValidatingPromo" class="w-4 h-4 animate-spin" />
-                      <span v-else>Apply</span>
-                    </button>
+                  <div v-if="!promoCodeObj">
+                    <label for="cart-promo" class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-2">Have a promo code?</label>
+                    <div class="flex items-stretch gap-2">
+                      <input
+                        id="cart-promo"
+                        v-model="promoCodeInput"
+                        @input="handlePromoInput"
+                        @keyup.enter="validatePromo"
+                        type="text"
+                        placeholder="Enter Promo Code"
+                        class="relative min-w-0 flex-1 px-4 py-3 bg-white border border-gray-200 focus:border-parentPrimary/60 focus:ring-2 focus:ring-parentPrimary/15 rounded-xl text-sm font-bold text-gray-900 outline-none uppercase placeholder:text-gray-400 placeholder:normal-case transition-all"
+                      />
+                      <button
+                        type="button"
+                        @click="validatePromo"
+                        :disabled="isValidatingPromo"
+                        class="relative shrink-0 px-5 py-3 bg-gray-900 text-white rounded-xl text-sm font-black hover:bg-gray-800 disabled:opacity-50 transition-all active:scale-95"
+                      >
+                        <Loader2 v-if="isValidatingPromo" class="w-4 h-4 animate-spin" />
+                        <span v-else>Apply</span>
+                      </button>
+                    </div>
                   </div>
                   
                   <div v-if="debugPromoMsg" class="mt-2 p-2 bg-yellow-50 border border-yellow-200 text-yellow-800 text-[10px] rounded">
@@ -970,17 +978,17 @@
                   <div v-if="isPreviewingPromo" class="flex justify-center mt-2">
                      <Loader2 class="w-4 h-4 text-parentPrimary animate-spin" />
                   </div>
-                  <div v-else-if="promoPreview && !promoCodeObj" class="mt-3 p-4 rounded-xl border" :class="promoPreview.eligibility.isEligible ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-red-500/10 border-red-500/30'">
+                  <div v-else-if="promoPreview && !promoCodeObj" class="p-4 rounded-xl border" :class="promoPreview.eligibility.isEligible ? 'bg-emerald-50 border-emerald-200' : 'bg-red-50 border-red-200'">
                     <div class="flex items-start gap-3">
-                      <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" :class="promoPreview.eligibility.isEligible ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'">
+                      <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" :class="promoPreview.eligibility.isEligible ? 'bg-emerald-100 text-emerald-600' : 'bg-red-100 text-red-600'">
                         <CheckCircle v-if="promoPreview.eligibility.isEligible" class="w-4 h-4" />
                         <XCircle v-else class="w-4 h-4" />
                       </div>
                       <div>
-                        <p class="text-sm font-bold" :class="promoPreview.eligibility.isEligible ? 'text-emerald-400' : 'text-red-400'">
+                        <p class="text-sm font-bold" :class="promoPreview.eligibility.isEligible ? 'text-emerald-800' : 'text-red-800'">
                           {{ promoPreview.eligibility.isEligible ? 'Promo Code Eligible!' : 'Promo Code Not Eligible' }}
                         </p>
-                        <div class="text-sm mt-1 leading-relaxed" :class="promoPreview.eligibility.isEligible ? 'text-emerald-300/80' : 'text-red-300/80'">
+                        <div class="text-sm mt-1 leading-relaxed" :class="promoPreview.eligibility.isEligible ? 'text-emerald-700' : 'text-red-700'">
                           <template v-if="promoPreview.eligibility.isEligible">
                             Use code <strong>{{ promoPreview.promo.code }}</strong> to get 
                             <strong>{{ promoPreview.promo.discountType === 'percentage' ? promoPreview.promo.value + '% off' : '₦' + promoPreview.promo.value?.toLocaleString() + ' off' }}</strong> your order{{ promoPreview.promo.minOrderAmount ? '. Minimum order of ₦' + promoPreview.promo.minOrderAmount?.toLocaleString() + ' required' : '' }}.
@@ -990,7 +998,7 @@
                             <span class="block">This code can't be used on this order:</span>
                             <ul class="mt-1.5 space-y-1">
                               <li v-for="(reason, i) in promoPreviewReasons" :key="i" class="flex gap-1.5">
-                                <span class="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-red-400" />
+                                <span class="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-red-500" />
                                 <span>{{ reason }}</span>
                               </li>
                             </ul>
@@ -999,13 +1007,13 @@
                       </div>
                     </div>
                   </div>
-                  <div v-if="user && user.freeDeliveryTokens > 0 && !isBirthday" class="flex items-center justify-between p-3 bg-gradient-to-r from-orange-500/20 to-orange-600/10 border border-orange-500/30 rounded-xl cursor-pointer hover:bg-orange-500/30 transition-all backdrop-blur-md" @click="useFreeDeliveryToken = !useFreeDeliveryToken">
+                  <div v-if="user && user.freeDeliveryTokens > 0 && !isBirthday" class="flex items-center justify-between p-3.5 bg-orange-50 border border-orange-200 rounded-xl cursor-pointer hover:bg-orange-100/70 transition-all" @click="useFreeDeliveryToken = !useFreeDeliveryToken">
                     <div class="flex flex-col">
-                      <span class="text-sm font-bold text-orange-400 flex items-center gap-1.5"><Ticket class="w-4 h-4"/> Use Free Delivery</span>
-                      <span class="text-sm text-orange-300/80 font-medium mt-0.5">You have {{ user.freeDeliveryTokens }} left</span>
+                      <span class="text-sm font-bold text-orange-700 flex items-center gap-1.5"><Ticket class="w-4 h-4"/> Use Free Delivery</span>
+                      <span class="text-xs text-orange-600/80 font-medium mt-0.5">You have {{ user.freeDeliveryTokens }} left</span>
                     </div>
-                    <div class="w-10 h-5 rounded-full transition-all relative border" :class="useFreeDeliveryToken ? 'bg-orange-500 border-orange-400' : 'bg-black/40 border-white/20'">
-                      <div class="absolute top-[3px] w-3 h-3 rounded-full bg-white transition-all" :class="useFreeDeliveryToken ? 'left-[22px]' : 'left-1'"></div>
+                    <div class="w-10 h-5 rounded-full transition-all relative border" :class="useFreeDeliveryToken ? 'bg-orange-500 border-orange-500' : 'bg-gray-200 border-gray-300'">
+                      <div class="absolute top-[3px] w-3 h-3 rounded-full bg-white shadow-sm transition-all" :class="useFreeDeliveryToken ? 'left-[22px]' : 'left-1'"></div>
                     </div>
                   </div>
                   
@@ -1046,8 +1054,10 @@
         </div>
       </div>
 
+      <div class="h-24 lg:hidden" aria-hidden="true"></div>
+
       <!-- ===== MOBILE FLOATING CHECKOUT BAR ===== -->
-      <div v-if="!cartStore.isEmpty.value" class="fixed bottom-3 left-4 right-4 z-40 pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <div v-if="!cartStore.isEmpty.value" class="fixed bottom-[calc(76px+env(safe-area-inset-bottom))] left-4 right-4 z-40 lg:hidden">
         <div class="bg-gray-900 rounded-2xl px-5 py-4 text-white flex items-center justify-between border border-gray-50">
           <div>
             <p class="text-[9px] font-bold text-white/40 tracking-wider mb-0.5">Total</p>
@@ -2065,7 +2075,10 @@ onMounted(() => {
 });
 
 const validatePromo = async () => {
-  if (!promoCodeInput.value.trim()) return;
+  if (!promoCodeInput.value.trim()) {
+    showToast({ title: 'Enter a promo code', message: 'Type the code before applying.', toastType: 'error' });
+    return;
+  }
   isValidatingPromo.value = true;
   promoPreview.value = null;
   promoCodeObj.value = null;
@@ -3618,6 +3631,12 @@ const preCreateOrders = async (): Promise<string[]> => {
   font-weight: 750;
   letter-spacing: -0.01em;
   color: var(--ink);
+}
+
+/* The summary header is part of the card, not a tinted bar floating above it. */
+.summary-head {
+  padding: 16px 24px;
+  background: var(--card);
 }
 
 .vendor-card {
