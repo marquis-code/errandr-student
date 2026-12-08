@@ -1,5 +1,5 @@
 <template>
-  <div v-if="showWidget" class="fixed bottom-4 left-4 z-[90] flex flex-col items-start">
+  <div v-if="showWidget" class="floating-support-whatsapp fixed bottom-4 left-4 z-[90] flex flex-col items-start">
     <!-- Modal -->
     <Transition
       enter-active-class="transition duration-200 ease-out"

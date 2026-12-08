@@ -386,7 +386,7 @@
                    </div>
                    <h3 class="keep-type text-base font-bold leading-snug mb-4 text-white" style="color:#fff">{{ order.deliveryAddress || 'Campus Residency' }}</h3>
 
-                   <div class="inline-flex items-center gap-2">
+                   <div v-if="riderEnRoute" class="inline-flex items-center gap-2">
                       <div class="relative flex h-1.5 w-1.5">
                         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                         <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>

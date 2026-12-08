@@ -176,3 +176,23 @@ html.dark .dash .border-\[\#E7E2DA\] {
   font-weight: 700;
   color: var(--ink);
 }
+
+
+/*
+ * Floating support bubbles on the student app.
+ *
+ * Home and Profile sit at the bottom corners of the tab bar, and the chat/WhatsApp bubbles sat
+ * exactly on top of them. On phones the bubbles clear the tab bar instead of covering it; on
+ * desktop the tab bar is gone and their original corners are correct.
+ */
+@media (max-width: 1023px) {
+  .floating-support-chat {
+    right: 1rem !important;
+    bottom: calc(88px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .floating-support-whatsapp {
+    left: 1rem !important;
+    bottom: calc(88px + env(safe-area-inset-bottom)) !important;
+  }
+}
