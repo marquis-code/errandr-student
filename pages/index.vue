@@ -27,6 +27,17 @@
             <path d="M204 202c-2-18 20-28 32-16 15 15 2 38-18 38-27 0-42-32-26-54 20-27 64-22 78 8" />
           </svg>
 
+          <!-- Continuous celebration ribbons, not characters. -->
+          <svg class="xmas-stream stream-a" viewBox="0 0 1200 260" preserveAspectRatio="none">
+            <path d="M-20 150C160 30 330 240 520 120S880 20 1220 140" />
+          </svg>
+          <svg class="xmas-stream stream-b" viewBox="0 0 1200 260" preserveAspectRatio="none">
+            <path d="M-20 110C180 240 360 40 560 150S920 250 1220 90" />
+          </svg>
+          <svg class="xmas-stream stream-c" viewBox="0 0 1200 260" preserveAspectRatio="none">
+            <path d="M-20 210C220 80 380 260 620 150S940 30 1220 190" />
+          </svg>
+
           <span
             v-for="(piece, i) in christmasConfetti"
             :key="`xmas-c-${i}`"
@@ -41,7 +52,6 @@
             }"
           />
 
-          <CoreSantaSleigh />
         </div>
 
         <div class="hero-copy">
@@ -1176,8 +1186,60 @@ useHead({
   position: absolute;
   stroke-linecap: round;
   fill: none;
-  opacity: 0.34;
-  animation: xmas-float 16s ease-in-out infinite;
+  opacity: 0.42;
+  animation: xmas-float 16s ease-in-out infinite, ribbon-sway 18s ease-in-out infinite;
+}
+
+.xmas-stream {
+  position: absolute;
+  left: -1%;
+  width: 102%;
+  height: 300px;
+  fill: none;
+  stroke-linecap: round;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 6px rgba(23, 19, 15, 0.04));
+}
+
+.stream-a {
+  top: -55px;
+  stroke: #d8a94e;
+  stroke-width: 3.5;
+  opacity: 0.3;
+  animation: ribbon-drift 13s ease-in-out infinite;
+}
+
+.stream-b {
+  bottom: -90px;
+  stroke: #2f6b4f;
+  stroke-width: 2.8;
+  opacity: 0.23;
+  animation: ribbon-drift 17s ease-in-out infinite reverse;
+}
+
+.stream-c {
+  top: 38%;
+  stroke: #c64b3c;
+  stroke-width: 2.4;
+  opacity: 0.19;
+  animation: ribbon-drift 21s ease-in-out infinite;
+}
+
+@keyframes ribbon-drift {
+  0%, 100% { transform: translateX(-10px) translateY(2px); }
+  50% { transform: translateX(16px) translateY(-4px); }
+}
+
+@keyframes ribbon-sway {
+  0%, 100% { rotate: -1.4deg; }
+  50% { rotate: 1.4deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-spiral,
+  .xmas-stream {
+    animation: none;
+  }
 }
 
 .spiral-a {
@@ -1768,7 +1830,13 @@ useHead({
   width: 20px;
   height: 1px;
   flex: none;
-  background: linear-gradient(90deg, transparent, #d8a94e);
+  background: linear-gradient(90deg, transparent, #d8a94e, #2f6b4f, transparent);
+  background-size: 200% 100%;
+  animation: ribbon-shimmer 5s linear infinite;
+}
+
+@keyframes ribbon-shimmer {
+  to { background-position: -200% 0; }
 }
 
 .bento-kicker {

@@ -43,13 +43,27 @@ const isChristmasSeason = computed(() => new Date().getMonth() === 11);
 .ribbon-gold {
   stroke: #d8a94e;
   stroke-width: 1.8;
-  opacity: 0.55;
+  opacity: 0.6;
+  animation: divider-glow 7s ease-in-out infinite;
 }
 
 .ribbon-green {
   stroke: #2f6b4f;
   stroke-width: 1.1;
-  opacity: 0.28;
+  opacity: 0.32;
+  animation: divider-glow 9s ease-in-out infinite reverse;
+}
+
+@keyframes divider-glow {
+  0%, 100% { opacity: 0.32; }
+  50% { opacity: 0.72; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ribbon-gold,
+  .ribbon-green {
+    animation: none;
+  }
 }
 
 .divider-bow {
