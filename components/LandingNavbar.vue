@@ -775,9 +775,12 @@ const $route = useRoute()
 
 // The Christmas landing opens on an evergreen hero: use the white wordmark and light links
 // while the bar is transparent, then fall back to the normal logo once it turns white.
-const showWhiteLogo = computed(
-  () => ($route.path === '/christmas' || $route.path.startsWith('/christmas/')) && !scrolled.value,
-)
+const showWhiteLogo = computed(() => {
+  const onChristmasPage =
+    $route.path === '/christmas' || $route.path.startsWith('/christmas/');
+  const onDecemberLanding = $route.path === '/' && new Date().getMonth() === 11;
+  return (onChristmasPage || onDecemberLanding) && !scrolled.value;
+})
 const { user, logOut } = useUser()
 
 const { itemCount: cartItemCount } = useCart()

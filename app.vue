@@ -21,8 +21,8 @@
       </ClientOnly>
 
       <CoreGlobalAdModal />
-      <ChatWidget v-if="!isChristmasRoute" />
-      <CoreWhatsAppWidget v-if="!isChristmasRoute" />
+      <ChatWidget v-if="!isChristmasRoute && !isDecemberLanding" />
+      <CoreWhatsAppWidget v-if="!isChristmasRoute && !isDecemberLanding" />
 
       <!--
         Suppressed while the campus picker is open: on a first visit the push
@@ -98,6 +98,12 @@ const isAuthRoute = computed(() => route.path.startsWith('/auth'))
 // would cover the hero and kill the campaign before a visitor sees it.
 const isChristmasRoute = computed(
   () => route.path === '/christmas' || route.path.startsWith('/christmas/'),
+)
+
+// The December landing hero is a full-bleed composition; floating support buttons sat on
+// top of the gift. Keep the hero clean and leave support one tap away in the dashboard.
+const isDecemberLanding = computed(
+  () => route.path === '/' && new Date().getMonth() === 11,
 )
 
 /**

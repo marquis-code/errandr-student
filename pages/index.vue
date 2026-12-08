@@ -5,8 +5,68 @@
     <LandingNavbar />
 
     <main>
+      <!-- December landing hero: the same story as /christmas, reduced to one clear action. -->
+      <section v-if="isChristmasSeason" class="xmas-landing">
+        <div class="xmas-landing-pattern" aria-hidden="true" />
+
+        <div class="xmas-landing-inner">
+          <div class="xmas-landing-copy">
+            <NuxtLink to="/christmas" class="xmas-edition">
+              <span class="xmas-edition-icon" aria-hidden="true">🎅</span>
+              <span>Christmas Edition</span>
+              <span class="xmas-edition-sep" aria-hidden="true">·</span>
+              <span>25 December</span>
+              <ArrowRight class="w-3 h-3" aria-hidden="true" />
+            </NuxtLink>
+
+            <h1>Christmas on campus,<br /><span>handled.</span></h1>
+
+            <p class="xmas-landing-sub">
+              Food runs, last-minute gifts and the errands nobody has time for — delivered
+              across campus, so you can enjoy the season.
+            </p>
+
+            <div class="xmas-landing-actions">
+              <NuxtLink to="/vendors" class="xmas-btn-gold">
+                Order Christmas food
+                <ArrowRight class="w-4 h-4" aria-hidden="true" />
+              </NuxtLink>
+              <NuxtLink to="/errands/custom" class="xmas-btn-ghost">Send an errand</NuxtLink>
+            </div>
+
+            <form class="xmas-search" @submit.prevent="go">
+              <Search class="xmas-search-icon" aria-hidden="true" />
+              <input
+                v-model="q"
+                type="search"
+                placeholder="Search food or an errand"
+                aria-label="Search food, stores or describe an errand"
+              />
+              <button type="submit">Search</button>
+            </form>
+
+            <div class="xmas-landing-meta">
+              <span class="xmas-count">
+                <b>{{ daysToChristmas }}</b>
+                {{ daysToChristmas === 1 ? 'day' : 'days' }} to Christmas
+              </span>
+              <span>Holiday hours may vary · check vendor availability</span>
+            </div>
+          </div>
+
+          <div class="xmas-landing-art" aria-hidden="true">
+            <div class="xmas-art-glow" />
+            <span class="xmas-art-spark spark-one">✦</span>
+            <span class="xmas-art-spark spark-two">✧</span>
+            <span class="xmas-art-spark spark-three">✦</span>
+            <CoreChristmasGift />
+          </div>
+        </div>
+      </section>
+
       <!-- Hero: one sentence, one field, one object that explains the product. -->
       <section
+        v-else
         class="hero"
         @mouseenter="pausedByPointer = true"
         @mouseleave="pausedByPointer = false"
@@ -490,7 +550,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { ArrowRight, ArrowUpRight, Moon, PackageSearch, Star, Sun, Tag, UtensilsCrossed } from 'lucide-vue-next';
+import { ArrowRight, ArrowUpRight, Moon, PackageSearch, Search, Star, Sun, Tag, UtensilsCrossed } from 'lucide-vue-next';
 import LandingNavbar from '@/components/LandingNavbar.vue';
 import { useLandingPage } from '@/composables/modules/landing';
 import { useUser } from '@/composables/modules/auth/user';
@@ -746,6 +806,11 @@ let phraseTimer: ReturnType<typeof setInterval> | null = null;
 const phraseText = computed(() => heroMessages[phrase.value % heroMessages.length]);
 
 const isChristmasSeason = computed(() => new Date().getMonth() === 11);
+const daysToChristmas = computed(() => {
+  const now = new Date();
+  const christmas = new Date(now.getFullYear(), 11, 25);
+  return Math.max(0, Math.ceil((christmas.getTime() - now.getTime()) / 86400000));
+});
 const christmasConfetti = Array.from({ length: 14 }, (_, i) => ({
   left: (i * 37 + 9) % 100,
   top: (i * 53 + 7) % 100,
@@ -984,6 +1049,10 @@ useHead({
   overflow-x: clip;
 }
 
+.landing.is-christmas {
+  padding-top: 0;
+}
+
 /* Header: a floating bar with margins, so it never touches the edges. */
 .nav-shell {
   position: sticky;
@@ -1152,6 +1221,279 @@ useHead({
 }
 
 /* Hero: fixed heights so switching slides never moves the page. */
+.xmas-landing {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 82% 10%, rgba(245, 212, 138, 0.18), transparent 34%),
+    radial-gradient(circle at 4% 100%, rgba(242, 106, 46, 0.15), transparent 38%),
+    linear-gradient(130deg, #061f18 0%, #0e3b2a 50%, #061f18 100%);
+  color: #fff;
+}
+
+.xmas-landing-pattern {
+  position: absolute;
+  inset: 0;
+  opacity: 0.2;
+  background-image: radial-gradient(rgba(245, 212, 138, 0.55) 1px, transparent 1px);
+  background-size: 27px 27px;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), transparent 88%);
+  pointer-events: none;
+}
+
+.xmas-landing-inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(280px, 0.92fr);
+  align-items: center;
+  gap: 44px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 128px 24px 58px;
+}
+
+.xmas-landing-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.xmas-landing h1 {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif !important;
+  font-size: clamp(42px, 5.2vw, 64px);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  color: #fff;
+}
+
+.xmas-landing h1 span {
+  color: #f5d48a;
+  font-style: italic;
+}
+
+.xmas-landing-sub {
+  max-width: 44ch;
+  margin: 16px 0 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.xmas-landing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 22px;
+}
+
+.xmas-btn-gold,
+.xmas-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 12px 17px;
+  border: 0;
+  border-radius: 11px;
+  font-size: 12.5px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.xmas-btn-gold {
+  background: #f5d48a;
+  color: #08251b;
+}
+
+.xmas-btn-gold:hover {
+  background: #ffe5ab;
+  transform: translateY(-1px);
+}
+
+.xmas-btn-ghost {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.04);
+  color: #fff;
+}
+
+.xmas-btn-ghost:hover {
+  border-color: rgba(245, 212, 138, 0.55);
+  color: #f5d48a;
+}
+
+.xmas-search {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  max-width: 440px;
+  margin-top: 18px;
+  padding: 4px;
+  border: 1px solid rgba(245, 212, 138, 0.22);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.xmas-search-icon {
+  width: 16px;
+  height: 16px;
+  margin-left: 8px;
+  flex: none;
+  color: rgba(245, 212, 138, 0.75);
+}
+
+.xmas-search input {
+  min-width: 0;
+  flex: 1;
+  padding: 9px 8px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #fff;
+  font-size: 12px;
+}
+
+.xmas-search input::placeholder {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.xmas-search input::-webkit-search-cancel-button {
+  filter: invert(1);
+  opacity: 0.5;
+}
+
+.xmas-search button {
+  flex: none;
+  padding: 9px 13px;
+  border: 0;
+  border-radius: 8px;
+  background: #f5d48a;
+  color: #08251b;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.xmas-search button:hover {
+  background: #ffe5ab;
+}
+
+.xmas-landing-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  font-size: 9.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.46);
+}
+
+.xmas-count {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 5px 8px;
+  border: 1px solid rgba(245, 212, 138, 0.24);
+  border-radius: 999px;
+  color: #f5d48a;
+  font-weight: 800;
+}
+
+.xmas-count b {
+  font-family: Georgia, serif;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.xmas-landing-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 340px;
+}
+
+.xmas-art-glow {
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(245, 212, 138, 0.19), transparent 68%);
+  filter: blur(8px);
+}
+
+.xmas-art-spark {
+  position: absolute;
+  color: #f5d48a;
+  opacity: 0.7;
+  animation: xmas-twinkle 4.6s ease-in-out infinite;
+}
+
+.spark-one {
+  top: 9%;
+  left: 8%;
+  font-size: 22px;
+}
+
+.spark-two {
+  top: 22%;
+  right: 9%;
+  font-size: 30px;
+  animation-delay: 1.1s;
+}
+
+.spark-three {
+  bottom: 16%;
+  left: 22%;
+  font-size: 17px;
+  animation-delay: 2s;
+}
+
+.xmas-landing-art :deep(.christmas-gift) {
+  transform: rotate(-3deg) scale(1.12);
+}
+
+@media (max-width: 860px) {
+  .xmas-landing-inner {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 108px 18px 34px;
+  }
+
+  .xmas-landing h1 {
+    font-size: clamp(38px, 10vw, 56px);
+  }
+
+  .xmas-landing-sub {
+    max-width: 38ch;
+    font-size: 13px;
+  }
+
+  .xmas-landing-art {
+    min-height: 200px;
+    margin-top: 2px;
+  }
+
+  .xmas-landing-art :deep(.christmas-gift) {
+    transform: rotate(-3deg) scale(0.76);
+  }
+
+  .xmas-art-glow {
+    width: 220px;
+    height: 220px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-art-spark {
+    animation: none;
+  }
+}
+
 .hero {
   position: relative;
   display: grid;
