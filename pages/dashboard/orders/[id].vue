@@ -399,7 +399,10 @@
                         <span class="min-w-0 flex-1 truncate font-semibold text-white">
                           {{ stop.locationLabel }}{{ stop.room ? ' · ' + stop.room : '' }}
                         </span>
-                        <span class="shrink-0 truncate text-white/50">{{ stopVendorName(stop.vendorId) }}</span>
+                        <span class="min-w-0 flex-1 truncate text-white/50">{{ stopVendorName(stop.vendorId) }}</span>
+                        <span class="shrink-0 text-[10px] font-bold" :class="stop.deliveredAt ? 'text-emerald-300' : 'text-white/30'">
+                          {{ stop.deliveredAt ? 'Delivered' : 'Pending' }}
+                        </span>
                       </div>
                    </div>
 
