@@ -877,7 +877,7 @@
         <div v-if="showMobileCartDrawer" class="sheet-full cart-drawer lg:hidden">
           <!-- Header -->
           <div class="drawer-head">
-            <div class="flex items-center justify-between px-5 py-4">
+            <div class="flex items-center justify-between px-3.5 py-3">
               <button @click="showMobileCartDrawer = false" class="w-10 h-10 bg-parentPrimary rounded-full flex items-center justify-center text-white shrink-0 hover:bg-parentPrimary/90 active:scale-95 transition-all">
                 <ArrowLeft class="w-5 h-5"/>
               </button>
@@ -953,7 +953,7 @@
                   v-if="isHost && groupOrder.status === 'open'" 
                   @click="goToGroupCheckout" 
                   :disabled="!canCheckout" 
-                  class="w-full py-3 bg-gray-900 text-white rounded-xl text-sm font-medium hover:bg-parentPrimary transition-all shadow-sm border border-gray-50 disabled:opacity-50 flex items-center justify-center gap-2"
+                  class="w-full py-3 bg-gray-900 text-white rounded-xl text-sm font-medium hover:bg-parentPrimary transition-all border border-gray-50 disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   <ShoppingCart class="w-4 h-4" />
                   Review & Pay for Group Order
@@ -972,34 +972,34 @@
 
             <!-- Pack Items -->
             <div v-if="cart.getVendorStats(vendor._id).itemCount > 0" class="flex-1 flex flex-col">
-              <div class="p-5 space-y-6 flex-1">
-                <div v-for="(pack, pIndex) in cart.getVendorStats(vendor._id).packs" :key="pack.id" class="bg-white border border-gray-50 rounded-[1.5rem] shadow-sm overflow-hidden flex flex-col">
+              <div class="p-3.5 space-y-4 flex-1">
+                <div v-for="(pack, pIndex) in cart.getVendorStats(vendor._id).packs" :key="pack.id" class="bg-white border border-gray-100 rounded-2xl overflow-hidden flex flex-col">
                   <!-- Pack Header -->
-                  <div class="flex items-center justify-between px-5 py-4 bg-gray-50/50 border-b border-gray-100">
+                  <div class="flex items-center justify-between px-3.5 py-3 bg-gray-50 border-b border-gray-100">
                     <div class="flex items-center gap-2">
                       <div class="pack-icon">
                         <Package class="w-4 h-4" />
                       </div>
                       <span class="text-sm font-bold text-gray-900">{{ pack.name || `Pack ${pIndex + 1}` }}</span>
                     </div>
-                    <button @click="cart.removePack(vendor._id, pack.id)" class="w-8 h-8 bg-white hover:bg-red-50 text-red-500 rounded-lg flex items-center justify-center border border-gray-25 hover:border-red-100 transition-colors shadow-sm">
+                    <button @click="cart.removePack(vendor._id, pack.id)" class="w-8 h-8 bg-white hover:bg-red-50 text-red-500 rounded-lg flex items-center justify-center border border-gray-25 hover:border-red-100 transition-colors">
                       <Trash2 class="w-4 h-4" />
                     </button>
                   </div>
                   
                   <!-- Pack Size Selector -->
-                  <div v-if="vendor.packs && vendor.packs.length > 0 && vendor.requiresTakeawayPack" class="px-5 py-3 bg-amber-50/60 border-b border-amber-100/50 relative z-10">
+                  <div v-if="vendor.packs && vendor.packs.length > 0 && vendor.requiresTakeawayPack" class="px-3.5 py-2.5 bg-amber-50/60 border-b border-amber-100/50 relative z-10">
                     <p class="pack-label">Pack size</p>
                     <div
                       @click="openPackDropdowns[pack.id + 'mobile'] = !openPackDropdowns[pack.id + 'mobile']"
-                      class="w-full bg-white text-sm p-2.5 rounded-xl border border-amber-200 cursor-pointer flex items-center justify-between hover:border-parentPrimary/50 transition-colors shadow-sm"
+                      class="w-full bg-white text-sm p-2.5 rounded-xl border border-amber-200 cursor-pointer flex items-center justify-between hover:border-parentPrimary/50 transition-colors"
                     >
                       <span class="font-medium text-gray-700">
                         {{ pack.packType?.name || pack.name }} · ₦{{ pack.packType?.price?.toLocaleString() || vendor.packs.find((p: any) => p.name === (pack.packType?.name || pack.name))?.price?.toLocaleString() }}
                       </span>
                       <ChevronDown class="w-4 h-4 text-gray-400" />
                     </div>
-                    <div v-if="openPackDropdowns[pack.id + 'mobile']" class="absolute z-20 left-5 right-5 mt-1 bg-white border border-gray-50 rounded-xl shadow-sm border border-gray-50 overflow-hidden">
+                    <div v-if="openPackDropdowns[pack.id + 'mobile']" class="absolute z-20 left-3.5 right-3.5 mt-1 bg-white border border-gray-100 rounded-xl overflow-hidden">
                       <div
                         v-for="(vp, vpIdx) in vendor.packs.filter((p: any) => p.isActive !== false)"
                         :key="vpIdx"
@@ -1014,7 +1014,7 @@
                   </div>
 
                   <!-- Items inside Pack -->
-                  <div class="p-4 space-y-0 flex-1">
+                  <div class="p-3 space-y-0 flex-1">
                     <div v-for="(item, iIndex) in pack.items" :key="item.productId + iIndex" class="flex gap-3 border-b border-gray-100/60 py-3 last:border-0 last:pb-1 first:pt-1">
                       <div class="flex-1 min-w-0">
                         <div class="flex justify-between items-start gap-3">
@@ -1036,7 +1036,7 @@
                             <p class="text-sm font-bold text-gray-900 shrink-0">₦{{ ((item.subtotal || item.price || 0) / (item.quantity || 1)).toLocaleString() }}</p>
                             
                             <!-- Compact Quantity Control -->
-                            <div class="flex items-center bg-gray-50 border border-gray-25 rounded-full overflow-hidden shadow-sm">
+                            <div class="flex items-center bg-gray-50 border border-gray-25 rounded-full overflow-hidden">
                               <button @click="cart.updateItemQuantity(vendor._id, pack.id, iIndex, item.quantity - 1)" class="w-7 h-7 flex items-center justify-center text-gray-600 hover:bg-gray-100 transition-colors">
                                 <Minus class="w-3 h-3" />
                               </button>
@@ -1052,22 +1052,22 @@
                   </div>
                   
                   <!-- Pack Actions -->
-                  <div v-if="isFoodVendor" class="px-5 pb-5 pt-3 bg-gray-50/30 flex items-center gap-3">
+                  <div v-if="isFoodVendor" class="px-3.5 pb-3.5 pt-2.5 bg-gray-50/30 flex items-center gap-2.5">
                     <button @click="cart.setActivePack(vendor._id, pack.id); showMobileCartDrawer = false" class="flex-1 py-2 bg-parentPrimary/10 text-parentPrimary rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 hover:bg-parentPrimary/20 transition-colors">
                       <Plus class="w-3.5 h-3.5" /> Add Item
                     </button>
-                    <button @click="cart.duplicatePack(vendor._id, pack.id)" class="flex-1 py-2.5 bg-white border border-gray-25 text-gray-700 rounded-xl text-sm font-bold flex items-center justify-center gap-2 hover:bg-gray-50 transition-colors shadow-sm">
+                    <button @click="cart.duplicatePack(vendor._id, pack.id)" class="flex-1 py-2.5 bg-white border border-gray-25 text-gray-700 rounded-xl text-sm font-bold flex items-center justify-center gap-2 hover:bg-gray-50 transition-colors">
                       <Copy class="w-4 h-4" /> Duplicate
                     </button>
                   </div>
                 </div>
 
                 <!-- Global Cart Actions -->
-                <div class="flex items-center gap-3 pt-2 mb-4 relative z-30">
-                  <button @click="showMobileCartDrawer = false" class="flex-1 py-3.5 bg-gray-100 text-gray-900 rounded-xl text-sm font-bold flex items-center justify-center gap-2 hover:bg-gray-200 transition-colors active:scale-[0.98]">
+                <div class="flex items-center gap-2 pt-1 mb-3 relative z-30">
+                  <button @click="showMobileCartDrawer = false" class="flex-1 py-3 bg-gray-100 text-gray-900 rounded-xl text-sm font-bold flex items-center justify-center gap-2 hover:bg-gray-200 transition-colors active:scale-[0.98]">
                     <Plus class="w-4 h-4" /> Add More
                   </button>
-                  <button @click="cart.clearCart(vendor._id)" class="flex-1 py-3.5 bg-red-50 text-red-500 rounded-xl text-sm font-bold flex items-center justify-center gap-2 hover:bg-red-100 transition-colors active:scale-[0.98]">
+                  <button @click="cart.clearCart(vendor._id)" class="flex-1 py-3 bg-red-50 text-red-500 rounded-xl text-sm font-bold flex items-center justify-center gap-2 hover:bg-red-100 transition-colors active:scale-[0.98]">
                     <Trash2 class="w-4 h-4" /> Clear Cart
                   </button>
                 </div>
@@ -1075,8 +1075,8 @@
               
               <!-- Leave Note -->
               <div class="border-y border-gray-100 bg-white relative z-30 mb-4">
-                <button @click="openVendorNoteModal" class="w-full flex items-center justify-between px-5 py-5 hover:bg-gray-50 transition-colors">
-                  <div class="flex items-center gap-4 text-left">
+                <button @click="openVendorNoteModal" class="w-full flex items-center justify-between px-3.5 py-3.5 hover:bg-gray-50 transition-colors">
+                  <div class="flex items-center gap-3 text-left">
                     <FileText class="w-[22px] h-[22px] text-gray-900 stroke-[2]" />
                     <div>
                       <p class="text-[15px] font-bold text-gray-900 mb-0.5">Leave a note for the vendor</p>
@@ -1088,7 +1088,7 @@
               </div>
 
               <!-- Fixed Bottom Bar -->
-              <div class="p-5 bg-white space-y-4 sticky bottom-0 border-t border-gray-50 z-40 shadow-[0_-10px_20px_rgba(255,255,255,0.9)]">
+              <div class="p-3.5 bg-white space-y-3 sticky bottom-0 border-t border-gray-100 z-40">
                 <div class="flex justify-between items-center px-1 mb-2">
                   <span class="text-[15px] font-medium text-gray-900">Subtotal</span>
                   <span class="text-lg font-bold text-gray-900 tracking-tight">₦{{ (cart.getVendorStats(vendor._id).subtotal + cart.getVendorStats(vendor._id).packagingFee).toLocaleString() }}</span>
@@ -1151,7 +1151,7 @@
       >
         <button 
           @click="showMobileCartDrawer = true"
-          class="w-full flex items-center justify-between bg-parentPrimary text-white rounded-2xl pl-5 pr-[72px] py-4 shadow-sm border border-gray-50 shadow-parentPrimary/30 active:scale-[0.97] transition-all"
+          class="w-full flex items-center justify-between bg-parentPrimary text-white rounded-2xl pl-5 pr-[72px] py-4 border border-gray-50 shadow-parentPrimary/30 active:scale-[0.97] transition-all"
         >
           <div class="flex items-center gap-3">
             <div class="w-8 h-8 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center text-white text-sm font-medium">
@@ -1237,7 +1237,7 @@
                   <p class="text-sm font-bold text-gray-900 leading-relaxed">{{ vendor.address || 'University Main Campus' }}</p>
                 </div>
               </div>
-              <button @click="showStoreInfo = false" class="w-full py-3.5 bg-gray-900 text-white rounded-2xl font-medium text-sm hover:bg-parentPrimary transition-all shadow-sm border border-gray-50 active:scale-[0.98]">
+              <button @click="showStoreInfo = false" class="w-full py-3.5 bg-gray-900 text-white rounded-2xl font-medium text-sm hover:bg-parentPrimary transition-all border border-gray-50 active:scale-[0.98]">
                 Got it
               </button>
             </div>
@@ -1267,7 +1267,7 @@
         <button 
           @click="confirmStartGroupOrder"
           :disabled="!groupName.trim() || groupLoading"
-          class="w-full py-4 bg-gray-900 text-white rounded-xl text-sm font-bold shadow-sm border border-gray-50 hover:bg-parentPrimary hover:shadow-sm border border-gray-50 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+          class="w-full py-4 bg-gray-900 text-white rounded-xl text-sm font-bold border border-gray-50 hover:bg-parentPrimary hover:shadow-sm border border-gray-50 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
         >
           <Loader2 v-if="groupLoading" class="w-4 h-4 animate-spin" />
           <span v-else>Create Group Order</span>
@@ -1294,13 +1294,13 @@
             <span class="text-[10px] font-bold text-gray-400 tracking-wider">Invite Code</span>
             <span class="text-sm font-bold text-gray-900 ">{{ activeCode }}</span>
           </div>
-          <button @click="copyInviteLink" class="px-4 py-2 bg-white border border-gray-25 shadow-sm rounded-lg text-sm font-bold text-gray-700 hover:text-parentPrimary hover:border-parentPrimary transition-colors flex items-center gap-2 shrink-0">
+          <button @click="copyInviteLink" class="px-4 py-2 bg-white border border-gray-25 rounded-lg text-sm font-bold text-gray-700 hover:text-parentPrimary hover:border-parentPrimary transition-colors flex items-center gap-2 shrink-0">
             <Copy class="w-3.5 h-3.5" /> Copy Link
           </button>
         </div>
         <button 
           @click="showHostInstructionsModal = false"
-          class="w-full py-4 bg-gray-900 text-white rounded-xl text-sm font-bold shadow-sm border border-gray-50 hover:bg-parentPrimary hover:shadow-sm border border-gray-50 transition-all"
+          class="w-full py-4 bg-gray-900 text-white rounded-xl text-sm font-bold border border-gray-50 hover:bg-parentPrimary hover:shadow-sm border border-gray-50 transition-all"
         >
           Start Adding Items
         </button>
@@ -1323,7 +1323,7 @@
         </div>
         <button 
           @click="showGuestInstructionsModal = false"
-          class="w-full py-4 bg-gray-900 text-white rounded-xl text-sm font-bold shadow-sm border border-gray-50 hover:bg-parentPrimary hover:shadow-sm border border-gray-50 transition-all"
+          class="w-full py-4 bg-gray-900 text-white rounded-xl text-sm font-bold border border-gray-50 hover:bg-parentPrimary hover:shadow-sm border border-gray-50 transition-all"
         >
           START SHOPPING
         </button>
@@ -1355,7 +1355,7 @@
           <button 
             @click="confirmLeaveGroup"
             :disabled="isLeaving"
-            class="flex-1 py-3.5 bg-rose-500 text-white rounded-xl text-sm font-bold shadow-sm border border-gray-50 hover:bg-rose-600 hover:shadow-sm border border-gray-50 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+            class="flex-1 py-3.5 bg-rose-500 text-white rounded-xl text-sm font-bold border border-gray-50 hover:bg-rose-600 hover:shadow-sm border border-gray-50 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
           >
             <span v-if="isLeaving" class="w-4 h-4 border border-white/20 border-t-white rounded-full animate-spin"></span>
             {{ isLeaving ? 'Leaving...' : 'Leave Group' }}
@@ -1417,7 +1417,7 @@
                 <img v-else :src="isFoodVendor ? '/placeholder-food.jpg' : '/placeholder-store.jpg'" class="w-full h-full object-cover" />
               </div>
               <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none"></div>
-              <button @click="selectedProduct = null; editingCartItem = null" class="absolute top-4 right-4 w-9 h-9 bg-black/30 backdrop-blur-md rounded-xl flex items-center justify-center text-white hover:bg-black/50 transition-all border border-white/10 shadow-sm border border-gray-50 z-10">
+              <button @click="selectedProduct = null; editingCartItem = null" class="absolute top-4 right-4 w-9 h-9 bg-black/30 backdrop-blur-md rounded-xl flex items-center justify-center text-white hover:bg-black/50 transition-all border border-white/10 border border-gray-50 z-10">
                 <X class="w-5 h-5" />
               </button>
             </div>
@@ -1454,7 +1454,7 @@
                       :key="item.name" 
                       @click="handleCustomizationChange(mod, item, true, true)"
                       class="flex items-center justify-between p-4 border rounded-xl transition-all cursor-pointer select-none"
-                      :class="selectedCustomizations[mod._id]?.[item.name] ? 'border-parentPrimary bg-parentPrimary/5 shadow-sm ring-1 ring-parentPrimary/20' : 'border-gray-100 hover:border-gray-200 hover:bg-gray-50/50'"
+                      :class="selectedCustomizations[mod._id]?.[item.name] ? 'border-parentPrimary bg-parentPrimary/5 ring-1 ring-parentPrimary/20' : 'border-gray-100 hover:border-gray-200 hover:bg-gray-50/50'"
                     >
                       <div class="flex flex-col">
                         <span class="text-sm font-medium text-gray-700" :class="selectedCustomizations[mod._id]?.[item.name] ? 'text-gray-900 font-bold' : ''">{{ item.name }}</span>
@@ -1483,7 +1483,7 @@
                       :key="item.name" 
                       @click="addon.selectionType === 'single' ? handleCustomizationChange(addon, item, true, false) : (!selectedCustomizations[addon._id]?.[item.name] ? handleCustomizationChange(addon, item, true, false) : null)"
                       class="flex items-center justify-between p-4 border rounded-xl transition-all cursor-pointer select-none"
-                      :class="selectedCustomizations[addon._id]?.[item.name] ? 'border-parentPrimary bg-parentPrimary/5 shadow-sm ring-1 ring-parentPrimary/20' : 'border-gray-100 hover:border-gray-200 hover:bg-gray-50/50'"
+                      :class="selectedCustomizations[addon._id]?.[item.name] ? 'border-parentPrimary bg-parentPrimary/5 ring-1 ring-parentPrimary/20' : 'border-gray-100 hover:border-gray-200 hover:bg-gray-50/50'"
                     >
                       <div class="flex flex-col">
                         <span class="text-sm font-medium text-gray-700" :class="selectedCustomizations[addon._id]?.[item.name] ? 'text-gray-900 font-bold' : ''">{{ item.name }}</span>
@@ -1497,7 +1497,7 @@
 
                       <!-- Multi Select Controls -->
                       <div v-else class="flex items-center gap-3 shrink-0">
-                        <button v-if="selectedCustomizations[addon._id]?.[item.name]" @click.stop="handleCustomizationChange(addon, item, false, false)" class="w-8 h-8 flex items-center justify-center rounded-full bg-white text-gray-600 shadow-sm border border-gray-50 hover:bg-gray-50 transition-colors active:scale-95">
+                        <button v-if="selectedCustomizations[addon._id]?.[item.name]" @click.stop="handleCustomizationChange(addon, item, false, false)" class="w-8 h-8 flex items-center justify-center rounded-full bg-white text-gray-600 border border-gray-50 hover:bg-gray-50 transition-colors active:scale-95">
                           <Minus class="w-4 h-4" />
                         </button>
                         
@@ -1505,7 +1505,7 @@
                           {{ selectedCustomizations[addon._id][item.name].quantity }}
                         </span>
                         
-                        <button @click.stop="handleCustomizationChange(addon, item, true, false)" class="w-8 h-8 flex items-center justify-center rounded-full transition-colors active:scale-95 shadow-sm" :class="selectedCustomizations[addon._id]?.[item.name] ? 'bg-parentPrimary text-white shadow-parentPrimary/30' : 'bg-parentPrimary/10 text-parentPrimary hover:bg-parentPrimary hover:text-white'">
+                        <button @click.stop="handleCustomizationChange(addon, item, true, false)" class="w-8 h-8 flex items-center justify-center rounded-full transition-colors active:scale-95" :class="selectedCustomizations[addon._id]?.[item.name] ? 'bg-parentPrimary text-white shadow-parentPrimary/30' : 'bg-parentPrimary/10 text-parentPrimary hover:bg-parentPrimary hover:text-white'">
                           <Plus class="w-4 h-4" />
                         </button>
                       </div>
@@ -1552,7 +1552,7 @@
                   v-else
                   :disabled="!isProductModalValid"
                   @click="addToCart(selectedProduct)"
-                  class="h-12 px-5 bg-gray-900 hover:bg-parentPrimary text-white rounded-xl font-bold transition-all shadow-sm border border-gray-50 active:scale-95 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                  class="h-12 px-5 bg-gray-900 hover:bg-parentPrimary text-white rounded-xl font-bold transition-all border border-gray-50 active:scale-95 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Plus class="w-5 h-5" /> {{ editingCartItem ? 'Update Cart' : 'Add to cart' }}
                 </button>
@@ -1577,38 +1577,42 @@
         <div v-if="showVendorNoteModal" class="sheet-overlay" @click.self="showVendorNoteModal = false">
           <div class="sheet sm:max-w-md">
             <!-- Close button floating -->
-            <button @click="showVendorNoteModal = false" class="absolute top-4 right-4 w-10 h-10 bg-gray-50 hover:bg-gray-100 transition-colors rounded-full flex items-center justify-center text-gray-500 hover:text-gray-900 shadow-sm z-10 active:scale-95">
-              <X class="w-5 h-5" />
-            </button>
-            
-            <div class="p-4 md:p-5 pt-16 sm:pt-8 flex-1 flex flex-col">
-              <h3 class="text-[22px] font-bold text-gray-900 text-center mb-6">Vendor Instruction</h3>
-              
-              <div class="space-y-4 flex-1 flex flex-col">
-                <div class="flex-1 flex flex-col">
-                  <p class="text-sm font-bold text-gray-900 mb-3">Instructions For Vendor</p>
-                  <textarea 
-                    v-model="tempVendorNote"
-                    placeholder="Example: Please I want extra pepper"
-                    class="w-full flex-1 bg-[#f9f9f9] border-none focus:ring-0 rounded-2xl px-5 py-4 text-[15px] font-medium text-gray-900 outline-none transition-all resize-none placeholder:text-gray-400"
-                  ></textarea>
+            <div class="px-4 pb-4 pt-3 flex flex-col gap-3">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <h3 class="text-[17px] font-bold text-gray-900">Vendor instruction</h3>
+                  <p class="mt-0.5 text-[11.5px] font-medium text-gray-400">This note travels with your order.</p>
                 </div>
-                
-                <div class="flex items-center gap-3 py-2">
-                  <div class="relative flex items-center">
-                    <input type="checkbox" id="saveForLater" class="w-5 h-5 border border-gray-25rounded-[4px] appearance-none checked:bg-gray-900 checked:border-gray-25transition-colors peer cursor-pointer" />
-                    <svg class="absolute w-3.5 h-3.5 text-white pointer-events-none left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-0 peer-checked:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
-                  </div>
-                  <label for="saveForLater" class="text-[15px] font-medium text-gray-900 cursor-pointer select-none">Save for later</label>
-                </div>
-                
-                <button 
-                  @click="saveVendorNote"
-                  class="w-full h-14 mt-4 bg-[#FF5C1A] text-white rounded-[14px] font-bold text-base hover:bg-[#004020] transition-colors flex items-center justify-center active:scale-[0.98]"
-                >
-                  Add instructions
+                <button @click="showVendorNoteModal = false" class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-gray-50 text-gray-500 hover:bg-gray-100 transition-colors" aria-label="Close">
+                  <X class="h-4 w-4" />
                 </button>
               </div>
+
+              <label for="vendor-instruction" class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Instructions for vendor</label>
+              <textarea
+                id="vendor-instruction"
+                v-model="tempVendorNote"
+                rows="4"
+                placeholder="Example: Please add extra pepper"
+                class="min-h-[104px] w-full resize-none rounded-xl border border-gray-100 bg-gray-50 px-3.5 py-3 text-[14px] font-medium text-gray-900 outline-none transition-all placeholder:text-gray-400 focus:border-parentPrimary focus:bg-white"
+              ></textarea>
+
+              <label for="saveForLater" class="flex cursor-pointer select-none items-center gap-2.5 py-1">
+                <input
+                  id="saveForLater"
+                  v-model="saveNoteForLater"
+                  type="checkbox"
+                  class="h-4 w-4 rounded border-gray-300 text-parentPrimary focus:ring-parentPrimary/20"
+                />
+                <span class="text-[13px] font-semibold text-gray-700">Save this note for next time</span>
+              </label>
+
+              <button
+                @click="saveVendorNote"
+                class="mt-1 flex h-12 w-full items-center justify-center rounded-xl bg-[#FF5C1A] text-[14px] font-bold text-white transition-colors hover:bg-[#e6511a] active:scale-[0.99]"
+              >
+                Add instructions
+              </button>
             </div>
           </div>
         </div>
@@ -1923,6 +1927,8 @@ const showGuestInstructionsModal = ref(false);
 const showLeaveConfirmationModal = ref(false);
 const showVendorNoteModal = ref(false);
 const tempVendorNote = ref('');
+const saveNoteForLater = ref(false);
+const vendorNoteStorageKey = () => `errandr_vendor_note_${props.vendor?._id || ''}`;
 const isLeaving = ref(false);
 const groupName = ref('');
 const selectedProduct = ref<any>(null);
@@ -2075,12 +2081,28 @@ const isProductModalValid = computed(() => {
 });
 
 const openVendorNoteModal = () => {
-  tempVendorNote.value = cart.vendorNotes.value[props.vendor._id] || '';
+  let saved = '';
+  try {
+    saved = localStorage.getItem(vendorNoteStorageKey()) || '';
+  } catch {
+    /* storage can be blocked */
+  }
+  tempVendorNote.value = cart.vendorNotes.value[props.vendor._id] || saved;
+  saveNoteForLater.value = Boolean(saved) && !cart.vendorNotes.value[props.vendor._id];
   showVendorNoteModal.value = true;
 };
 
 const saveVendorNote = () => {
   cart.vendorNotes.value[props.vendor._id] = tempVendorNote.value;
+  try {
+    if (saveNoteForLater.value && tempVendorNote.value.trim()) {
+      localStorage.setItem(vendorNoteStorageKey(), tempVendorNote.value.trim());
+    } else {
+      localStorage.removeItem(vendorNoteStorageKey());
+    }
+  } catch {
+    /* storage can be blocked */
+  }
   showVendorNoteModal.value = false;
 };
 
@@ -3422,7 +3444,7 @@ onUnmounted(() => {
 /* ─── Mobile cart drawer ───
    Explicit surfaces, so dark mode is a hierarchy rather than one flat grey. */
 .cart-drawer {
-  background: var(--bg);
+  background: var(--card);
   color: var(--ink);
 }
 
@@ -3432,7 +3454,6 @@ onUnmounted(() => {
   z-index: 10;
   background: var(--card);
   border-bottom: 1px solid var(--line);
-  box-shadow: 0 1px 0 rgba(23, 19, 15, 0.04);
 }
 
 .pack-label {
