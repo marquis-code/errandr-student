@@ -19,7 +19,13 @@
               <ArrowRight class="w-3 h-3" aria-hidden="true" />
             </NuxtLink>
 
-            <h1>Christmas on campus,<br /><span>handled.</span></h1>
+            <p :key="'xmas-eyebrow-' + phrase" class="xmas-landing-eyebrow swap">
+              {{ phraseText.eyebrow }}
+            </p>
+
+            <h1 :key="'xmas-headline-' + phrase" class="xmas-landing-headline swap">
+              {{ phraseText.headlineHighlight }}
+            </h1>
 
             <p class="xmas-landing-sub">
               Food runs, last-minute gifts and the errands nobody has time for — delivered
@@ -1259,19 +1265,30 @@ useHead({
   align-items: flex-start;
 }
 
-.xmas-landing h1 {
+.xmas-landing-eyebrow {
+  display: flex;
+  align-items: flex-start;
+  min-height: 2.6em;
+  max-width: 46ch;
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #f5d48a;
+}
+
+.xmas-landing-headline {
+  display: flex;
+  align-items: center;
+  min-height: 2.04em;
   margin: 0;
   font-family: Georgia, 'Times New Roman', serif !important;
-  font-size: clamp(42px, 5.2vw, 64px);
+  font-size: clamp(38px, 5.2vw, 62px);
   font-weight: 500;
   letter-spacing: -0.035em;
   line-height: 1.02;
   color: #fff;
-}
-
-.xmas-landing h1 span {
-  color: #f5d48a;
-  font-style: italic;
+  text-wrap: balance;
 }
 
 .xmas-landing-sub {
@@ -1464,8 +1481,14 @@ useHead({
     padding: 108px 18px 34px;
   }
 
-  .xmas-landing h1 {
-    font-size: clamp(38px, 10vw, 56px);
+  .xmas-landing-headline {
+    min-height: 2.1em;
+    font-size: clamp(30px, 8.6vw, 44px);
+  }
+
+  .xmas-landing-eyebrow {
+    min-height: 2.7em;
+    font-size: 10.5px;
   }
 
   .xmas-landing-sub {
