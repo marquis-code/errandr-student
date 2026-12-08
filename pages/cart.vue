@@ -897,10 +897,6 @@
                   <span>Service Charge</span>
                   <span class="text-gray-900 font-bold">₦{{ computedTotalServiceFee.toLocaleString() }}</span>
                 </div>
-                <div v-if="computedPaystackFee > 0" class="flex justify-between items-center text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors">
-                  <span>Platform Fee (rain)</span>
-                  <span class="text-gray-900 font-bold">₦{{ computedPaystackFee.toLocaleString() }}</span>
-                </div>
                 <div v-if="isBirthday" class="flex justify-between items-center text-sm font-bold text-[#008950]">
                   <span class="flex items-center gap-1"><Gift class="w-3.5 h-3.5" aria-hidden="true" /> Birthday treat</span>
                   <span class="font-bold">-₦{{ computedBirthdayDiscount.toLocaleString() }}</span>
@@ -1163,10 +1159,6 @@
                   <div class="flex justify-between items-center text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors">
                     <span>Service Charge</span>
                     <span class="text-gray-900 font-bold">₦{{ computedTotalServiceFee.toLocaleString() }}</span>
-                  </div>
-                  <div v-if="computedPaystackFee > 0" class="flex justify-between items-center text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors">
-                    <span>Platform Fee (rain)</span>
-                    <span class="text-gray-900 font-bold">₦{{ computedPaystackFee.toLocaleString() }}</span>
                   </div>
                   
                   <!-- Discounts Area -->
@@ -2528,8 +2520,8 @@ const fetchPlatformSettings = async () => {
         rainNow.value = config.rain?.rain === true;
         platformConvenienceFee.value =
           Number(config.settings.serviceCharge) + (rainNow.value ? Number(config.settings.rainServiceSurcharge) : 0);
-        // The platform fee is charged only while it is actually raining at the campus.
-        platformProcessingFee.value = rainNow.value ? Number(config.settings.platformFee) : 0;
+        // Rain is already covered by the rain delivery and rain service surcharges.
+        platformProcessingFee.value = 0;
         captureCustomerLocation();
       }
     } catch (e) {
