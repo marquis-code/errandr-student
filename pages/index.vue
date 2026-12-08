@@ -15,6 +15,33 @@
         @touchstart.passive="onTouchStart"
         @touchend.passive="onTouchEnd"
       >
+        <!-- December dressing: ribbon spirals and confetti around the hero, never over the copy. -->
+        <div v-if="isChristmasSeason" class="xmas-decor" aria-hidden="true">
+          <svg class="xmas-spiral spiral-a" viewBox="0 0 400 400" fill="none">
+            <path d="M208 198c-4-26 26-44 48-28 26 19 18 58-12 70-42 17-84-15-80-60 5-58 74-88 122-55 62 42 52 136-14 170" />
+          </svg>
+          <svg class="xmas-spiral spiral-b" viewBox="0 0 400 400" fill="none">
+            <path d="M200 200c10-22 42-20 50 2 10 27-18 48-42 38-32-13-32-58-4-76 39-25 92 2 96 48 5 57-62 98-112 70" />
+          </svg>
+          <svg class="xmas-spiral spiral-c" viewBox="0 0 400 400" fill="none">
+            <path d="M204 202c-2-18 20-28 32-16 15 15 2 38-18 38-27 0-42-32-26-54 20-27 64-22 78 8" />
+          </svg>
+
+          <span
+            v-for="(piece, i) in christmasConfetti"
+            :key="`xmas-c-${i}`"
+            class="xmas-confetti"
+            :style="{
+              left: piece.left + '%',
+              top: piece.top + '%',
+              width: piece.size + 'px',
+              height: piece.size + 'px',
+              background: piece.color,
+              animationDelay: piece.delay + 's',
+            }"
+          />
+        </div>
+
         <div class="hero-copy">
           <!-- Tabs. The line under the active one fills as the timer runs. -->
           <!-- Tabs hidden: the hero shows one message. Restore by uncommenting.
@@ -116,6 +143,12 @@
                 <span class="hint-dot" aria-hidden="true"></span>
                 {{ hintText }}
               </p>
+
+              <NuxtLink v-if="isChristmasSeason" to="/christmas" class="xmas-link">
+                <span aria-hidden="true">🎄</span>
+                Christmas on Erranders
+                <ArrowRight class="w-3.5 h-3.5" aria-hidden="true" />
+              </NuxtLink>
             </div>
           </div>
 
@@ -136,6 +169,10 @@
         <!-- The ticket. Same object each slide, different contents. -->
         <div class="ticket-wrap">
           <div :key="`t-${index}-${changeId}`" class="ticket" aria-hidden="true">
+            <span v-if="isChristmasSeason" class="ticket-seal">
+              <strong>25</strong>
+              <small>DEC</small>
+            </span>
             <div class="ticket-top">
               <p class="ticket-status">{{ current.ticket.status }}</p>
               <p class="ticket-item">{{ current.ticket.title }}</p>
@@ -668,6 +705,15 @@ const phrase = ref(0);
 let phraseTimer: ReturnType<typeof setInterval> | null = null;
 const phraseText = computed(() => heroMessages[phrase.value % heroMessages.length]);
 
+const isChristmasSeason = computed(() => new Date().getMonth() === 11);
+const christmasConfetti = Array.from({ length: 14 }, (_, i) => ({
+  left: (i * 37 + 9) % 100,
+  top: (i * 53 + 7) % 100,
+  size: 3 + (i % 3) * 2,
+  color: ['#d8a94e', '#2f6b4f', '#c64b3c'][i % 3],
+  delay: (i * 0.7) % 5,
+}));
+
 const startPhrases = () => {
   if (typeof window === 'undefined') return;
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
@@ -1067,6 +1113,7 @@ useHead({
 
 /* Hero: fixed heights so switching slides never moves the page. */
 .hero {
+  position: relative;
   display: grid;
   gap: 40px;
   /* Matched to the Decluttered hero: the same container, the same two-column rhythm. */
@@ -1078,6 +1125,168 @@ useHead({
   min-height: calc(100vh - 84px);
   min-height: calc(100svh - 84px);
   align-content: center;
+}
+
+.hero-copy,
+.ticket-wrap {
+  position: relative;
+  z-index: 1;
+}
+
+/* Christmas dressing */
+.xmas-decor {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.xmas-spiral {
+  position: absolute;
+  stroke-linecap: round;
+  fill: none;
+  opacity: 0.34;
+  animation: xmas-float 16s ease-in-out infinite;
+}
+
+.spiral-a {
+  top: -110px;
+  left: -120px;
+  width: 440px;
+  stroke: #d8a94e;
+  stroke-width: 2;
+  transform: rotate(-14deg);
+}
+
+.spiral-b {
+  right: -150px;
+  bottom: -170px;
+  width: 520px;
+  stroke: #2f6b4f;
+  stroke-width: 1.8;
+  opacity: 0.2;
+  animation-delay: -4s;
+  transform: rotate(138deg);
+}
+
+.spiral-c {
+  top: 30%;
+  right: 34%;
+  width: 260px;
+  stroke: #c64b3c;
+  stroke-width: 1.6;
+  opacity: 0.16;
+  animation-delay: -8s;
+  transform: rotate(42deg);
+}
+
+.xmas-confetti {
+  position: absolute;
+  border-radius: 1px;
+  opacity: 0.55;
+  transform: rotate(45deg);
+  animation: xmas-twinkle 4.8s ease-in-out infinite;
+}
+
+.xmas-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid rgba(47, 107, 79, 0.35);
+  color: #2f6b4f;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.xmas-link:hover {
+  color: #b3862f;
+  border-color: #b3862f;
+}
+
+.ticket-seal {
+  position: absolute;
+  top: -18px;
+  right: 18px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border: 1px solid rgba(255, 249, 235, 0.65);
+  border-radius: 999px;
+  background: linear-gradient(145deg, #f8dfa4, #d8a94e);
+  color: #13251d;
+  text-align: center;
+  line-height: 1;
+  transform: rotate(9deg);
+  box-shadow: 0 8px 18px rgba(23, 19, 15, 0.2);
+}
+
+.ticket-seal strong {
+  display: block;
+  font-family: Georgia, serif;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.ticket-seal small {
+  display: block;
+  margin-top: 2px;
+  font-size: 7.5px;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+}
+
+@keyframes xmas-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -12px; }
+}
+
+@keyframes xmas-twinkle {
+  0%, 100% { opacity: 0.25; scale: 0.85; }
+  50% { opacity: 0.7; scale: 1.15; }
+}
+
+@media (max-width: 639px) {
+  .spiral-a {
+    left: -190px;
+    top: -70px;
+    width: 340px;
+  }
+
+  .spiral-b {
+    right: -220px;
+    bottom: -120px;
+    width: 400px;
+  }
+
+  .spiral-c {
+    display: none;
+  }
+
+  .ticket-seal {
+    top: -14px;
+    right: 12px;
+    width: 52px;
+    height: 52px;
+  }
+
+  .ticket-seal strong {
+    font-size: 19px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-spiral,
+  .xmas-confetti {
+    animation: none;
+  }
 }
 
 @media (min-width: 960px) {
