@@ -311,7 +311,7 @@
                         class="pick-btn"
                         aria-haspopup="listbox"
                         :aria-expanded="locationPickerOpen"
-                        @click="locationPickerOpen = !locationPickerOpen"
+                        @click="toggleLocationPicker"
                       >
                         <span class="min-w-0 flex-1">
                           <span v-if="selectedLocation" class="block truncate text-sm font-bold text-gray-900">{{ selectedLocation.label }}</span>
@@ -327,30 +327,86 @@
                         </span>
                       </button>
 
-                      <div v-if="locationPickerOpen" class="pick-menu pick-menu-scroll" role="listbox">
+                    </div>
+                  </div>
+
+                  <Teleport to="body">
+                    <div
+                      v-if="locationPickerOpen"
+                      ref="locationPanelEl"
+                      class="loc-panel"
+                      :style="locationPanelStyle"
+                      role="dialog"
+                      aria-modal="true"
+                      aria-label="Choose a delivery point"
+                    >
+                      <div class="loc-search">
+                        <Search class="loc-search-icon" aria-hidden="true" />
+                        <input
+                          v-model="locationQuery"
+                          type="search"
+                          class="loc-search-input"
+                          placeholder="Search points or type your address…"
+                          aria-label="Search delivery points"
+                          @keydown.esc="locationPickerOpen = false"
+                        />
                         <button
-                          v-for="location in deliveryLocations"
+                          v-if="locationQuery"
+                          type="button"
+                          class="loc-search-clear"
+                          aria-label="Clear point search"
+                          @click="locationQuery = ''"
+                        >
+                          <X class="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+
+                      <div class="loc-list" role="listbox">
+                        <button
+                          v-for="location in filteredLocations"
                           :key="location.key"
                           type="button"
                           role="option"
                           :aria-selected="deliveryLocationKey === location.key"
-                          class="pick-item"
+                          class="loc-item"
                           :class="{ on: deliveryLocationKey === location.key }"
-                          @click="chooseLocation(location); locationPickerOpen = false"
+                          @click="selectLocation(location)"
                         >
                           <span class="min-w-0 flex-1">
-                            <span class="block text-sm font-bold">{{ location.label }}</span>
+                            <span class="block text-[13.5px] font-bold text-gray-900">{{ location.label }}</span>
                             <span class="mt-0.5 block text-[11px] font-medium leading-snug text-gray-500">{{ location.hint }}</span>
                           </span>
-                          <span class="flex shrink-0 items-center gap-2 text-sm font-black">
-                            <template v-if="location.negotiated">From ₦{{ locationFloor.toLocaleString() }}</template>
-                            <template v-else>NGN {{ (location.fee + (rainNow ? Number(deliverySettings?.rainDeliverySurcharge || 0) : 0)).toLocaleString() }}</template>
-                            <Check v-if="deliveryLocationKey === location.key" class="h-4 w-4" aria-hidden="true" />
+                          <span class="flex shrink-0 items-center gap-2 text-[13px] font-black text-gray-700">
+                            NGN {{ (location.fee + (rainNow ? Number(deliverySettings?.rainDeliverySurcharge || 0) : 0)).toLocaleString() }}
+                            <Check v-if="deliveryLocationKey === location.key" class="h-4 w-4 text-parentPrimary" aria-hidden="true" />
                           </span>
+                        </button>
+
+                        <p v-if="!filteredLocations.length && !otherLocation" class="loc-empty">
+                          No delivery points match “{{ locationQuery }}”.
+                        </p>
+
+                        <button
+                          v-if="otherLocation"
+                          type="button"
+                          class="loc-other"
+                          @click="chooseOtherLocation"
+                        >
+                          <span class="loc-other-icon"><MapPin class="h-4 w-4" aria-hidden="true" /></span>
+                          <span class="min-w-0 flex-1">
+                            <span class="block text-[13px] font-bold text-gray-900">Use another address</span>
+                            <span class="mt-0.5 block text-[11px] leading-snug text-gray-500">
+                              <template v-if="locationQuery.trim()">
+                                “{{ locationQuery.trim() }}” isn’t a campus point — a rider will quote the trip.
+                              </template>
+                              <template v-else>Not on the list? A rider will quote the trip.</template>
+                            </span>
+                          </span>
+                          <ArrowUpRight class="h-4 w-4 shrink-0 text-gray-400" aria-hidden="true" />
                         </button>
                       </div>
                     </div>
-                  </div>
+                  </Teleport>
 
                   <div v-if="selectedLocation?.requiresRoom">
                     <p class="step-label">{{ selectedLocation.roomLabel || 'Room number' }}</p>
@@ -1357,7 +1413,7 @@
 </template>
 
 <script setup lang="ts">
-import { ShoppingCart, Repeat, ArrowLeft, Moon, ArrowRight, Home, Building2, MapPin, Search, Plus, Calendar, Clock, Lock, CreditCard, ChevronDown, Check, FileText, Gift, Wallet, Loader2, RefreshCw, Trash2, Tag, Percent, Users, Package, Ticket, Store, Receipt, Box, Info, ShoppingBag, ImagePlus, CheckCircle2, ShieldCheck, DoorOpen, ShoppingBasket, CloudRain } from 'lucide-vue-next';
+import { ShoppingCart, Repeat, ArrowLeft, Moon, ArrowRight, Home, Building2, MapPin, Search, Plus, Calendar, Clock, Lock, CreditCard, ChevronDown, Check, FileText, Gift, Wallet, Loader2, RefreshCw, Trash2, Tag, Percent, Users, Package, Ticket, Store, Receipt, Box, Info, ShoppingBag, ImagePlus, CheckCircle2, ShieldCheck, DoorOpen, ShoppingBasket, CloudRain, X, ArrowUpRight } from 'lucide-vue-next';
 import AnimatedInput from '@/components/ui/AnimatedInput.vue';
 import SelectInput from '@/components/ui/SelectInput.vue';
 import CheckoutAuthModal from '@/components/CheckoutAuthModal.vue';
@@ -1739,16 +1795,75 @@ const deliveryZone = ref<'hostel' | 'within_school' | 'outside_school'>('hostel'
 const deliveryLocations = ref<any[]>([]);
 const locationPickerOpen = ref(false);
 const locationPickerEl = ref<HTMLElement | null>(null);
+const locationPanelEl = ref<HTMLElement | null>(null);
+const locationQuery = ref('');
+const locationPanelStyle = ref<Record<string, string>>({});
+
+const campusLocations = computed(() =>
+  deliveryLocations.value.filter((loc) => !loc.negotiated && loc.key !== 'other'),
+);
+const otherLocation = computed(
+  () => deliveryLocations.value.find((loc) => loc.negotiated || loc.key === 'other') || null,
+);
+const filteredLocations = computed(() => {
+  const term = locationQuery.value.trim().toLowerCase();
+  if (!term) return campusLocations.value;
+  return campusLocations.value.filter((loc) =>
+    `${loc.label || ''} ${loc.hint || ''} ${loc.key || ''}`.toLowerCase().includes(term),
+  );
+});
+
+/*
+ * The menu is teleported to the body: the delivery card clips its children, so an absolutely
+ * positioned list was cut off after two rows. On desktop it is anchored to the trigger; on a
+ * phone it is a bottom sheet with the same search and list.
+ */
+const updateLocationPanelPosition = () => {
+  if (!locationPickerOpen.value || typeof window === 'undefined') return;
+  if (window.innerWidth < 640) {
+    locationPanelStyle.value = {};
+    return;
+  }
+  const rect = locationPickerEl.value?.getBoundingClientRect();
+  if (!rect) return;
+  const gap = 8;
+  const spaceBelow = window.innerHeight - rect.bottom - gap - 12;
+  const spaceAbove = rect.top - gap - 12;
+  const openAbove = spaceBelow < 280 && spaceAbove > spaceBelow;
+  const maxHeight = Math.min(380, Math.max(200, openAbove ? spaceAbove : spaceBelow));
+  locationPanelStyle.value = openAbove
+    ? {
+        left: `${rect.left}px`,
+        width: `${rect.width}px`,
+        bottom: `${window.innerHeight - rect.top + gap}px`,
+        maxHeight: `${maxHeight}px`,
+      }
+    : {
+        left: `${rect.left}px`,
+        width: `${rect.width}px`,
+        top: `${rect.bottom + gap}px`,
+        maxHeight: `${maxHeight}px`,
+      };
+};
 
 const closeLocationPickerOnOutsideClick = (event: MouseEvent) => {
   if (!locationPickerOpen.value) return;
-  if (locationPickerEl.value && !locationPickerEl.value.contains(event.target as Node)) {
-    locationPickerOpen.value = false;
-  }
+  const target = event.target as Node;
+  if (locationPickerEl.value?.contains(target)) return;
+  if (locationPanelEl.value?.contains(target)) return;
+  locationPickerOpen.value = false;
 };
 
-onMounted(() => document.addEventListener('click', closeLocationPickerOnOutsideClick));
-onBeforeUnmount(() => document.removeEventListener('click', closeLocationPickerOnOutsideClick));
+onMounted(() => {
+  document.addEventListener('click', closeLocationPickerOnOutsideClick);
+  window.addEventListener('scroll', updateLocationPanelPosition, true);
+  window.addEventListener('resize', updateLocationPanelPosition);
+});
+onBeforeUnmount(() => {
+  document.removeEventListener('click', closeLocationPickerOnOutsideClick);
+  window.removeEventListener('scroll', updateLocationPanelPosition, true);
+  window.removeEventListener('resize', updateLocationPanelPosition);
+});
 const deliveryLocationKey = ref('');
 const deliveryRoom = ref('');
 const deliverySettings = ref<any>(null);
@@ -1825,6 +1940,32 @@ const chooseLocation = (location: any) => {
   } else {
     syncLocationAddress();
   }
+};
+
+const toggleLocationPicker = () => {
+  if (locationPickerOpen.value) {
+    locationPickerOpen.value = false;
+    return;
+  }
+  locationQuery.value = '';
+  locationPickerOpen.value = true;
+  requestAnimationFrame(updateLocationPanelPosition);
+};
+
+const selectLocation = (location: any) => {
+  chooseLocation(location);
+  locationPickerOpen.value = false;
+  locationQuery.value = '';
+};
+
+const chooseOtherLocation = () => {
+  const other = otherLocation.value;
+  if (!other) return;
+  const typed = locationQuery.value.trim();
+  chooseLocation(other);
+  if (typed) specificAddress.value = typed;
+  locationPickerOpen.value = false;
+  locationQuery.value = '';
 };
 
 const syncLocationAddress = () => {
@@ -4009,5 +4150,138 @@ const preCreateOrders = async (): Promise<string[]> => {
   max-height: 340px;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+/* Teleported delivery-point menu: it must not be clipped by the delivery card. */
+.loc-panel {
+  position: fixed;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 0 24px 60px rgba(20, 17, 16, 0.22);
+}
+
+@media (max-width: 639px) {
+  .loc-panel {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    max-height: 70vh !important;
+    border-radius: 18px;
+  }
+}
+
+.loc-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.loc-search-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--mute);
+}
+
+.loc-search-input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.loc-search-input::placeholder {
+  color: var(--mute);
+  font-weight: 500;
+}
+
+.loc-search-clear {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border: 0;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--mute);
+  cursor: pointer;
+}
+
+.loc-list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+}
+
+.loc-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.loc-item:hover {
+  background: var(--bg);
+}
+
+.loc-item.on {
+  background: var(--orsoft);
+}
+
+.loc-empty {
+  margin: 0;
+  padding: 14px 10px;
+  color: var(--mute);
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.loc-other {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  margin-top: 4px;
+  padding: 12px 10px 10px;
+  border: 0;
+  border-top: 1px dashed var(--line);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.loc-other:hover {
+  background: var(--bg);
+}
+
+.loc-other-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 9px;
+  background: var(--orsoft);
+  color: var(--accent);
 }
 </style>
