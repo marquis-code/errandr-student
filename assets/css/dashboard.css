@@ -17,8 +17,9 @@
 
 /* One page tint, bled past the container padding without changing layout. */
 .dash {
-  background: var(--bg);
-  box-shadow: 0 0 0 100vmax var(--bg);
+  /* Dashboard pages are a white sheet; the marketing pages keep the warm page tint. */
+  background: var(--card);
+  box-shadow: 0 0 0 100vmax var(--card);
   clip-path: inset(0 -100vmax);
 }
 

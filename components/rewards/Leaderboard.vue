@@ -6,13 +6,13 @@
         <p class="mt-0.5 truncate text-[10.5px] font-medium text-gray-400">Top orderers and riders this month</p>
       </div>
 
-      <div class="flex shrink-0 rounded-lg bg-gray-50 p-0.5">
+      <div class="flex shrink-0 rounded-lg bg-gray-100 p-0.5">
         <button
           v-for="type in types"
           :key="type.key"
           type="button"
           class="rounded-md px-2.5 py-1.5 text-[11px] font-bold transition-all"
-          :class="activeType === type.key ? 'bg-white text-parentPrimary shadow-sm' : 'text-gray-400 hover:text-gray-700'"
+          :class="activeType === type.key ? 'bg-[#FF5C1A] text-white shadow-sm' : 'text-gray-500 hover:text-gray-900'"
           @click="activeType = type.key"
         >
           {{ type.label }}

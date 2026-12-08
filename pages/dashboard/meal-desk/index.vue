@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-[#FDFCFB]">
+  <div class="min-h-screen bg-white">
     <main class="container mx-auto px-4 py-6 sm:py-8 space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <!-- Left Column: Controls & Intelligence -->
