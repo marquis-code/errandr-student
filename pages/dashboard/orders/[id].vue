@@ -1434,7 +1434,7 @@ onMounted(async () => {
     
     checkAutoOpenChat();
 
-    if (route.query.reference && (order.value?.status === 'awaiting_payment' || route.query.trxref || route.query.wallet_topup)) {
+    if (route.query.reference) {
        const isWalletReturn = route.query.wallet_topup === 'true' || 
          (typeof window !== 'undefined' && localStorage.getItem('pending_order_autopay') === (order.value?._id || route.params.id));
 
@@ -1454,8 +1454,12 @@ onMounted(async () => {
          }
        } else {
          try {
-           // Any order in awaiting_payment with a reference needs payForCustomErrand to confirm
-           if (order.value?.status === 'awaiting_payment') {
+           /*
+            * A custom errand can be paid from any status now (the rider may already have it).
+            * Sending the reference straight to the custom settle endpoint is idempotent and
+            * also works when the order had progressed out of awaiting_payment.
+            */
+           if (order.value?.type === 'custom_errand' && order.value?.paymentStatus !== 'paid') {
              await api.post(`/orders/${order.value?._id}/custom/pay`, { paymentReference: route.query.reference });
            } else {
              await verifyPayment(route.query.reference as string);
