@@ -887,15 +887,36 @@ useHead({
   display: flex;
   align-items: center;
   gap: 10px;
-  background: var(--soft);
+  padding: 6px 6px 6px 14px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  padding: 5px 5px 5px 13px;
+  background: var(--soft);
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
 
+.ask-form:hover {
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--line));
+}
+
+/* One quiet border on focus. No double ring, no offset outline, no halo. */
 .ask-form:focus-within {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(242, 106, 46, 0.16);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  background: var(--surface);
+}
+
+/*
+ * The input is a seamless part of the pill. The global keyboard ring painted a second orange
+ * rounded box inside it, which read as a thick double border around the field.
+ */
+.home .ask-input,
+.home .ask-input:focus,
+.home .ask-input:focus-visible {
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  outline-offset: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .ask-icon {
