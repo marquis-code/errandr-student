@@ -1,663 +1,272 @@
 <template>
-  <div class="min-h-screen bg-white">
-    <main class="container mx-auto px-4 py-6 sm:py-8 space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <!-- Left Column: Controls & Intelligence -->
-      <div class="lg:col-span-4 space-y-6">
-        <!-- Input Card -->
-        <div class="bg-white rounded-[24px] border border-[#E7E2DA] p-5 sm:p-6 shadow-sm relative overflow-hidden">
-          <div class="flex items-center justify-between mb-5">
-            <div>
-              <h2 class="text-xl font-black tracking-tight text-gray-900">Meal Desk</h2>
-            </div>
-            <div class="flex items-center gap-2">
-              <div class="w-10 h-10 rounded-full bg-orange-50 flex items-center justify-center text-[#FF5C1A] shadow-sm">
-                <ChefHat class="w-5 h-5" />
-              </div>
-            </div>
-          </div>
-          <div class="border-t border-dashed border-[#E7E2DA] mb-4 -mx-5 sm:-mx-6"></div>
-
-          <!-- Student Wallet Balance Glance -->
-          <div class="mb-5 p-3 rounded-2xl bg-orange-50/60 border border-orange-100/80 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-xl bg-orange-100 text-[#FF5C1A] flex items-center justify-center shrink-0">
-                <Wallet class="w-4 h-4" />
-              </div>
-              <div>
-                <span class="text-[10px] font-bold text-gray-500 uppercase tracking-wider block leading-none">Wallet Balance</span>
-                <span class="text-xs font-black text-gray-900 mt-0.5 block leading-tight">₦{{ (balance || 0).toLocaleString() }}</span>
-              </div>
-            </div>
-            <button 
-              type="button"
-              @click="openFundWalletModal()"
-              class="px-2.5 py-1 rounded-lg bg-white border border-[#E7E2DA] hover:border-[#FF5C1A] hover:bg-orange-50 text-[11px] font-bold text-[#FF5C1A] transition-all shadow-2xs active:scale-95"
-            >
-              + Fund
-            </button>
-          </div>
-
-          <div class="space-y-5">
-            <!-- Cycle Budget -->
-            <div class="space-y-3">
-              <div>
-                <div class="flex items-center justify-between mb-1.5">
-                  <label class="flex items-center gap-1.5 text-[11px] font-bold text-gray-700 uppercase tracking-wider">
-                    <Wallet class="w-3.5 h-3.5 text-[#FF5C1A]" /> Cycle Budget
-                  </label>
-                  <span class="text-[10px] font-semibold text-gray-400">{{ cycleDays }}-day cycle total</span>
-                </div>
-                <!-- Wallet against budget: the number that decides whether this plan is payable. -->
-                <div class="wallet-line" :class="{ short: walletShortfall > 0 }">
-                  <template v-if="walletShortfall > 0">
-                    <span>
-                      Wallet has ₦{{ (balance || 0).toLocaleString() }}.
-                      Add ₦{{ walletShortfall.toLocaleString() }} to cover this budget.
-                    </span>
-                    <button type="button" class="wallet-add" @click="showFundWalletModal = true">Add money</button>
-                  </template>
-                  <template v-else>
-                    <span>Wallet has ₦{{ (balance || 0).toLocaleString() }}, enough for this budget.</span>
-                  </template>
-                </div>
-                <div class="relative">
-                  <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-gray-900 text-sm">₦</span>
-                  <input 
-                    type="text" 
-                    v-model="formattedBudget" 
-                    placeholder="20,000"
-                    class="w-full bg-[#FDFCFB] border border-[#E7E2DA] rounded-xl py-2.5 pl-8 pr-3 font-bold text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#FF5C1A]/20 focus:border-[#FF5C1A] transition-all"
-                  >
-                </div>
-              </div>
-
-              <!-- Budget Buffer Amount -->
-              <div>
-                <div class="flex items-center justify-between mb-1.5">
-                  <label class="flex items-center gap-1.5 text-[11px] font-bold text-gray-700 uppercase tracking-wider">
-                    <ShieldCheck class="w-3.5 h-3.5 text-emerald-600" /> Budget Buffer
-                  </label>
-                  <span class="text-[10px] font-semibold text-emerald-700">+₦{{ bufferAmount.toLocaleString() }} max</span>
-                </div>
-                <div class="grid grid-cols-4 gap-1.5">
-                  <button 
-                    v-for="amt in [0, 500, 1000, 2000]" 
-                    :key="amt"
-                    type="button"
-                    @click="bufferAmount = amt"
-                    :class="[
-                      'py-1.5 px-1 rounded-lg text-xs font-bold transition-all border text-center active:scale-95',
-                      bufferAmount === amt 
-                        ? 'bg-emerald-50 text-emerald-800 border-emerald-400 ring-1 ring-emerald-400' 
-                        : 'bg-white text-gray-600 border-[#E7E2DA] hover:bg-gray-50'
-                    ]"
-                  >
-                    {{ amt === 0 ? '₦0' : `+₦${amt.toLocaleString()}` }}
-                  </button>
-                </div>
-                <p class="text-[10px] text-gray-400 mt-1 leading-tight">
-                  Adds headroom if vendor combos exceed base budget by small variations.
-                </p>
-              </div>
-            </div>
-
-            <!-- Cycle Duration (Days) -->
-            <div>
-              <div class="flex items-center justify-between mb-2">
-                <label class="flex items-center gap-2 text-[11px] font-bold text-gray-500 uppercase tracking-wider">
-                  <Calendar class="w-3.5 h-3.5 text-[#FF5C1A]" /> Cycle Duration
-                </label>
-                <span class="text-[10px] font-bold text-[#FF5C1A] bg-orange-50 px-2 py-0.5 rounded-md border border-orange-100">
-                  {{ cycleDays }} {{ cycleDays === 1 ? 'Day' : 'Days' }} Cycle
-                </span>
-              </div>
-              <div class="grid grid-cols-4 gap-1.5 mb-2">
-                <button 
-                  v-for="d in [3, 5, 7, 14]" :key="d"
-                  type="button"
-                  @click="setCycleDays(d)"
-                  :class="[
-                    'py-2 rounded-xl text-xs font-bold transition-all border text-center active:scale-95',
-                    cycleDays === d 
-                      ? 'bg-gray-900 text-white border-gray-900 shadow-sm' 
-                      : 'bg-white text-gray-600 border-[#E7E2DA] hover:bg-gray-50'
-                  ]"
-                >
-                  {{ d }}d
-                </button>
-              </div>
-              <div class="flex items-center gap-2 bg-[#FDFCFB] border border-[#E7E2DA] rounded-xl px-3 py-1.5">
-                <span class="text-[10px] font-semibold text-gray-400 shrink-0">Custom Days:</span>
-                <input 
-                  type="number"
-                  min="1"
-                  max="30"
-                  v-model.number="customCycleDays"
-                  @input="onCustomCycleDaysInput"
-                  placeholder="e.g. 10"
-                  class="w-full bg-transparent font-bold text-xs text-gray-900 focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <!-- Meals Per Day -->
-            <div>
-              <label class="flex items-center gap-2 text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-2">
-                <Utensils class="w-3.5 h-3.5 text-[#FF5C1A]" /> Meals Per Day
-              </label>
-              <div class="grid grid-cols-3 gap-2">
-                <button 
-                  v-for="n in 3" :key="n"
-                  @click="mealsPerDay = n"
-                  :class="[
-                    'py-2.5 rounded-xl text-sm font-bold transition-all border active:scale-95',
-                    mealsPerDay === n 
-                      ? 'bg-gray-900 text-white border-gray-900 shadow-md' 
-                      : 'bg-white text-gray-600 border-[#E7E2DA] hover:bg-gray-50'
-                  ]"
-                >
-                  {{ n }} {{ n === 1 ? 'meal' : 'meals' }}
-                </button>
-              </div>
-            </div>
-
-            <!-- Preferences & Constraints -->
-            <div>
-              <label class="flex items-center gap-2 text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-2">
-                <Settings2 class="w-3.5 h-3.5 text-[#FF5C1A]" /> Preferences & Constraints
-              </label>
-              <div class="space-y-2.5">
-                <!-- Medical & Diet Trigger -->
-                <button 
-                  @click="showMedicalModal = true" 
-                  class="w-full flex items-center justify-between p-3.5 rounded-xl border border-[#E7E2DA] hover:border-gray-300 transition-all bg-white text-left group active:scale-[0.99]"
-                >
-                  <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-lg bg-rose-50 flex items-center justify-center text-rose-500 group-hover:scale-105 transition-transform">
-                      <HeartPulse class="w-4 h-4" />
-                    </div>
-                    <div>
-                      <span class="text-sm font-bold text-gray-800 block">Medical & Diet</span>
-                      <span class="text-[11px] text-gray-400 font-medium">
-                        {{ activeMedicalSummary }}
-                      </span>
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-1.5">
-                    <span v-if="medicalConditions.length > 0 || dislikesList.length > 0" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-orange-100 text-[#FF5C1A]">
-                      {{ medicalConditions.length + dislikesList.length }}
-                    </span>
-                    <ChevronRight class="w-4 h-4 text-gray-400 group-hover:translate-x-0.5 transition-transform" />
-                  </div>
-                </button>
-
-                <!-- Preferred Vendors Trigger -->
-                <button 
-                  @click="showVendorsModal = true" 
-                  class="w-full flex items-center justify-between p-3.5 rounded-xl border border-[#E7E2DA] hover:border-gray-300 transition-all bg-white text-left group active:scale-[0.99]"
-                >
-                  <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-lg bg-orange-50 flex items-center justify-center text-[#FF5C1A] group-hover:scale-105 transition-transform">
-                      <Store class="w-4 h-4" />
-                    </div>
-                    <div>
-                      <span class="text-sm font-bold text-gray-800 block">Preferred Vendors</span>
-                      <span class="text-[11px] text-gray-400 font-medium">
-                        {{ selectedVendors.length > 0 ? `${selectedVendors.length} selected` : 'All campus vendors' }}
-                      </span>
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-1.5">
-                    <span v-if="selectedVendors.length > 0" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-orange-100 text-[#FF5C1A]">
-                      {{ selectedVendors.length }}
-                    </span>
-                    <ChevronRight class="w-4 h-4 text-gray-400 group-hover:translate-x-0.5 transition-transform" />
-                  </div>
-                </button>
-
-                <!-- Custom Errands Suggestion Option Toggle -->
-                <div class="flex items-center justify-between p-3.5 rounded-xl border border-[#E7E2DA] bg-white">
-                  <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-lg bg-purple-50 flex items-center justify-center text-purple-600">
-                      <Sparkles class="w-4 h-4" />
-                    </div>
-                    <div>
-                      <span class="text-xs font-bold text-gray-800 block">Allow Custom Errands</span>
-                      <span class="text-[10px] text-gray-400 font-medium">Off-menu local mama-put fallback</span>
-                    </div>
-                  </div>
-                  <label class="relative inline-flex items-center cursor-pointer">
-                    <input type="checkbox" v-model="allowCustomErrands" class="sr-only peer">
-                    <div class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#FF5C1A]"></div>
-                  </label>
-                </div>
-
-                <!-- Include Drinks Toggle -->
-                <div class="flex items-center justify-between p-3 rounded-xl bg-gray-50 border border-gray-100">
-                  <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                      <Coffee class="w-4 h-4" />
-                    </div>
-                    <div>
-                      <span class="text-xs font-bold text-gray-800 block">Include Drinks</span>
-                      <span class="text-[10px] text-gray-400 font-medium">Add chilled water/drink to meals</span>
-                    </div>
-                  </div>
-                  <label class="relative inline-flex items-center cursor-pointer">
-                    <input type="checkbox" v-model="includeDrinks" class="sr-only peer">
-                    <div class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#FF5C1A]"></div>
-                  </label>
-                </div>
-              </div>
-            </div>
-
-            <!-- Optimize Button with Active Spinner -->
-            <button 
-              @click="generatePlan"
-              :disabled="isGenerating || budget <= 0"
-              class="w-full bg-[#FF5C1A] text-white font-black py-4 rounded-xl hover:bg-[#e6511a] active:scale-[0.98] transition-all flex items-center justify-center gap-2.5 shadow-lg shadow-orange-500/25 disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              <Loader2 v-if="isGenerating" class="w-5 h-5 animate-spin text-white" />
-              <Zap v-else class="w-5 h-5 text-white" />
-              <span class="text-base tracking-tight">
-                {{ isGenerating ? 'Optimizing Your Plan...' : 'Optimize My Plan' }}
-              </span>
-            </button>
-
-          </div>
+  <div class="meal-page">
+    <main class="meal-shell">
+      <!-- Page header -->
+      <header class="meal-head">
+        <div>
+          <p class="meal-eyebrow">Meal Autopilot</p>
+          <h1>Build your week.</h1>
+          <p class="meal-sub">Set your budget once. We build a week of real campus meals around it.</p>
         </div>
-
-      </div>
-
-      <!-- Right Column: Roadmap & Iterations -->
-      <div class="lg:col-span-8">
-        <div class="flex items-center justify-between mb-6">
-          <div>
-            <h2 class="text-2xl font-black text-gray-900 tracking-tight">Your plan</h2>
-            <p class="text-[15px] font-medium text-gray-500">Built from real campus menus, inside your budget.</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" class="start-over" @click="confirmResetConfiguration">
-              <RotateCcw class="w-4 h-4" aria-hidden="true" />
-              Start over
-            </button>
-            <button 
-              v-if="generatedPlan" 
-              @click="downloadPlan"
-              class="px-4 py-2 bg-white border border-[#E7E2DA] rounded-lg text-xs font-bold text-gray-700 hover:bg-gray-50 transition-all flex items-center gap-2 active:scale-95 shadow-sm"
-            >
-              <Download class="w-4 h-4" /> Download PDF
-            </button>
-          </div>
-        </div>
-
-        <!-- Banner -->
-        <div class="bg-gradient-to-br from-[#FF5C1A] to-[#FF3B00] rounded-[28px] p-6 sm:p-8 text-white mb-8 shadow-xl shadow-orange-500/10 relative overflow-hidden">
-          <div class="relative z-10">
-            <p class="text-[10px] font-bold text-white/70 uppercase tracking-widest mb-2">Weekend Field Guide</p>
-            <h3 class="text-2xl sm:text-3xl font-black mb-3">Campus Dining & Nutrition Planner</h3>
-            <p class="text-white/90 text-sm font-medium leading-relaxed max-w-xl mb-6">
-              Every meal is tailored from your preferred campus dining spots. Tap any meal to preview its ingredients & macro profile, or edit dishes to personalize each day.
-            </p>
-            
-            <div class="flex flex-wrap gap-3">
-              <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl px-4 py-2">
-                <p class="text-[10px] font-medium text-white/70 uppercase mb-0.5">Meal Coverage</p>
-                <p class="font-bold text-sm">{{ generatedPlan ? generatedPlan.days.length : cycleDays }} Days Active</p>
-              </div>
-              <div class="bg-white text-gray-900 rounded-xl px-4 py-2">
-                <p class="text-[10px] font-medium text-gray-500 uppercase mb-0.5">Custom Errands</p>
-                <p class="font-bold text-sm">{{ allowCustomErrands ? 'Enabled' : 'Disabled' }}</p>
-              </div>
-            </div>
-          </div>
-          <div class="absolute -right-8 -bottom-8 w-40 h-40 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
-        </div>
-
-        <!-- In-Progress Plan Protected Status Banner -->
-        <div v-if="hasAnyPastDays" class="mb-6 p-4 rounded-2xl bg-gray-900 text-white flex items-start sm:items-center justify-between gap-3 shadow-md">
-          <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-amber-400 shrink-0">
-              <Lock class="w-4 h-4" />
-            </div>
-            <div>
-              <p class="text-xs font-bold text-white">Roadmap In Progress</p>
-              <p class="text-[11px] text-gray-300 font-medium">
-                Past and dispatched days are locked to preserve historical orders. Upcoming future days can be freely customized.
-              </p>
-            </div>
-          </div>
-          <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/30 shrink-0">
-            Protected
-          </span>
-        </div>
-
-        <!-- LOADING STATE IN ROADMAP -->
-        <div v-if="isGenerating" class="bg-white border border-[#E7E2DA] rounded-[24px] p-8 sm:p-12 text-center shadow-sm space-y-6">
-          <div class="relative inline-flex items-center justify-center">
-            <div class="w-20 h-20 rounded-full bg-orange-100 flex items-center justify-center text-[#FF5C1A] animate-pulse">
-              <ChefHat class="w-10 h-10" />
-            </div>
-            <div class="absolute inset-0 rounded-full border-4 border-[#FF5C1A] border-t-transparent animate-spin"></div>
-          </div>
-          <div>
-            <h3 class="text-xl font-black text-gray-900 mb-2">Optimizing Your Meal Roadmap...</h3>
-            <p class="text-sm text-gray-500 max-w-md mx-auto">
-              Analyzing campus vendor menus, verifying budget limits, and balancing nutrition according to your preferences.
-            </p>
-          </div>
-          
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg mx-auto pt-2 opacity-60">
-            <div class="h-20 bg-gray-100 rounded-xl animate-pulse"></div>
-            <div class="h-20 bg-gray-100 rounded-xl animate-pulse"></div>
-          </div>
-        </div>
-
-        <!-- Iterations Area (Mapped Plans) -->
-        <div v-else-if="generatedPlan" class="space-y-6">
-          <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-[#E7E2DA] shadow-sm">
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-orange-50 text-[#FF5C1A] border border-orange-200">
-                  Option {{ currentIterationIndex + 1 }} of {{ iterations.length }}
-                </span>
-                <span class="text-xs text-gray-400 font-bold">Total: ₦{{ (generatedPlan.totalCost || 0).toLocaleString() }}</span>
-              </div>
-              <h4 class="text-lg font-black text-gray-900 mt-1">Iteration #{{ currentIterationIndex + 1 }}</h4>
-            </div>
-
-            <div class="flex items-center gap-2">
-              <button 
-                @click="prevIteration" 
-                :disabled="currentIterationIndex === 0" 
-                class="p-2.5 rounded-xl border border-[#E7E2DA] hover:bg-gray-50 active:scale-95 disabled:opacity-40 transition-all"
-                title="Previous Option"
-              >
-                <ChevronLeft class="w-4 h-4 text-gray-700" />
-              </button>
-              <button 
-                @click="nextIteration" 
-                :disabled="currentIterationIndex === iterations.length - 1" 
-                class="p-2.5 rounded-xl border border-[#E7E2DA] hover:bg-gray-50 active:scale-95 disabled:opacity-40 transition-all"
-                title="Next Option"
-              >
-                <ChevronRight class="w-4 h-4 text-gray-700" />
-              </button>
-              <button 
-                @click="spinAgain" 
-                :disabled="isGenerating"
-                class="flex items-center gap-2 px-3.5 py-2.5 bg-gray-900 text-white rounded-xl text-xs font-bold hover:bg-gray-800 active:scale-95 transition-all shadow-sm disabled:opacity-60"
-              >
-                <RefreshCcw class="w-3.5 h-3.5" :class="{ 'animate-spin': isGenerating }" /> Spin Again
-              </button>
-            </div>
-          </div>
-
-          <!-- Financial Transparency Breakdown -->
-          <div class="bg-white border border-[#E7E2DA] rounded-2xl p-4 shadow-sm">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-black text-gray-900 uppercase tracking-wider">Plan Cost Breakdown</span>
-              <span class="text-xs font-semibold text-gray-400">All-Inclusive Campus Estimate</span>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-              <div class="p-2.5 rounded-xl bg-orange-50/60 border border-orange-100">
-                <span class="text-[10px] text-gray-500 font-medium block">🍲 Food Subtotal</span>
-                <span class="text-sm font-black text-gray-900 mt-0.5 block">₦{{ Number(generatedPlan.foodSubtotal || (generatedPlan.totalCost ? generatedPlan.totalCost - (generatedPlan.days?.length || 7) * 400 - (generatedPlan.days?.length || 7) * (mealsPerDay || 2) * 150 : 0)).toLocaleString() }}</span>
-              </div>
-              <div class="p-2.5 rounded-xl bg-amber-50/60 border border-amber-100">
-                <span class="text-[10px] text-gray-500 font-medium block">🥡 Takeaway Packs (₦150/ea)</span>
-                <span class="text-sm font-black text-amber-900 mt-0.5 block">₦{{ Number(generatedPlan.packagingTotal || ((generatedPlan.days?.length || 7) * (mealsPerDay || 2) * 150)).toLocaleString() }}</span>
-              </div>
-              <div class="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100">
-                <span class="text-[10px] text-gray-500 font-medium block">🥷 Errand Ninja (₦350/day)</span>
-                <span class="text-sm font-black text-emerald-900 mt-0.5 block">₦{{ Number(generatedPlan.deliveryTotal || ((generatedPlan.days?.length || 7) * 350)).toLocaleString() }}</span>
-              </div>
-              <div class="p-2.5 rounded-xl bg-indigo-50/60 border border-indigo-100">
-                <span class="text-[10px] text-gray-500 font-medium block">⚡ Service Fee (₦50/day)</span>
-                <span class="text-sm font-black text-indigo-900 mt-0.5 block">₦{{ Number(generatedPlan.serviceTotal || ((generatedPlan.days?.length || 7) * 50)).toLocaleString() }}</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Diet Balancer Warning / Insight -->
-          <div v-if="healthNote" class="bg-indigo-50/80 border border-indigo-100 rounded-2xl p-4 sm:p-5 flex gap-3.5 shadow-sm">
-            <div class="w-9 h-9 rounded-xl bg-indigo-100 flex items-center justify-center text-indigo-600 shrink-0 mt-0.5">
-              <Activity class="w-5 h-5" />
-            </div>
-            <div>
-              <p class="text-sm font-bold text-indigo-900 mb-0.5">Health & Nutrition Insight</p>
-              <p class="text-xs sm:text-sm text-indigo-700 font-medium leading-relaxed">{{ healthNote }}</p>
-            </div>
-          </div>
-
-          <!-- Budget Deficit Warning / Buffer Utilized Status -->
-          <div v-if="budgetDeficit > 0 && budgetDeficit > bufferAmount" class="bg-rose-50 border border-rose-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
-            <div class="flex gap-3.5">
-              <div class="w-9 h-9 rounded-xl bg-rose-100 flex items-center justify-center text-rose-600 shrink-0 mt-0.5">
-                <AlertTriangle class="w-5 h-5" />
-              </div>
-              <div>
-                <p class="text-sm font-bold text-rose-900 mb-0.5">Budget Deficit Exceeds Buffer</p>
-                <p class="text-xs sm:text-sm text-rose-700 font-medium">
-                  This iteration costs <strong>₦{{ (generatedPlan.totalCost || 0).toLocaleString() }}</strong>, exceeding your base budget + safety buffer by <strong class="text-rose-900">₦{{ (budgetDeficit - bufferAmount).toLocaleString() }}</strong>.
-                </p>
-              </div>
-            </div>
-            <button 
-              type="button"
-              @click="openFundWalletModal(budgetDeficit > bufferAmount ? budgetDeficit - bufferAmount : budgetDeficit)"
-              class="px-5 py-2.5 bg-rose-600 text-white rounded-xl text-xs font-bold hover:bg-rose-700 active:scale-95 transition-all whitespace-nowrap shadow-md shadow-rose-600/20 self-start sm:self-auto flex items-center gap-1.5"
-            >
-              <Wallet class="w-3.5 h-3.5" />
-              Fund Wallet
-            </button>
-          </div>
-          <div v-else-if="budgetDeficit > 0 && budgetDeficit <= bufferAmount" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-4 shadow-sm">
-            <div class="flex items-center gap-3">
-              <div class="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-700 shrink-0">
-                <ShieldCheck class="w-4 h-4" />
-              </div>
-              <div>
-                <p class="text-xs sm:text-sm font-bold text-emerald-950">Covered by Safety Buffer</p>
-                <p class="text-[11px] sm:text-xs text-emerald-800 font-medium">
-                  Utilizing <strong>₦{{ budgetDeficit.toLocaleString() }}</strong> of your <strong>₦{{ bufferAmount.toLocaleString() }}</strong> authorized buffer headroom.
-                </p>
-              </div>
-            </div>
-            <span class="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
-              Within Buffer
+        <div class="meal-head-actions">
+          <button type="button" class="wallet-chip" @click="openFundWalletModal()">
+            <Wallet class="h-4 w-4" />
+            <span>
+              <small>Wallet</small>
+              <b>₦{{ (balance || 0).toLocaleString() }}</b>
             </span>
-          </div>
-          <div v-else class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-4 shadow-sm">
-            <div class="flex items-center gap-3">
-              <div class="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-700 shrink-0">
-                <ShieldCheck class="w-4 h-4" />
-              </div>
-              <div>
-                <p class="text-xs sm:text-sm font-bold text-emerald-950">Strictly Within Budget</p>
-                <p class="text-[11px] sm:text-xs text-emerald-800 font-medium">
-                  Total plan cost is <strong>₦{{ (generatedPlan.totalCost || 0).toLocaleString() }}</strong>, strictly abiding by your <strong>₦{{ budget.toLocaleString() }}</strong> cycle budget.
-                </p>
-              </div>
-            </div>
-            <span class="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
-              Within Budget
-            </span>
-          </div>
-
-          <!-- Days List -->
-          <div :key="roadmapRefreshKey" class="space-y-4">
-            <div 
-              v-for="(day, index) in (generatedPlan.days || [])" 
-              :key="day.id || ('day-' + index)" 
-              class="bg-white border border-[#E7E2DA] rounded-2xl p-4 sm:p-6 shadow-sm hover:border-gray-300 transition-all"
-            >
-              <div class="flex justify-between items-center mb-4 pb-3 border-b border-gray-100">
-                <div class="flex items-center gap-2.5">
-                  <span class="w-7 h-7 rounded-lg bg-gray-900 text-white flex items-center justify-center text-xs font-bold">
-                    {{ day.day || index + 1 }}
-                  </span>
-                  <h5 class="font-bold text-gray-900 text-base">Day {{ day.day || index + 1 }}</h5>
-                </div>
-                <div class="flex items-center gap-3">
-                  <div class="text-right">
-                    <span class="text-[10px] text-gray-400 font-medium uppercase tracking-wider block">Day Total</span>
-                    <span class="text-sm font-black text-gray-900">₦{{ (day.totalCost || day.dailyCost || 0).toLocaleString() }}</span>
-                  </div>
-                  <span v-if="isDayPastOrKickedOff(day.day || index + 1)" class="px-2.5 py-1.5 bg-gray-100 text-gray-500 text-xs font-bold rounded-lg border border-gray-200 flex items-center gap-1.5" title="Past orders that kicked off cannot be edited">
-                    <Lock class="w-3.5 h-3.5 text-gray-400" />
-                    <span>Locked</span>
-                  </span>
-                  <div v-else class="flex items-center gap-1.5">
-                    <button 
-                      @click="openEditMeal(day, index, day.meals[0], 0)"
-                      class="px-3 py-1.5 bg-gray-50 hover:bg-gray-100 text-gray-700 text-xs font-bold rounded-lg border border-gray-200 transition-colors flex items-center gap-1.5"
-                      title="Edit dishes in Day"
-                    >
-                      <Edit2 class="w-3.5 h-3.5 text-gray-500" />
-                      <span>Edit Day</span>
-                    </button>
-                    <button 
-                      @click="deleteEntireDay(index)"
-                      class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 hover:text-rose-700 text-xs font-bold rounded-lg border border-rose-200 transition-colors flex items-center gap-1 shadow-2xs"
-                      title="Delete this entire day from roadmap"
-                    >
-                      <Trash2 class="w-3.5 h-3.5" />
-                      <span class="hidden sm:inline">Delete Day</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-              
-              <!-- Empty Day State -->
-              <div v-if="!day.meals || day.meals.length === 0" class="py-6 px-4 rounded-xl border border-dashed border-gray-200 bg-gray-50/50 text-center">
-                <p class="text-xs font-bold text-gray-500">No meals scheduled for this day</p>
-                <p class="text-[11px] text-gray-400 mt-0.5">Use Edit Day or delete this day to adjust your schedule</p>
-              </div>
-
-              <div v-else class="space-y-3">
-                <div 
-                  v-for="(meal, mIndex) in (day.meals || [])" 
-                  :key="meal.id || ('meal-' + index + '-' + mIndex + '-' + meal.name)" 
-                  @click="openMealBreakdown(meal, day.day || index + 1)"
-                  class="flex items-center justify-between p-3.5 rounded-xl bg-gray-50/80 hover:bg-orange-50/30 hover:border-orange-200 border border-transparent transition-all cursor-pointer group"
-                >
-                  <div class="flex items-center gap-3.5 min-w-0">
-                    <!-- Meal Type & Logo Badge -->
-                    <div class="relative shrink-0">
-                      <div 
-                        v-if="meal.logo"
-                        class="w-11 h-11 rounded-xl overflow-hidden border border-[#E7E2DA] bg-white shadow-sm flex items-center justify-center"
-                      >
-                        <img :src="meal.logo" class="w-full h-full object-cover" alt="Vendor" />
-                      </div>
-                      <div 
-                        v-else
-                        :class="[
-                          'w-11 h-11 rounded-xl flex items-center justify-center text-xs font-black shadow-sm',
-                          meal.isCustom ? 'bg-purple-100 text-purple-700' : 'bg-orange-100 text-[#FF5C1A]'
-                        ]"
-                      >
-                        <span v-if="meal.type === 'breakfast' || mIndex === 0">BF</span>
-                        <span v-else-if="meal.type === 'lunch' || mIndex === 1">LU</span>
-                        <span v-else>DI</span>
-                      </div>
-
-                      <span 
-                        v-if="meal.isCustom" 
-                        class="absolute -bottom-1 -right-1 w-4 h-4 bg-purple-600 text-white rounded-full flex items-center justify-center text-[9px] font-black"
-                        title="Custom Errand fallback"
-                      >
-                        ★
-                      </span>
-                    </div>
-
-                    <div class="min-w-0">
-                      <div class="flex items-center gap-2 flex-wrap">
-                        <p class="text-sm font-bold text-gray-900 group-hover:text-[#FF5C1A] transition-colors truncate">
-                          {{ meal.name }}
-                        </p>
-                        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-white border border-gray-200 text-gray-600 shrink-0">
-                          {{ meal.type || (mIndex === 0 ? 'Breakfast' : mIndex === 1 ? 'Lunch' : 'Dinner') }}
-                        </span>
-                        <span class="px-2 py-0.5 rounded text-[10px] font-bold text-gray-600 bg-white border border-gray-200 shrink-0 flex items-center gap-1">
-                          <Clock class="w-3 h-3 text-[#FF5C1A]" />
-                          {{ formatDisplayTime(meal.preferredTime || (mIndex === 0 ? '08:30' : mIndex === 1 ? '12:30' : '18:30')) }}
-                        </span>
-                        <span v-if="meal.portions && meal.portions > 1" class="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider text-indigo-700 bg-indigo-50 border border-indigo-100 shrink-0">
-                          {{ meal.portions }} Portions
-                        </span>
-                      </div>
-                      <div class="flex items-center gap-2 text-xs font-medium text-gray-500 mt-0.5 flex-wrap">
-                        <span class="flex items-center gap-1 truncate">
-                          <Store class="w-3 h-3 text-gray-400 shrink-0" />
-                          {{ meal.source }}
-                        </span>
-                        <span v-if="meal.isCustom" class="text-purple-600 font-bold">(Custom Request)</span>
-                        <span class="text-gray-300">•</span>
-                        <span class="text-[#FF5C1A] text-[11px] font-bold flex items-center gap-1 group-hover:underline">
-                          <Eye class="w-3 h-3" /> View Breakdown
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="flex items-center gap-2 shrink-0 ml-3">
-                    <span class="text-sm font-black text-gray-900">₦{{ (meal.price || 0).toLocaleString() }}</span>
-                    <template v-if="!isDayPastOrKickedOff(day.day || index + 1)">
-                      <button 
-                        @click.stop="openEditMeal(day, index, meal, mIndex)"
-                        class="p-2 rounded-lg bg-white border border-gray-200 hover:border-orange-400 text-gray-500 hover:text-[#FF5C1A] transition-all shadow-sm"
-                        title="Edit this meal"
-                      >
-                        <Edit2 class="w-3.5 h-3.5" />
-                      </button>
-                      <button 
-                        @click.stop="deleteMealFromDay(index, mIndex)"
-                        class="p-2 rounded-lg bg-white border border-gray-200 hover:border-rose-400 text-gray-400 hover:text-rose-600 hover:bg-rose-50 transition-all shadow-sm"
-                        title="Delete this meal from day"
-                      >
-                        <Trash2 class="w-3.5 h-3.5" />
-                      </button>
-                    </template>
-                    <span 
-                      v-else
-                      class="p-2 rounded-lg bg-gray-100 border border-gray-200 text-gray-400 cursor-not-allowed"
-                      title="Locked past order"
-                    >
-                      <Lock class="w-3.5 h-3.5" />
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Action -->
-          <div class="pt-4 flex flex-col sm:flex-row justify-end gap-3">
-            <button 
-              @click="pushToAutopilot" 
-              class="w-full sm:w-auto bg-gray-900 text-white px-8 py-4 rounded-xl font-bold hover:bg-gray-800 active:scale-95 transition-all shadow-xl flex items-center justify-center gap-2.5"
-            >
-              <Repeat class="w-5 h-5 text-orange-400" /> Push to Meal Autopilot
-            </button>
-          </div>
-        </div>
-        
-        <!-- Pre-plan: the live cost of a single meal, so the budget means something before you run it. -->
-        <div v-else class="prep">
-          <p class="prep-label">Cost per meal at this budget</p>
-          <p class="prep-amount">₦{{ perMealCost.toLocaleString() }}</p>
-          <p class="prep-sub">
-            {{ cycleDays }} days, {{ mealsPerDay }}
-            {{ mealsPerDay === 1 ? 'meal' : 'meals' }} a day, ₦{{ budget.toLocaleString() }} in total.
-          </p>
-          <button type="button" class="prep-btn" :disabled="isGenerating" @click="generatePlan">
-            {{ isGenerating ? 'Building…' : 'Build my plan' }}
+            <span class="wallet-add">Fund</span>
+          </button>
+          <button type="button" class="quiet-btn" @click="confirmResetConfiguration">
+            <RotateCcw class="h-3.5 w-3.5" />
+            Start over
           </button>
         </div>
-      </div>
+      </header>
+
+      <div class="meal-layout">
+        <!-- Setup -->
+        <aside class="setup-card">
+          <div class="card-title">
+            <div>
+              <h2>Plan settings</h2>
+              <p>Keep it simple. Change anything later.</p>
+            </div>
+            <span class="step-pill">1</span>
+          </div>
+
+          <div class="setup-field">
+            <label>Budget for this cycle</label>
+            <div class="money-input">
+              <span>₦</span>
+              <input v-model="formattedBudget" type="text" inputmode="numeric" placeholder="20,000" />
+            </div>
+            <p class="field-note" :class="{ short: walletShortfall > 0 }">
+              <template v-if="walletShortfall > 0">
+                Wallet has ₦{{ (balance || 0).toLocaleString() }}. Top up ₦{{ walletShortfall.toLocaleString() }} to cover this budget.
+                <button type="button" @click="showFundWalletModal = true">Top up</button>
+              </template>
+              <template v-else>
+                Wallet covers this budget.
+              </template>
+            </p>
+          </div>
+
+          <div class="setup-field">
+            <label>Cycle length</label>
+            <div class="segmented">
+              <button
+                v-for="d in [3, 5, 7, 14]"
+                :key="d"
+                type="button"
+                :class="{ active: cycleDays === d }"
+                @click="setCycleDays(d)"
+              >
+                {{ d }} days
+              </button>
+            </div>
+          </div>
+
+          <div class="setup-field">
+            <label>Meals per day</label>
+            <div class="segmented">
+              <button
+                v-for="n in [1, 2, 3]"
+                :key="n"
+                type="button"
+                :class="{ active: mealsPerDay === n }"
+                @click="mealsPerDay = n"
+              >
+                {{ n }} {{ n === 1 ? 'meal' : 'meals' }}
+              </button>
+            </div>
+          </div>
+
+          <div class="setup-field">
+            <label>Preferences</label>
+
+            <button type="button" class="pref-row" @click="showMedicalModal = true">
+              <span class="pref-icon"><HeartPulse class="h-4 w-4" /></span>
+              <span class="pref-copy">
+                <b>Medical & diet</b>
+                <small>{{ activeMedicalSummary }}</small>
+              </span>
+              <ChevronRight class="h-4 w-4 text-gray-300" />
+            </button>
+
+            <button type="button" class="pref-row" @click="showVendorsModal = true">
+              <span class="pref-icon"><Store class="h-4 w-4" /></span>
+              <span class="pref-copy">
+                <b>Preferred vendors</b>
+                <small>{{ selectedVendors.length ? `${selectedVendors.length} selected` : 'All campus vendors' }}</small>
+              </span>
+              <ChevronRight class="h-4 w-4 text-gray-300" />
+            </button>
+
+            <div class="pref-toggle">
+              <div>
+                <b>Allow custom errands</b>
+                <small>Off-menu local fallback</small>
+              </div>
+              <button type="button" class="switch" :class="{ on: allowCustomErrands }" @click="allowCustomErrands = !allowCustomErrands">
+                <span />
+              </button>
+            </div>
+
+            <div class="pref-toggle">
+              <div>
+                <b>Include drinks</b>
+                <small>Add water or a chilled drink</small>
+              </div>
+              <button type="button" class="switch" :class="{ on: includeDrinks }" @click="includeDrinks = !includeDrinks">
+                <span />
+              </button>
+            </div>
+          </div>
+
+          <button type="button" class="primary-btn" :disabled="isGenerating || budget <= 0" @click="generatePlan">
+            <Loader2 v-if="isGenerating" class="h-4 w-4 animate-spin" />
+            <Zap v-else class="h-4 w-4" />
+            {{ isGenerating ? 'Building your plan…' : 'Generate meal plan' }}
+          </button>
+        </aside>
+
+        <!-- Plan -->
+        <section class="plan-area">
+          <header class="plan-head">
+            <div>
+              <p class="meal-eyebrow">Your plan</p>
+              <h2>This week, handled.</h2>
+            </div>
+            <div v-if="generatedPlan" class="plan-head-actions">
+              <span class="option-count">Option {{ currentIterationIndex + 1 }} of {{ iterations.length || 1 }}</span>
+              <button type="button" class="icon-btn" :disabled="currentIterationIndex === 0" @click="prevIteration">
+                <ChevronLeft class="h-4 w-4" />
+              </button>
+              <button type="button" class="icon-btn" :disabled="currentIterationIndex >= iterations.length - 1" @click="nextIteration">
+                <ChevronRight class="h-4 w-4" />
+              </button>
+              <button type="button" class="quiet-btn" :disabled="isGenerating" @click="spinAgain">
+                <RefreshCcw class="h-3.5 w-3.5" :class="{ 'animate-spin': isGenerating }" />
+                Try another
+              </button>
+            </div>
+          </header>
+
+          <!-- Loading -->
+          <div v-if="isGenerating" class="loading-card">
+            <span class="loading-icon"><ChefHat class="h-6 w-6" /></span>
+            <h3>Building a plan around your budget…</h3>
+            <p>Checking real campus menus, prices and your preferences.</p>
+            <div class="loading-lines"><i /><i /><i /></div>
+          </div>
+
+          <!-- Empty -->
+          <div v-else-if="!generatedPlan" class="empty-plan">
+            <span class="empty-icon"><ChefHat class="h-6 w-6" /></span>
+            <p class="meal-eyebrow">Nothing generated yet</p>
+            <h3>One plan. A week of meals.</h3>
+            <p class="empty-sub">We use real menu items and prices, then fit them to your budget. No fake discounts, no guessing.</p>
+            <div class="estimate">
+              <span>Estimated per meal</span>
+              <b>₦{{ perMealCost.toLocaleString() }}</b>
+            </div>
+            <button type="button" class="primary-btn" :disabled="budget <= 0" @click="generatePlan">
+              <Zap class="h-4 w-4" /> Build my plan
+            </button>
+          </div>
+
+          <!-- Generated plan -->
+          <template v-else>
+            <div class="summary-card">
+              <div class="summary-top">
+                <div>
+                  <p class="summary-label">Plan total</p>
+                  <p class="summary-total">₦{{ (generatedPlan.totalCost || 0).toLocaleString() }}</p>
+                  <p class="summary-sub">{{ generatedPlan.days?.length || cycleDays }} days · {{ mealsPerDay }} meals a day · budget ₦{{ budget.toLocaleString() }}</p>
+                </div>
+                <span class="budget-status" :class="budgetDeficit > 0 ? 'over' : 'within'">
+                  {{ budgetDeficit > 0 ? `₦${budgetDeficit.toLocaleString()} over budget` : 'Within budget' }}
+                </span>
+              </div>
+
+              <div class="summary-metrics">
+                <div><span>Food</span><b>₦{{ Number(generatedPlan.foodSubtotal || 0).toLocaleString() }}</b></div>
+                <div><span>Packs</span><b>₦{{ Number(generatedPlan.packagingTotal || 0).toLocaleString() }}</b></div>
+                <div><span>Delivery</span><b>₦{{ Number(generatedPlan.deliveryTotal || 0).toLocaleString() }}</b></div>
+                <div><span>Service</span><b>₦{{ Number(generatedPlan.serviceTotal || 0).toLocaleString() }}</b></div>
+              </div>
+
+              <div v-if="budgetDeficit > 0" class="inline-warning">
+                <AlertTriangle class="h-4 w-4" />
+                <span>Your wallet or budget needs ₦{{ budgetDeficit.toLocaleString() }} more for this plan.</span>
+                <button type="button" @click="openFundWalletModal(budgetDeficit)">Fund wallet</button>
+              </div>
+              <p v-else-if="healthNote" class="health-note">
+                <Sparkles class="h-3.5 w-3.5" /> {{ healthNote }}
+              </p>
+            </div>
+
+            <div v-if="hasAnyPastDays" class="lock-note">
+              <Lock class="h-3.5 w-3.5" /> Past and dispatched days are locked. Future days can still be edited.
+            </div>
+
+            <div :key="roadmapRefreshKey" class="days">
+              <article v-for="(day, index) in (generatedPlan.days || [])" :key="day.id || ('day-' + index)" class="day-card">
+                <header>
+                  <div class="day-title">
+                    <span class="day-num">{{ day.day || index + 1 }}</span>
+                    <div>
+                      <h3>Day {{ day.day || index + 1 }}</h3>
+                      <p>{{ day.meals?.length || 0 }} meals · ₦{{ (day.totalCost || day.dailyCost || 0).toLocaleString() }}</p>
+                    </div>
+                  </div>
+                  <div class="day-actions">
+                    <span v-if="isDayPastOrKickedOff(day.day || index + 1)" class="locked-pill"><Lock class="h-3 w-3" /> Locked</span>
+                    <template v-else>
+                      <button type="button" class="icon-btn" title="Edit day" @click="openEditMeal(day, index, day.meals[0], 0)">
+                        <Edit2 class="h-3.5 w-3.5" />
+                      </button>
+                      <button type="button" class="icon-btn danger" title="Delete day" @click="deleteEntireDay(index)">
+                        <Trash2 class="h-3.5 w-3.5" />
+                      </button>
+                    </template>
+                  </div>
+                </header>
+
+                <div v-if="!day.meals || day.meals.length === 0" class="empty-day">No meals scheduled for this day.</div>
+
+                <div v-else class="meal-list">
+                  <div
+                    v-for="(meal, mIndex) in day.meals"
+                    :key="meal.id || ('meal-' + index + '-' + mIndex)"
+                    class="meal-row"
+                    @click="openMealBreakdown(meal, day.day || index + 1)"
+                  >
+                    <span class="meal-type">{{ meal.type === 'breakfast' || mIndex === 0 ? 'BF' : meal.type === 'lunch' || mIndex === 1 ? 'LU' : 'DI' }}</span>
+                    <div class="meal-copy">
+                      <b>{{ meal.name }}</b>
+                      <small>
+                        <Store class="h-3 w-3" /> {{ meal.source }}
+                        <span>·</span>
+                        <Clock class="h-3 w-3" /> {{ formatDisplayTime(meal.preferredTime || (mIndex === 0 ? '08:30' : mIndex === 1 ? '12:30' : '18:30')) }}
+                      </small>
+                    </div>
+                    <span class="meal-price">₦{{ (meal.price || meal.estimatedCost || 0).toLocaleString() }}</span>
+                    <div v-if="!isDayPastOrKickedOff(day.day || index + 1)" class="meal-actions" @click.stop>
+                      <button type="button" class="icon-btn" @click="openEditMeal(day, index, meal, mIndex)"><Edit2 class="h-3.5 w-3.5" /></button>
+                      <button type="button" class="icon-btn danger" @click="deleteMealFromDay(index, mIndex)"><Trash2 class="h-3.5 w-3.5" /></button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <button type="button" class="autopilot-btn" @click="pushToAutopilot">
+              <Repeat class="h-4 w-4" /> Push to Meal Autopilot
+            </button>
+          </template>
+        </section>
       </div>
     </main>
 
@@ -1727,7 +1336,7 @@ const customCycleDays = ref<number | null>(null);
 const dailyBudget = computed(() => {
   return Math.round(budget.value / Math.max(1, cycleDays.value));
 });
-const bufferAmount = ref(1000);
+const bufferAmount = ref(0);
 const mealsPerDay = ref(2);
 const allowCustomErrands = ref(false);
 const includeDrinks = ref(false);
@@ -2625,7 +2234,7 @@ const confirmResetConfiguration = async () => {
   budget.value = 20000;
   cycleDays.value = 7;
   customCycleDays.value = null;
-  bufferAmount.value = 1000;
+  bufferAmount.value = 0;
   mealsPerDay.value = 2;
   allowCustomErrands.value = false;
   includeDrinks.value = false;
@@ -2932,5 +2541,839 @@ input[type="number"]::-webkit-outer-spin-button {
   font-size: 13.5px;
   font-weight: 750;
   cursor: pointer;
+}
+
+/* ─── MealDesk redesign: neutral, calm, one accent ─── */
+.meal-page {
+  min-height: 100vh;
+  background: #fbfaf8;
+  padding-bottom: 40px;
+}
+
+.meal-shell {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 22px 20px 0;
+}
+
+.meal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.meal-eyebrow {
+  margin: 0 0 5px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #c2541f;
+}
+
+.meal-head h1 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 850;
+  letter-spacing: -0.04em;
+  color: #171310;
+}
+
+.meal-sub {
+  max-width: 44ch;
+  margin: 5px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #8b847a;
+}
+
+.meal-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wallet-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 9px 8px 12px;
+  border: 1px solid #e7e2da;
+  border-radius: 12px;
+  background: #fff;
+  color: #171310;
+  cursor: pointer;
+}
+
+.wallet-chip > svg { color: #c2541f; }
+
+.wallet-chip span:not(.wallet-add) {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  line-height: 1.1;
+}
+
+.wallet-chip small {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #a39b91;
+}
+
+.wallet-chip b {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.wallet-add {
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: #fdf1e8;
+  color: #c2541f;
+  font-size: 9.5px;
+  font-weight: 800;
+}
+
+.quiet-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 9px 11px;
+  border: 1px solid #e7e2da;
+  border-radius: 10px;
+  background: #fff;
+  color: #6d665d;
+  font-size: 10.5px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.quiet-btn:hover { color: #171310; border-color: #cfc7bb; }
+.quiet-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.meal-layout {
+  display: grid;
+  grid-template-columns: 348px minmax(0, 1fr);
+  align-items: start;
+  gap: 22px;
+}
+
+.setup-card {
+  position: sticky;
+  top: 18px;
+  padding: 18px;
+  border: 1px solid #e7e2da;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 6px 22px rgba(23, 19, 15, 0.035);
+}
+
+.card-title {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #f0ece6;
+}
+
+.card-title h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 850;
+  color: #171310;
+}
+
+.card-title p {
+  margin: 3px 0 0;
+  font-size: 10.5px;
+  color: #a39b91;
+}
+
+.step-pill {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: #f5f2ed;
+  color: #8b847a;
+  font-size: 10px;
+  font-weight: 850;
+}
+
+.setup-field {
+  padding-top: 15px;
+}
+
+.setup-field > label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8b847a;
+}
+
+.money-input {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 11px;
+  border: 1px solid #e7e2da;
+  border-radius: 10px;
+  background: #fcfbf9;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.money-input:focus-within {
+  border-color: #f0a074;
+  background: #fff;
+}
+
+.money-input span {
+  font-size: 13px;
+  font-weight: 800;
+  color: #8b847a;
+}
+
+.money-input input {
+  width: 100%;
+  padding: 10px 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 16px;
+  font-weight: 850;
+  color: #171310;
+}
+
+.field-note {
+  margin: 6px 0 0;
+  font-size: 9.5px;
+  line-height: 1.45;
+  color: #9a9389;
+}
+
+.field-note.short { color: #a35a22; }
+
+.field-note button {
+  border: 0;
+  background: transparent;
+  color: #c2541f;
+  font-size: 9.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #f5f2ed;
+}
+
+.segmented:has(> :nth-child(3):last-child) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.segmented button {
+  padding: 7px 2px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #8b847a;
+  font-size: 10px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.segmented button.active {
+  background: #fff;
+  color: #171310;
+  box-shadow: 0 1px 4px rgba(23, 19, 15, 0.08);
+}
+
+.pref-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 9px 0;
+  border: 0;
+  border-bottom: 1px solid #f2eee8;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pref-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 8px;
+  background: #f7f4ef;
+  color: #8b847a;
+}
+
+.pref-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.pref-copy b {
+  display: block;
+  font-size: 11px;
+  font-weight: 750;
+  color: #2c2822;
+}
+
+.pref-copy small {
+  display: block;
+  margin-top: 1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 9.5px;
+  color: #a39b91;
+}
+
+.pref-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid #f2eee8;
+}
+
+.pref-toggle:last-of-type { border-bottom: 0; }
+
+.pref-toggle b {
+  display: block;
+  font-size: 11px;
+  font-weight: 750;
+  color: #2c2822;
+}
+
+.pref-toggle small {
+  display: block;
+  margin-top: 1px;
+  font-size: 9.5px;
+  color: #a39b91;
+}
+
+.switch {
+  position: relative;
+  width: 34px;
+  height: 19px;
+  flex: none;
+  border: 0;
+  border-radius: 999px;
+  background: #e3ded7;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.switch span {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(23, 19, 15, 0.2);
+  transition: transform 0.15s ease;
+}
+
+.switch.on { background: #171310; }
+.switch.on span { transform: translateX(15px); }
+
+.primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: #ff5c1a;
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 850;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.primary-btn:hover { background: #e95012; }
+.primary-btn:active { transform: scale(0.99); }
+.primary-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.plan-area { min-width: 0; }
+
+.plan-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.plan-head h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 850;
+  letter-spacing: -0.03em;
+  color: #171310;
+}
+
+.plan-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.option-count {
+  margin-right: 2px;
+  font-size: 9.5px;
+  font-weight: 750;
+  color: #a39b91;
+}
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid #e7e2da;
+  border-radius: 8px;
+  background: #fff;
+  color: #6d665d;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.icon-btn:hover { border-color: #cfc7bb; color: #171310; }
+.icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.icon-btn.danger:hover { border-color: #f0c8c4; color: #b44237; }
+
+.loading-card,
+.empty-plan {
+  border: 1px solid #e7e2da;
+  border-radius: 18px;
+  background: #fff;
+  padding: 44px 24px;
+  text-align: center;
+}
+
+.loading-icon,
+.empty-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 14px;
+  border-radius: 14px;
+  background: #f5f2ed;
+  color: #c2541f;
+}
+
+.loading-card h3,
+.empty-plan h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+  color: #171310;
+}
+
+.loading-card p,
+.empty-sub {
+  max-width: 42ch;
+  margin: 7px auto 0;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: #9a9389;
+}
+
+.loading-lines {
+  max-width: 320px;
+  margin: 22px auto 0;
+  display: grid;
+  gap: 6px;
+}
+
+.loading-lines i {
+  display: block;
+  height: 8px;
+  border-radius: 999px;
+  background: #f5f2ed;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.loading-lines i:nth-child(2) { width: 78%; margin: 0 auto; }
+.loading-lines i:nth-child(3) { width: 55%; margin: 0 auto; }
+
+.estimate {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 8px 12px;
+  border: 1px solid #ece7df;
+  border-radius: 10px;
+  background: #fcfbf9;
+}
+
+.estimate span {
+  font-size: 9.5px;
+  font-weight: 650;
+  color: #9a9389;
+}
+
+.estimate b {
+  font-size: 14px;
+  font-weight: 850;
+  color: #171310;
+}
+
+.empty-plan .primary-btn {
+  width: auto;
+  min-width: 180px;
+  margin: 16px auto 0;
+}
+
+.summary-card {
+  overflow: hidden;
+  border: 1px solid #e7e2da;
+  border-radius: 18px;
+  background: #fff;
+}
+
+.summary-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 18px 15px;
+}
+
+.summary-label {
+  margin: 0;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #a39b91;
+}
+
+.summary-total {
+  margin: 3px 0 0;
+  font-size: 29px;
+  font-weight: 850;
+  letter-spacing: -0.04em;
+  color: #171310;
+}
+
+.summary-sub {
+  margin: 4px 0 0;
+  font-size: 10px;
+  color: #9a9389;
+}
+
+.budget-status {
+  padding: 5px 8px;
+  border-radius: 7px;
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.budget-status.within { background: #edf6f0; color: #2f6b4f; }
+.budget-status.over { background: #fbeeea; color: #a34432; }
+
+.summary-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid #f0ece6;
+  background: #fcfbf9;
+}
+
+.summary-metrics div {
+  padding: 10px 14px;
+  border-right: 1px solid #f0ece6;
+}
+
+.summary-metrics div:last-child { border-right: 0; }
+
+.summary-metrics span {
+  display: block;
+  font-size: 8.5px;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #a39b91;
+}
+
+.summary-metrics b {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  font-weight: 850;
+  color: #2c2822;
+}
+
+.inline-warning {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 18px 14px;
+  padding: 8px 10px;
+  border: 1px solid #f0ddd6;
+  border-radius: 8px;
+  background: #fdf7f5;
+  color: #8c4b2d;
+  font-size: 9.5px;
+  font-weight: 650;
+}
+
+.inline-warning button {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: #b0451f;
+  font-size: 9.5px;
+  font-weight: 850;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.health-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 18px 14px;
+  font-size: 9.5px;
+  font-weight: 650;
+  color: #6f8f78;
+}
+
+.lock-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 7px 9px;
+  border: 1px solid #e7e2da;
+  border-radius: 8px;
+  background: #fff;
+  color: #8b847a;
+  font-size: 9px;
+  font-weight: 650;
+}
+
+.days {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.day-card {
+  border: 1px solid #e7e2da;
+  border-radius: 14px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.day-card > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 13px;
+  border-bottom: 1px solid #f2eee8;
+}
+
+.day-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.day-num {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 8px;
+  background: #f5f2ed;
+  color: #6d665d;
+  font-size: 10px;
+  font-weight: 850;
+}
+
+.day-title h3 {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 850;
+  color: #171310;
+}
+
+.day-title p {
+  margin: 1px 0 0;
+  font-size: 9px;
+  color: #a39b91;
+}
+
+.day-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.locked-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: #f5f2ed;
+  color: #9a9389;
+  font-size: 8.5px;
+  font-weight: 750;
+}
+
+.meal-list { display: flex; flex-direction: column; }
+
+.meal-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 13px;
+  border-bottom: 1px solid #f7f4ef;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.meal-row:last-child { border-bottom: 0; }
+.meal-row:hover { background: #fdfbf8; }
+
+.meal-type {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  flex: none;
+  border-radius: 7px;
+  background: #f7f4ef;
+  color: #8b847a;
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: 0.04em;
+}
+
+.meal-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.meal-copy b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10.5px;
+  font-weight: 750;
+  color: #2c2822;
+}
+
+.meal-copy small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 8.5px;
+  color: #a39b91;
+}
+
+.meal-price {
+  flex: none;
+  font-size: 10.5px;
+  font-weight: 850;
+  color: #2c2822;
+}
+
+.meal-actions { display: flex; gap: 3px; flex: none; }
+
+.meal-actions .icon-btn {
+  width: 26px;
+  height: 26px;
+}
+
+.empty-day {
+  padding: 14px;
+  text-align: center;
+  font-size: 9.5px;
+  color: #a39b91;
+}
+
+.autopilot-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: #171310;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.autopilot-btn:hover { background: #2c2822; }
+
+@media (max-width: 960px) {
+  .meal-layout { grid-template-columns: 1fr; }
+  .setup-card { position: static; }
+  .meal-head h1 { font-size: 26px; }
+}
+
+@media (max-width: 560px) {
+  .meal-shell { padding: 16px 13px 0; }
+  .meal-head { margin-bottom: 16px; }
+  .meal-head-actions { width: 100%; }
+  .wallet-chip { flex: 1; }
+  .summary-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .summary-metrics div:nth-child(2) { border-right: 0; }
+  .summary-metrics div:nth-child(1),
+  .summary-metrics div:nth-child(2) { border-bottom: 1px solid #f0ece6; }
+  .plan-head h2 { font-size: 19px; }
+  .meal-price { font-size: 10px; }
+  .summary-total { font-size: 26px; }
 }
 </style>
