@@ -129,7 +129,7 @@
       </header>
 
       <!-- Main Content -->
-      <div class="flex-1 max-w-[1200px] mx-auto w-full px-4 md:px-4 py-4 pb-60 lg:pb-10">
+      <div class="flex-1 max-w-[1200px] mx-auto w-full px-3 md:px-4 py-3 pb-60 lg:pb-10">
         <div class="flex flex-col lg:flex-row gap-6">
 
           <!-- LEFT: Delivery + Payment -->
@@ -298,7 +298,7 @@
                 </div>
               </div>
 
-              <div class="p-4 sm:p-5 space-y-4">
+              <div class="p-3 sm:p-4 space-y-4">
                 <AnimatedInput v-model="recipientName" label="Full Name"  />
                 <AnimatedInput v-model="recipientPhone" label="Phone Number" type="tel" />
                 <!-- Campus delivery points (CMUL), configured in admin -->
@@ -364,18 +364,25 @@
                       class="rounded-xl border border-gray-100 bg-white p-3"
                     >
                       <p class="truncate text-[12px] font-bold text-gray-900">{{ vendorStoreName(vendorId) }}</p>
-                      <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_130px]">
-                        <select
-                          v-model="stopAssignments[vendorId].locationKey"
-                          class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-[12.5px] font-semibold text-gray-900 outline-none transition-colors focus:border-parentPrimary"
+                      <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_120px]">
+                        <button
+                          type="button"
+                          class="flex w-full items-center justify-between gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-left outline-none transition-colors hover:border-parentPrimary"
+                          :aria-expanded="stopPickerVendor === vendorId"
                           :aria-label="'Delivery point for ' + vendorStoreName(vendorId)"
-                          @change="onStopLocationChange(vendorId)"
+                          @click="openStopPicker(vendorId, $event)"
                         >
-                          <option v-for="loc in campusPointOptions" :key="loc.key" :value="loc.key">
-                            {{ loc.label }} — ₦{{ (loc.fee + (rainNow ? Number(deliverySettings?.rainDeliverySurcharge || 0) : 0)).toLocaleString() }}
-                          </option>
-                          <option value="other">Other / another address</option>
-                        </select>
+                          <span class="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-gray-900">
+                            {{ stopAssignments[vendorId]?.locationKey === 'other'
+                              ? 'Other / another address'
+                              : (stopLocationFor(vendorId)?.label || 'Choose a point') }}
+                          </span>
+                          <span class="flex shrink-0 items-center gap-1.5 text-[11.5px] font-bold text-gray-500">
+                            <template v-if="stopFee(vendorId) !== null">₦{{ stopFee(vendorId)?.toLocaleString() }}</template>
+                            <template v-else-if="stopAssignments[vendorId]?.locationKey === 'other'">Quote</template>
+                            <ChevronDown class="h-3.5 w-3.5 text-gray-400" aria-hidden="true" />
+                          </span>
+                        </button>
                         <input
                           v-if="stopLocationFor(vendorId)?.requiresRoom"
                           v-model="stopAssignments[vendorId].room"
@@ -383,15 +390,88 @@
                           :placeholder="stopLocationFor(vendorId)?.roomLabel || 'Room number'"
                           class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-[12.5px] font-semibold text-gray-900 outline-none transition-colors focus:border-parentPrimary"
                         />
-                        <input
-                          v-if="stopAssignments[vendorId]?.locationKey === 'other'"
-                          v-model="stopAssignments[vendorId].address"
-                          type="text"
-                          placeholder="Off-campus address or landmark"
-                          class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-[12.5px] font-semibold text-gray-900 outline-none transition-colors focus:border-parentPrimary sm:col-span-2"
-                        />
                       </div>
+                      <textarea
+                        v-if="stopAssignments[vendorId]?.locationKey === 'other'"
+                        v-model="stopAssignments[vendorId].address"
+                        rows="2"
+                        placeholder="Off-campus address or landmark — include everything the rider needs"
+                        class="mt-2 w-full resize-none rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-[12.5px] font-semibold leading-snug text-gray-900 outline-none transition-colors placeholder:font-medium placeholder:text-gray-400 focus:border-parentPrimary"
+                      />
                     </div>
+
+                    <Teleport to="body">
+                      <div
+                        v-if="stopPickerVendor"
+                        ref="stopPickerPanelEl"
+                        class="loc-panel"
+                        :style="stopPickerStyle"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="Choose a drop-off point"
+                      >
+                        <div class="loc-search">
+                          <Search class="loc-search-icon" aria-hidden="true" />
+                          <input
+                            v-model="stopPickerQuery"
+                            type="search"
+                            class="loc-search-input"
+                            placeholder="Search points or type an address…"
+                            aria-label="Search delivery points"
+                            @keydown.esc="closeStopPicker()"
+                          />
+                          <button
+                            v-if="stopPickerQuery"
+                            type="button"
+                            class="loc-search-clear"
+                            aria-label="Clear point search"
+                            @click="stopPickerQuery = ''"
+                          >
+                            <X class="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+
+                        <div class="loc-list" role="listbox">
+                          <button
+                            v-for="location in stopPickerLocations"
+                            :key="location.key"
+                            type="button"
+                            role="option"
+                            :aria-selected="stopAssignments[stopPickerVendor]?.locationKey === location.key"
+                            class="loc-item"
+                            :class="{ on: stopAssignments[stopPickerVendor]?.locationKey === location.key }"
+                            @click="chooseStopLocation(location)"
+                          >
+                            <span class="min-w-0 flex-1">
+                              <span class="block text-[13.5px] font-bold text-gray-900">{{ location.label }}</span>
+                              <span class="mt-0.5 block text-[11px] font-medium leading-snug text-gray-500">{{ location.hint }}</span>
+                            </span>
+                            <span class="flex shrink-0 items-center gap-2 text-[13px] font-black text-gray-700">
+                              NGN {{ (location.fee + (rainNow ? Number(deliverySettings?.rainDeliverySurcharge || 0) : 0)).toLocaleString() }}
+                              <Check v-if="stopAssignments[stopPickerVendor]?.locationKey === location.key" class="h-4 w-4 text-parentPrimary" aria-hidden="true" />
+                            </span>
+                          </button>
+
+                          <p v-if="!stopPickerLocations.length" class="loc-empty">
+                            No campus point matches “{{ stopPickerQuery }}”.
+                          </p>
+
+                          <button type="button" class="loc-other" @click="chooseStopOther">
+                            <span class="loc-other-icon"><MapPin class="h-4 w-4" aria-hidden="true" /></span>
+                            <span class="min-w-0 flex-1 text-left">
+                              <span class="block text-[13px] font-bold text-gray-900">Other / another address</span>
+                              <span class="mt-0.5 block text-[11px] leading-snug text-gray-500">
+                                <template v-if="stopPickerQuery.trim()">
+                                  Use “{{ stopPickerQuery.trim() }}” — a rider will quote the trip.
+                                </template>
+                                <template v-else>Not on the list? A rider will quote the trip.</template>
+                              </span>
+                            </span>
+                            <ArrowUpRight class="h-4 w-4 shrink-0 text-gray-400" aria-hidden="true" />
+                          </button>
+                        </div>
+                      </div>
+                    </Teleport>
 
                     <div v-if="multiStopHasOther" class="rounded-xl border border-amber-200 bg-amber-50 p-3">
                       <p class="text-[11px] font-semibold leading-snug text-amber-900">
@@ -1883,6 +1963,21 @@ const locationPanelEl = ref<HTMLElement | null>(null);
 const locationQuery = ref('');
 const locationPanelStyle = ref<Record<string, string>>({});
 
+const stopPickerVendor = ref('');
+const stopPickerQuery = ref('');
+const stopPickerTriggerEl = ref<HTMLElement | null>(null);
+const stopPickerPanelEl = ref<HTMLElement | null>(null);
+const stopPickerStyle = ref<Record<string, string>>({});
+const stopPickerLocations = computed(() => {
+  const term = stopPickerQuery.value.trim().toLowerCase();
+  if (!term) return campusPointOptions.value;
+  return campusPointOptions.value.filter((location) =>
+    `${location.label || ''} ${location.hint || ''} ${location.key || ''}`
+      .toLowerCase()
+      .includes(term),
+  );
+});
+
 const campusLocations = computed(() =>
   deliveryLocations.value.filter((loc) => !loc.negotiated && loc.key !== 'other'),
 );
@@ -1930,9 +2025,78 @@ const updateLocationPanelPosition = () => {
       };
 };
 
+const updateStopPickerPosition = () => {
+  if (!stopPickerVendor.value || typeof window === 'undefined') return;
+  if (window.innerWidth < 640) {
+    stopPickerStyle.value = {};
+    return;
+  }
+  const rect = stopPickerTriggerEl.value?.getBoundingClientRect();
+  if (!rect) return;
+  const gap = 8;
+  const spaceBelow = window.innerHeight - rect.bottom - gap - 12;
+  const spaceAbove = rect.top - gap - 12;
+  const openAbove = spaceBelow < 280 && spaceAbove > spaceBelow;
+  const maxHeight = Math.min(360, Math.max(200, openAbove ? spaceAbove : spaceBelow));
+  stopPickerStyle.value = openAbove
+    ? {
+        left: `${rect.left}px`,
+        width: `${rect.width}px`,
+        bottom: `${window.innerHeight - rect.top + gap}px`,
+        maxHeight: `${maxHeight}px`,
+      }
+    : {
+        left: `${rect.left}px`,
+        width: `${rect.width}px`,
+        top: `${rect.bottom + gap}px`,
+        maxHeight: `${maxHeight}px`,
+      };
+};
+
+const closeStopPicker = () => {
+  stopPickerVendor.value = '';
+  stopPickerQuery.value = '';
+};
+
+const openStopPicker = (vendorId: string, event: MouseEvent) => {
+  stopPickerVendor.value = vendorId;
+  stopPickerQuery.value = '';
+  stopPickerTriggerEl.value = event.currentTarget as HTMLElement;
+  requestAnimationFrame(updateStopPickerPosition);
+};
+
+const chooseStopLocation = (location: any) => {
+  const vendorId = stopPickerVendor.value;
+  if (!vendorId) return;
+  const current = stopAssignments.value[vendorId];
+  stopAssignments.value = {
+    ...stopAssignments.value,
+    [vendorId]: { locationKey: location.key, room: current?.room || '', address: '' },
+  };
+  closeStopPicker();
+};
+
+const chooseStopOther = () => {
+  const vendorId = stopPickerVendor.value;
+  if (!vendorId) return;
+  const typed = stopPickerQuery.value.trim();
+  stopAssignments.value = {
+    ...stopAssignments.value,
+    [vendorId]: { locationKey: 'other', room: '', address: typed },
+  };
+  closeStopPicker();
+};
+
 const closeLocationPickerOnOutsideClick = (event: MouseEvent) => {
-  if (!locationPickerOpen.value) return;
   const target = event.target as Node;
+
+  if (stopPickerVendor.value) {
+    if (!stopPickerTriggerEl.value?.contains(target) && !stopPickerPanelEl.value?.contains(target)) {
+      closeStopPicker();
+    }
+  }
+
+  if (!locationPickerOpen.value) return;
   if (locationPickerEl.value?.contains(target)) return;
   if (locationPanelEl.value?.contains(target)) return;
   locationPickerOpen.value = false;
@@ -1942,11 +2106,15 @@ onMounted(() => {
   document.addEventListener('click', closeLocationPickerOnOutsideClick);
   window.addEventListener('scroll', updateLocationPanelPosition, true);
   window.addEventListener('resize', updateLocationPanelPosition);
+  window.addEventListener('scroll', updateStopPickerPosition, true);
+  window.addEventListener('resize', updateStopPickerPosition);
 });
 onBeforeUnmount(() => {
   document.removeEventListener('click', closeLocationPickerOnOutsideClick);
   window.removeEventListener('scroll', updateLocationPanelPosition, true);
   window.removeEventListener('resize', updateLocationPanelPosition);
+  window.removeEventListener('scroll', updateStopPickerPosition, true);
+  window.removeEventListener('resize', updateStopPickerPosition);
 });
 const deliveryLocationKey = ref('');
 const deliveryRoom = ref('');
@@ -2059,6 +2227,13 @@ const vendorStoreName = (vendorId: string) =>
 
 const stopLocationFor = (vendorId: string) =>
   stopLocations.value.find((stop) => stop.vendorId === vendorId)?.location || null;
+
+const stopFee = (vendorId: string) => {
+  const location = stopLocationFor(vendorId);
+  if (!location) return null;
+  const rain = rainNow.value ? Number(deliverySettings.value?.rainDeliverySurcharge || 0) : 0;
+  return Number(location.fee) + rain;
+};
 
 const onStopLocationChange = (vendorId: string) => {
   const location = stopLocationFor(vendorId);
