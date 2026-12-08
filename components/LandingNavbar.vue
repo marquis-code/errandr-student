@@ -13,7 +13,7 @@
         <!-- Logo & Features Dropdown -->
         <div class="flex items-center gap-3 sm:gap-6">
           <NuxtLink to="/" class="flex items-center gap-3 group">
-            <img src="@/assets/img/logo-light.png" alt="Errander Logo" class="landing-logo h-8 lg:h-8 w-auto object-contain transition-transform duration-500 group-hover:scale-110 group-hover:rotate-3" />
+            <img :src="showWhiteLogo ? logoLightWhite : logoLight" alt="Errander Logo" class="landing-logo h-8 lg:h-8 w-auto object-contain transition-transform duration-500 group-hover:scale-110 group-hover:rotate-3" />
           </NuxtLink>
 
           <!-- Features Dropdown (Desktop) -->
@@ -160,7 +160,7 @@
                 <Repeat class="h-4 w-4 transition-transform group-hover:rotate-180" />
               </NuxtLink>
               <div class="w-px h-4 bg-gray-300 mx-2"></div>
-              <NuxtLink to="/auth/login" class="px-5 py-2 text-sm font-medium text-gray-900 hover:text-parentPrimary transition-colors rounded-full hover:bg-gray-50 whitespace-nowrap">
+              <NuxtLink to="/auth/login" class="px-5 py-2 text-sm font-medium text-gray-900 hover:text-parentPrimary transition-colors rounded-full hover:bg-gray-50 whitespace-nowrap" :class="{ 'nav-on-dark-text': showWhiteLogo }">
                 Log In
               </NuxtLink>
               <NuxtLink to="/auth/register" class="px-4 py-2.5 bg-gray-900 text-white text-sm font-medium rounded-full shadow-[0_4px_14px_0_rgba(0,0,0,0.1)] hover:shadow-[0_6px_20px_rgba(0,0,0,0.15)] hover:bg-gray-800 transition-all whitespace-nowrap">
@@ -187,7 +187,7 @@
                 </div>
               </div>
               
-              <NuxtLink to="/dashboard" class="px-5 py-2 text-sm font-medium text-gray-900 hover:text-parentPrimary transition-colors rounded-full hover:bg-gray-50 whitespace-nowrap">
+              <NuxtLink to="/dashboard" class="px-5 py-2 text-sm font-medium text-gray-900 hover:text-parentPrimary transition-colors rounded-full hover:bg-gray-50 whitespace-nowrap" :class="{ 'nav-on-dark-text': showWhiteLogo }">
                 Dashboard
               </NuxtLink>
             </template>
@@ -753,6 +753,8 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, computed, watch } from 'vue'
+import logoLight from '@/assets/img/logo-light.png'
+import logoLightWhite from '@/assets/img/logo-light-white.png'
 import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue'
 import { useUser } from "@/composables/modules/auth/user"
 import { useCart } from "@/composables/modules/cart"
@@ -770,6 +772,12 @@ const isMobileMenuOpen = ref(false)
 const scrolled = ref(false)
 
 const $route = useRoute()
+
+// The Christmas landing opens on an evergreen hero: use the white wordmark and light links
+// while the bar is transparent, then fall back to the normal logo once it turns white.
+const showWhiteLogo = computed(
+  () => ($route.path === '/christmas' || $route.path.startsWith('/christmas/')) && !scrolled.value,
+)
 const { user, logOut } = useUser()
 
 const { itemCount: cartItemCount } = useCart()
@@ -918,5 +926,13 @@ html.dark .theme-switch .glyph-moon {
 
 html.dark .theme-switch .glyph-sun {
   display: block;
+}
+
+.nav-on-dark-text {
+  color: #fff !important;
+}
+
+.nav-on-dark-text:hover {
+  color: #f5d48a !important;
 }
 </style>
