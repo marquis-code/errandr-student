@@ -895,7 +895,11 @@
                 </div>
                 <div class="flex justify-between items-center text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors">
                   <span>Service Charge</span>
-                  <span class="text-gray-900 font-bold">₦{{ (computedTotalServiceFee + computedPaystackFee).toLocaleString() }}</span>
+                  <span class="text-gray-900 font-bold">₦{{ computedTotalServiceFee.toLocaleString() }}</span>
+                </div>
+                <div v-if="computedPaystackFee > 0" class="flex justify-between items-center text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors">
+                  <span>Platform Fee</span>
+                  <span class="text-gray-900 font-bold">₦{{ computedPaystackFee.toLocaleString() }}</span>
                 </div>
                 <div v-if="isBirthday" class="flex justify-between items-center text-sm font-bold text-[#008950]">
                   <span class="flex items-center gap-1"><Gift class="w-3.5 h-3.5" aria-hidden="true" /> Birthday treat</span>
@@ -1158,7 +1162,11 @@
                   </div>
                   <div class="flex justify-between items-center text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors">
                     <span>Service Charge</span>
-                    <span class="text-gray-900 font-bold">₦{{ (computedTotalServiceFee + computedPaystackFee).toLocaleString() }}</span>
+                    <span class="text-gray-900 font-bold">₦{{ computedTotalServiceFee.toLocaleString() }}</span>
+                  </div>
+                  <div v-if="computedPaystackFee > 0" class="flex justify-between items-center text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors">
+                    <span>Platform Fee</span>
+                    <span class="text-gray-900 font-bold">₦{{ computedPaystackFee.toLocaleString() }}</span>
                   </div>
                   
                   <!-- Discounts Area -->
