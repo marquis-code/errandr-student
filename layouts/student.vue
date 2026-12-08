@@ -380,6 +380,9 @@
         </div>
       </div>
 
+      <!-- Seasonal campaign ribbon (Christmas / Black Friday / referrals) -->
+      <CoreSeasonalCampaignBanner v-if="!isOrderTracker" class="mb-3" />
+
       <!-- Live Workspace -->
       <div class="rounded-3xl min-h-[calc(100vh-12rem)] relative">
         <slot></slot>

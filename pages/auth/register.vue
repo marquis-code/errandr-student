@@ -72,11 +72,20 @@
 
 <script setup lang="ts">
 import { Loader2 } from 'lucide-vue-next'
-import { ref, reactive } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import { GATEWAY_ENDPOINT } from '@/api_factory/axios.config'
 import { useAuth } from '@/composables/modules/auth'
 
 definePageMeta({ layout: false })
+
+const route = useRoute()
+onMounted(() => {
+  const incoming = route.query.ref || route.query.referral
+  if (incoming) {
+    form.referredBy = String(incoming).toUpperCase()
+    formatReferralCode()
+  }
+})
 
 const { register, firebaseLogin, loading, firebaseLoading } = useAuth()
 const error = ref('')

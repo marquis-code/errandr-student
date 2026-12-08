@@ -117,6 +117,9 @@
       </div>
     </section>
 
+    <!-- Christmas campaign card: hidden while a delivery is live, to keep focus on the order. -->
+    <CoreChristmasHero v-if="!activeOrder" />
+
     <!-- Payment prompt sits above everything except a live order. -->
     <section v-if="unpaidOrder" class="pay">
       <div class="min-w-0">
@@ -310,7 +313,10 @@ const STEP_INDEX: Record<string, number> = {
 };
 
 const greeting = computed(() => {
-  const hour = new Date().getHours();
+  const now = new Date();
+  if (now.getMonth() === 11 && now.getDate() === 25) return 'Merry Christmas,';
+  if (now.getMonth() === 11 && now.getDate() === 24) return 'Happy Christmas Eve,';
+  const hour = now.getHours();
   if (hour < 12) return 'Good morning,';
   if (hour < 17) return 'Good afternoon,';
   return 'Good evening,';
