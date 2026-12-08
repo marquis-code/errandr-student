@@ -1057,39 +1057,38 @@
     <!-- ============================================ -->
     <!-- WALLET FUNDING MODAL (In-Page, No Redirection) -->
     <!-- ============================================ -->
-    <div 
-      v-if="showFundWalletModal" 
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+    <div
+      v-if="showFundWalletModal"
+      class="fixed inset-0 z-[1000000] flex items-end justify-center bg-black/60 p-0 backdrop-blur-sm sm:items-center sm:p-4"
       @click.self="showFundWalletModal = false"
     >
-      <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-gray-100 animate-in fade-in zoom-in-95 duration-200">
+      <div class="w-full max-h-[92dvh] max-w-md overflow-y-auto rounded-t-3xl border border-gray-100 bg-white shadow-2xl animate-in slide-in-from-bottom-4 duration-200 sm:max-h-[90dvh] sm:rounded-3xl sm:zoom-in-95">
         <!-- Modal Header -->
-        <div class="p-5 sm:p-6 bg-gradient-to-r from-gray-900 to-gray-800 text-white relative">
-          <button 
-            @click="showFundWalletModal = false" 
-            class="absolute top-5 right-5 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-all active:scale-95"
+        <div class="relative border-b border-gray-100 bg-white p-5 pr-14">
+          <button
+            @click="showFundWalletModal = false"
+            class="absolute right-4 top-4 grid h-8 w-8 place-items-center rounded-full bg-gray-100 text-gray-500 transition-colors hover:bg-gray-200 hover:text-gray-900 active:scale-95"
           >
-            <X class="w-4 h-4" />
+            <X class="h-4 w-4" />
           </button>
-          <div class="flex items-center gap-3 mb-2">
-            <div class="w-10 h-10 rounded-2xl bg-[#FF5C1A] flex items-center justify-center text-white shadow-lg shadow-orange-500/20">
-              <Wallet class="w-5 h-5" />
+          <div class="flex items-center gap-3">
+            <div class="grid h-10 w-10 place-items-center rounded-xl bg-orange-50 text-[#FF5C1A]">
+              <Wallet class="h-5 w-5" />
             </div>
             <div>
-              <h3 class="text-base sm:text-lg font-black tracking-tight">Fund Your Wallet</h3>
-              <p class="text-xs text-gray-300 font-medium">Add funds directly without leaving Meal Desk</p>
+              <h3 class="text-base font-black tracking-tight text-gray-900">Fund your wallet</h3>
+              <p class="text-[11px] font-medium text-gray-500">Top up without leaving MealDesk.</p>
             </div>
           </div>
 
-          <!-- Quick Balance Bar -->
-          <div class="mt-4 p-3 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 flex items-center justify-between">
+          <div class="mt-4 flex items-center justify-between rounded-xl border border-gray-100 bg-gray-50 px-3 py-2.5">
             <div>
-              <span class="text-[10px] font-bold text-gray-300 uppercase tracking-wider block">Current Balance</span>
-              <span class="text-base font-black text-white">₦{{ (balance || 0).toLocaleString() }}</span>
+              <span class="block text-[9px] font-bold uppercase tracking-wider text-gray-400">Current balance</span>
+              <span class="mt-0.5 block text-sm font-black text-gray-900">₦{{ (balance || 0).toLocaleString() }}</span>
             </div>
             <div v-if="budgetDeficit > 0" class="text-right">
-              <span class="text-[10px] font-bold text-rose-300 uppercase tracking-wider block">Plan Deficit</span>
-              <span class="text-xs font-black text-rose-300">+₦{{ budgetDeficit.toLocaleString() }}</span>
+              <span class="block text-[9px] font-bold uppercase tracking-wider text-rose-400">Plan deficit</span>
+              <span class="mt-0.5 block text-[11px] font-black text-rose-600">+₦{{ budgetDeficit.toLocaleString() }}</span>
             </div>
           </div>
         </div>
@@ -1125,7 +1124,7 @@
         </div>
 
         <!-- Content Area -->
-        <div class="px-5 pb-6">
+        <div class="px-5 pb-[calc(24px+env(safe-area-inset-bottom))]">
           <!-- 1. PAYSTACK METHOD -->
           <div v-if="activeFundMethod === 'paystack'" class="space-y-4">
             <!-- Amount Input -->
@@ -2553,7 +2552,7 @@ input[type="number"]::-webkit-outer-spin-button {
 .meal-shell {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 22px 20px 0;
+  padding: 20px 0 0;
 }
 
 .meal-head {
@@ -3364,7 +3363,7 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 @media (max-width: 560px) {
-  .meal-shell { padding: 16px 13px 0; }
+  .meal-shell { padding: 12px 0 0; }
   .meal-head { margin-bottom: 16px; }
   .meal-head-actions { width: 100%; }
   .wallet-chip { flex: 1; }
