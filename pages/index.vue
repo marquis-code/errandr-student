@@ -76,6 +76,15 @@
             class="panel"
           >
             <div :key="`c-${index}-${changeId}`" class="swap">
+              <!-- Always-visible Christmas marker, so the seasonal build is obvious on arrival. -->
+              <NuxtLink v-if="isChristmasSeason" to="/christmas" class="xmas-edition">
+                <span class="xmas-edition-icon" aria-hidden="true">🎅</span>
+                <span>Christmas Edition</span>
+                <span class="xmas-edition-sep" aria-hidden="true">·</span>
+                <span>25 December</span>
+                <ArrowRight class="w-3 h-3" aria-hidden="true" />
+              </NuxtLink>
+
               <!-- The eyebrow was part of every original message; it is back with them. -->
               <p :key="'e-' + phrase" class="eyebrow swap">
                 <span class="eyebrow-dot" aria-hidden="true"></span>
@@ -1707,6 +1716,39 @@ useHead({
 
 .sec-title-wrap {
   min-width: 0;
+}
+
+.xmas-edition {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  margin-bottom: 12px;
+  padding: 5px 10px;
+  border: 1px solid #d8c49a;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #fbf3df, #eef6f0);
+  color: #2f6b4f;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.xmas-edition:hover {
+  border-color: #b3862f;
+  transform: translateY(-1px);
+}
+
+.xmas-edition-icon {
+  font-size: 13px;
+  line-height: 1;
+}
+
+.xmas-edition-sep {
+  color: #b3862f;
 }
 
 .xmas-kicker {
