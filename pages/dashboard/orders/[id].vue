@@ -386,6 +386,23 @@
                    </div>
                    <h3 class="keep-type text-base font-bold leading-snug mb-4 text-white" style="color:#fff">{{ order.deliveryAddress || 'Campus Residency' }}</h3>
 
+                   <div v-if="order.deliveryStops?.length > 1" class="mb-4 space-y-1.5 border-t border-white/10 pt-3">
+                      <p class="text-[9px] font-bold uppercase tracking-[0.08em] text-white/40">Drop-offs ({{ order.deliveryStops.length }})</p>
+                      <div
+                        v-for="stop in order.deliveryStops"
+                        :key="stop.vendorId + '-' + stop.stopNumber"
+                        class="flex items-center gap-2 text-[11px]"
+                      >
+                        <span class="grid h-5 w-5 shrink-0 place-items-center rounded-md bg-white/10 text-[9px] font-bold text-white/70">
+                          {{ stop.stopNumber }}
+                        </span>
+                        <span class="min-w-0 flex-1 truncate font-semibold text-white">
+                          {{ stop.locationLabel }}{{ stop.room ? ' · ' + stop.room : '' }}
+                        </span>
+                        <span class="shrink-0 truncate text-white/50">{{ stopVendorName(stop.vendorId) }}</span>
+                      </div>
+                   </div>
+
                    <div v-if="riderEnRoute" class="inline-flex items-center gap-2">
                       <div class="relative flex h-1.5 w-1.5">
                         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -1187,6 +1204,14 @@ definePageMeta({
 const route = useRoute();
 const router = useRouter();
 const order = ref<any>(null);
+
+const stopVendorName = (vendorId: string) => {
+  const list = order.value?.vendors || [];
+  const match = list.find(
+    (vendor: any) => String(vendor?.vendor?._id || vendor?.vendor || vendor?._id) === String(vendorId),
+  );
+  return match?.storeName || 'Store';
+};
 const openPhoto = (url: string) => window.open(url, '_blank');
 
 // Chat state

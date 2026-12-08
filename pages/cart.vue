@@ -303,7 +303,33 @@
                 <AnimatedInput v-model="recipientPhone" label="Phone Number" type="tel" />
                 <!-- Campus delivery points (CMUL), configured in admin -->
                 <div v-if="deliveryLocations.length" class="animate-fade-in relative z-30 space-y-4">
-                  <div class="space-y-2">
+                  <div
+                    v-if="multiStopAvailable && !isNegotiatedLocation"
+                    class="flex items-start justify-between gap-3 rounded-xl border border-gray-100 bg-white px-3 py-2.5"
+                  >
+                    <div class="min-w-0">
+                      <p class="text-[12px] font-bold text-gray-900">Deliver each store separately</p>
+                      <p class="mt-0.5 text-[10.5px] font-medium leading-snug text-gray-500">
+                        Each store gets its own drop-off. ₦{{ Number(deliverySettings?.extraStopFee ?? 200).toLocaleString() }} per extra stop.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      :aria-checked="multiStopEnabled"
+                      aria-label="Deliver each store separately"
+                      class="relative mt-0.5 inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors"
+                      :class="multiStopEnabled ? 'bg-parentPrimary' : 'bg-gray-200'"
+                      @click="toggleMultiStop"
+                    >
+                      <span
+                        class="absolute h-4 w-4 rounded-full bg-white shadow transition-all"
+                        :class="multiStopEnabled ? 'left-[18px]' : 'left-0.5'"
+                      />
+                    </button>
+                  </div>
+
+                  <div v-if="!multiStopEnabled" class="space-y-2">
                     <p class="step-label">Where is it going?</p>
                     <div ref="locationPickerEl" class="pick">
                       <button
@@ -328,6 +354,39 @@
                       </button>
 
                     </div>
+                  </div>
+
+                  <div v-else class="space-y-2">
+                    <p class="step-label">Where is each store going?</p>
+                    <div
+                      v-for="vendorId in stopVendorIds"
+                      :key="'stop-' + vendorId"
+                      class="rounded-xl border border-gray-100 bg-white p-3"
+                    >
+                      <p class="truncate text-[12px] font-bold text-gray-900">{{ vendorStoreName(vendorId) }}</p>
+                      <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_130px]">
+                        <select
+                          v-model="stopAssignments[vendorId].locationKey"
+                          class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-[12.5px] font-semibold text-gray-900 outline-none transition-colors focus:border-parentPrimary"
+                          :aria-label="'Delivery point for ' + vendorStoreName(vendorId)"
+                          @change="onStopLocationChange(vendorId)"
+                        >
+                          <option v-for="loc in campusPointOptions" :key="loc.key" :value="loc.key">
+                            {{ loc.label }} — ₦{{ (loc.fee + (rainNow ? Number(deliverySettings?.rainDeliverySurcharge || 0) : 0)).toLocaleString() }}
+                          </option>
+                        </select>
+                        <input
+                          v-if="stopLocationFor(vendorId)?.requiresRoom"
+                          v-model="stopAssignments[vendorId].room"
+                          type="text"
+                          :placeholder="stopLocationFor(vendorId)?.roomLabel || 'Room number'"
+                          class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-[12.5px] font-semibold text-gray-900 outline-none transition-colors focus:border-parentPrimary"
+                        />
+                      </div>
+                    </div>
+                    <p v-if="multiStopExtraStopCount" class="text-[11px] font-semibold text-gray-500">
+                      {{ multiStopExtraStopCount }} extra stop{{ multiStopExtraStopCount === 1 ? '' : 's' }} · ₦{{ multiStopExtraStopFee.toLocaleString() }}
+                    </p>
                   </div>
 
                   <Teleport to="body">
@@ -408,7 +467,7 @@
                     </div>
                   </Teleport>
 
-                  <div v-if="selectedLocation?.requiresRoom">
+                  <div v-if="!multiStopEnabled && selectedLocation?.requiresRoom">
                     <p class="step-label">{{ selectedLocation.roomLabel || 'Room number' }}</p>
                     <input
                       v-model="deliveryRoom"
@@ -1869,6 +1928,131 @@ const deliveryRoom = ref('');
 const deliverySettings = ref<any>(null);
 const rainNow = ref(false);
 
+/*
+ * Multi-store, multi-drop-off. Each store is assigned a named campus point; the backend prices
+ * the trip as the highest point fee + extra-store + extra-stop, so the preview here mirrors it.
+ */
+const multiStopEnabled = ref(false);
+const stopAssignments = ref<Record<string, { locationKey: string; room: string }>>({});
+
+const stopVendorIds = computed(() =>
+  groupOrder.value ? [] : (cartStore.allVendorIds.value || []),
+);
+const multiStopAvailable = computed(
+  () => stopVendorIds.value.length > 1 && deliveryLocations.value.length > 0,
+);
+const campusPointOptions = computed(() =>
+  deliveryLocations.value.filter((loc) => !loc.negotiated && loc.key !== 'other'),
+);
+const stopLocations = computed(() =>
+  stopVendorIds.value.map((vendorId) => {
+    const assignment = stopAssignments.value[vendorId] || null;
+    const location = assignment
+      ? campusPointOptions.value.find((loc) => loc.key === assignment.locationKey) || null
+      : null;
+    return { vendorId, assignment, location };
+  }),
+);
+const multiStopReady = computed(
+  () =>
+    multiStopEnabled.value &&
+    stopLocations.value.length > 0 &&
+    stopLocations.value.every(
+      (stop) =>
+        stop.location &&
+        (!stop.location.requiresRoom ||
+          stop.location.roomRequired === false ||
+          Boolean(stop.assignment?.room?.trim())),
+    ),
+);
+const multiStopExtraStopCount = computed(() => {
+  if (!multiStopEnabled.value) return 0;
+  const destinations = new Set(
+    stopLocations.value
+      .filter((stop) => stop.location)
+      .map(
+        (stop) =>
+          `${stop.location!.key}|${(stop.assignment?.room || '').trim().toLowerCase()}`,
+      ),
+  );
+  return Math.max(0, destinations.size - 1);
+});
+const multiStopExtraStopFee = computed(
+  () => multiStopExtraStopCount.value * Number(deliverySettings.value?.extraStopFee ?? 200),
+);
+const multiStopBaseFee = computed(() => {
+  const pointFees = stopLocations.value.map((stop) =>
+    stop.location ? Number(stop.location.fee) || 0 : 0,
+  );
+  const rain = rainNow.value ? Number(deliverySettings.value?.rainDeliverySurcharge || 0) : 0;
+  return Math.max(0, ...pointFees) + rain;
+});
+
+const vendorStoreName = (vendorId: string) =>
+  vendorsMetadata.value?.[vendorId]?.storeName || 'Store';
+
+const stopLocationFor = (vendorId: string) =>
+  stopLocations.value.find((stop) => stop.vendorId === vendorId)?.location || null;
+
+const onStopLocationChange = (vendorId: string) => {
+  const location = stopLocationFor(vendorId);
+  if (!location?.requiresRoom) {
+    const assignment = stopAssignments.value[vendorId];
+    if (assignment) assignment.room = '';
+  }
+};
+
+const toggleMultiStop = () => {
+  if (multiStopEnabled.value) {
+    multiStopEnabled.value = false;
+    return;
+  }
+  if (!selectedLocation.value) {
+    showToast({
+      title: 'Choose a delivery point',
+      message: 'Pick the main point first, then split the stores.',
+      toastType: 'error',
+    });
+    return;
+  }
+  if (isNegotiatedLocation.value) {
+    showToast({
+      title: 'Campus points only',
+      message: 'Multi-store delivery needs a named point for every store.',
+      toastType: 'error',
+    });
+    return;
+  }
+  const next: Record<string, { locationKey: string; room: string }> = {};
+  for (const vendorId of stopVendorIds.value) {
+    next[vendorId] = {
+      locationKey: deliveryLocationKey.value,
+      room: deliveryRoom.value,
+    };
+  }
+  stopAssignments.value = next;
+  multiStopEnabled.value = true;
+  locationPickerOpen.value = false;
+};
+
+watch(
+  stopVendorIds,
+  (vendorIds) => {
+    if (!multiStopEnabled.value) return;
+    const next = { ...stopAssignments.value };
+    for (const vendorId of vendorIds) {
+      if (!next[vendorId]) {
+        next[vendorId] = {
+          locationKey: deliveryLocationKey.value || campusPointOptions.value[0]?.key || '',
+          room: '',
+        };
+      }
+    }
+    stopAssignments.value = next;
+  },
+  { deep: true },
+);
+
 const selectedLocation = computed(() =>
   deliveryLocations.value.find((loc) => loc.key === deliveryLocationKey.value) || null,
 );
@@ -2345,6 +2529,15 @@ const computedTotalDeliveryFee = computed(() => {
   const currentUser = user.value as any;
   if (currentUser?.campusPrimeActive && currentUser?.campusPrimeExpiry && new Date(currentUser.campusPrimeExpiry) > new Date()) return 0;
   if (deliveryOption.value === 'batch_run') return 150;
+
+  // Multi-drop: highest point fee + one extra-store share per store + extra-stop fee per stop.
+  if (multiStopEnabled.value && multiStopReady.value) {
+    const stores = Math.max(1, stopVendorIds.value.length);
+    const extraStores =
+      Math.max(0, stores - 1) * Number(deliverySettings.value?.extraStoreFee ?? 150);
+    const total = multiStopBaseFee.value + extraStores + multiStopExtraStopFee.value;
+    return isDormDelivery.value ? Math.round(total * 0.5) : Math.round(total);
+  }
 
   /*
    * One trip, not one delivery per store.
@@ -2874,22 +3067,62 @@ const startPayment = async () => {
   if (!recipientName.value?.trim() || !recipientPhone.value?.trim()) return showToast({ title: 'Missing Info', message: 'Name and phone required', toastType: 'error' });
 
   if (deliveryLocations.value.length) {
-    const location = selectedLocation.value;
-    if (!location) {
-      return showToast({ title: 'Choose a delivery point', message: 'Pick where this order is going.', toastType: 'error' });
-    }
-    if (location.requiresRoom && location.roomRequired && !deliveryRoom.value.trim()) {
-      return showToast({ title: 'Room needed', message: `Enter your ${location.roomLabel || 'room number'}.`, toastType: 'error' });
-    }
-    if (location.negotiated && (!proposedDeliveryFee.value || proposedDeliveryFee.value < locationFloor.value)) {
-      return showToast({ title: 'Offer too low', message: `The minimum delivery offer for this address is ₦${locationFloor.value.toLocaleString()}.`, toastType: 'error' });
-    }
-    if (outsideCampus.value && !location.negotiated && !locationConsent.value) {
-      return showToast({
-        title: 'Confirm your drop-off',
-        message: 'You appear to be off campus. Confirm the campus point, or choose Other to negotiate the trip.',
-        toastType: 'error',
-      });
+    if (multiStopEnabled.value) {
+      if (!multiStopReady.value) {
+        const missingPoint = stopLocations.value.find((stop) => !stop.location);
+        if (missingPoint) {
+          return showToast({
+            title: 'Choose a drop-off',
+            message: `Pick a point for ${vendorStoreName(missingPoint.vendorId)}.`,
+            toastType: 'error',
+          });
+        }
+        const missingRoom = stopLocations.value.find(
+          (stop) =>
+            stop.location?.requiresRoom &&
+            stop.location.roomRequired !== false &&
+            !stop.assignment?.room?.trim(),
+        );
+        if (missingRoom) {
+          return showToast({
+            title: 'Room needed',
+            message: `Enter the ${missingRoom.location?.roomLabel || 'room number'} for ${vendorStoreName(missingRoom.vendorId)}.`,
+            toastType: 'error',
+          });
+        }
+      }
+      if (multiStopExtraStopCount.value > 2) {
+        return showToast({
+          title: 'Too many stops',
+          message: 'A maximum of 3 drop-off stops is allowed on one order.',
+          toastType: 'error',
+        });
+      }
+      if (outsideCampus.value && !locationConsent.value) {
+        return showToast({
+          title: 'Confirm your drop-off',
+          message: 'You appear to be off campus. Confirm the campus points to continue.',
+          toastType: 'error',
+        });
+      }
+    } else {
+      const location = selectedLocation.value;
+      if (!location) {
+        return showToast({ title: 'Choose a delivery point', message: 'Pick where this order is going.', toastType: 'error' });
+      }
+      if (location.requiresRoom && location.roomRequired && !deliveryRoom.value.trim()) {
+        return showToast({ title: 'Room needed', message: `Enter your ${location.roomLabel || 'room number'}.`, toastType: 'error' });
+      }
+      if (location.negotiated && (!proposedDeliveryFee.value || proposedDeliveryFee.value < locationFloor.value)) {
+        return showToast({ title: 'Offer too low', message: `The minimum delivery offer for this address is ₦${locationFloor.value.toLocaleString()}.`, toastType: 'error' });
+      }
+      if (outsideCampus.value && !location.negotiated && !locationConsent.value) {
+        return showToast({
+          title: 'Confirm your drop-off',
+          message: 'You appear to be off campus. Confirm the campus point, or choose Other to negotiate the trip.',
+          toastType: 'error',
+        });
+      }
     }
   }
 
@@ -3118,7 +3351,6 @@ const preCreateOrders = async (): Promise<string[]> => {
         deliveryPricing: selectedLocation.value ? (selectedLocation.value.negotiated ? 'negotiated' : 'zone') : undefined,
         customerLocation: customerLocation.value || undefined,
         customerLocationConsent: locationConsent.value === true,
-      customerLocationConsent: locationConsent.value === true,
         deliveryOption: deliveryOption.value, deliveryMode: deliveryMode.value, isDiscreet: isDiscreetOrder.value, recipientName: recipientName.value, recipientPhone: recipientPhone.value, specificAddress: specificAddress.value, deliveryAddress: specificAddress.value, deliveryLocation: deliveryCoordinates.value ? { type: 'Point', coordinates: deliveryCoordinates.value } : undefined, isGroupOrder: true, groupId: activeCode.value, isGroupLeader: participant.user._id === groupOrder.value.host._id,
         isPreOrder: isPreOrderCart.value, scheduledDate: scheduledDate.value,
         vendorNote: cartStore.vendorNotes.value[vendorId] || '',
@@ -3186,6 +3418,14 @@ const preCreateOrders = async (): Promise<string[]> => {
       deliveryLocationKey: deliveryLocationKey.value || undefined,
       deliveryRoom: deliveryRoom.value.trim() || undefined,
       deliveryPricing: selectedLocation.value ? (selectedLocation.value.negotiated ? 'negotiated' : 'zone') : undefined,
+      deliveryStops:
+        multiStopEnabled.value && multiStopReady.value
+          ? stopVendorIds.value.map((vendorId) => ({
+              vendorId,
+              locationKey: stopAssignments.value[vendorId]?.locationKey,
+              room: stopAssignments.value[vendorId]?.room?.trim() || undefined,
+            }))
+          : undefined,
       customerLocation: customerLocation.value || undefined,
       customerLocationConsent: locationConsent.value === true,
       isMysteryBox: isMysteryBox.value && groups.length === 1,
