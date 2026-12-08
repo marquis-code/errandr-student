@@ -13,6 +13,10 @@ export const orders_api = {
     return GATEWAY_ENDPOINT_WITH_AUTH.get(`/orders/${id}`);
   },
 
+  getBids: (id: string) => {
+    return GATEWAY_ENDPOINT_WITH_AUTH.get(`/orders/${id}/bids`);
+  },
+
   createOrder: (payload: any) => {
     return GATEWAY_ENDPOINT_WITH_AUTH.post('/orders', payload);
   },

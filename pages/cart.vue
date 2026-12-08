@@ -3428,7 +3428,14 @@ const startPayment = async () => {
     }
   }
 
-  if (!isWithinLuth.value && !groupOrder.value) {
+  /*
+   * A mixed multi-stop trip with an off-campus leg is a negotiation just like a single Other
+   * address. It must go to the bidding page after the order is created, never straight to
+   * payment — the rider has not quoted the trip yet.
+   */
+  const needsNegotiation =
+    !isWithinLuth.value || (multiStopEnabled.value && multiStopHasOther.value);
+  if (needsNegotiation && !groupOrder.value) {
     placing.value = true;
     try {
       const orderIds = await preCreateOrders();

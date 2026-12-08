@@ -257,6 +257,17 @@ const handleTimeout = async () => {
 
 let statusPollingInterval: any = null;
 
+const loadBids = async () => {
+  if (!primaryOrderId) return;
+  try {
+    const res: any = await orders_api.getBids(primaryOrderId);
+    const data = res?.data?.bids || res?.data || res;
+    if (Array.isArray(data)) bids.value = data;
+  } catch {
+    /* The socket may still deliver the bid. */
+  }
+};
+
 onMounted(() => {
   if (!primaryOrderId) {
     showToast({ title: 'Error', message: 'No active negotiation.', toastType: 'error' });
@@ -264,12 +275,16 @@ onMounted(() => {
     return;
   }
 
+  // Seed the list from the server: sockets are an enhancement, not the only source.
+  loadBids();
+
   // Start the 5 min countdown
   startTimer();
 
   // Robust fallback: Poll the order status every 5 seconds to ensure we don't get stuck
   statusPollingInterval = setInterval(async () => {
     try {
+      loadBids();
       const res = await orders_api.getOrder(primaryOrderId);
       if (res?.data) {
         const status = res.data.status;
