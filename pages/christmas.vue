@@ -6,6 +6,8 @@
       <!-- Hero -->
       <section class="hero">
         <div class="hero-pattern" aria-hidden="true" />
+        <CoreChristmasConfetti />
+
         <div class="snow" aria-hidden="true">
           <span
             v-for="(flake, index) in flakes"

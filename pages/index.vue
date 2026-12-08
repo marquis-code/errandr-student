@@ -8,6 +8,7 @@
       <!-- December landing hero: the same story as /christmas, reduced to one clear action. -->
       <section v-if="isChristmasSeason" class="xmas-landing">
         <div class="xmas-landing-pattern" aria-hidden="true" />
+        <CoreChristmasConfetti />
 
         <div class="xmas-landing-inner">
           <div class="xmas-landing-copy">
