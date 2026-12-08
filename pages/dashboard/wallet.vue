@@ -1,6 +1,6 @@
 <template>
   <main class="min-h-screen pb-20">
-    <div class="max-w-3xl mx-auto px-3 pt-0 md:pt-2 space-y-6">
+    <div class="max-w-3xl mx-auto px-0 space-y-5">
 
       <!-- Balance: the one dark surface on this page, same language as the live order card. -->
       <div class="bal">
@@ -632,8 +632,8 @@ onMounted(async () => {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 22px;
+  gap: 14px;
+  padding: 18px;
   border-radius: var(--dash-radius);
   background: var(--dash-ink);
   color: var(--dash-page);

@@ -33,6 +33,20 @@
   --overlay: rgba(23, 19, 15, 0.5);
 
   accent-color: var(--accent);
+
+  /*
+   * Dashboard aliases. Older dashboard screens refer to --dash-*; these map them onto the one
+   * palette so a missing token can never render a white card with white text again.
+   */
+  --dash-bg: var(--bg);
+  --dash-page: var(--bg);
+  --dash-surface: var(--card);
+  --dash-line: var(--line);
+  --dash-ink: var(--ink);
+  --dash-muted: var(--mute);
+  --dash-faint: color-mix(in srgb, var(--mute) 65%, transparent);
+  --dash-accent: var(--accent);
+  --dash-radius: 16px;
 }
 
 html.dark {
