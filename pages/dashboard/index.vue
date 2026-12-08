@@ -324,11 +324,30 @@ const isClosedOrder = (order: any) => {
   return false;
 };
 
+/*
+ * A live order also has to be recent. An order can be left in `picked_up` by a failed
+ * cancellation from before the fix; it would otherwise sit on the home screen forever,
+ * telling the student a runner has an order that ended weeks ago. Campus trips finish in
+ * hours, so anything untouched for a day is history, not a live delivery.
+ */
+const LIVE_ORDER_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+const isStaleOrder = (order: any) => {
+  const stamp = order?.pickedUpAt || order?.updatedAt || order?.createdAt;
+  if (!stamp) return false;
+  const timestamp = new Date(stamp).getTime();
+  return Number.isFinite(timestamp) && Date.now() - timestamp > LIVE_ORDER_MAX_AGE_MS;
+};
+
 const activeOrder = computed(() => {
   const live = ['picked_up', 'in_transit', 'ready_for_pickup', 'confirmed', 'preparing', 'interception_in_progress'];
   return (
     (studentOrders.value || []).find(
-      (o: any) => live.includes(String(o.status || '').toLowerCase()) && o.deliveryPin && !isClosedOrder(o),
+      (o: any) =>
+        live.includes(String(o.status || '').toLowerCase()) &&
+        o.deliveryPin &&
+        !isClosedOrder(o) &&
+        !isStaleOrder(o),
     ) || null
   );
 });
@@ -337,7 +356,10 @@ const unpaidOrder = computed(() => {
   const waiting = ['awaiting_payment', 'awaiting_payment_confirmation'];
   return (
     (studentOrders.value || []).find(
-      (o: any) => waiting.includes(String(o.status || '').toLowerCase()) && !isClosedOrder(o),
+      (o: any) =>
+        waiting.includes(String(o.status || '').toLowerCase()) &&
+        !isClosedOrder(o) &&
+        !isStaleOrder(o),
     ) || null
   );
 });
