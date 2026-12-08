@@ -898,7 +898,7 @@
                   <span class="text-gray-900 font-bold">₦{{ computedTotalServiceFee.toLocaleString() }}</span>
                 </div>
                 <div v-if="computedPaystackFee > 0" class="flex justify-between items-center text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors">
-                  <span>Platform Fee</span>
+                  <span>Platform Fee (rain)</span>
                   <span class="text-gray-900 font-bold">₦{{ computedPaystackFee.toLocaleString() }}</span>
                 </div>
                 <div v-if="isBirthday" class="flex justify-between items-center text-sm font-bold text-[#008950]">
@@ -1165,7 +1165,7 @@
                     <span class="text-gray-900 font-bold">₦{{ computedTotalServiceFee.toLocaleString() }}</span>
                   </div>
                   <div v-if="computedPaystackFee > 0" class="flex justify-between items-center text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors">
-                    <span>Platform Fee</span>
+                    <span>Platform Fee (rain)</span>
                     <span class="text-gray-900 font-bold">₦{{ computedPaystackFee.toLocaleString() }}</span>
                   </div>
                   
@@ -2528,7 +2528,8 @@ const fetchPlatformSettings = async () => {
         rainNow.value = config.rain?.rain === true;
         platformConvenienceFee.value =
           Number(config.settings.serviceCharge) + (rainNow.value ? Number(config.settings.rainServiceSurcharge) : 0);
-        platformProcessingFee.value = Number(config.settings.platformFee);
+        // The platform fee is charged only while it is actually raining at the campus.
+        platformProcessingFee.value = rainNow.value ? Number(config.settings.platformFee) : 0;
         captureCustomerLocation();
       }
     } catch (e) {
