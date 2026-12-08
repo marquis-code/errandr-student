@@ -3005,7 +3005,59 @@ const handleAuthenticated = async () => {
   await startPayment();
 };
 
+/**
+ * If the last submission actually became an order, the cart belongs to the past.
+ *
+ * Paystack returns to /cart. If verification is slow or fails while its webhook still marks
+ * the order paid, the customer was left staring at a full cart and a Checkout button next to
+ * an order that was already on its way. Detect a placed order and take them to it.
+ */
+const reconcilePlacedOrder = async (): Promise<boolean> => {
+  if (typeof window === 'undefined') return false;
+  const raw = localStorage.getItem('errandr_pending_order_ids');
+  if (!raw) return false;
+
+  let ids: string[] = [];
+  try {
+    ids = JSON.parse(raw);
+  } catch {
+    return false;
+  }
+  if (!Array.isArray(ids) || ids.length === 0) return false;
+
+  try {
+    const res = await orders_api.getOrder(ids[0]);
+    const order: any = (res as any)?.data?.data || (res as any)?.data || res;
+    if (!order?._id) return false;
+
+    const status = String(order.status || '').toLowerCase();
+    const payment = String(order.paymentStatus || '').toLowerCase();
+    const paid = ['paid', 'success', 'successful', 'completed'].includes(payment);
+    const placed = [
+      'confirmed',
+      'preparing',
+      'ready_for_pickup',
+      'picked_up',
+      'in_transit',
+      'delivered',
+      'scheduled',
+    ].includes(status);
+
+    if (!paid && !placed) return false;
+
+    cartStore.allVendorIds.value.forEach((vendorId) => cartStore.clearCart(vendorId));
+    cartStore.clearCart();
+    localStorage.removeItem('errandr_checkout_data');
+    localStorage.removeItem('errandr_pending_order_ids');
+    await navigateTo(`/orders/${ids[0]}`);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 onMounted(async () => {
+  if (await reconcilePlacedOrder()) return;
   cartStore.initCart();
   if (cartStore.isEmpty.value) fetchPopularVendors();
   
@@ -3040,26 +3092,6 @@ onMounted(async () => {
     try { await fetchGroupOrder(route.query.group as string); } catch (e) { console.error(e); }
   }
 
-  // Handle lingering pending orders if they paid but closed the tab before redirect
-  if (!route.query.reference && typeof window !== 'undefined') {
-    try {
-      const pendingIdsStr = localStorage.getItem('errandr_pending_order_ids');
-      if (pendingIdsStr) {
-        const pendingIds = JSON.parse(pendingIdsStr);
-        if (pendingIds && pendingIds.length > 0) {
-          orders_api.getOrder(pendingIds[0]).then(res => {
-            const order = res?.data || res;
-            if (order && (order.paymentStatus === 'paid' || order.status !== 'pending_payment' && order.status !== 'cancelled')) {
-              cartStore.allVendorIds.value.forEach(vId => cartStore.clearCart(vId));
-              cartStore.clearCart();
-              localStorage.removeItem('errandr_checkout_data');
-              localStorage.removeItem('errandr_pending_order_ids');
-            }
-          }).catch(() => {});
-        }
-      }
-    } catch (e) {}
-  }
 
   // Handle return from payment (Standard Redirect Flow verification)
   if (route.query.reference) {
