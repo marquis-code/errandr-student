@@ -305,26 +305,51 @@
                 <div v-if="deliveryLocations.length" class="animate-fade-in relative z-30 space-y-4">
                   <div class="space-y-2">
                     <p class="step-label">Where is it going?</p>
-                    <button
-                      v-for="location in deliveryLocations"
-                      :key="location.key"
-                      type="button"
-                      @click="chooseLocation(location)"
-                      class="flex w-full items-start justify-between gap-3 rounded-xl border p-3 text-left transition-all"
-                      :class="deliveryLocationKey === location.key ? 'border-parentPrimary bg-parentPrimary/5' : 'border-gray-100 bg-white hover:border-gray-200'"
-                    >
-                      <span class="min-w-0">
-                        <span class="block text-sm font-bold" :class="deliveryLocationKey === location.key ? 'text-parentPrimary' : 'text-gray-900'">{{ location.label }}</span>
-                        <span class="mt-0.5 block text-[11px] leading-snug text-gray-500">{{ location.hint }}</span>
-                      </span>
-                      <span class="shrink-0 text-right">
-                        <span class="block text-sm font-black" :class="deliveryLocationKey === location.key ? 'text-parentPrimary' : 'text-gray-500'">
-                          <template v-if="location.negotiated">From ₦{{ locationFloor.toLocaleString() }}</template>
-                          <template v-else>NGN {{ (location.fee + (rainNow ? Number(deliverySettings?.rainDeliverySurcharge || 0) : 0)).toLocaleString() }}</template>
+                    <div ref="locationPickerEl" class="pick">
+                      <button
+                        type="button"
+                        class="pick-btn"
+                        aria-haspopup="listbox"
+                        :aria-expanded="locationPickerOpen"
+                        @click="locationPickerOpen = !locationPickerOpen"
+                      >
+                        <span class="min-w-0 flex-1">
+                          <span v-if="selectedLocation" class="block truncate text-sm font-bold text-gray-900">{{ selectedLocation.label }}</span>
+                          <span v-else class="block text-sm font-medium text-gray-400">Choose a delivery point</span>
+                          <span v-if="selectedLocation" class="mt-0.5 block truncate text-[11px] font-medium text-gray-500">{{ selectedLocation.hint }}</span>
                         </span>
-                        <span v-if="rainNow && !location.negotiated" class="block text-[10px] font-semibold text-sky-600">incl. rain</span>
-                      </span>
-                    </button>
+                        <span class="flex shrink-0 items-center gap-2">
+                          <span v-if="selectedLocation" class="text-sm font-black text-parentPrimary">
+                            <template v-if="isNegotiatedLocation">From ₦{{ locationFloor.toLocaleString() }}</template>
+                            <template v-else>NGN {{ (selectedLocation.fee + (rainNow ? Number(deliverySettings?.rainDeliverySurcharge || 0) : 0)).toLocaleString() }}</template>
+                          </span>
+                          <ChevronDown class="h-4 w-4 text-gray-400 transition-transform" :class="{ 'rotate-180': locationPickerOpen }" aria-hidden="true" />
+                        </span>
+                      </button>
+
+                      <div v-if="locationPickerOpen" class="pick-menu pick-menu-scroll" role="listbox">
+                        <button
+                          v-for="location in deliveryLocations"
+                          :key="location.key"
+                          type="button"
+                          role="option"
+                          :aria-selected="deliveryLocationKey === location.key"
+                          class="pick-item"
+                          :class="{ on: deliveryLocationKey === location.key }"
+                          @click="chooseLocation(location); locationPickerOpen = false"
+                        >
+                          <span class="min-w-0 flex-1">
+                            <span class="block text-sm font-bold">{{ location.label }}</span>
+                            <span class="mt-0.5 block text-[11px] font-medium leading-snug text-gray-500">{{ location.hint }}</span>
+                          </span>
+                          <span class="flex shrink-0 items-center gap-2 text-sm font-black">
+                            <template v-if="location.negotiated">From ₦{{ locationFloor.toLocaleString() }}</template>
+                            <template v-else>NGN {{ (location.fee + (rainNow ? Number(deliverySettings?.rainDeliverySurcharge || 0) : 0)).toLocaleString() }}</template>
+                            <Check v-if="deliveryLocationKey === location.key" class="h-4 w-4" aria-hidden="true" />
+                          </span>
+                        </button>
+                      </div>
+                    </div>
                   </div>
 
                   <div v-if="selectedLocation?.requiresRoom">
@@ -1345,7 +1370,7 @@ import { useCustomToast } from '@/composables/core/useCustomToast';
 import { useVendors } from '@/composables/modules/vendors';
 import { usePayments } from '@/composables/modules/payments';
 import { useStudentOrders } from '@/composables/modules/orders';
-import { ref, computed, onMounted, watch } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
 import { useRoute, useRouter } from '#app';
 import { useWallet } from '@/composables/modules/wallets';
 import { GATEWAY_ENDPOINT_WITH_AUTH as api } from '@/api_factory/axios.config';
@@ -1712,6 +1737,18 @@ const deliveryZone = ref<'hostel' | 'within_school' | 'outside_school'>('hostel'
  * the admin configuration, not from this file.
  */
 const deliveryLocations = ref<any[]>([]);
+const locationPickerOpen = ref(false);
+const locationPickerEl = ref<HTMLElement | null>(null);
+
+const closeLocationPickerOnOutsideClick = (event: MouseEvent) => {
+  if (!locationPickerOpen.value) return;
+  if (locationPickerEl.value && !locationPickerEl.value.contains(event.target as Node)) {
+    locationPickerOpen.value = false;
+  }
+};
+
+onMounted(() => document.addEventListener('click', closeLocationPickerOnOutsideClick));
+onBeforeUnmount(() => document.removeEventListener('click', closeLocationPickerOnOutsideClick));
 const deliveryLocationKey = ref('');
 const deliveryRoom = ref('');
 const deliverySettings = ref<any>(null);
@@ -3965,5 +4002,12 @@ const preCreateOrders = async (): Promise<string[]> => {
 .pick-item.on {
   color: var(--accent);
   font-weight: 750;
+}
+
+/* The delivery-point menu can be long; keep it inside a phone-sized sheet. */
+.pick-menu-scroll {
+  max-height: 340px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 </style>
