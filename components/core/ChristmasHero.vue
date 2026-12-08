@@ -28,7 +28,7 @@
           Order for Christmas
           <ArrowRight class="h-4 w-4" aria-hidden="true" />
         </NuxtLink>
-        <NuxtLink to="/errands/custom" class="xmas-ghost">Send a Christmas errand</NuxtLink>
+        <NuxtLink to="/christmas" class="xmas-ghost">Explore Christmas →</NuxtLink>
       </div>
 
       <div class="xmas-meta">

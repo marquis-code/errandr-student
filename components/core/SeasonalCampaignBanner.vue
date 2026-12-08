@@ -41,17 +41,7 @@ const campaigns = computed(() => {
   const day = now.getDate();
   const list: any[] = [];
 
-  if (day >= 9 && day <= 11) {
-    list.push({
-      key: 'black-friday',
-      icon: '🖤',
-      tone: 'is-black',
-      title: 'Black Friday · 3 days only.',
-      body: 'Coupon drops at 12PM, 4PM and 8PM. Check the deals before they close.',
-      cta: 'See deals',
-      to: '/vendors',
-    });
-  } else if (day >= 14 && day <= 23) {
+  if (day >= 14 && day <= 23) {
     list.push({
       key: 'referral',
       icon: '🎁',
@@ -67,8 +57,8 @@ const campaigns = computed(() => {
       tone: 'is-green',
       title: 'Christmas service hours.',
       body: 'Holiday service hours apply and some vendors are closed. Check before ordering.',
-      cta: 'Order now',
-      to: '/vendors',
+      cta: 'See hours',
+      to: '/christmas',
     });
   } else if (day >= 27) {
     list.push({
@@ -86,9 +76,9 @@ const campaigns = computed(() => {
       icon: '🎄',
       tone: 'is-green',
       title: 'Christmas on Erranders.',
-      body: 'Pre-order your favourites before the holiday rush.',
-      cta: 'Start an order',
-      to: '/vendors',
+      body: 'Food, gifts and errands — see the Christmas page before the holiday rush.',
+      cta: 'Explore Christmas',
+      to: '/christmas',
     });
   }
 

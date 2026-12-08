@@ -21,15 +21,15 @@
       </ClientOnly>
 
       <CoreGlobalAdModal />
-      <ChatWidget />
-      <CoreWhatsAppWidget />
+      <ChatWidget v-if="!isChristmasRoute" />
+      <CoreWhatsAppWidget v-if="!isChristmasRoute" />
 
       <!--
         Suppressed while the campus picker is open: on a first visit the push
         prompt was rendering on top of the picker, asking for notifications
         before the user had even chosen a campus.
       -->
-      <CorePushNotificationPrompt v-if="!showCampusPicker" />
+      <CorePushNotificationPrompt v-if="!showCampusPicker && !isChristmasRoute" />
       <CoreCallOverlay />
       <RequirePhoneModal />
       <GenderSetupModal />
@@ -94,6 +94,12 @@ const onVendorSubdomain = ref(typeof window !== 'undefined' ? isVendorSubdomainH
 
 const isAuthRoute = computed(() => route.path.startsWith('/auth'))
 
+// The Christmas page is a public marketing landing page: the first-visit campus overlay
+// would cover the hero and kill the campaign before a visitor sees it.
+const isChristmasRoute = computed(
+  () => route.path === '/christmas' || route.path.startsWith('/christmas/'),
+)
+
 /**
  * The chooser is a first-visit overlay, so it only appears when the visitor has
  * no campus AND the campus list actually loaded. An empty or failed list falls
@@ -104,6 +110,7 @@ const showCampusPicker = computed(() =>
   (pickerRequested.value || !hasChosen.value) &&
   institutions.value.length > 0 &&
   !isAuthRoute.value &&
+  !isChristmasRoute.value &&
   !onVendorSubdomain.value
 )
 

@@ -195,6 +195,16 @@
 
 
 
+          <!-- Christmas (December only) -->
+          <NuxtLink
+            v-if="isChristmasSeason"
+            to="/christmas"
+            class="hidden md:inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-gradient-to-r from-emerald-900 to-emerald-700 px-3.5 py-2 text-xs font-bold text-[#f5d48a] shadow-sm transition-transform hover:-translate-y-0.5 ml-2"
+          >
+            <span aria-hidden="true">🎄</span>
+            Christmas
+          </NuxtLink>
+
           <!-- Cart Icon -->
           <NuxtLink to="/cart" class="relative p-2.5 rounded-full bg-white border border-gray-25 hover:shadow-sm hover:border-gray-300 transition-all flex items-center justify-center ml-2">
             <ShoppingCart class="w-5 h-5 text-gray-900" />
@@ -419,6 +429,23 @@
           <!-- Main Scrollable Navigation Area -->
           <div class="flex-1 overflow-y-auto px-5 py-5 space-y-6 overscroll-contain">
             
+            <!-- Christmas landing page (December only) -->
+            <NuxtLink
+              v-if="isChristmasSeason"
+              to="/christmas"
+              @click="closeMobileMenu"
+              class="relative flex items-center justify-between overflow-hidden rounded-2xl border border-amber-200/70 bg-gradient-to-br from-emerald-900 via-emerald-800 to-emerald-900 p-4 text-white shadow-sm"
+            >
+              <div class="flex items-center gap-3">
+                <span class="grid h-10 w-10 place-items-center rounded-xl bg-white/10 text-lg" aria-hidden="true">🎄</span>
+                <div>
+                  <p class="text-[9px] font-bold uppercase tracking-[0.14em] text-[#f5d48a]">December on Erranders</p>
+                  <p class="mt-0.5 text-sm font-extrabold">Christmas, handled.</p>
+                </div>
+              </div>
+              <ChevronRight class="h-4 w-4 text-[#f5d48a]" aria-hidden="true" />
+            </NuxtLink>
+
             <!-- User Profile / ID Badge (When Logged In) -->
             <div v-if="user" class="rounded-2xl bg-white border border-[#E7E2DA] p-4 shadow-xs">
               <div class="flex items-center justify-between gap-3">
@@ -747,6 +774,8 @@ const { user, logOut } = useUser()
 
 const { itemCount: cartItemCount } = useCart()
 const { globalFilter, setFilter, globalFiltersList, fetchCategories } = useGlobalFilter()
+
+const isChristmasSeason = computed(() => new Date().getMonth() === 11)
 
 const activeFilterLabel = computed(() => {
   const list = globalFiltersList.value || globalFiltersList
