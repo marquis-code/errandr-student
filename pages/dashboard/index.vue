@@ -2,24 +2,29 @@
   <div class="home">
     <!-- Header: greeting once, then chips. No second welcome banner. -->
     <header class="home-head">
-      <div class="min-w-0">
-        <p class="greet">{{ greeting }}</p>
-        <h1 class="name">{{ user?.firstName || 'Student' }}.</h1>
+      <div class="head-top">
+        <div class="min-w-0">
+          <p class="greet">{{ greeting }}</p>
+          <h1 class="name">{{ user?.firstName || 'Student' }}.</h1>
+        </div>
+
+        <button type="button" class="points-pill" @click="isRedeemModalOpen = true">
+          <Trophy class="h-4 w-4" aria-hidden="true" />
+          <span>{{ (user?.points || 0).toLocaleString() }}</span>
+          <small>pts</small>
+        </button>
       </div>
 
-      <div class="chips">
-        <NuxtLink to="/dashboard/leaderboard" class="chip">
-          <Flame class="chip-icon" aria-hidden="true" />
-          <span>{{ user?.streakCount || 0 }}-day streak</span>
+      <div class="stat-row">
+        <NuxtLink to="/dashboard/leaderboard" class="stat">
+          <Flame class="h-3.5 w-3.5" aria-hidden="true" />
+          {{ user?.streakCount || 0 }}-day streak
         </NuxtLink>
-        <NuxtLink to="/dashboard/leaderboard" class="chip">
-          <BarChart3 class="chip-icon" aria-hidden="true" />
-          <span>#{{ rank }} on campus</span>
+        <span class="stat-dot" aria-hidden="true" />
+        <NuxtLink to="/dashboard/leaderboard" class="stat">
+          <BarChart3 class="h-3.5 w-3.5" aria-hidden="true" />
+          #{{ rank }} on campus
         </NuxtLink>
-        <button type="button" class="chip chip-accent" @click="isRedeemModalOpen = true">
-          <Trophy class="chip-icon" aria-hidden="true" />
-          <span>{{ user?.points || 0 }} pts</span>
-        </button>
       </div>
     </header>
 
@@ -92,18 +97,22 @@
         </button>
       </form>
 
-      <div class="quick">
-        <NuxtLink to="/vendors" class="quick-chip">
-          <UtensilsCrossed class="w-4 h-4" aria-hidden="true" /> Food
+      <div class="quick-grid">
+        <NuxtLink to="/vendors" class="quick-card">
+          <span class="quick-icon"><UtensilsCrossed class="h-4 w-4" aria-hidden="true" /></span>
+          <span>Food</span>
         </NuxtLink>
-        <NuxtLink to="/errands/custom" class="quick-chip">
-          <PackageSearch class="w-4 h-4" aria-hidden="true" /> Run an errand
+        <NuxtLink to="/errands/custom" class="quick-card">
+          <span class="quick-icon"><PackageSearch class="h-4 w-4" aria-hidden="true" /></span>
+          <span>Run an errand</span>
         </NuxtLink>
-        <NuxtLink to="/market-pool" class="quick-chip">
-          <Repeat class="w-4 h-4" aria-hidden="true" /> Swap something
+        <NuxtLink to="/market-pool" class="quick-card">
+          <span class="quick-icon"><Repeat class="h-4 w-4" aria-hidden="true" /></span>
+          <span>Swap something</span>
         </NuxtLink>
-        <NuxtLink to="/dashboard/group-orders" class="quick-chip">
-          <Users class="w-4 h-4" aria-hidden="true" /> Group order
+        <NuxtLink to="/dashboard/group-orders" class="quick-card">
+          <span class="quick-icon"><Users class="h-4 w-4" aria-hidden="true" /></span>
+          <span>Group order</span>
         </NuxtLink>
       </div>
     </section>
@@ -479,14 +488,15 @@ useHead({
   --faint: #97908a;
   --line: #e8e2d9;
   --surface: #ffffff;
-  --page: #faf8f5;
+  --page: #ffffff;
+  --soft: #f7f4ef;
   --dark: #16120f;
   --radius: 18px;
 
   color: var(--ink);
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 20px;
   padding-bottom: 96px;
   font-size: 15px;
 
@@ -504,6 +514,7 @@ useHead({
   --line: #2c2721;
   --surface: #1b1713;
   --page: #12100e;
+  --soft: #1b1713;
   --dark: #0c0a09;
   --accent-ink: #171310;
 }
@@ -511,11 +522,68 @@ useHead({
 /* ─── Header ─── */
 .home-head {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 2px;
+}
+
+.head-top {
+  display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
-  padding-top: 8px;
+  gap: 12px;
+}
+
+.points-pill {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 5px;
+  flex: none;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(242, 106, 46, 0.18);
+}
+
+.points-pill small {
+  font-size: 10px;
+  font-weight: 700;
+  opacity: 0.8;
+  padding-bottom: 1px;
+}
+
+.stat-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.stat:hover {
+  color: var(--accent);
+}
+
+.stat-dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--faint);
 }
 
 .greet {
@@ -803,8 +871,9 @@ useHead({
 .hero-idle {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 22px;
+  border-radius: 20px;
+  padding: 16px;
+  box-shadow: 0 1px 2px rgba(20, 17, 16, 0.03);
 }
 
 .ask {
@@ -818,10 +887,10 @@ useHead({
   display: flex;
   align-items: center;
   gap: 10px;
-  background: var(--page);
+  background: var(--soft);
   border: 1px solid var(--line);
   border-radius: 14px;
-  padding: 6px 6px 6px 14px;
+  padding: 5px 5px 5px 13px;
 }
 
 .ask-form:focus-within {
@@ -865,30 +934,50 @@ useHead({
   cursor: pointer;
 }
 
-.quick {
-  display: flex;
-  flex-wrap: wrap;
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  margin-top: 14px;
+  margin-top: 12px;
 }
 
-.quick-chip {
-  display: inline-flex;
+@media (min-width: 760px) {
+  .quick-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.quick-card {
+  display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 10px 14px;
-  border-radius: 999px;
+  gap: 9px;
+  padding: 9px 10px;
   border: 1px solid var(--line);
-  background: var(--surface);
+  border-radius: 12px;
+  background: var(--soft);
   color: var(--ink);
-  font-size: 14px;
-  font-weight: 650;
+  font-size: 12.5px;
+  font-weight: 700;
   text-decoration: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
 
-.quick-chip:hover {
+.quick-card:hover {
   border-color: var(--accent);
+  background: var(--surface);
   color: var(--accent);
+}
+
+.quick-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--accent);
+  border: 1px solid var(--line);
 }
 
 /* ─── Payment prompt ─── */
