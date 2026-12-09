@@ -304,30 +304,30 @@
     <!-- MAIN MULTI-STEP MODAL      -->
     <!-- ========================== -->
     <Teleport to="body">
-      <div v-if="showAddModal" class="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-gray-900/40 backdrop-blur-sm sm:p-4 animate-fade-in" @click.self="closeModal">
-        <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col h-[90dvh] sm:h-[88vh] animate-slide-up relative">
+      <div v-if="showAddModal" class="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-gray-900/45 backdrop-blur-sm p-0 sm:p-4 animate-fade-in overscroll-contain" @click.self="closeModal">
+        <div class="bg-white w-full sm:max-w-lg rounded-none sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col h-[100dvh] sm:h-[88dvh] animate-slide-up relative">
           
           <!-- Modal Header -->
-          <div class="p-5 border-b border-gray-100 flex items-center justify-between bg-gray-50/50 shrink-0">
+          <div class="px-4 pb-3.5 pt-[max(16px,env(safe-area-inset-top))] sm:p-5 border-b border-gray-100 flex items-center justify-between bg-white shrink-0">
             <div>
               <h3 class="font-bold text-gray-900 flex items-center gap-2">
-                <button v-if="modalView !== 'vendors'" @click="goBack" class="w-6 h-6 flex items-center justify-center bg-white rounded-full text-gray-600 hover:text-gray-900   transition-colors">
+                <button v-if="modalView !== 'vendors'" type="button" @click="goBack" class="w-7 h-7 flex items-center justify-center bg-gray-100 rounded-full text-gray-700 hover:bg-gray-200 transition-colors">
                   <ChevronLeft class="w-4 h-4"/>
                 </button>
                 <span v-if="modalView === 'vendors'">Select a Vendor</span>
                 <span v-else-if="modalView === 'menu'">Build Your Meal</span>
-                <span v-else-if="modalView === 'delivery'">Delivery Details</span>
-                <span v-else>Review & Confirm</span>
+                <span v-else-if="modalView === 'delivery'">Delivery &amp; Trigger Time</span>
+                <span v-else>Review &amp; Confirm</span>
               </h3>
-              <p class="text-sm font-medium text-parentPrimary mt-1">For {{ activeModalContext?.day }} • {{ activeModalContext?.time }}</p>
+              <p class="text-xs sm:text-sm font-semibold text-[#FF5C1A] mt-0.5 capitalize">For {{ activeModalContext?.day }} • {{ activeModalContext?.time }}</p>
             </div>
-            <button @click="closeModal" class="w-8 h-8 flex items-center justify-center bg-white rounded-full text-gray-400 hover:text-gray-900   transition-colors">
+            <button type="button" aria-label="Close modal" @click="closeModal" class="w-8 h-8 flex items-center justify-center bg-gray-100 rounded-full text-gray-600 hover:text-gray-900 hover:bg-gray-200 transition-colors">
               <X class="w-4 h-4"/>
             </button>
           </div>
           
           <!-- Modal Body -->
-          <div class="p-4 sm:p-5 flex-1 overflow-y-auto bg-gray-50/30">
+          <div class="p-3.5 sm:p-5 flex-1 overflow-y-auto overscroll-contain bg-[#FAFAFA]">
             
             <!-- Loading State -->
             <div v-if="modalLoading" class="flex flex-col items-center justify-center py-10 space-y-3">
@@ -425,36 +425,72 @@
             </div>
 
             <!-- ========== STEP 3: DELIVERY DETAILS ========== -->
-            <div v-else-if="modalView === 'delivery'" style="color-scheme: light;" class="space-y-4">
-              <!-- Recipient Info -->
-              <div class="bg-white border border-gray-200/80 rounded-2xl p-4 space-y-3">
-                <h4 class="text-sm font-bold text-gray-900">Recipient Info</h4>
-                <div>
-                  <label class="block text-xs font-bold text-gray-600 mb-1">Full Name</label>
-                  <input
-                    v-model="recipientName"
-                    type="text"
-                    placeholder="Full Name"
-                    class="w-full bg-[#F9FAFB] focus:bg-white border border-gray-200 focus:border-[#FF5C1A] focus:ring-2 focus:ring-[#FF5C1A]/15 rounded-xl px-3.5 py-3 text-sm font-semibold text-gray-900 outline-none transition-all"
-                  />
+            <div v-else-if="modalView === 'delivery'" style="color-scheme: light;" class="space-y-3">
+              <!-- Order Trigger Time -->
+              <div class="bg-white border border-gray-100 rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <h4 class="text-sm font-bold text-gray-900">Time Order Triggers</h4>
+                    <p class="text-[11px] text-gray-500 mt-0.5">Exact time Autopilot places this order automatically.</p>
+                  </div>
+                  <span v-if="exactTime" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFF4EE] text-[#FF5C1A] text-xs font-extrabold tabular-nums">
+                    <Clock class="w-3 h-3" aria-hidden="true" />
+                    {{ exactTime }}
+                  </span>
                 </div>
-                <div>
-                  <label class="block text-xs font-bold text-gray-600 mb-1">Phone Number</label>
-                  <input
-                    v-model="recipientPhone"
-                    type="tel"
-                    placeholder="Phone Number"
-                    class="w-full bg-[#F9FAFB] focus:bg-white border border-gray-200 focus:border-[#FF5C1A] focus:ring-2 focus:ring-[#FF5C1A]/15 rounded-xl px-3.5 py-3 text-sm font-semibold text-gray-900 outline-none transition-all"
-                  />
+
+                <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                  <select
+                    v-model="selectedHour"
+                    aria-label="Trigger hour"
+                    class="w-full bg-[#F9FAFB] focus:bg-white border border-gray-200/70 focus:border-[#FF5C1A] rounded-xl px-3 py-2.5 text-sm font-bold text-gray-900 outline-none transition-colors"
+                  >
+                    <option value="" disabled>Hour</option>
+                    <option v-for="h in availableHours" :key="h" :value="h">{{ h }}</option>
+                  </select>
+                  <span class="font-extrabold text-gray-400 text-base">:</span>
+                  <select
+                    v-model="selectedMinute"
+                    aria-label="Trigger minute"
+                    class="w-full bg-[#F9FAFB] focus:bg-white border border-gray-200/70 focus:border-[#FF5C1A] rounded-xl px-3 py-2.5 text-sm font-bold text-gray-900 outline-none transition-colors"
+                  >
+                    <option value="" disabled>Min</option>
+                    <option v-for="m in availableMinutes" :key="m" :value="m">{{ m }}</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Recipient Info -->
+              <div class="bg-white border border-gray-100 rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+                <h4 class="text-sm font-bold text-gray-900">Recipient Info</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-[11px] font-bold text-gray-500 mb-1">Full Name</label>
+                    <input
+                      v-model="recipientName"
+                      type="text"
+                      placeholder="Full Name"
+                      class="w-full bg-[#F9FAFB] focus:bg-white border border-gray-200/70 focus:border-[#FF5C1A] rounded-xl px-3 py-2.5 text-sm font-semibold text-gray-900 outline-none transition-colors"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-gray-500 mb-1">Phone Number</label>
+                    <input
+                      v-model="recipientPhone"
+                      type="tel"
+                      placeholder="Phone Number"
+                      class="w-full bg-[#F9FAFB] focus:bg-white border border-gray-200/70 focus:border-[#FF5C1A] rounded-xl px-3 py-2.5 text-sm font-semibold text-gray-900 outline-none transition-colors"
+                    />
+                  </div>
                 </div>
               </div>
 
               <!-- Campus Configured Delivery Points (matches current cart.vue setup) -->
-              <div v-if="deliveryLocations.length" class="bg-white border border-gray-200/80 rounded-2xl p-4 space-y-3.5">
+              <div v-if="deliveryLocations.length" class="bg-white border border-gray-100 rounded-2xl p-3.5 sm:p-4 space-y-3">
                 <div class="flex items-center justify-between gap-2">
                   <label class="text-sm font-bold text-gray-900">Where is it going?</label>
-                  <span v-if="rainNow" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-[10px] font-bold text-sky-700">
-                    <CloudRain class="w-3 h-3" aria-hidden="true" /> Rain surcharge active
+                  <span v-if="rainNow" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200/70 text-[10px] font-bold text-sky-700">
+                    <CloudRain class="w-3 h-3" aria-hidden="true" /> Rain surcharge
                   </span>
                 </div>
 
@@ -462,8 +498,8 @@
                 <button
                   type="button"
                   @click="locationPickerOpen = !locationPickerOpen"
-                  class="w-full flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 text-left transition-colors"
-                  :class="locationPickerOpen ? 'border-[#FF5C1A] bg-[#FFF9F5]' : 'border-gray-200 bg-[#F9FAFB] hover:border-gray-300'"
+                  class="w-full flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-colors"
+                  :class="locationPickerOpen ? 'border-[#FF5C1A] bg-[#FFF9F5]' : 'border-gray-200/70 bg-[#F9FAFB] hover:border-gray-300'"
                 >
                   <div class="min-w-0 flex-1">
                     <p v-if="selectedLocation" class="text-sm font-bold text-gray-900 truncate">{{ selectedLocation.label }}</p>
@@ -480,14 +516,14 @@
                 </button>
 
                 <!-- Inline Searchable Point List -->
-                <div v-if="locationPickerOpen" class="rounded-xl border border-gray-200 bg-white overflow-hidden">
-                  <div class="p-2.5 border-b border-gray-100 relative">
-                    <Search class="w-4 h-4 text-gray-400 absolute left-5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <div v-if="locationPickerOpen" class="rounded-xl border border-gray-200/70 bg-white overflow-hidden">
+                  <div class="p-2 border-b border-gray-100 relative">
+                    <Search class="w-4 h-4 text-gray-400 absolute left-4.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       v-model="locationQuery"
                       type="search"
                       placeholder="Search campus points or type your address…"
-                      class="w-full bg-[#F9FAFB] border border-gray-200 rounded-lg pl-8 pr-8 py-2 text-xs font-medium text-gray-900 outline-none focus:border-[#FF5C1A] focus:bg-white"
+                      class="w-full bg-[#F9FAFB] border border-gray-200/70 rounded-lg pl-8 pr-8 py-2 text-xs font-medium text-gray-900 outline-none focus:border-[#FF5C1A] focus:bg-white"
                     />
                     <button
                       v-if="locationQuery"
@@ -499,13 +535,13 @@
                     </button>
                   </div>
 
-                  <div class="max-h-56 overflow-y-auto divide-y divide-gray-100">
+                  <div class="max-h-52 overflow-y-auto divide-y divide-gray-100">
                     <button
                       v-for="location in filteredLocations"
                       :key="location.key"
                       type="button"
                       @click="selectDeliveryLocation(location)"
-                      class="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 text-left hover:bg-gray-50 transition-colors"
+                      class="w-full flex items-center justify-between gap-3 px-3 py-2.5 text-left hover:bg-gray-50 transition-colors"
                       :class="{ 'bg-[#FFF8F4]': deliveryLocationKey === location.key }"
                     >
                       <div class="min-w-0 flex-1">
@@ -524,7 +560,7 @@
                       v-if="otherLocation"
                       type="button"
                       @click="chooseOtherDeliveryLocation"
-                      class="w-full flex items-center gap-3 px-3.5 py-3 text-left bg-[#FAFAFA] hover:bg-[#FFF8F4] transition-colors"
+                      class="w-full flex items-center gap-3 px-3 py-2.5 text-left bg-[#FAFAFA] hover:bg-[#FFF8F4] transition-colors"
                     >
                       <div class="w-7 h-7 rounded-lg bg-[#FFF0E6] text-[#FF5C1A] flex items-center justify-center shrink-0">
                         <MapPin class="w-3.5 h-3.5" />
@@ -538,37 +574,41 @@
                   </div>
                 </div>
 
-                <!-- Room / Hostel Input for Fixed Points -->
-                <div v-if="selectedLocation?.requiresRoom">
-                  <label class="block text-xs font-bold text-gray-700 mb-1.5">{{ selectedLocation.roomLabel || 'Room number' }}</label>
+                <!-- Room / Exact Drop-off Spot (shown for every fixed campus point) -->
+                <div v-if="selectedLocation && !isNegotiatedLocation">
+                  <label class="block text-[11px] font-bold text-gray-600 mb-1">
+                    {{ selectedLocation.roomLabel || 'Room / Block / Exact Drop-off Spot' }}
+                    <span v-if="selectedLocation.requiresRoom" class="text-[#FF5C1A]">*</span>
+                    <span v-else class="text-gray-400 font-medium">(Optional)</span>
+                  </label>
                   <input
                     v-model="deliveryRoom"
                     type="text"
-                    :placeholder="`Enter your ${selectedLocation.roomLabel || 'room number'}`"
-                    class="w-full bg-[#F9FAFB] focus:bg-white border border-gray-200 focus:border-[#FF5C1A] focus:ring-2 focus:ring-[#FF5C1A]/15 rounded-xl px-3.5 py-3 text-sm font-semibold text-gray-900 outline-none transition-all"
+                    :placeholder="selectedLocation.requiresRoom ? `Enter your ${selectedLocation.roomLabel || 'room number'}` : 'e.g. Room 204, front gate, hostel lobby'"
+                    class="w-full bg-[#F9FAFB] focus:bg-white border border-gray-200/70 focus:border-[#FF5C1A] rounded-xl px-3 py-2.5 text-sm font-semibold text-gray-900 outline-none transition-colors"
                   />
                 </div>
 
                 <!-- Negotiated / Other Custom Address -->
-                <div v-if="isNegotiatedLocation" class="space-y-3 pt-1">
+                <div v-if="isNegotiatedLocation" class="space-y-2.5 pt-0.5">
                   <div>
-                    <label class="block text-xs font-bold text-gray-700 mb-1.5">Delivery address or landmark</label>
+                    <label class="block text-[11px] font-bold text-gray-600 mb-1">Delivery address or landmark</label>
                     <input
                       v-model="specificAddress"
                       type="text"
                       placeholder="e.g. 12 Alubarika Street, off campus"
-                      class="w-full bg-[#F9FAFB] focus:bg-white border border-gray-200 focus:border-[#FF5C1A] focus:ring-2 focus:ring-[#FF5C1A]/15 rounded-xl px-3.5 py-3 text-sm font-semibold text-gray-900 outline-none transition-all"
+                      class="w-full bg-[#F9FAFB] focus:bg-white border border-gray-200/70 focus:border-[#FF5C1A] rounded-xl px-3 py-2.5 text-sm font-semibold text-gray-900 outline-none transition-colors"
                     />
                   </div>
                   <div>
-                    <label class="block text-xs font-bold text-gray-700 mb-1.5">Your delivery offer</label>
+                    <label class="block text-[11px] font-bold text-gray-600 mb-1">Your delivery offer</label>
                     <div class="relative">
                       <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-gray-400">₦</span>
                       <input
                         v-model.number="proposedDeliveryFee"
                         type="number"
                         :min="locationFloor"
-                        class="w-full bg-[#F9FAFB] focus:bg-white border border-gray-200 focus:border-[#FF5C1A] focus:ring-2 focus:ring-[#FF5C1A]/15 rounded-xl px-3.5 py-3 pl-8 text-sm font-bold text-gray-900 outline-none transition-all"
+                        class="w-full bg-[#F9FAFB] focus:bg-white border border-gray-200/70 focus:border-[#FF5C1A] rounded-xl px-3 py-2.5 pl-8 text-sm font-bold text-gray-900 outline-none transition-colors"
                       />
                     </div>
                     <p class="mt-1 text-[11px] text-gray-500">
@@ -576,18 +616,43 @@
                     </p>
                   </div>
                 </div>
+
+                <!-- Delivery Handover Method -->
+                <div>
+                  <label class="block text-[11px] font-bold text-gray-600 mb-1.5">Handover Method</label>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      @click="deliveryMode = 'room_delivery'"
+                      class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border text-xs font-bold transition-colors"
+                      :class="deliveryMode === 'room_delivery' ? 'border-[#FF5C1A] bg-[#FFF4EE] text-[#FF5C1A]' : 'border-gray-200/70 bg-[#F9FAFB] text-gray-700 hover:border-gray-300'"
+                    >
+                      <DoorOpen class="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Doorstep / Room</span>
+                    </button>
+                    <button
+                      type="button"
+                      @click="deliveryMode = 'dropoff_service'"
+                      class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border text-xs font-bold transition-colors"
+                      :class="deliveryMode === 'dropoff_service' ? 'border-[#FF5C1A] bg-[#FFF4EE] text-[#FF5C1A]' : 'border-gray-200/70 bg-[#F9FAFB] text-gray-700 hover:border-gray-300'"
+                    >
+                      <Building class="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Porter / Gate Drop-off</span>
+                    </button>
+                  </div>
+                </div>
               </div>
 
               <!-- Generic Zones Fallback (for campuses without named delivery points) -->
               <template v-else>
-                <div class="bg-white border border-gray-200/80 rounded-2xl p-4 space-y-3">
+                <div class="bg-white border border-gray-100 rounded-2xl p-3.5 sm:p-4 space-y-2.5">
                   <label class="text-sm font-bold text-gray-900 block">How should it reach you?</label>
-                  <div class="grid grid-cols-2 gap-2.5">
+                  <div class="grid grid-cols-2 gap-2">
                     <button
                       type="button"
                       @click="deliveryMode = 'room_delivery'"
-                      class="flex flex-col items-center justify-center p-3 rounded-xl border transition-all"
-                      :class="deliveryMode === 'room_delivery' ? 'border-[#FF5C1A] bg-[#FFF4EE]' : 'border-gray-200 bg-white hover:border-gray-300'"
+                      class="flex flex-col items-center justify-center p-2.5 rounded-xl border transition-colors"
+                      :class="deliveryMode === 'room_delivery' ? 'border-[#FF5C1A] bg-[#FFF4EE]' : 'border-gray-200/70 bg-white hover:border-gray-300'"
                     >
                       <DoorOpen class="w-4 h-4 mb-1" :class="deliveryMode === 'room_delivery' ? 'text-[#FF5C1A]' : 'text-gray-400'" />
                       <span class="text-xs font-bold" :class="deliveryMode === 'room_delivery' ? 'text-[#FF5C1A]' : 'text-gray-900'">{{ handoverRoomLabel }}</span>
@@ -595,8 +660,8 @@
                     <button
                       type="button"
                       @click="deliveryMode = 'dropoff_service'"
-                      class="flex flex-col items-center justify-center p-3 rounded-xl border transition-all relative"
-                      :class="deliveryMode === 'dropoff_service' ? 'border-[#FF5C1A] bg-[#FFF4EE]' : 'border-gray-200 bg-white hover:border-gray-300'"
+                      class="flex flex-col items-center justify-center p-2.5 rounded-xl border transition-colors relative"
+                      :class="deliveryMode === 'dropoff_service' ? 'border-[#FF5C1A] bg-[#FFF4EE]' : 'border-gray-200/70 bg-white hover:border-gray-300'"
                     >
                       <Building class="w-4 h-4 mb-1" :class="deliveryMode === 'dropoff_service' ? 'text-[#FF5C1A]' : 'text-gray-400'" />
                       <span class="text-xs font-bold" :class="deliveryMode === 'dropoff_service' ? 'text-[#FF5C1A]' : 'text-gray-900'">{{ handoverDropLabel }}</span>
@@ -605,7 +670,7 @@
                   </div>
                 </div>
 
-                <div class="bg-white border border-gray-200/80 rounded-2xl p-4 space-y-3">
+                <div class="bg-white border border-gray-100 rounded-2xl p-3.5 sm:p-4 space-y-2.5">
                   <label class="text-sm font-bold text-gray-900 block">Delivery Zone</label>
                   <div class="space-y-2">
                     <button
@@ -613,8 +678,8 @@
                       :key="z.id"
                       type="button"
                       @click="selectDeliveryZone(z.id)"
-                      class="w-full flex items-center justify-between gap-3 p-3 rounded-xl border text-left transition-all"
-                      :class="deliveryZone === z.id ? 'border-[#FF5C1A] bg-[#FFF4EE]' : 'border-gray-200 bg-white hover:border-gray-300'"
+                      class="w-full flex items-center justify-between gap-3 p-3 rounded-xl border text-left transition-colors"
+                      :class="deliveryZone === z.id ? 'border-[#FF5C1A] bg-[#FFF4EE]' : 'border-gray-200/70 bg-white hover:border-gray-300'"
                     >
                       <div class="min-w-0 flex-1">
                         <p class="text-xs font-bold text-gray-900">{{ z.title }}</p>
@@ -624,28 +689,40 @@
                     </button>
                   </div>
                   <div>
-                    <label class="block text-xs font-bold text-gray-700 mb-1.5">Specific Address</label>
+                    <label class="block text-[11px] font-bold text-gray-600 mb-1">Specific Address</label>
                     <input
                       v-model="specificAddress"
                       type="text"
                       :placeholder="deliveryZone === 'outside_school' ? 'e.g. 123 Main Street, Yaba, Lagos' : 'e.g. Block 4 Room 421'"
-                      class="w-full bg-[#F9FAFB] focus:bg-white border border-gray-200 focus:border-[#FF5C1A] focus:ring-2 focus:ring-[#FF5C1A]/15 rounded-xl px-3.5 py-3 text-sm font-semibold text-gray-900 outline-none transition-all"
+                      class="w-full bg-[#F9FAFB] focus:bg-white border border-gray-200/70 focus:border-[#FF5C1A] rounded-xl px-3 py-2.5 text-sm font-semibold text-gray-900 outline-none transition-colors"
                     />
                   </div>
                 </div>
               </template>
 
-              <div class="bg-white border border-gray-200/80 rounded-2xl p-4">
-                <label class="text-sm font-bold text-gray-900 block mb-2">Note for Vendor (Optional)</label>
-                <textarea
-                  v-model="vendorNote"
-                  rows="2"
-                  placeholder="e.g. Extra spicy, no onions..."
-                  class="w-full bg-[#F9FAFB] focus:bg-white border border-gray-200 focus:border-[#FF5C1A] focus:ring-2 focus:ring-[#FF5C1A]/15 rounded-xl px-3.5 py-3 text-sm font-medium text-gray-900 outline-none transition-all resize-none"
-                ></textarea>
+              <!-- Rider & Vendor Notes -->
+              <div class="bg-white border border-gray-100 rounded-2xl p-3.5 sm:p-4 space-y-3">
+                <div>
+                  <label class="block text-xs font-bold text-gray-800 mb-1">Delivery Instructions for Rider (Optional)</label>
+                  <input
+                    v-model="deliveryNotes"
+                    type="text"
+                    placeholder="e.g. Call when outside the gate, leave with porter"
+                    class="w-full bg-[#F9FAFB] focus:bg-white border border-gray-200/70 focus:border-[#FF5C1A] rounded-xl px-3 py-2.5 text-sm font-medium text-gray-900 outline-none transition-colors"
+                  />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-gray-800 mb-1">Note for Vendor (Optional)</label>
+                  <textarea
+                    v-model="vendorNote"
+                    rows="2"
+                    placeholder="e.g. Extra spicy, no onions..."
+                    class="w-full bg-[#F9FAFB] focus:bg-white border border-gray-200/70 focus:border-[#FF5C1A] rounded-xl px-3 py-2.5 text-sm font-medium text-gray-900 outline-none transition-colors resize-none"
+                  ></textarea>
+                </div>
               </div>
 
-              <div class="flex items-center gap-3 px-1">
+              <div class="flex items-center gap-2.5 px-1 pb-1">
                 <button
                   type="button"
                   @click="saveDeliveryAsDefault = !saveDeliveryAsDefault"
@@ -654,7 +731,7 @@
                 >
                   <Check v-if="saveDeliveryAsDefault" class="h-3.5 w-3.5 text-white" />
                 </button>
-                <span class="text-sm text-gray-600 font-medium cursor-pointer" @click="saveDeliveryAsDefault = !saveDeliveryAsDefault">Save this delivery info for next time</span>
+                <span class="text-xs sm:text-sm text-gray-600 font-medium cursor-pointer" @click="saveDeliveryAsDefault = !saveDeliveryAsDefault">Save this delivery info for next time</span>
               </div>
             </div>
 
@@ -761,13 +838,14 @@
               </div>
 
               <!-- Delivery Summary -->
-              <div class="bg-white rounded-2xl p-4 border border-gray-100">
+              <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-gray-100">
                 <h4 class="text-sm font-bold text-gray-900 mb-3">Delivery Summary</h4>
-                <div class="space-y-3 text-sm">
+                <div class="space-y-2.5 text-sm">
+                  <div class="flex justify-between gap-3"><span class="text-gray-500 flex items-center gap-1.5"><Clock class="w-4 h-4"/> Trigger Time</span><span class="font-bold text-[#FF5C1A]">{{ exactTime || 'Not set' }}</span></div>
                   <div class="flex justify-between gap-3"><span class="text-gray-500 flex items-center gap-1.5"><User class="w-4 h-4"/> Recipient</span><span class="font-bold text-gray-900">{{ recipientName || 'Not set' }}</span></div>
                   <div class="flex justify-between gap-3"><span class="text-gray-500 flex items-center gap-1.5"><Phone class="w-4 h-4"/> Phone</span><span class="font-bold text-gray-900">{{ recipientPhone || 'Not set' }}</span></div>
                   <div v-if="selectedLocation" class="flex justify-between gap-3"><span class="text-gray-500 flex items-center gap-1.5"><MapPin class="w-4 h-4"/> Point</span><span class="font-bold text-gray-900 text-right">{{ selectedLocation.label }}</span></div>
-                  <div v-else class="flex justify-between gap-3"><span class="text-gray-500 flex items-center gap-1.5"><Navigation class="w-4 h-4"/> Method</span><span class="font-bold text-gray-900 capitalize">{{ deliveryMode.replace('_', ' ') }}</span></div>
+                  <div class="flex justify-between gap-3"><span class="text-gray-500 flex items-center gap-1.5"><Navigation class="w-4 h-4"/> Handover</span><span class="font-bold text-gray-900">{{ deliveryMode === 'dropoff_service' ? 'Porter / Gate Drop-off' : 'Doorstep / Room' }}</span></div>
                   <div class="flex justify-between gap-3"><span class="text-gray-500 flex items-center gap-1.5"><Map class="w-4 h-4"/> Address</span><span class="font-bold text-gray-900 text-right max-w-[200px]">{{ specificAddress || 'Not set' }}</span></div>
                 </div>
               </div>
@@ -800,8 +878,8 @@
 
           <!-- ========== STICKY FOOTER BUTTONS ========== -->
           <!-- Menu -> Delivery -->
-          <div v-if="modalView === 'menu' && totalCartItems > 0" class="shrink-0 w-full p-4 bg-white border-t border-gray-100 shadow-[0_-10px_30px_rgba(0,0,0,0.05)]">
-            <button @click="modalView = 'delivery'" class="w-full bg-parentPrimary hover:bg-parentPrimary/90 text-white font-bold py-4 rounded-2xl transition-all flex justify-between items-center px-6">
+          <div v-if="modalView === 'menu' && totalCartItems > 0" class="shrink-0 w-full px-4 pt-3 pb-[max(14px,env(safe-area-inset-bottom))] bg-white border-t border-gray-100 shadow-[0_-10px_30px_rgba(0,0,0,0.05)]">
+            <button @click="modalView = 'delivery'" class="w-full bg-parentPrimary hover:bg-parentPrimary/90 text-white font-bold py-3.5 rounded-2xl transition-all flex justify-between items-center px-6">
               <div class="flex items-center gap-2">
                 <span class="bg-white/20 px-2 py-0.5 rounded-full text-sm">{{ totalCartItems }}</span>
                 <span>Continue</span>
@@ -811,15 +889,15 @@
           </div>
 
           <!-- Delivery -> Review -->
-          <div v-if="modalView === 'delivery'" class="shrink-0 w-full p-4 bg-white border-t border-gray-100 shadow-[0_-10px_30px_rgba(0,0,0,0.05)]">
-            <button @click="goToConfirm" :disabled="!canProceedFromDelivery" class="w-full bg-parentPrimary hover:bg-parentPrimary/90 disabled:opacity-40 text-white font-bold py-4 rounded-2xl transition-all flex justify-center items-center gap-2">
+          <div v-if="modalView === 'delivery'" class="shrink-0 w-full px-4 pt-3 pb-[max(14px,env(safe-area-inset-bottom))] bg-white border-t border-gray-100 shadow-[0_-10px_30px_rgba(0,0,0,0.05)]">
+            <button @click="goToConfirm" :disabled="!canProceedFromDelivery" class="w-full bg-parentPrimary hover:bg-parentPrimary/90 disabled:opacity-40 text-white font-bold py-3.5 rounded-2xl transition-all flex justify-center items-center gap-2">
               <span>Review Automation</span>
               <ChevronRight class="w-4 h-4"/>
             </button>
           </div>
 
           <!-- Confirm -> Submit -->
-          <div v-if="modalView === 'confirm'" class="shrink-0 w-full p-4 bg-white border-t border-gray-100 shadow-[0_-10px_30px_rgba(0,0,0,0.05)]">
+          <div v-if="modalView === 'confirm'" class="shrink-0 w-full px-4 pt-3 pb-[max(14px,env(safe-area-inset-bottom))] bg-white border-t border-gray-100 shadow-[0_-10px_30px_rgba(0,0,0,0.05)]">
             <div class="flex items-start gap-2 mb-3 px-1 text-orange-600 bg-orange-50 p-2 rounded-lg border border-orange-100">
               <Info class="w-4 h-4 shrink-0 mt-0.5" />
               <p class="text-[11px] font-bold leading-tight">Your wallet will be automatically charged ₦{{ orderTotal.toLocaleString() }} on the day of the delivery. Ensure you have sufficient balance.</p>
@@ -1095,6 +1173,7 @@ const deliveryRoom = ref('')
 const deliveryLocationKey = ref('')
 const proposedDeliveryFee = ref(0)
 const vendorNote = ref('')
+const deliveryNotes = ref('')
 const saveDeliveryAsDefault = ref(false)
 const userProfile = ref(null)
 
@@ -1189,7 +1268,7 @@ const chooseOtherDeliveryLocation = () => {
 watch([deliveryLocationKey, deliveryRoom], () => syncLocationAddress())
 
 const canProceedFromDelivery = computed(() => {
-  if (!recipientName.value?.trim()) return false
+  if (!recipientName.value?.trim() || !isTimeValid.value) return false
   if (deliveryLocations.value.length > 0) {
     if (!selectedLocation.value) return false
     if (selectedLocation.value.requiresRoom && !deliveryRoom.value?.trim()) return false
@@ -1212,6 +1291,26 @@ const selectedHour = ref('')
 const selectedMinute = ref('')
 const showHourDropdown = ref(false)
 const showMinuteDropdown = ref(false)
+
+const setExactTime = (timeStr, slotWindow = '') => {
+  const clean = String(timeStr || '').trim()
+  let h = ''
+  let m = ''
+  if (clean.includes(':')) {
+    const [rawH, rawM] = clean.split(':')
+    h = String(parseInt(rawH, 10)).padStart(2, '0')
+    m = String(parseInt(rawM, 10) || 0).padStart(2, '0')
+  }
+  if (!h || isNaN(Number(h))) {
+    if (slotWindow.includes('08:00 AM')) h = '08'
+    else if (slotWindow.includes('12:00 PM')) h = '12'
+    else if (slotWindow.includes('05:00 PM')) h = '17'
+    else h = '20'
+    m = '30'
+  }
+  selectedHour.value = h
+  selectedMinute.value = m || '00'
+}
 
 const availableHours = computed(() => {
   if (!activeModalContext.value?.time) return []
@@ -1410,6 +1509,7 @@ const totalWeeklyMealsCount = computed(() =>
 const openAddMealModal = async (day, time) => {
   resetModalState()
   activeModalContext.value = { day, time, editOrderId: null }
+  setExactTime('', time)
   modalView.value = 'vendors'
   showAddModal.value = true
   
@@ -1489,18 +1589,15 @@ const openEditMealModal = async (day, time, order) => {
         proposedDeliveryFee.value = rawOrder.proposedDeliveryFee || 0
         specificAddress.value = rawOrder.specificAddress || rawOrder.deliveryAddress || ''
         vendorNote.value = rawOrder.vendorNote || ''
+        deliveryNotes.value = rawOrder.deliveryNotes || ''
         const scheduleForDay = (rawOrder.schedules || []).find(s => s.day === day)
-        if (scheduleForDay && scheduleForDay.exactTime) {
-          exactTime.value = scheduleForDay.exactTime
-        } else {
-          exactTime.value = '12:00'
-        }
+        setExactTime(scheduleForDay?.exactTime || '', time)
       } else {
-        exactTime.value = order.exactTime || '12:00'
+        setExactTime(order.exactTime || '', time)
       }
     } else {
       modalView.value = 'vendors'
-      exactTime.value = order.exactTime || '12:00'
+      setExactTime(order.exactTime || '', time)
     }
   } catch (e) {
     console.error(e)
@@ -1542,13 +1639,14 @@ const resetModalState = () => {
   locationQuery.value = ''
 
   vendorNote.value = ''
+  deliveryNotes.value = ''
   vendorPackagingPacks.value = []
   selectedPackagingPack.value = null
   selectedPackagingPackName.value = ''
   isPackagingDropdownOpen.value = false
   previewItem.value = null
   saveDeliveryAsDefault.value = false
-  exactTime.value = '12:00'
+  setExactTime('12:30')
 }
 
 const closeModal = () => {
@@ -1758,6 +1856,7 @@ const submitAutomation = async () => {
       specificAddress: specificAddress.value,
       deliveryAddress: specificAddress.value,
       vendorNote: vendorNote.value,
+      deliveryNotes: deliveryNotes.value || undefined,
     }
     
     if (saveDeliveryAsDefault.value) {
