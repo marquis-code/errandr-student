@@ -2,146 +2,249 @@
   <div class="min-h-screen bg-white selection:bg-parentPrimary/10 selection:text-parentPrimary font-sans">
 
     <!-- ===== EMPTY STATE ===== -->
-    <div v-if="cartStore.isEmpty.value && (!groupOrder || totalGroupItemsCount === 0)" class="empty-wrap">
-      <!-- Active Store-less Group Pool Banner (host or guest before items are added) -->
-      <section
-        v-if="groupOrder && groupOrder.status === 'open'"
-        class="mb-6 rounded-2xl border border-orange-200/80 bg-gradient-to-br from-[#FFF6F0] via-white to-white p-4 sm:p-5 text-left"
-      >
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold uppercase">Live Group Pool</span>
-              <span class="px-2 py-0.5 rounded-md bg-white border border-orange-200 text-[11px] font-extrabold text-[#FF5C1A]">#{{ groupOrder.inviteCode }}</span>
-            </div>
-            <h1 class="text-lg sm:text-xl font-extrabold text-gray-900 mt-1.5">{{ groupOrder.name || 'Group Order' }}</h1>
-            <p class="text-xs sm:text-sm text-gray-600 mt-0.5">
-              {{ groupOrder.participants?.length || 1 }} {{ (groupOrder.participants?.length || 1) === 1 ? 'person' : 'people' }} joined · Pick any store below to start adding items!
-            </p>
-          </div>
-          <button
-            type="button"
-            @click="leaveGroupOrder"
-            class="text-xs font-bold text-gray-500 hover:text-rose-600 px-2.5 py-1 rounded-lg bg-white border border-gray-200 shrink-0 cursor-pointer"
-          >
-            Leave
-          </button>
-        </div>
-        <div class="flex flex-wrap items-center gap-2 mt-4">
-          <button
-            type="button"
-            @click="copyActiveGroupInvite"
-            class="px-3.5 py-2 rounded-xl bg-[#FF5C1A] hover:bg-[#e54e12] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-          >
-            <Copy class="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Copy Invite Link</span>
-          </button>
-          <button
-            type="button"
-            @click="shareActiveGroupWhatsApp"
-            class="px-3.5 py-2 rounded-xl bg-white border border-gray-200 hover:border-emerald-400 text-emerald-700 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-          >
-            <Users class="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Share on WhatsApp</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- An empty cart is a first impression, not an error. One picture, one sentence, ways forward. -->
-      <section v-else class="empty-hero">
-        <div class="empty-art" aria-hidden="true">
-          <span class="ring ring-a" />
-          <span class="ring ring-b" />
-          <span class="spark spark-a" />
-          <span class="spark spark-b" />
-          <span class="spark spark-c" />
-          <span class="art-basket">
-            <ShoppingBasket class="h-9 w-9" />
-          </span>
-        </div>
-
-        <h1>Your cart is empty</h1>
-        <p class="empty-copy">
-          Nothing in the basket yet. Shop solo or start a group order from any store with friends.
-        </p>
-
-        <div class="empty-actions">
-          <NuxtLink to="/vendors" class="empty-primary">
-            Browse stores
-            <ArrowRight class="h-4 w-4" aria-hidden="true" />
-          </NuxtLink>
-          <button type="button" class="empty-secondary" @click="showStartGroupModal = true">
-            <Users class="h-4 w-4" aria-hidden="true" />
-            Start group order
-          </button>
-          <NuxtLink to="/errands/custom" class="empty-secondary">
-            <Package class="h-4 w-4" aria-hidden="true" />
-            Request an errand
-          </NuxtLink>
-        </div>
-
-        <p class="empty-meta">
-          <span class="dot-live" />
-          {{ openVendors.length }} {{ openVendors.length === 1 ? 'store' : 'stores' }} open right now
-        </p>
-      </section>
-
-      <!-- Open now: photos, name, category, time, rating. Closed stores are not cards here. -->
-      <section v-if="loadingVendors || openVendors.length" class="open-sec">
-        <div class="sec-head">
-          <h2>Open right now</h2>
-          <NuxtLink to="/vendors" class="sec-link">See all</NuxtLink>
-        </div>
-
-        <div v-if="loadingVendors" class="store-grid">
-          <div v-for="i in 3" :key="i" class="store-skel" />
-        </div>
-
-        <div v-else class="store-grid">
-          <NuxtLink
-            v-for="vendor in openVendors"
-            :key="vendor._id"
-            :to="`/vendors/${vendor._id}`"
-            class="store"
-          >
-            <div class="store-media">
-              <video
-                v-if="isVideo(vendor.banner || vendor.logo)"
-                :src="vendor.banner || vendor.logo"
-                class="store-img"
-                autoplay
-                loop
-                muted
-                playsinline
-              />
-              <img v-else :src="vendor.banner || vendor.logo || '/placeholder-store.jpg'" class="store-img" alt="" />
-              <span class="store-rating">
-                <Star class="w-3 h-3" aria-hidden="true" />
-                {{ vendor.rating?.toFixed(1) || '5.0' }}
-              </span>
-            </div>
-            <div class="store-body">
-              <p class="store-name">{{ vendor.storeName }}</p>
-              <p class="store-meta">
-                {{ vendor.preparationTime || 20 }} min
-                <span aria-hidden="true">·</span>
-                {{ vendor.category || 'Store' }}
+    <div v-if="cartStore.isEmpty.value && (!groupOrder || totalGroupItemsCount === 0)" class="min-h-screen flex flex-col bg-[#F8F9FA]">
+      <!-- Sticky Top Header with Back Button -->
+      <header class="cart-head">
+        <div class="max-w-[960px] mx-auto flex items-center justify-between px-4 py-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <button type="button" class="head-btn cursor-pointer" aria-label="Go back" @click="goBack">
+              <ArrowLeft class="w-4 h-4" aria-hidden="true" />
+            </button>
+            <div class="min-w-0">
+              <h1 class="head-title truncate">
+                {{ groupOrder && groupOrder.status === 'open' ? 'Group pool' : 'Your cart' }}
+              </h1>
+              <p class="head-sub truncate">
+                <template v-if="groupOrder && groupOrder.status === 'open'">
+                  #{{ groupOrder.inviteCode }} · {{ groupOrder.participants?.length || 1 }} {{ (groupOrder.participants?.length || 1) === 1 ? 'person' : 'people' }}
+                </template>
+                <template v-else>
+                  {{ openVendors.length }} {{ openVendors.length === 1 ? 'store' : 'stores' }} open now
+                </template>
               </p>
             </div>
-          </NuxtLink>
-        </div>
-      </section>
+          </div>
 
-      <!-- Closed: one dashed box of chips. No lock overlays, no dead photo tiles. -->
-      <section v-if="closedVendors.length" class="closed">
-        <p class="closed-title">Closed right now</p>
-        <div class="closed-chips">
-          <span v-for="vendor in closedVendors" :key="vendor._id" class="closed-chip">
-            {{ vendor.storeName }}
-            <span class="closed-when">{{ opensAt(vendor) }}</span>
-          </span>
+          <div class="flex items-center gap-2 shrink-0">
+            <NuxtLink
+              :to="activeCode ? `/vendors?group=${activeCode}` : '/vendors'"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFF4EE] border border-orange-200/80 text-[#FF5C1A] text-xs font-bold hover:bg-orange-100/70 transition-colors"
+            >
+              <Store class="w-3.5 h-3.5" aria-hidden="true" />
+              <span>All Stores</span>
+            </NuxtLink>
+          </div>
         </div>
-      </section>
+      </header>
+
+      <div class="empty-wrap max-w-[960px] mx-auto w-full">
+        <!-- Redesigned Live Group Pool Card (when pool active before items are added) -->
+        <section
+          v-if="groupOrder && groupOrder.status === 'open'"
+          class="rounded-2xl border border-orange-200/80 bg-gradient-to-br from-[#FFF6F0] via-white to-white p-4 sm:p-5 shadow-2xs space-y-4"
+        >
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10.5px] font-extrabold uppercase tracking-wide">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                  Live Group Pool
+                </span>
+                <span class="px-2 py-0.5 rounded-md bg-white border border-orange-200/80 text-[11px] font-extrabold text-[#FF5C1A] tabular-nums">
+                  #{{ groupOrder.inviteCode }}
+                </span>
+              </div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-gray-900 mt-2 leading-tight truncate">
+                {{ groupOrder.name || 'Campus Group Order' }}
+              </h2>
+              <p class="text-xs sm:text-sm text-gray-500 mt-0.5 leading-relaxed">
+                Pick any store below to add items — everyone with this link sees updates live.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              @click="requestLeaveGroup"
+              class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white border border-gray-200 hover:border-rose-300 text-xs font-bold text-gray-600 hover:text-rose-600 transition-colors shrink-0 cursor-pointer"
+            >
+              <span>Leave Pool</span>
+            </button>
+          </div>
+
+          <!-- Connected Participants Strip -->
+          <div class="flex flex-wrap items-center gap-1.5 pt-1">
+            <div
+              v-for="(p, idx) in (groupOrder.participants || [])"
+              :key="'empty-p-' + (p.user?._id || p.user || idx)"
+              class="inline-flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full bg-white border border-gray-200/80 text-xs font-bold text-gray-800"
+            >
+              <span class="w-5 h-5 rounded-full bg-[#FFF4EE] text-[#FF5C1A] text-[10px] font-extrabold flex items-center justify-center uppercase">
+                {{ participantDisplayName(p, idx)[0] }}
+              </span>
+              <span class="truncate max-w-[110px]">{{ participantDisplayName(p, idx) }}</span>
+              <span v-if="isParticipantHost(p)" class="text-[9.5px] font-extrabold text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded">Host</span>
+            </div>
+          </div>
+
+          <!-- Action Buttons Grid -->
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button
+              type="button"
+              @click="copyActiveGroupInvite"
+              class="py-2.5 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+              :class="inviteCopied ? 'bg-emerald-600 text-white' : 'bg-[#FF5C1A] hover:bg-[#e54e12] text-white shadow-xs'"
+            >
+              <Check v-if="inviteCopied" class="w-3.5 h-3.5" aria-hidden="true" />
+              <Copy v-else class="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{{ inviteCopied ? 'Link Copied' : 'Copy Invite Link' }}</span>
+            </button>
+            <button
+              type="button"
+              @click="shareActiveGroupWhatsApp"
+              class="py-2.5 px-3 rounded-xl bg-white border border-gray-200 hover:border-emerald-400 text-emerald-700 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <Share2 class="w-3.5 h-3.5" aria-hidden="true" />
+              <span>WhatsApp Invite</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Regular Empty Basket Hero (when no group order is active) -->
+        <section v-else class="empty-hero bg-white rounded-2xl border border-gray-100 p-6 sm:p-8 shadow-2xs">
+          <div class="empty-art" aria-hidden="true">
+            <span class="ring ring-a" />
+            <span class="ring ring-b" />
+            <span class="spark spark-a" />
+            <span class="spark spark-b" />
+            <span class="spark spark-c" />
+            <span class="art-basket">
+              <ShoppingBasket class="h-9 w-9" />
+            </span>
+          </div>
+
+          <h1>Your cart is empty</h1>
+          <p class="empty-copy">
+            Nothing in the basket yet. Shop solo or start a group order from any store with friends.
+          </p>
+
+          <div class="empty-actions">
+            <NuxtLink to="/vendors" class="empty-primary">
+              Browse stores
+              <ArrowRight class="h-4 w-4" aria-hidden="true" />
+            </NuxtLink>
+            <button type="button" class="empty-secondary cursor-pointer" @click="showStartGroupModal = true">
+              <Users class="h-4 w-4" aria-hidden="true" />
+              Start group order
+            </button>
+            <NuxtLink to="/errands/custom" class="empty-secondary">
+              <Package class="h-4 w-4" aria-hidden="true" />
+              Request an errand
+            </NuxtLink>
+          </div>
+
+          <p class="empty-meta">
+            <span class="dot-live" />
+            {{ openVendors.length }} {{ openVendors.length === 1 ? 'store' : 'stores' }} open right now
+          </p>
+        </section>
+
+        <!-- Open now: 2-column grid on desktop -->
+        <section v-if="loadingVendors || openVendors.length" class="open-sec">
+          <div class="sec-head">
+            <div>
+              <h2>Open right now</h2>
+              <p class="text-xs text-gray-500 mt-0.5">
+                {{ groupOrder && groupOrder.status === 'open' ? 'Tap any store to add items directly to this pool' : 'Delivering to hostels in 15–30 minutes' }}
+              </p>
+            </div>
+            <NuxtLink :to="activeCode ? `/vendors?group=${activeCode}` : '/vendors'" class="sec-link shrink-0">See all</NuxtLink>
+          </div>
+
+          <div v-if="loadingVendors" class="store-grid">
+            <div v-for="i in 4" :key="i" class="store-skel" />
+          </div>
+
+          <div v-else class="store-grid">
+            <NuxtLink
+              v-for="vendor in openVendors"
+              :key="vendor._id"
+              :to="activeCode ? `/vendors/${vendor._id}?group=${activeCode}` : `/vendors/${vendor._id}`"
+              class="store"
+            >
+              <div class="store-media">
+                <video
+                  v-if="isVideo(vendor.banner || vendor.logo)"
+                  :src="vendor.banner || vendor.logo"
+                  class="store-img"
+                  autoplay
+                  loop
+                  muted
+                  playsinline
+                />
+                <img v-else :src="vendor.banner || vendor.logo || '/placeholder-store.jpg'" class="store-img" alt="" />
+                <span class="store-rating">
+                  <Star class="w-3 h-3 text-[#FF5C1A] fill-[#FF5C1A]" aria-hidden="true" />
+                  <span>{{ vendor.rating?.toFixed(1) || '5.0' }}</span>
+                </span>
+              </div>
+              <div class="store-body">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="store-name">{{ vendor.storeName }}</p>
+                  <ArrowUpRight class="w-4 h-4 text-gray-300 shrink-0" aria-hidden="true" />
+                </div>
+                <p class="store-meta">
+                  {{ vendor.preparationTime || 20 }} min
+                  <span aria-hidden="true">·</span>
+                  {{ vendor.category || 'Store' }}
+                </p>
+              </div>
+            </NuxtLink>
+          </div>
+        </section>
+
+        <!-- Closed Stores Directory (clean aligned 2-column grid instead of jagged dashed pills) -->
+        <section v-if="closedVendors.length" class="rounded-2xl border border-gray-200/70 bg-white p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-gray-900">Closed right now</h3>
+              <p class="text-xs text-gray-500 mt-0.5">Schedule ahead or check when each kitchen opens</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-gray-100 text-[11px] font-bold text-gray-600 tabular-nums shrink-0">
+              {{ closedVendors.length }} {{ closedVendors.length === 1 ? 'store' : 'stores' }}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <NuxtLink
+              v-for="vendor in closedVendors"
+              :key="vendor._id"
+              :to="activeCode ? `/vendors/${vendor._id}?group=${activeCode}` : `/vendors/${vendor._id}`"
+              class="flex items-center justify-between gap-3 p-3 rounded-xl border border-gray-100 bg-[#FAFAFA] hover:border-gray-300 hover:bg-white transition-colors"
+            >
+              <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                <div class="w-9 h-9 rounded-xl bg-white border border-gray-200/80 overflow-hidden flex items-center justify-center shrink-0">
+                  <img
+                    v-if="(vendor.logo || vendor.banner) && !isVideo(vendor.logo || vendor.banner)"
+                    :src="vendor.logo || vendor.banner"
+                    alt=""
+                    class="w-full h-full object-cover grayscale opacity-75"
+                  />
+                  <Store v-else class="w-4 h-4 text-gray-400" aria-hidden="true" />
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs sm:text-sm font-bold text-gray-900 truncate">{{ vendor.storeName }}</p>
+                  <p class="text-[11px] text-gray-500 capitalize truncate">{{ vendor.category || 'Store' }}</p>
+                </div>
+              </div>
+
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-gray-200/80 text-[11px] font-bold text-gray-600 shrink-0 tabular-nums">
+                <Clock class="w-3 h-3 text-gray-400" aria-hidden="true" />
+                {{ opensAt(vendor) }}
+              </span>
+            </NuxtLink>
+          </div>
+        </section>
+      </div>
     </div>
 
     <!-- ===== ACTIVE CART + CHECKOUT ===== -->
@@ -1103,12 +1206,12 @@
                       </p>
                     </div>
                   </div>
-                  <div class="flex items-center gap-2">
+                  <div class="flex items-center gap-2 flex-wrap">
                     <button
                       v-if="groupOrder.status === 'open'"
                       type="button"
                       @click="copyGroupInviteLink"
-                      class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs font-bold text-gray-700 hover:border-[#FF5C1A] hover:text-[#FF5C1A] transition-colors"
+                      class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs font-bold text-gray-700 hover:border-[#FF5C1A] hover:text-[#FF5C1A] transition-colors cursor-pointer"
                     >
                       <Copy class="w-3.5 h-3.5" /> Invite Link
                     </button>
@@ -1119,6 +1222,14 @@
                     >
                       <Store class="w-3.5 h-3.5" /> + Add Store
                     </NuxtLink>
+                    <button
+                      v-if="groupOrder.status === 'open'"
+                      type="button"
+                      @click="requestLeaveGroup"
+                      class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl border border-gray-200 bg-white text-xs font-bold text-gray-500 hover:border-rose-300 hover:text-rose-600 transition-colors cursor-pointer"
+                    >
+                      Leave
+                    </button>
                   </div>
                 </div>
 
@@ -1827,11 +1938,60 @@
       :isOpen="showStartGroupModal"
       @close="showStartGroupModal = false"
     />
+
+    <!-- Leave Group Confirmation Modal -->
+    <Teleport to="body">
+      <div
+        v-if="showLeaveGroupModal"
+        style="color-scheme: light;"
+        class="fixed inset-0 z-[140] flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm p-0 sm:p-4 overscroll-contain"
+        @click.self="showLeaveGroupModal = false"
+      >
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="leave-group-title"
+          class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl p-5 pb-[max(20px,env(safe-area-inset-bottom))] shadow-2xl space-y-4 text-gray-900"
+        >
+          <div class="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+            <Users class="w-6 h-6" aria-hidden="true" />
+          </div>
+          <div class="text-center space-y-1.5">
+            <h3 id="leave-group-title" class="text-lg font-extrabold text-gray-900">Leave Group Order?</h3>
+            <p class="text-xs sm:text-sm text-gray-500 leading-relaxed">
+              You're about to leave
+              <strong class="text-gray-800">{{ groupOrder?.name || 'this group pool' }}</strong>
+              <span v-if="groupOrder?.inviteCode" class="text-gray-700 font-bold"> (#{{ groupOrder.inviteCode }})</span>.
+              Your items will be removed from this shared pool.
+            </p>
+          </div>
+          <div class="flex gap-2.5 pt-1">
+            <button
+              type="button"
+              :disabled="leavingGroup"
+              @click="showLeaveGroupModal = false"
+              class="flex-1 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 text-sm font-bold transition-colors cursor-pointer"
+            >
+              Stay in Pool
+            </button>
+            <button
+              type="button"
+              :disabled="leavingGroup"
+              @click="confirmLeaveGroup"
+              class="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-60 cursor-pointer"
+            >
+              <Loader2 v-if="leavingGroup" class="w-4 h-4 animate-spin" aria-hidden="true" />
+              <span>{{ leavingGroup ? 'Leaving...' : 'Yes, Leave' }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </Teleport>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ShoppingCart, Repeat, ArrowLeft, Moon, ArrowRight, Home, Building2, MapPin, Search, Plus, Copy, Calendar, Clock, Lock, CreditCard, ChevronDown, Check, FileText, Gift, Wallet, Loader2, RefreshCw, Trash2, Tag, Percent, Users, Package, Ticket, Store, Receipt, Box, Info, ShoppingBag, ImagePlus, CheckCircle2, ShieldCheck, DoorOpen, ShoppingBasket, CloudRain, X, ArrowUpRight } from 'lucide-vue-next';
+import { ShoppingCart, Repeat, ArrowLeft, Moon, ArrowRight, Home, Building2, MapPin, Search, Plus, Copy, Calendar, Clock, Lock, CreditCard, ChevronDown, Check, FileText, Gift, Wallet, Loader2, RefreshCw, Trash2, Tag, Percent, Users, Package, Ticket, Store, Receipt, Box, Info, ShoppingBag, ImagePlus, CheckCircle2, ShieldCheck, DoorOpen, ShoppingBasket, CloudRain, X, ArrowUpRight, Star, Share2 } from 'lucide-vue-next';
 import AnimatedInput from '@/components/ui/AnimatedInput.vue';
 import SelectInput from '@/components/ui/SelectInput.vue';
 import CheckoutAuthModal from '@/components/CheckoutAuthModal.vue';
@@ -1875,10 +2035,34 @@ const { initializePayment, verifyPayment, loading: loadingPayment, payWithWallet
 const paymentMethod = ref<'card' | 'wallet'>('card');
 const { groupOrder, activeCode, fetchGroupOrder, joinGroupOrder, leaveGroupOrder, isHost, isSponsor, getMyStatus, initiateCheckout, checkout: submitGroupCheckout, syncWithCart } = useGroupOrder();
 const showStartGroupModal = ref(false);
+const showLeaveGroupModal = ref(false);
+const leavingGroup = ref(false);
+const inviteCopied = ref(false);
+const requestLeaveGroup = () => {
+  showLeaveGroupModal.value = true;
+};
+const confirmLeaveGroup = async () => {
+  if (leavingGroup.value) return;
+  leavingGroup.value = true;
+  try {
+    await leaveGroupOrder();
+    showLeaveGroupModal.value = false;
+    if (route.query.group) {
+      await router.replace('/cart');
+    }
+    showToast({ title: 'Left Group Order', message: 'You have left the shared group pool.', toastType: 'info' });
+  } catch (err: any) {
+    showToast({ title: 'Error', message: err?.response?.data?.message || 'Could not leave group order.', toastType: 'error' });
+  } finally {
+    leavingGroup.value = false;
+  }
+};
 const copyActiveGroupInvite = async () => {
   if (!groupOrder.value?.inviteCode || typeof window === 'undefined') return;
   try {
     await navigator.clipboard.writeText(`${window.location.origin}/cart?group=${groupOrder.value.inviteCode}`);
+    inviteCopied.value = true;
+    setTimeout(() => { inviteCopied.value = false; }, 2200);
     showToast({ title: 'Link Copied', message: 'Group invite link copied to clipboard.', toastType: 'success' });
   } catch {
     showToast({ title: 'Copy Failed', message: 'Please copy the link manually.', toastType: 'error' });
@@ -4411,15 +4595,9 @@ const preCreateOrders = async (): Promise<string[]> => {
   grid-template-columns: 1fr;
 }
 
-@media (min-width: 560px) {
+@media (min-width: 640px) {
   .store-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (min-width: 1000px) {
-  .store-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
