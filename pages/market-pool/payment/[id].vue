@@ -1,74 +1,102 @@
 <template>
-  <div class="min-h-screen bg-gray-50 pb-20">
-    <header class="bg-white px-4 py-3 shadow-sm sticky top-0 z-50 flex items-center gap-3">
-      <button @click="$router.push('/market-pool')" class="p-2 -ml-2 rounded-full hover:bg-gray-100 transition-colors">
-        <svg class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-        </svg>
-      </button>
-      <h1 class="text-lg font-bold text-gray-900 leading-tight">Make Payment</h1>
+  <div style="color-scheme: light;" class="min-h-screen bg-[#F8F9FA] pb-20 text-gray-900">
+    <!-- Clean Sticky Header with 3-Step Indicator -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-gray-100 sticky top-0 z-50 pt-[env(safe-area-inset-top)]">
+      <div class="max-w-xl mx-auto px-4 py-3">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button
+              type="button"
+              aria-label="Back to pool orders"
+              @click="$router.push('/market-pool/orders')"
+              class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-800 flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <ChevronLeft class="w-5 h-5" aria-hidden="true" />
+            </button>
+            <div>
+              <h1 class="text-base sm:text-lg font-extrabold text-gray-900 leading-tight">Complete Payment</h1>
+              <p class="text-[11px] font-medium text-gray-500">Step 2 of 3 · Order #{{ String(orderId || '').slice(-6).toUpperCase() }}</p>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-[10.5px] font-bold text-amber-700">
+            Unpaid
+          </span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1.5 mt-3">
+          <div class="h-1 rounded-full bg-[#FF5C1A]"></div>
+          <div class="h-1 rounded-full bg-[#FF5C1A]"></div>
+          <div class="h-1 rounded-full bg-gray-200"></div>
+        </div>
+      </div>
     </header>
 
-    <div class="p-4 space-y-6" v-if="!loading">
-      <!-- Amount to Pay -->
-      <div class="bg-white rounded-2xl shadow-sm border border-gray-50 p-6 text-center">
-        <p class="text-sm text-gray-500 font-medium mb-1">Total Amount Due</p>
-        <h2 class="text-4xl font-black text-primary tracking-tight">₦{{ totalAmount.toLocaleString() }}</h2>
-      </div>
+    <div class="max-w-xl mx-auto px-3.5 sm:px-4 pt-5 space-y-4" v-if="!loading">
+      <!-- Total Amount Card -->
+      <section class="bg-white rounded-2xl border border-gray-100 shadow-2xs p-6 text-center">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Total Amount Due</p>
+        <h2 class="text-3xl sm:text-4xl font-black text-[#FF5C1A] tracking-tight tabular-nums mt-1">
+          ₦{{ totalAmount.toLocaleString() }}
+        </h2>
+        <div v-if="orderData" class="mt-3 pt-3 border-t border-gray-100 flex items-center justify-center gap-4 text-xs text-gray-500">
+          <span>Items: <strong class="text-gray-800">₦{{ (orderData.totalItemCost || 0).toLocaleString() }}</strong></span>
+          <span aria-hidden="true">·</span>
+          <span>Delivery: <strong class="text-gray-800">₦{{ (orderData.deliveryFee || 0).toLocaleString() }}</strong></span>
+        </div>
+      </section>
 
       <!-- Payment Methods -->
-      <div class="bg-white rounded-2xl shadow-sm border border-gray-50 overflow-hidden">
-        <div class="bg-gray-50/50 px-5 py-4 border-b border-gray-100">
-          <h3 class="font-bold text-gray-900 flex items-center gap-2">
-            <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-            </svg>
-            Select Payment Method
-          </h3>
+      <section class="bg-white rounded-2xl border border-gray-100 shadow-2xs overflow-hidden">
+        <div class="px-4 py-3.5 border-b border-gray-100 flex items-center gap-2">
+          <CreditCard class="w-4 h-4 text-[#FF5C1A]" aria-hidden="true" />
+          <h3 class="font-extrabold text-sm text-gray-900">Choose Payment Method</h3>
         </div>
-        <div class="p-5 space-y-4">
-          <button 
-            @click="payViaPaystack"
-            :disabled="isInitializingPayment || isPayingWithWallet"
-            class="w-full flex items-center justify-between p-4 rounded-xl border border-gray-25 hover:border-primary hover:bg-primary/5 transition-all group"
-          >
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
-              </div>
-              <div class="text-left">
-                <p class="font-bold text-gray-900">Pay with Paystack / Bank</p>
-                <p class="text-sm text-gray-500">Secured by Paystack</p>
-              </div>
-            </div>
-            <div v-if="isInitializingPayment" class="w-5 h-5 border border-primary border-t-transparent rounded-full animate-spin"></div>
-            <svg v-else class="w-5 h-5 text-gray-400 group-hover:text-primary transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-          </button>
-          
-          <button 
+
+        <div class="p-4 space-y-3">
+          <button
+            type="button"
             @click="payWithWallet"
             :disabled="isInitializingPayment || isPayingWithWallet"
-            class="w-full flex items-center justify-between p-4 rounded-xl border border-gray-25 hover:border-primary hover:bg-primary/5 transition-all group"
+            class="w-full flex items-center justify-between gap-3 p-4 rounded-2xl border border-gray-200/80 hover:border-[#FF5C1A] hover:bg-[#FFF8F4] transition-all group cursor-pointer disabled:opacity-60"
           >
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <div class="flex items-center gap-3 text-left">
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                <Wallet class="w-5 h-5" aria-hidden="true" />
               </div>
-              <div class="text-left">
-                <p class="font-bold text-gray-900">Pay with Wallet</p>
-                <p class="text-sm text-gray-500">Use your Errander balance</p>
+              <div>
+                <p class="font-bold text-sm text-gray-900">Pay with Erranders Wallet</p>
+                <p class="text-xs text-gray-500 mt-0.5">Instant confirmation from your balance</p>
               </div>
             </div>
-            <div v-if="isPayingWithWallet" class="w-5 h-5 border border-primary border-t-transparent rounded-full animate-spin"></div>
-            <svg v-else class="w-5 h-5 text-gray-400 group-hover:text-primary transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+            <Loader2 v-if="isPayingWithWallet" class="w-4 h-4 text-[#FF5C1A] animate-spin shrink-0" aria-hidden="true" />
+            <ChevronRight v-else class="w-4 h-4 text-gray-400 group-hover:text-[#FF5C1A] shrink-0" aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            @click="payViaPaystack"
+            :disabled="isInitializingPayment || isPayingWithWallet"
+            class="w-full flex items-center justify-between gap-3 p-4 rounded-2xl border border-gray-200/80 hover:border-[#FF5C1A] hover:bg-[#FFF8F4] transition-all group cursor-pointer disabled:opacity-60"
+          >
+            <div class="flex items-center gap-3 text-left">
+              <div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                <CreditCard class="w-5 h-5" aria-hidden="true" />
+              </div>
+              <div>
+                <p class="font-bold text-sm text-gray-900">Card, Bank Transfer or USSD</p>
+                <p class="text-xs text-gray-500 mt-0.5">Secured checkout via Paystack</p>
+              </div>
+            </div>
+            <Loader2 v-if="isInitializingPayment" class="w-4 h-4 text-[#FF5C1A] animate-spin shrink-0" aria-hidden="true" />
+            <ChevronRight v-else class="w-4 h-4 text-gray-400 group-hover:text-[#FF5C1A] shrink-0" aria-hidden="true" />
           </button>
         </div>
-      </div>
+      </section>
     </div>
 
-    <div v-else class="flex flex-col items-center justify-center h-[60vh] space-y-4">
-      <div class="w-10 h-10 border-4 border-primary/30 border-t-primary rounded-full animate-spin"></div>
-      <p class="text-gray-500 font-medium">Loading details...</p>
+    <div v-else class="max-w-xl mx-auto px-4 pt-6 space-y-4">
+      <div class="h-32 bg-white rounded-2xl border border-gray-100 animate-pulse"></div>
+      <div class="h-48 bg-white rounded-2xl border border-gray-100 animate-pulse"></div>
     </div>
   </div>
 </template>
@@ -76,6 +104,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { ChevronLeft, ChevronRight, CreditCard, Wallet, Loader2 } from 'lucide-vue-next'
 import { GATEWAY_ENDPOINT_WITH_AUTH as api } from '@/api_factory/axios.config'
 import { payments_api } from '@/api_factory/modules/payments'
 import { useCustomToast } from '@/composables/core/useCustomToast'
@@ -101,10 +130,10 @@ onMounted(async () => {
 const fetchPaymentDetails = async () => {
   try {
     const ordersRes = await api.get('/market-pool/orders')
-    const order = ordersRes.data.find(o => o._id === orderId)
+    const order = (Array.isArray(ordersRes.data) ? ordersRes.data : []).find((o) => o._id === orderId)
     if (order) {
       orderData.value = order
-      totalAmount.value = order.totalItemCost + order.deliveryFee
+      totalAmount.value = (order.totalItemCost || 0) + (order.deliveryFee || 0)
     } else {
       showToast({ title: 'Error', message: 'Order not found', toastType: 'error' })
       router.push('/market-pool')
@@ -117,9 +146,9 @@ const fetchPaymentDetails = async () => {
 }
 
 const payViaPaystack = async () => {
-  if (!orderData.value) return;
+  if (!orderData.value) return
   try {
-    isInitializingPayment.value = true;
+    isInitializingPayment.value = true
     const res = await payments_api.initialize({
       amount: totalAmount.value,
       email: user.value?.email || 'student@erranders.com',
@@ -128,35 +157,35 @@ const payViaPaystack = async () => {
         type: 'market_pool',
         orderId: orderData.value._id
       }
-    });
+    })
 
-    const authUrl = res?.data?.authorization_url || res?.data?.data?.authorization_url;
+    const authUrl = res?.data?.authorization_url || res?.data?.data?.authorization_url
     if (authUrl) {
-      window.location.href = authUrl;
+      window.location.href = authUrl
     } else {
-      showToast({ title: 'Error', message: 'Payment gateway unavailable', toastType: 'error' });
+      showToast({ title: 'Error', message: 'Payment gateway unavailable', toastType: 'error' })
     }
-  } catch(e) {
-    showToast({ title: 'Error', message: 'Could not initialize payment', toastType: 'error' });
+  } catch (e) {
+    showToast({ title: 'Error', message: 'Could not initialize payment', toastType: 'error' })
   } finally {
-    isInitializingPayment.value = false;
+    isInitializingPayment.value = false
   }
 }
 
 const payWithWallet = async () => {
   try {
-    isPayingWithWallet.value = true;
-    await api.post(`/market-pool/orders/${orderId}/wallet-pay`);
-    showToast({ title: 'Success', message: 'Payment successful via Wallet', toastType: 'success' });
-    router.push(`/market-pool/payment/success?orderId=${orderId}`);
+    isPayingWithWallet.value = true
+    await api.post(`/market-pool/orders/${orderId}/wallet-pay`)
+    showToast({ title: 'Success', message: 'Payment successful via Wallet', toastType: 'success' })
+    router.push(`/market-pool/payment/success?orderId=${orderId}`)
   } catch (error) {
-    showToast({ 
-      title: 'Payment Failed', 
-      message: error?.response?.data?.message || 'Insufficient wallet balance', 
-      toastType: 'error' 
-    });
+    showToast({
+      title: 'Payment Failed',
+      message: error?.response?.data?.message || 'Insufficient wallet balance',
+      toastType: 'error'
+    })
   } finally {
-    isPayingWithWallet.value = false;
+    isPayingWithWallet.value = false
   }
 }
 </script>

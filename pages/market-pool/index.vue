@@ -1,360 +1,667 @@
 <template>
-  <div class="min-h-screen bg-gray-50 pb-20">
-    <!-- Header -->
-    <header class="bg-white shadow-sm sticky top-0 z-50">
-      <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <button @click="$router.push('/')" class="p-2 -ml-2 rounded-full hover:bg-gray-100 transition-colors">
-            <svg class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-            </svg>
+  <div style="color-scheme: light;" class="min-h-screen bg-[#F8F9FA] pb-28 text-gray-900">
+    <!-- Clean Sticky Header -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-gray-100 sticky top-0 z-50 pt-[env(safe-area-inset-top)]">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button
+            type="button"
+            aria-label="Back to home"
+            @click="$router.push('/')"
+            class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-800 flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+          >
+            <ChevronLeft class="w-5 h-5" aria-hidden="true" />
           </button>
-          <div>
-            <h1 class="text-lg font-bold text-gray-900 leading-tight">{{ campaign?.title || 'Market Pool' }}</h1>
-            <p class="text-[10px] text-green-600 font-medium flex items-center gap-1 uppercase tracking-wide">
-              <span class="relative flex h-2 w-2">
-                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-base sm:text-lg font-extrabold text-gray-900 leading-tight truncate">
+                {{ campaign?.title || 'Market Pool' }}
+              </h1>
+              <span
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide border"
+                :class="poolStatusPill.classes"
+              >
+                <span class="w-1.5 h-1.5 rounded-full" :class="poolStatusPill.dot"></span>
+                {{ poolStatusPill.label }}
               </span>
-              Pool is Open
+            </div>
+            <p class="text-[11px] font-medium text-gray-500 truncate mt-0.5">
+              Bulk campus foodstuffs at wholesale prices
             </p>
           </div>
         </div>
-      <div class="flex items-center gap-2">
-        <button @click="$router.push('/market-pool/orders')" class="text-sm font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-full transition-colors hidden sm:block">
-          My Orders
-        </button>
-        <button @click="$router.push('/market-pool/orders')" class="p-2 rounded-full hover:bg-gray-100 transition-colors sm:hidden" title="My Orders">
-          <svg class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
-        </button>
-        <button @click="$router.push('/market-pool/checkout')" class="relative p-2 rounded-full hover:bg-gray-100 transition-colors">
-          <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-          </svg>
-          <span v-if="cartStore.itemCount > 0" class="absolute top-0 right-0 h-4 w-4 bg-primary text-white text-[9px] font-bold rounded-full flex items-center justify-center border border-white">
-            {{ cartStore.itemCount }}
-          </span>
-        </button>
-      </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            @click="$router.push('/market-pool/orders')"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold transition-colors cursor-pointer"
+          >
+            <ClipboardList class="w-3.5 h-3.5 text-[#FF5C1A]" aria-hidden="true" />
+            <span class="hidden sm:inline">My Pool Orders</span>
+            <span class="sm:hidden">Orders</span>
+          </button>
+
+          <button
+            type="button"
+            aria-label="Open pool cart"
+            @click="$router.push('/market-pool/checkout')"
+            class="relative w-9 h-9 rounded-full bg-[#FFF4EE] border border-orange-200/70 hover:bg-orange-100 text-[#FF5C1A] flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <ShoppingCart class="w-4 h-4" aria-hidden="true" />
+            <span
+              v-if="marketStore.cartItemCount > 0"
+              class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-[#FF5C1A] text-white text-[10px] font-extrabold rounded-full flex items-center justify-center border-2 border-white tabular-nums"
+            >
+              {{ marketStore.cartItemCount }}
+            </span>
+          </button>
+        </div>
       </div>
     </header>
 
-    <!-- Banner -->
-    <div class="bg-[#171721] text-white relative overflow-hidden">
-      <!-- Decorative background accent -->
-      <div class="absolute -right-10 -top-10 w-32 h-32 bg-primary/20 rounded-full blur-2xl"></div>
-      
-      <div class="max-w-7xl mx-auto px-4 py-5 relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h2 class="text-xl font-extrabold mb-1">Buy Bulk, Pay Less</h2>
-          <p class="text-sm text-white/70 leading-relaxed max-w-md">
-            Join this week's pool to get food items at wholesale prices. We buy in bulk and repackage for you.
-          </p>
+    <div class="max-w-6xl mx-auto px-3.5 sm:px-4 pt-4">
+      <!-- Loading State -->
+      <div v-if="loading" class="space-y-4">
+        <div class="h-36 rounded-2xl bg-white border border-gray-100 animate-pulse p-5"></div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div v-for="n in 4" :key="n" class="h-56 rounded-2xl bg-white border border-gray-100 animate-pulse"></div>
         </div>
-        <div class="bg-white/10 rounded-xl p-3 backdrop-blur-md border border-white/10 inline-block w-full md:w-auto md:min-w-[250px]">
-          <div class="flex items-center justify-between gap-4">
-            <span class="text-sm font-medium text-white/80">Pool Closes In:</span>
-            <span class="text-sm font-bold font-mono  bg-white text-primary px-3 py-1.5 rounded-lg shadow-sm">
-              {{ timeRemainingText }}
-            </span>
+      </div>
+
+      <!-- Closed Pool State (Honest, Helpful, Actionable) -->
+      <div v-else-if="!campaign || isPoolExpired" class="space-y-4">
+        <section class="bg-white rounded-3xl border border-gray-200/70 p-6 sm:p-8 text-center shadow-xs">
+          <div class="w-16 h-16 rounded-2xl bg-[#FFF4EE] border border-orange-100 text-[#FF5C1A] flex items-center justify-center mx-auto mb-4">
+            <Lock class="w-7 h-7" aria-hidden="true" />
           </div>
-        </div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 text-[11px] font-bold uppercase tracking-wider mb-2">
+            Next Pool Window: Mondays 8:00 AM
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-gray-900 tracking-tight">
+            Market Pool Is Currently Closed
+          </h2>
+          <p class="text-xs sm:text-sm text-gray-500 mt-1.5 max-w-md mx-auto leading-relaxed">
+            Our weekly wholesale window has closed while we procure and deliver active orders. Check back Monday morning at 8 AM to join the next batch.
+          </p>
+
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5 mt-6 max-w-md mx-auto">
+            <button
+              type="button"
+              @click="$router.push('/market-pool/orders')"
+              class="w-full sm:w-auto flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#FF5C1A] hover:bg-[#e54e12] text-white text-sm font-bold shadow-[0_6px_18px_-4px_rgba(255,92,26,0.45)] transition-all cursor-pointer"
+            >
+              <ClipboardList class="w-4 h-4" aria-hidden="true" />
+              <span>View My Pool Orders</span>
+            </button>
+            <button
+              type="button"
+              @click="$router.push('/')"
+              class="w-full sm:w-auto flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 text-sm font-bold transition-colors cursor-pointer"
+            >
+              <span>Browse Vendors</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- How Market Pool Works (clean 3-step explainer) -->
+        <section class="bg-white rounded-2xl border border-gray-100 p-4 sm:p-5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">How Market Pool Works</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="p-3.5 rounded-xl bg-[#FAFAFA] border border-gray-100 flex items-start gap-3">
+              <div class="w-8 h-8 rounded-lg bg-[#FFF4EE] text-[#FF5C1A] font-extrabold text-xs flex items-center justify-center shrink-0">1</div>
+              <div>
+                <p class="text-sm font-bold text-gray-900">Order Wholesale</p>
+                <p class="text-xs text-gray-500 mt-0.5 leading-snug">Pick staples like rice, beans &amp; eggs while the pool is open.</p>
+              </div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[#FAFAFA] border border-gray-100 flex items-start gap-3">
+              <div class="w-8 h-8 rounded-lg bg-[#FFF4EE] text-[#FF5C1A] font-extrabold text-xs flex items-center justify-center shrink-0">2</div>
+              <div>
+                <p class="text-sm font-bold text-gray-900">We Buy &amp; Pack</p>
+                <p class="text-xs text-gray-500 mt-0.5 leading-snug">Our team buys in bulk from major markets and packs your exact measure.</p>
+              </div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[#FAFAFA] border border-gray-100 flex items-start gap-3">
+              <div class="w-8 h-8 rounded-lg bg-[#FFF4EE] text-[#FF5C1A] font-extrabold text-xs flex items-center justify-center shrink-0">3</div>
+              <div>
+                <p class="text-sm font-bold text-gray-900">Campus Drop-off</p>
+                <p class="text-xs text-gray-500 mt-0.5 leading-snug">Choose your preferred Saturday delivery slot to you or a proxy.</p>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
-    </div>
 
-    <!-- Loading State -->
-    <div v-if="loading" class="p-6 flex flex-col items-center justify-center space-y-4">
-      <div class="w-10 h-10 border-4 border-gray-200 border-t-primary rounded-full animate-spin"></div>
-      <p class="text-sm text-gray-500 font-medium">Loading Market Pool...</p>
-    </div>
+      <!-- Active Campaign Storefront -->
+      <div v-else class="space-y-4">
+        <!-- Hero Banner with Live Countdown Tiles -->
+        <section class="rounded-3xl bg-gradient-to-br from-[#FFF6F0] via-white to-white border border-orange-200/70 p-4 sm:p-5 shadow-xs">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1.5 min-w-0">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FFF0E6] border border-orange-200/70 text-[10.5px] font-extrabold uppercase tracking-wider text-[#C2410C]">
+                <TrendingDown class="w-3.5 h-3.5 text-[#FF5C1A]" aria-hidden="true" />
+                Save Up to 40% Wholesale
+              </div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-gray-900 tracking-tight">
+                Buy Bulk, Pay Less Together
+              </h2>
+              <p class="text-xs sm:text-sm text-gray-600 max-w-xl leading-relaxed">
+                Shop this week's bulk food pool — we source wholesale and deliver straight to your hostel slot.
+              </p>
+            </div>
 
-    <!-- Empty State -->
-    <div v-else-if="!campaign" class="p-8 flex flex-col items-center justify-center text-center space-y-3">
-      <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-2">
-        <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-        </svg>
-      </div>
-      <h3 class="font-bold text-gray-900 text-lg">Pool is Closed</h3>
-      <p class="text-sm text-gray-500">The market pool is currently closed. We usually open the pool on Mondays at 8 AM. Check back then!</p>
-    </div>
-
-    <!-- Products List -->
-    <div v-else class="p-4 max-w-7xl mx-auto">
-      <div class="flex items-center justify-between mb-2">
-        <h3 class="font-bold text-gray-800">Available Items</h3>
-        <span class="text-sm text-gray-500">{{ items.length }} items</span>
-      </div>
-
-      <!-- Categories Tab Bar -->
-      <div class="flex overflow-x-auto gap-2 pb-4 mb-2 snap-x [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-        <button 
-          @click="activeCategory = 'All'"
-          :class="['px-4 py-1.5 rounded-full text-sm font-bold whitespace-nowrap snap-start transition-colors border', activeCategory === 'All' ? 'bg-primary text-white border-primary' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50']"
-        >
-          All
-        </button>
-        <button 
-          v-for="cat in categories" 
-          :key="cat"
-          @click="activeCategory = cat"
-          :class="['px-4 py-1.5 rounded-full text-sm font-bold whitespace-nowrap snap-start transition-colors border', activeCategory === cat ? 'bg-primary text-white border-primary' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50']"
-        >
-          {{ cat }}
-        </button>
-      </div>
-
-      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-4 lg:gap-5">
-        <div v-for="item in filteredItems" :key="item._id" class="bg-white rounded-2xl shadow-sm border border-gray-50 overflow-hidden flex flex-col hover:shadow-md transition-shadow cursor-pointer" @click="openProductModal(item)">
-          <div class="h-40 bg-gray-50 relative overflow-hidden group">
-            <template v-if="(item.images && item.images.length > 0) || item.imageUrl">
-              <div class="flex overflow-x-auto snap-x snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] w-full h-full" @scroll="handleScroll($event, item._id)">
-                <div v-for="(img, idx) in (item.images?.length ? item.images : [item.imageUrl])" :key="idx" class="min-w-full h-full snap-center relative flex-shrink-0">
-                  <img :src="typeof img === 'string' ? img : img?.url" :alt="item.name" class="w-full h-full object-cover" />
+            <!-- Structured Countdown Grid -->
+            <div class="bg-white rounded-2xl border border-orange-100 p-3 shrink-0 shadow-2xs">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-2 flex items-center gap-1">
+                <Clock class="w-3 h-3 text-[#FF5C1A]" aria-hidden="true" />
+                Pool Closes In
+              </p>
+              <div class="grid grid-cols-4 gap-1.5 min-w-[208px]">
+                <div
+                  v-for="unit in countdownUnits"
+                  :key="unit.label"
+                  class="rounded-xl bg-[#FFF7F2] border border-orange-100/80 px-2 py-1.5 text-center"
+                >
+                  <p class="text-sm font-black text-[#FF5C1A] tabular-nums leading-tight">{{ unit.value }}</p>
+                  <p class="text-[9.5px] font-bold uppercase text-gray-500 mt-0.5">{{ unit.label }}</p>
                 </div>
               </div>
-              <div v-if="(item.images?.length || 0) > 1" class="absolute top-2 left-2 flex gap-1 z-10 bg-black/40 px-2 py-1.5 rounded-full backdrop-blur-sm items-center">
-                <div v-for="(img, idx) in item.images" :key="'dot-'+idx" 
-                     class="w-1.5 h-1.5 rounded-full transition-all duration-300" 
-                     :class="(activeIndices[item._id] || 0) === idx ? 'bg-white w-3' : 'bg-white/40'"></div>
-              </div>
-            </template>
-            <div v-else class="w-full h-full flex items-center justify-center">
-              <svg class="w-10 h-10 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-            </div>
-            <div v-if="item.sourceLocation" class="absolute top-2 right-2 bg-green-500/90 backdrop-blur-sm text-white text-[9px] font-bold px-2 py-1 rounded-full flex items-center gap-1">
-              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-              {{ item.sourceLocation }}
-            </div>
-            <!-- Standard Quantity Badge -->
-            <div class="absolute bottom-2 left-2 flex flex-col gap-1">
-              <div class="bg-black/60 backdrop-blur-sm text-white text-[9px] font-bold px-2 py-1 rounded-md w-max">
-                {{ item.studentQuantity }}
-              </div>
-              <div v-if="item.weightEstimate" class="bg-primary/90 backdrop-blur-sm text-white text-[9px] font-bold px-2 py-1 rounded-md w-max">
-                {{ item.weightEstimate }}
-              </div>
             </div>
           </div>
-          
-          <div class="p-3 flex-1 flex flex-col">
-            <h4 class="text-sm font-bold text-gray-900 leading-tight mb-1 line-clamp-1">{{ item.name }}</h4>
-            <p class="text-[10px] text-gray-500 line-clamp-2 mb-2 flex-1">{{ item.description }}</p>
-            
-            <!-- Gamified Progress Bar -->
-            <div v-if="item.targetQuantity > 0" class="mb-3 mt-1">
-              <div class="flex justify-between text-[9px] mb-1 font-bold text-gray-700 uppercase tracking-wide">
-                <span>{{ Math.min(Math.round((item.currentQuantity / item.targetQuantity) * 100), 100) }}% Funded</span>
-                <span v-if="item.targetQuantity - item.currentQuantity > 0" class="text-orange-500">{{ item.targetQuantity - item.currentQuantity }} more needed!</span>
-                <span v-else class="text-green-500">Unlocked!</span>
+        </section>
+
+        <!-- Search & Category Filter Bar -->
+        <div class="space-y-2.5">
+          <div class="relative">
+            <Search class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+            <input
+              v-model="searchQuery"
+              type="search"
+              placeholder="Search rice, beans, eggs, noodles..."
+              class="w-full bg-white border border-gray-200/80 focus:border-[#FF5C1A] focus:ring-2 focus:ring-[#FF5C1A]/15 rounded-xl pl-9 pr-9 py-2.5 text-sm font-medium text-gray-900 placeholder:text-gray-400 outline-none transition-all"
+            />
+            <button
+              v-if="searchQuery"
+              type="button"
+              aria-label="Clear search"
+              @click="searchQuery = ''"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 cursor-pointer"
+            >
+              <X class="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2 overflow-x-auto scrollbar-hide pb-1">
+            <button
+              type="button"
+              @click="activeCategory = 'All'"
+              class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border transition-colors cursor-pointer"
+              :class="activeCategory === 'All' ? 'bg-[#FF5C1A] text-white border-[#FF5C1A]' : 'bg-white text-gray-600 border-gray-200/80 hover:border-gray-300'"
+            >
+              All ({{ items.length }})
+            </button>
+            <button
+              v-for="cat in categories"
+              :key="cat"
+              type="button"
+              @click="activeCategory = cat"
+              class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border transition-colors cursor-pointer"
+              :class="activeCategory === cat ? 'bg-[#FF5C1A] text-white border-[#FF5C1A]' : 'bg-white text-gray-600 border-gray-200/80 hover:border-gray-300'"
+            >
+              {{ cat }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Product Grid -->
+        <div v-if="filteredItems.length > 0" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-4">
+          <article
+            v-for="item in filteredItems"
+            :key="item._id"
+            class="bg-white rounded-2xl border border-gray-100 shadow-2xs overflow-hidden flex flex-col hover:border-orange-200 hover:shadow-md transition-all cursor-pointer group"
+            @click="openProductModal(item)"
+          >
+            <div class="h-40 bg-[#F5F6F8] relative overflow-hidden">
+              <template v-if="(item.images && item.images.length > 0) || item.imageUrl">
+                <div
+                  class="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide w-full h-full"
+                  @scroll="handleScroll($event, item._id)"
+                >
+                  <div
+                    v-for="(img, idx) in (item.images?.length ? item.images : [item.imageUrl])"
+                    :key="idx"
+                    class="min-w-full h-full snap-center shrink-0"
+                  >
+                    <img
+                      :src="typeof img === 'string' ? img : img?.url"
+                      :alt="item.name"
+                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                  </div>
+                </div>
+                <div
+                  v-if="(item.images?.length || 0) > 1"
+                  class="absolute top-2 left-2 flex gap-1 z-10 bg-black/45 px-2 py-1 rounded-full backdrop-blur-sm items-center"
+                >
+                  <span
+                    v-for="(img, idx) in item.images"
+                    :key="'dot-' + idx"
+                    class="h-1.5 rounded-full transition-all duration-300"
+                    :class="(activeIndices[item._id] || 0) === idx ? 'bg-white w-3' : 'bg-white/45 w-1.5'"
+                  ></span>
+                </div>
+              </template>
+              <div v-else class="w-full h-full flex items-center justify-center text-gray-300">
+                <ShoppingBag class="w-10 h-10" aria-hidden="true" />
               </div>
-              <div class="w-full bg-gray-100 rounded-full h-1.5 overflow-hidden">
-                <div class="bg-gradient-to-r from-orange-400 to-green-500 h-1.5 rounded-full transition-all duration-500" :style="`width: ${Math.min((item.currentQuantity / item.targetQuantity) * 100, 100)}%`"></div>
-              </div>
-            </div>
-            
-            <div class="flex items-end justify-between mt-auto pt-2 border-t border-gray-50">
-              <div>
-                <p class="text-[9px] text-gray-400 line-through">₦{{ (item.appPrice * 1.3).toLocaleString() }}</p>
-                <p class="text-sm font-extrabold text-primary">₦{{ item.appPrice.toLocaleString() }}</p>
-              </div>
-              <button 
-                @click.stop="openAddToCartModal(item)"
-                class="bg-primary/10 hover:bg-primary/20 text-primary p-1.5 rounded-lg transition-colors"
+
+              <div
+                v-if="item.sourceLocation"
+                class="absolute top-2 right-2 bg-emerald-600/90 backdrop-blur-sm text-white text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1"
               >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                </svg>
-              </button>
+                <CheckCircle2 class="w-3 h-3" aria-hidden="true" />
+                {{ item.sourceLocation }}
+              </div>
+
+              <div class="absolute bottom-2 left-2 flex flex-wrap gap-1">
+                <span class="bg-gray-900/75 backdrop-blur-sm text-white text-[10px] font-bold px-2 py-0.5 rounded-md">
+                  {{ item.studentQuantity }}
+                </span>
+                <span
+                  v-if="item.weightEstimate"
+                  class="bg-[#FF5C1A]/90 backdrop-blur-sm text-white text-[10px] font-bold px-2 py-0.5 rounded-md"
+                >
+                  {{ item.weightEstimate }}
+                </span>
+              </div>
             </div>
-          </div>
+
+            <div class="p-3 flex-1 flex flex-col">
+              <h3 class="text-sm font-bold text-gray-900 leading-tight mb-1 line-clamp-1">{{ item.name }}</h3>
+              <p class="text-[11px] text-gray-500 line-clamp-2 mb-2.5 flex-1 leading-snug">{{ item.description }}</p>
+
+              <!-- Pool Funding Bar -->
+              <div v-if="item.targetQuantity > 0" class="mb-2.5">
+                <div class="flex justify-between text-[9.5px] mb-1 font-bold uppercase tracking-wide">
+                  <span class="text-gray-600 tabular-nums">
+                    {{ Math.min(Math.round((item.currentQuantity / item.targetQuantity) * 100), 100) }}% Funded
+                  </span>
+                  <span v-if="item.targetQuantity - item.currentQuantity > 0" class="text-[#FF5C1A]">
+                    {{ item.targetQuantity - item.currentQuantity }} left
+                  </span>
+                  <span v-else class="text-emerald-600">Unlocked</span>
+                </div>
+                <div class="w-full bg-gray-100 rounded-full h-1.5 overflow-hidden">
+                  <div
+                    class="bg-[#FF5C1A] h-1.5 rounded-full transition-all duration-500"
+                    :style="{ width: `${Math.min((item.currentQuantity / item.targetQuantity) * 100, 100)}%` }"
+                  ></div>
+                </div>
+              </div>
+
+              <div class="flex items-end justify-between mt-auto pt-2 border-t border-gray-100 gap-2">
+                <div>
+                  <p class="text-[10px] text-gray-400 line-through tabular-nums">₦{{ Math.round(item.appPrice * 1.3).toLocaleString() }}</p>
+                  <p class="text-sm font-black text-[#FF5C1A] tabular-nums">₦{{ item.appPrice.toLocaleString() }}</p>
+                </div>
+                <button
+                  type="button"
+                  :aria-label="`Add ${item.name} to cart`"
+                  @click.stop="openAddToCartModal(item)"
+                  class="px-2.5 py-1.5 rounded-xl bg-[#FFF4EE] hover:bg-[#FF5C1A] text-[#FF5C1A] hover:text-white border border-orange-200/70 text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                >
+                  <Plus class="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Add</span>
+                </button>
+              </div>
+            </div>
+          </article>
         </div>
-      </div>
-      
-      <!-- Custom Request CTA -->
-      <div class="mt-8 p-5 bg-orange-50 rounded-2xl border border-orange-100 flex flex-col items-center text-center">
-        <h3 class="font-bold text-gray-900 mb-1">Don't see what you want?</h3>
-        <p class="text-sm text-gray-600 mb-4">Request a custom item and we'll try to add it to the pool or source it for you.</p>
-        <button @click="showRequestModal = true" class="px-5 py-2.5 bg-primary text-white text-sm font-bold rounded-xl shadow-sm hover:bg-primary/90 transition-colors w-full sm:w-auto">
-          Request Custom Item
-        </button>
+
+        <div v-else class="bg-white rounded-2xl border border-gray-100 p-8 text-center">
+          <p class="text-sm font-bold text-gray-900">No matching items found</p>
+          <p class="text-xs text-gray-500 mt-1">Try another search or request a custom item below.</p>
+        </div>
+
+        <!-- Custom Request CTA -->
+        <section class="mt-6 p-5 bg-white rounded-2xl border border-orange-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 class="font-extrabold text-sm sm:text-base text-gray-900">Don't see a staple you need?</h3>
+            <p class="text-xs sm:text-sm text-gray-500 mt-0.5">
+              Request any bulk item and we'll look into adding it to this week's pool.
+            </p>
+          </div>
+          <button
+            type="button"
+            @click="showRequestModal = true"
+            class="px-5 py-2.5 bg-[#FFF4EE] hover:bg-[#FF5C1A] text-[#FF5C1A] hover:text-white border border-orange-200 text-xs sm:text-sm font-bold rounded-xl transition-colors shrink-0 cursor-pointer"
+          >
+            Request Custom Item
+          </button>
+        </section>
       </div>
     </div>
 
-    <!-- Request Modal -->
-    <div v-if="showRequestModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4 animate-fade-in" @click="showRequestModal = false">
-      <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden" @click.stop>
-        <div class="p-5 border-b border-gray-100 flex items-center justify-between">
-          <h3 class="font-bold text-gray-900">Request Custom Item</h3>
-          <button @click="showRequestModal = false" class="text-gray-400 hover:text-gray-600 p-1.5 hover:bg-gray-100 rounded-full transition-colors">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-          </button>
+    <!-- Floating Mobile/Desktop Pool Cart Bar -->
+    <div
+      v-if="marketStore.cartItemCount > 0 && campaign && !isPoolExpired"
+      class="fixed bottom-[max(14px,env(safe-area-inset-bottom))] left-3.5 right-3.5 z-40 max-w-xl mx-auto"
+    >
+      <button
+        type="button"
+        @click="$router.push('/market-pool/checkout')"
+        class="w-full bg-[#FF5C1A] hover:bg-[#e54e12] text-white rounded-2xl px-4 py-3.5 shadow-[0_10px_28px_rgba(255,92,26,0.38)] flex items-center justify-between gap-3 transition-all active:scale-[0.99] cursor-pointer"
+      >
+        <div class="flex items-center gap-2.5">
+          <span class="px-2.5 py-1 rounded-lg bg-white/20 text-xs font-extrabold tabular-nums">
+            {{ marketStore.cartItemCount }} {{ marketStore.cartItemCount === 1 ? 'item' : 'items' }}
+          </span>
+          <span class="text-sm font-bold">Proceed to Checkout</span>
         </div>
-        <div class="p-5 space-y-4">
-          <div>
-            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Item Name</label>
-            <input v-model="requestForm.itemName" type="text" placeholder="e.g. Sweet Potatoes" class="w-full bg-gray-50 text-gray-900 rounded-xl focus:ring-primary px-3 py-2.5 border border-gray-25 outline-none">
-          </div>
-          <div>
-            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Target Quantity/Measurement</label>
-            <input v-model="requestForm.desiredQuantity" type="text" placeholder="e.g. 1 Paint Bucket" class="w-full bg-gray-50 text-gray-900 rounded-xl focus:ring-primary px-3 py-2.5 border border-gray-25 outline-none">
-          </div>
-          <div>
-            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Additional Details</label>
-            <textarea v-model="requestForm.description" placeholder="Any specific brand or preference?" class="w-full bg-gray-50 text-gray-900 rounded-xl focus:ring-primary px-3 py-2.5 border border-gray-25 outline-none resize-none h-20"></textarea>
-          </div>
+        <div class="flex items-center gap-1.5">
+          <span class="text-sm font-black tabular-nums">₦{{ marketStore.cartTotal.toLocaleString() }}</span>
+          <ArrowRight class="w-4 h-4" aria-hidden="true" />
         </div>
-        <div class="p-4 bg-gray-50 border-t border-gray-100 flex gap-3">
-          <button @click="showRequestModal = false" class="flex-1 py-2.5 text-sm font-semibold text-gray-600 bg-white border border-gray-25 hover:bg-gray-50 rounded-xl transition-colors">Cancel</button>
-          <button @click="submitRequest" :disabled="submittingRequest" class="flex-1 py-2.5 text-sm font-bold text-white bg-primary hover:bg-primary/90 rounded-xl transition-all shadow-sm disabled:opacity-50">
-            {{ submittingRequest ? 'Sending...' : 'Submit Request' }}
-          </button>
-        </div>
-      </div>
+      </button>
     </div>
 
-    <!-- Add To Cart Modal -->
-    <div v-if="showAddToCartModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] flex items-end sm:items-center justify-center p-4 animate-fade-in" @click="closeAddToCartModal">
-      <div class="bg-white rounded-t-2xl sm:rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-slide-up" @click.stop>
-        <div class="p-5 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
-          <h3 class="font-bold text-gray-900">Add to Cart</h3>
-          <button @click="closeAddToCartModal" class="text-gray-400 hover:text-gray-600 p-1.5 hover:bg-gray-200 rounded-full transition-colors bg-white shadow-sm border border-gray-50">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-          </button>
-        </div>
-        
-        <div v-if="selectedItem" class="p-5 space-y-5">
-          <div class="flex items-center gap-4 bg-gray-50 p-3 rounded-xl border border-gray-50">
-            <img :src="selectedItem.imageUrl" class="w-16 h-16 object-cover rounded-lg shadow-sm" />
+    <!-- Request Custom Item Modal (Bottom Sheet on Mobile) -->
+    <Teleport to="body">
+      <div
+        v-if="showRequestModal"
+        style="color-scheme: light;"
+        class="fixed inset-0 bg-black/50 backdrop-blur-sm z-[120] flex items-end sm:items-center justify-center p-0 sm:p-4 overscroll-contain"
+        @click.self="showRequestModal = false"
+      >
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-w-md w-full overflow-hidden animate-slide-up">
+          <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
             <div>
-              <h4 class="font-bold text-gray-900 leading-tight">{{ selectedItem.name }}</h4>
-              <p class="text-sm text-gray-500 mt-0.5">{{ selectedItem.studentQuantity }}</p>
-              <p class="text-sm font-bold text-primary mt-1">₦{{ selectedItem.appPrice.toLocaleString() }}</p>
+              <h3 class="font-extrabold text-base text-gray-900">Request Custom Item</h3>
+              <p class="text-xs text-gray-500 mt-0.5">Tell us what staple you'd like in the pool</p>
             </div>
+            <button
+              type="button"
+              aria-label="Close modal"
+              @click="showRequestModal = false"
+              class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer"
+            >
+              <X class="w-4 h-4" aria-hidden="true" />
+            </button>
           </div>
-          
-          <div>
-            <label class="block text-sm font-semibold text-gray-700 mb-2">Quantity</label>
-            <div class="flex items-center gap-4">
-              <button @click="cartForm.quantity > 1 ? cartForm.quantity-- : null" class="w-10 h-10 rounded-full border border-gray-25 bg-gray-50 flex items-center justify-center text-gray-600 hover:bg-gray-100 transition-colors disabled:opacity-50 font-bold text-xl" :disabled="cartForm.quantity <= 1">-</button>
-              <span class="font-bold text-xl w-8 text-center">{{ cartForm.quantity }}</span>
-              <button @click="cartForm.quantity++" class="w-10 h-10 rounded-full border border-gray-25 bg-gray-50 flex items-center justify-center text-gray-600 hover:bg-gray-100 transition-colors font-bold text-xl">+</button>
-            </div>
-          </div>
-          
-          <div>
-            <label class="block text-sm font-semibold text-gray-700 mb-1.5 flex justify-between">
-              <span>Additional Information</span>
-              <span class="text-sm text-gray-400 font-normal">Optional</span>
-            </label>
-            <textarea 
-              v-model="cartForm.preferences" 
-              placeholder="e.g. Golden Penny brand, Big sizes only, etc." 
-              class="w-full bg-gray-50 text-gray-900 rounded-xl focus:ring-primary px-3 py-2.5 border border-gray-25 outline-none resize-none h-20 text-sm"
-            ></textarea>
-          </div>
-        </div>
-        
-        <div class="p-4 border-t border-gray-100">
-          <button @click="confirmAddToCart" class="w-full py-3.5 text-sm font-bold text-white bg-primary hover:bg-primary/90 rounded-xl transition-all shadow-sm flex items-center justify-center gap-2">
-            <span>Add {{ cartForm.quantity }} to Cart</span>
-            <span class="w-1 h-1 rounded-full bg-white/40"></span>
-            <span>₦{{ (selectedItem?.appPrice * cartForm.quantity || 0).toLocaleString() }}</span>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Product Details Modal (Full Screen) -->
-    <div v-if="showProductModal" class="fixed inset-0 bg-white z-[110] flex flex-col animate-slide-up overflow-hidden">
-      <div class="flex items-center justify-between p-4 bg-white/80 backdrop-blur-md absolute top-0 left-0 right-0 z-10 border-b border-gray-100">
-        <button @click="showProductModal = false" class="p-2 -ml-2 rounded-full hover:bg-gray-100 bg-white shadow-sm transition-colors text-gray-700">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-        </button>
-        <span class="font-bold text-sm text-gray-900 truncate max-w-[200px]">{{ selectedProduct?.name }}</span>
-        <button @click="openAddToCartModal(selectedProduct); showProductModal = false" class="text-sm font-bold text-primary bg-primary/10 px-4 py-1.5 rounded-full">
-          Add
-        </button>
-      </div>
-
-      <div class="flex-1 overflow-y-auto pb-24 pt-16">
-        <!-- Interactive Zoom Image Container -->
-        <div class="w-full h-80 bg-gray-50 relative group cursor-zoom-in" @mousemove="handleZoom" @mouseleave="resetZoom" @touchstart="handleTouchZoom" @touchmove="handleTouchZoom" @touchend="resetZoom">
-          <img v-if="selectedProduct?.imageUrl" :src="selectedProduct.imageUrl" class="w-full h-full object-cover transition-transform duration-200" :style="zoomStyle" />
-          <div v-else class="w-full h-full flex items-center justify-center text-gray-400">
-            <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-          </div>
-          <!-- Hint -->
-          <div class="absolute bottom-3 left-1/2 -translate-x-1/2 bg-black/50 backdrop-blur-sm text-white text-[10px] font-medium px-3 py-1.5 rounded-full pointer-events-none opacity-80 flex items-center gap-1.5">
-            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"></path></svg>
-            Touch or hover to zoom
-          </div>
-        </div>
-
-        <div class="p-6">
-          <div class="flex items-start justify-between mb-2">
+          <div class="p-5 space-y-4">
             <div>
-              <h2 class="text-2xl font-black text-gray-900 leading-tight">{{ selectedProduct?.name }}</h2>
-              <p class="text-sm text-gray-500 mt-1 font-medium">{{ selectedProduct?.category || 'Market Item' }}</p>
+              <label class="block text-xs font-bold text-gray-700 mb-1.5">Item Name</label>
+              <input
+                v-model="requestForm.itemName"
+                type="text"
+                placeholder="e.g. Sweet Potatoes"
+                class="w-full bg-white text-gray-900 rounded-xl border border-gray-200 focus:border-[#FF5C1A] focus:ring-2 focus:ring-[#FF5C1A]/15 px-3.5 py-2.5 text-sm font-medium outline-none"
+              />
             </div>
-            <div class="text-right">
-              <p class="text-[11px] text-gray-400 line-through">₦{{ (selectedProduct?.appPrice * 1.3).toLocaleString() }}</p>
-              <p class="text-xl font-black text-primary">₦{{ selectedProduct?.appPrice.toLocaleString() }}</p>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1.5">Target Quantity / Measurement</label>
+              <input
+                v-model="requestForm.desiredQuantity"
+                type="text"
+                placeholder="e.g. 1 Paint Bucket"
+                class="w-full bg-white text-gray-900 rounded-xl border border-gray-200 focus:border-[#FF5C1A] focus:ring-2 focus:ring-[#FF5C1A]/15 px-3.5 py-2.5 text-sm font-medium outline-none"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1.5">Additional Details</label>
+              <textarea
+                v-model="requestForm.description"
+                rows="3"
+                placeholder="Any specific brand or preference?"
+                class="w-full bg-white text-gray-900 rounded-xl border border-gray-200 focus:border-[#FF5C1A] focus:ring-2 focus:ring-[#FF5C1A]/15 px-3.5 py-2.5 text-sm font-medium outline-none resize-none"
+              ></textarea>
             </div>
           </div>
-
-          <div class="flex flex-wrap gap-2 mb-6">
-            <span class="bg-gray-100 text-gray-700 text-sm font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
-              {{ selectedProduct?.studentQuantity }}
-            </span>
-            <span v-if="selectedProduct?.weightEstimate" class="bg-orange-50 text-orange-700 text-sm font-bold px-3 py-1.5 rounded-lg">
-              Est. Weight: {{ selectedProduct?.weightEstimate }}
-            </span>
-          </div>
-
-          <div class="prose prose-sm max-w-none text-gray-600">
-            <h3 class="text-sm font-bold text-gray-900 mb-2 uppercase tracking-wide">Product Description</h3>
-            <p class="leading-relaxed whitespace-pre-wrap">{{ selectedProduct?.description || 'No detailed description provided for this item.' }}</p>
-          </div>
-          
-          <div v-if="selectedProduct?.targetQuantity > 0" class="mt-8 p-5 bg-gray-50 rounded-2xl border border-gray-50">
-            <h3 class="text-sm font-bold text-gray-900 mb-3 flex items-center gap-2">
-              <svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-              Pool Progress
-            </h3>
-            <div class="flex justify-between text-[10px] mb-2 font-bold text-gray-700 uppercase tracking-wide">
-              <span>{{ Math.min(Math.round((selectedProduct.currentQuantity / selectedProduct.targetQuantity) * 100), 100) }}% Funded</span>
-              <span v-if="selectedProduct.targetQuantity - selectedProduct.currentQuantity > 0" class="text-orange-500">{{ selectedProduct.targetQuantity - selectedProduct.currentQuantity }} more needed!</span>
-              <span v-else class="text-green-500">Milestone Unlocked!</span>
-            </div>
-            <div class="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
-              <div class="bg-gradient-to-r from-orange-400 to-green-500 h-2 rounded-full transition-all duration-500" :style="`width: ${Math.min((selectedProduct.currentQuantity / selectedProduct.targetQuantity) * 100, 100)}%`"></div>
-            </div>
+          <div class="px-5 py-4 pb-[max(16px,env(safe-area-inset-bottom))] bg-[#FAFAFA] border-t border-gray-100 flex gap-2.5">
+            <button
+              type="button"
+              @click="showRequestModal = false"
+              class="flex-1 py-3 text-sm font-bold text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              @click="submitRequest"
+              :disabled="submittingRequest"
+              class="flex-1 py-3 text-sm font-bold text-white bg-[#FF5C1A] hover:bg-[#e54e12] rounded-xl transition-colors disabled:opacity-60 cursor-pointer"
+            >
+              {{ submittingRequest ? 'Sending...' : 'Submit Request' }}
+            </button>
           </div>
         </div>
       </div>
-      
-      <!-- Fixed Bottom Bar -->
-      <div class="fixed bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-100 shadow-[0_-10px_20px_rgba(0,0,0,0.05)] pb-safe">
-        <button @click="openAddToCartModal(selectedProduct); showProductModal = false" class="w-full py-4 text-base font-black text-white bg-primary hover:bg-primary/90 rounded-2xl transition-all shadow-lg shadow-primary/30 flex items-center justify-center gap-2">
-          <span>Add to Pool Cart</span>
-          <span class="w-1 h-1 rounded-full bg-white/40"></span>
-          <span>₦{{ selectedProduct?.appPrice.toLocaleString() }}</span>
-        </button>
+    </Teleport>
+
+    <!-- Add To Cart Bottom Sheet Modal -->
+    <Teleport to="body">
+      <div
+        v-if="showAddToCartModal"
+        style="color-scheme: light;"
+        class="fixed inset-0 bg-black/50 backdrop-blur-sm z-[120] flex items-end sm:items-center justify-center p-0 sm:p-4 overscroll-contain"
+        @click.self="closeAddToCartModal"
+      >
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-md overflow-hidden animate-slide-up">
+          <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+            <h3 class="font-extrabold text-base text-gray-900">Add to Pool Cart</h3>
+            <button
+              type="button"
+              aria-label="Close modal"
+              @click="closeAddToCartModal"
+              class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <X class="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div v-if="selectedItem" class="p-5 space-y-4">
+            <div class="flex items-center gap-3.5 bg-[#FAFAFA] p-3 rounded-2xl border border-gray-100">
+              <div class="w-14 h-14 rounded-xl bg-gray-100 overflow-hidden shrink-0 flex items-center justify-center">
+                <img v-if="getProductThumb(selectedItem)" :src="getProductThumb(selectedItem)" class="w-full h-full object-cover" />
+                <ShoppingBag v-else class="w-6 h-6 text-gray-300" aria-hidden="true" />
+              </div>
+              <div class="min-w-0">
+                <h4 class="font-bold text-sm text-gray-900 leading-tight truncate">{{ selectedItem.name }}</h4>
+                <p class="text-xs text-gray-500 mt-0.5">{{ selectedItem.studentQuantity }}</p>
+                <p class="text-sm font-extrabold text-[#FF5C1A] mt-1 tabular-nums">₦{{ selectedItem.appPrice.toLocaleString() }}</p>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-2">Quantity</label>
+              <div class="inline-flex items-center gap-3 bg-[#FAFAFA] border border-gray-200/80 rounded-xl p-1">
+                <button
+                  type="button"
+                  aria-label="Decrease quantity"
+                  @click="cartForm.quantity > 1 ? cartForm.quantity-- : null"
+                  :disabled="cartForm.quantity <= 1"
+                  class="w-9 h-9 rounded-lg bg-white border border-gray-200/70 flex items-center justify-center text-gray-700 hover:text-[#FF5C1A] font-bold disabled:opacity-40 cursor-pointer"
+                >
+                  -
+                </button>
+                <span class="font-extrabold text-base w-8 text-center tabular-nums text-gray-900">{{ cartForm.quantity }}</span>
+                <button
+                  type="button"
+                  aria-label="Increase quantity"
+                  @click="cartForm.quantity++"
+                  class="w-9 h-9 rounded-lg bg-white border border-gray-200/70 flex items-center justify-center text-gray-700 hover:text-[#FF5C1A] font-bold cursor-pointer"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="flex items-center justify-between text-xs font-bold text-gray-700 mb-1.5">
+                <span>Brand / Size Preferences</span>
+                <span class="text-[11px] text-gray-400 font-medium">Optional</span>
+              </label>
+              <textarea
+                v-model="cartForm.preferences"
+                rows="2"
+                placeholder="e.g. Golden Penny brand, clean seeds only..."
+                class="w-full bg-white text-gray-900 rounded-xl border border-gray-200 focus:border-[#FF5C1A] focus:ring-2 focus:ring-[#FF5C1A]/15 px-3.5 py-2.5 text-sm font-medium outline-none resize-none"
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="px-5 py-4 pb-[max(16px,env(safe-area-inset-bottom))] bg-white border-t border-gray-100">
+            <button
+              type="button"
+              @click="confirmAddToCart"
+              class="w-full py-3.5 text-sm font-bold text-white bg-[#FF5C1A] hover:bg-[#e54e12] rounded-xl transition-all shadow-[0_6px_18px_-4px_rgba(255,92,26,0.45)] flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <span>Add {{ cartForm.quantity }} to Cart</span>
+              <span aria-hidden="true">·</span>
+              <span class="tabular-nums">₦{{ ((selectedItem?.appPrice || 0) * cartForm.quantity).toLocaleString() }}</span>
+            </button>
+          </div>
+        </div>
       </div>
-    </div>
+    </Teleport>
+
+    <!-- Product Details Modal (Full Screen on Mobile) -->
+    <Teleport to="body">
+      <div
+        v-if="showProductModal"
+        style="color-scheme: light;"
+        class="fixed inset-0 z-[130] flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm p-0 sm:p-4 overscroll-contain"
+        @click.self="showProductModal = false"
+      >
+        <div class="bg-white w-full sm:max-w-lg h-[100dvh] sm:h-auto sm:max-h-[90dvh] rounded-none sm:rounded-3xl flex flex-col animate-slide-up overflow-hidden">
+          <div class="flex items-center justify-between px-4 pb-3 pt-[max(14px,env(safe-area-inset-top))] sm:p-4 bg-white/95 backdrop-blur-md border-b border-gray-100 shrink-0">
+            <button
+              type="button"
+              aria-label="Close item details"
+              @click="showProductModal = false"
+              class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <X class="w-4 h-4" aria-hidden="true" />
+            </button>
+            <span class="font-bold text-sm text-gray-900 truncate max-w-[200px]">{{ selectedProduct?.name }}</span>
+            <button
+              type="button"
+              @click="openAddToCartModal(selectedProduct); showProductModal = false"
+              class="text-xs font-bold text-[#FF5C1A] bg-[#FFF4EE] border border-orange-200/70 px-3.5 py-1.5 rounded-full cursor-pointer"
+            >
+              Add
+            </button>
+          </div>
+
+          <div class="flex-1 overflow-y-auto overscroll-contain">
+            <div
+              class="w-full h-72 bg-[#F5F6F8] relative group cursor-zoom-in overflow-hidden"
+              @mousemove="handleZoom"
+              @mouseleave="resetZoom"
+              @touchstart="handleTouchZoom"
+              @touchmove="handleTouchZoom"
+              @touchend="resetZoom"
+            >
+              <img
+                v-if="getProductThumb(selectedProduct)"
+                :src="getProductThumb(selectedProduct)"
+                :alt="selectedProduct?.name"
+                class="w-full h-full object-cover transition-transform duration-200"
+                :style="zoomStyle"
+              />
+              <div v-else class="w-full h-full flex items-center justify-center text-gray-300">
+                <ShoppingBag class="w-12 h-12" aria-hidden="true" />
+              </div>
+              <div class="absolute bottom-3 left-1/2 -translate-x-1/2 bg-black/55 backdrop-blur-sm text-white text-[10.5px] font-medium px-3 py-1 rounded-full pointer-events-none">
+                Touch or hover to zoom
+              </div>
+            </div>
+
+            <div class="p-5 space-y-4">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h2 class="text-xl font-extrabold text-gray-900 leading-tight">{{ selectedProduct?.name }}</h2>
+                  <p class="text-xs font-semibold text-gray-500 mt-1">{{ selectedProduct?.category || 'Market Item' }}</p>
+                </div>
+                <div class="text-right shrink-0">
+                  <p class="text-[11px] text-gray-400 line-through tabular-nums">₦{{ Math.round((selectedProduct?.appPrice || 0) * 1.3).toLocaleString() }}</p>
+                  <p class="text-xl font-black text-[#FF5C1A] tabular-nums">₦{{ (selectedProduct?.appPrice || 0).toLocaleString() }}</p>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-2">
+                <span class="bg-gray-100 text-gray-800 text-xs font-bold px-3 py-1.5 rounded-xl inline-flex items-center gap-1.5">
+                  <Package class="w-3.5 h-3.5 text-[#FF5C1A]" aria-hidden="true" />
+                  {{ selectedProduct?.studentQuantity }}
+                </span>
+                <span v-if="selectedProduct?.weightEstimate" class="bg-[#FFF4EE] text-[#C2410C] text-xs font-bold px-3 py-1.5 rounded-xl">
+                  Est. {{ selectedProduct?.weightEstimate }}
+                </span>
+              </div>
+
+              <div>
+                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1.5">Product Description</h3>
+                <p class="text-sm text-gray-600 leading-relaxed whitespace-pre-wrap">
+                  {{ selectedProduct?.description || 'Fresh wholesale staple sourced directly from the market.' }}
+                </p>
+              </div>
+
+              <div v-if="selectedProduct?.targetQuantity > 0" class="p-4 bg-[#FAFAFA] rounded-2xl border border-gray-100">
+                <div class="flex justify-between text-[11px] mb-2 font-bold uppercase tracking-wide">
+                  <span class="text-gray-700">{{ Math.min(Math.round((selectedProduct.currentQuantity / selectedProduct.targetQuantity) * 100), 100) }}% Funded</span>
+                  <span v-if="selectedProduct.targetQuantity - selectedProduct.currentQuantity > 0" class="text-[#FF5C1A]">
+                    {{ selectedProduct.targetQuantity - selectedProduct.currentQuantity }} more needed
+                  </span>
+                  <span v-else class="text-emerald-600">Milestone Unlocked!</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+                  <div
+                    class="bg-[#FF5C1A] h-2 rounded-full transition-all duration-500"
+                    :style="{ width: `${Math.min((selectedProduct.currentQuantity / selectedProduct.targetQuantity) * 100, 100)}%` }"
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 pb-[max(16px,env(safe-area-inset-bottom))] bg-white border-t border-gray-100 shrink-0">
+            <button
+              type="button"
+              @click="openAddToCartModal(selectedProduct); showProductModal = false"
+              class="w-full py-3.5 text-sm font-bold text-white bg-[#FF5C1A] hover:bg-[#e54e12] rounded-xl transition-all shadow-[0_6px_18px_-4px_rgba(255,92,26,0.45)] flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <span>Add to Pool Cart</span>
+              <span aria-hidden="true">·</span>
+              <span class="tabular-nums">₦{{ (selectedProduct?.appPrice || 0).toLocaleString() }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </Teleport>
   </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
+import {
+  ChevronLeft,
+  ShoppingCart,
+  ShoppingBag,
+  ClipboardList,
+  Lock,
+  TrendingDown,
+  Clock,
+  Search,
+  X,
+  Plus,
+  CheckCircle2,
+  ArrowRight,
+  Package
+} from 'lucide-vue-next'
 import { useMarketPoolStore } from '~/stores/marketPool'
 import { useCustomToast } from '@/composables/core/useCustomToast'
+import { GATEWAY_ENDPOINT_WITH_AUTH as api } from '@/api_factory/axios.config'
 
 const { showToast } = useCustomToast()
 const marketStore = useMarketPoolStore()
@@ -363,46 +670,89 @@ const campaign = ref(null)
 const items = ref([])
 const activeIndices = ref({})
 const activeCategory = ref('All')
+const searchQuery = ref('')
+
+const countdown = ref({ days: '--', hours: '--', mins: '--', secs: '--' })
+const isPoolExpired = ref(false)
+let timerInterval = null
+
+const countdownUnits = computed(() => [
+  { label: 'Days', value: countdown.value.days },
+  { label: 'Hrs', value: countdown.value.hours },
+  { label: 'Min', value: countdown.value.mins },
+  { label: 'Sec', value: countdown.value.secs }
+])
+
+const poolStatusPill = computed(() => {
+  if (loading.value) {
+    return {
+      label: 'Loading',
+      classes: 'bg-gray-100 text-gray-500 border-gray-200',
+      dot: 'bg-gray-400 animate-pulse'
+    }
+  }
+  if (!campaign.value || isPoolExpired.value) {
+    return {
+      label: 'Closed',
+      classes: 'bg-gray-100 text-gray-600 border-gray-200',
+      dot: 'bg-gray-400'
+    }
+  }
+  return {
+    label: 'Open',
+    classes: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    dot: 'bg-emerald-500 animate-pulse'
+  }
+})
 
 const categories = computed(() => {
-  const cats = new Set(items.value.map(item => item.category || 'Foodstuffs'))
+  const cats = new Set(items.value.map((item) => item.category || 'Foodstuffs'))
   return Array.from(cats).sort()
 })
 
 const filteredItems = computed(() => {
-  if (activeCategory.value === 'All') return items.value
-  return items.value.filter(item => (item.category || 'Foodstuffs') === activeCategory.value)
+  let list = items.value
+  if (activeCategory.value !== 'All') {
+    list = list.filter((item) => (item.category || 'Foodstuffs') === activeCategory.value)
+  }
+  const q = searchQuery.value.trim().toLowerCase()
+  if (q) {
+    list = list.filter((item) =>
+      `${item.name || ''} ${item.description || ''} ${item.category || ''}`.toLowerCase().includes(q)
+    )
+  }
+  return list
 })
+
+const getProductThumb = (item) => {
+  if (!item) return ''
+  if (item.imageUrl) return item.imageUrl
+  const first = Array.isArray(item.images) && item.images[0]
+  return typeof first === 'string' ? first : (first?.url || '')
+}
 
 const handleScroll = (event, itemId) => {
   const container = event.target
-  const scrollPosition = container.scrollLeft
-  const itemWidth = container.clientWidth
-  const currentIndex = Math.round(scrollPosition / itemWidth)
-  activeIndices.value[itemId] = currentIndex
+  if (!container?.clientWidth) return
+  activeIndices.value[itemId] = Math.round(container.scrollLeft / container.clientWidth)
 }
 
-const timeRemainingText = ref('--D : --H : --M : --S')
-let timerInterval = null
-
 const updateTimer = () => {
-  if (!campaign.value || !campaign.value.endDate) return
-  const end = new Date(campaign.value.endDate).getTime()
-  const now = new Date().getTime()
-  const distance = end - now
-
-  if (distance < 0) {
-    timeRemainingText.value = 'CLOSED'
+  if (!campaign.value?.endDate) return
+  const distance = new Date(campaign.value.endDate).getTime() - Date.now()
+  if (distance <= 0) {
+    isPoolExpired.value = true
+    countdown.value = { days: '00', hours: '00', mins: '00', secs: '00' }
     if (timerInterval) clearInterval(timerInterval)
     return
   }
-
-  const days = Math.floor(distance / (1000 * 60 * 60 * 24))
-  const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
-  const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60))
-  const seconds = Math.floor((distance % (1000 * 60)) / 1000)
-  
-  timeRemainingText.value = `${days}D : ${hours}H : ${minutes}M : ${seconds}S`
+  isPoolExpired.value = false
+  countdown.value = {
+    days: String(Math.floor(distance / (1000 * 60 * 60 * 24))).padStart(2, '0'),
+    hours: String(Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, '0'),
+    mins: String(Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0'),
+    secs: String(Math.floor((distance % (1000 * 60)) / 1000)).padStart(2, '0')
+  }
 }
 
 onMounted(async () => {
@@ -413,7 +763,7 @@ onMounted(async () => {
     const data = await marketStore.fetchActiveCampaign(campaignId)
     if (data && data.campaign) {
       campaign.value = data.campaign
-      items.value = data.items
+      items.value = Array.isArray(data.items) ? data.items : []
       updateTimer()
       timerInterval = setInterval(updateTimer, 1000)
     }
@@ -428,16 +778,12 @@ onUnmounted(() => {
   if (timerInterval) clearInterval(timerInterval)
 })
 
-// Quick inline cart simulation for the component, wait I should use a real store.
-const cartStore = ref({ itemCount: marketStore.cartItemCount }) 
-
 const showAddToCartModal = ref(false)
 const showProductModal = ref(false)
 const selectedItem = ref(null)
 const selectedProduct = ref(null)
 const cartForm = ref({ quantity: 1, preferences: '' })
 
-// Zoom State
 const zoomStyle = ref({ transformOrigin: 'center center', transform: 'scale(1)' })
 
 const openProductModal = (item) => {
@@ -450,10 +796,7 @@ const handleZoom = (e) => {
   const { left, top, width, height } = e.target.getBoundingClientRect()
   const x = ((e.clientX - left) / width) * 100
   const y = ((e.clientY - top) / height) * 100
-  zoomStyle.value = {
-    transformOrigin: `${x}% ${y}%`,
-    transform: 'scale(2.5)'
-  }
+  zoomStyle.value = { transformOrigin: `${x}% ${y}%`, transform: 'scale(2.2)' }
 }
 
 const handleTouchZoom = (e) => {
@@ -461,17 +804,11 @@ const handleTouchZoom = (e) => {
   const { left, top, width, height } = e.target.getBoundingClientRect()
   const x = ((e.touches[0].clientX - left) / width) * 100
   const y = ((e.touches[0].clientY - top) / height) * 100
-  zoomStyle.value = {
-    transformOrigin: `${x}% ${y}%`,
-    transform: 'scale(2.5)'
-  }
+  zoomStyle.value = { transformOrigin: `${x}% ${y}%`, transform: 'scale(2.2)' }
 }
 
 const resetZoom = () => {
-  zoomStyle.value = {
-    transformOrigin: 'center center',
-    transform: 'scale(1)'
-  }
+  zoomStyle.value = { transformOrigin: 'center center', transform: 'scale(1)' }
 }
 
 const openAddToCartModal = (item) => {
@@ -482,18 +819,15 @@ const openAddToCartModal = (item) => {
 
 const closeAddToCartModal = () => {
   showAddToCartModal.value = false
-  setTimeout(() => { selectedItem.value = null }, 200) // wait for animation
+  setTimeout(() => { selectedItem.value = null }, 200)
 }
 
 const confirmAddToCart = () => {
   if (!selectedItem.value) return
   marketStore.addToCart(selectedItem.value, cartForm.value.preferences, cartForm.value.quantity)
-  cartStore.value.itemCount = marketStore.cartItemCount
-  showToast({ title: 'Added to Cart', message: `Added ${cartForm.value.quantity}x ${selectedItem.value.name} to cart.`, toastType: 'success' })
+  showToast({ title: 'Added to Cart', message: `Added ${cartForm.value.quantity}x ${selectedItem.value.name} to pool cart.`, toastType: 'success' })
   closeAddToCartModal()
 }
-
-import { GATEWAY_ENDPOINT_WITH_AUTH as api } from '@/api_factory/axios.config'
 
 const showRequestModal = ref(false)
 const submittingRequest = ref(false)
@@ -504,11 +838,11 @@ const submitRequest = async () => {
     showToast({ title: 'Missing Info', message: 'Please provide the item name and desired quantity.', toastType: 'error' })
     return
   }
-  
+
   try {
     submittingRequest.value = true
     await api.post(`/market-pool/campaigns/${campaign.value._id}/custom-requests`, requestForm.value)
-    showToast({ title: 'Success', message: 'Request submitted successfully! We will review it shortly.', toastType: 'success' })
+    showToast({ title: 'Success', message: 'Request submitted! We will review it shortly.', toastType: 'success' })
     showRequestModal.value = false
     requestForm.value = { itemName: '', desiredQuantity: '', description: '' }
   } catch (error) {
@@ -519,3 +853,20 @@ const submitRequest = async () => {
   }
 }
 </script>
+
+<style scoped>
+@keyframes slideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.animate-slide-up {
+  animation: slideUp 0.25s ease-out forwards;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+</style>
