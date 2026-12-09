@@ -39,72 +39,91 @@
           </div>
         </div>
 
-        <!-- ID Badge card -->
-        <div class="rail-hide mx-4 mb-4 rounded-xl bg-white border border-[#E7E2DA] p-4">
-          <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-lg bg-[#171310] text-white flex items-center justify-center font-bold text-base uppercase shrink-0">
-              {{ userInitials }}
+        <!-- Unified Scroll Body so short desktop viewports never clip nav items -->
+        <div class="flex-1 overflow-y-auto overscroll-contain hide-scrollbar flex flex-col">
+          <!-- ID Badge card -->
+          <div class="rail-hide mx-4 mb-3 rounded-xl bg-white border border-[#E7E2DA] p-3.5 shrink-0">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-lg bg-[#171310] text-white flex items-center justify-center font-bold text-sm uppercase shrink-0">
+                {{ userInitials }}
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="text-[13px] font-bold text-[#171310] truncate leading-tight">{{ userDisplayName }}</p>
+                <p class="ff-mono text-[9.5px] font-bold text-[#FF5C1A] tracking-[0.1em] mt-0.5">STUDENT · VERIFIED</p>
+              </div>
             </div>
-            <div class="min-w-0 flex-1">
-              <p class="text-[13px] font-bold text-[#171310] truncate leading-tight">{{ userDisplayName }}</p>
-              <p class="ff-mono text-[9.5px] font-bold text-[#FF5C1A] tracking-[0.1em] mt-1">STUDENT · VERIFIED</p>
-            </div>
-          </div>
 
-          <!-- Campus quick switch -->
-          <button
-            type="button"
-            @click="openPicker"
-            class="rail-hide w-full flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[#FAF8F5] border border-[#E7E2DA] hover:border-[#FF5C1A]/40 transition-all text-left my-3 group"
-          >
-            <div class="flex items-center gap-2 min-w-0">
-              <MapPin class="w-3.5 h-3.5 text-[#FF5C1A] shrink-0" />
-              <span class="text-[11px] font-bold text-[#171310] truncate">{{ currentCampusLabel }}</span>
-            </div>
-            <span class="text-[10px] font-bold text-[#FF5C1A] group-hover:underline shrink-0">Switch</span>
-          </button>
-
-          <!-- Perforated tear line -->
-          <div class="rail-hide flex items-center gap-1.5 my-3">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#FAF8F5] border border-[#E7E2DA] shrink-0"></span>
-            <div class="flex-1 border-t border-dashed border-[#D9D2C7]"></div>
-            <span class="w-1.5 h-1.5 rounded-full bg-[#FAF8F5] border border-[#E7E2DA] shrink-0"></span>
-          </div>
-
-          <!-- Mode switcher: dispatch stamps -->
-          <div class="rail-hide grid grid-cols-2 gap-2">
+            <!-- Campus quick switch -->
             <button
-              @click="setMode('errands')"
-              class="py-2 rounded-lg text-[11px] font-bold uppercase tracking-wide border transition-all flex items-center justify-center gap-1.5"
-              :class="mode === 'errands' ? 'bg-[#171310] text-white border-[#171310]' : 'text-[#9C968E] border-[#E7E2DA] hover:border-[#171310]/30 hover:text-[#171310]'"
+              type="button"
+              @click="openPicker"
+              class="rail-hide w-full flex items-center justify-between gap-2 p-2 rounded-lg bg-[#FAF8F5] border border-[#E7E2DA] hover:border-[#FF5C1A]/40 transition-all text-left my-2.5 group"
             >
-              <Package class="w-3.5 h-3.5" />
-              Errands
+              <div class="flex items-center gap-2 min-w-0">
+                <MapPin class="w-3.5 h-3.5 text-[#FF5C1A] shrink-0" />
+                <span class="text-[11px] font-bold text-[#171310] truncate">{{ currentCampusLabel }}</span>
+              </div>
+              <span class="text-[10px] font-bold text-[#FF5C1A] group-hover:underline shrink-0">Switch</span>
             </button>
-            <button
-              @click="setMode('services')"
-              class="py-2 rounded-lg text-[11px] font-bold uppercase tracking-wide border transition-all flex items-center justify-center gap-1.5"
-              :class="mode === 'services' ? 'bg-[#171310] text-white border-[#171310]' : 'text-[#9C968E] border-[#E7E2DA] hover:border-[#171310]/30 hover:text-[#171310]'"
-            >
-              <Scissors class="w-3.5 h-3.5" />
-              Services
-            </button>
-          </div>
-        </div>
 
-        <!-- Manifest Navigation -->
-        <nav class="flex-1 relative z-10 overflow-y-auto hide-scrollbar px-4 pb-2 space-y-0.5">
-          <TransitionGroup name="nav-list" tag="div" class="space-y-0.5 relative">
+            <!-- Mode switcher: dispatch stamps -->
+            <div class="rail-hide grid grid-cols-2 gap-1.5 bg-[#FAF8F5] p-1 rounded-xl border border-[#E7E2DA]">
+              <button
+                @click="setMode('errands')"
+                class="py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wide transition-all flex items-center justify-center gap-1.5"
+                :class="mode === 'errands' ? 'bg-[#171310] text-white shadow-xs' : 'text-[#6B655D] hover:text-[#171310]'"
+              >
+                <Package class="w-3.5 h-3.5" :class="mode === 'errands' ? 'text-[#FF5C1A]' : ''" />
+                Errands
+              </button>
+              <button
+                @click="setMode('services')"
+                class="py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wide transition-all flex items-center justify-center gap-1.5"
+                :class="mode === 'services' ? 'bg-[#171310] text-white shadow-xs' : 'text-[#6B655D] hover:text-[#171310]'"
+              >
+                <Scissors class="w-3.5 h-3.5" :class="mode === 'services' ? 'text-[#FF5C1A]' : ''" />
+                Services
+              </button>
+            </div>
+          </div>
+
+          <!-- Manifest Navigation -->
+          <nav class="relative z-10 px-4 pb-2 space-y-0.5">
+            <TransitionGroup name="nav-list" tag="div" class="space-y-0.5 relative">
+              <NuxtLink
+                v-for="item in activeNavItems"
+                :key="item.path"
+                :to="item.path"
+                :title="item.label"
+                :aria-label="item.label"
+                class="flex items-center gap-3 pl-3.5 pr-3 py-2.5 rounded-xl text-[13px] font-bold transition-all relative"
+                :class="isActive(item.path)
+                  ? 'bg-white text-[#171310] shadow-[0_1px_3px_rgba(23,19,16,0.06)]'
+                  : 'text-[#7C756D] hover:text-[#171310] hover:bg-white/70'"
+              >
+                <span
+                  class="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-full transition-colors"
+                  :class="isActive(item.path) ? 'bg-[#FF5C1A]' : 'bg-transparent'"
+                ></span>
+                <component :is="item.icon" class="w-[18px] h-[18px] shrink-0" :class="isActive(item.path) ? 'text-[#FF5C1A]' : ''"></component>
+                <span class="rail-hide flex-1">{{ item.label }}</span>
+                <span class="rail-hide ff-mono text-[9px] font-bold opacity-40">{{ item.code }}</span>
+              </NuxtLink>
+            </TransitionGroup>
+          </nav>
+
+          <!-- Shared bottom nav -->
+          <div class="mt-auto px-4 pt-3 pb-4 border-t border-dashed border-[#E7E2DA] space-y-0.5">
             <NuxtLink
-              v-for="item in activeNavItems"
+              v-for="item in sharedNavItems"
               :key="item.path"
               :to="item.path"
               :title="item.label"
               :aria-label="item.label"
-              class="flex items-center gap-3 pl-3.5 pr-3 py-3 rounded-lg text-[13px] font-bold transition-all relative"
+              class="flex items-center gap-3 pl-3.5 pr-3 py-2.5 rounded-xl text-[13px] font-bold transition-all relative"
               :class="isActive(item.path)
                 ? 'bg-white text-[#171310] shadow-[0_1px_3px_rgba(23,19,16,0.06)]'
-                : 'text-[#9C968E] hover:text-[#171310] hover:bg-white/70'"
+                : 'text-[#7C756D] hover:text-[#171310] hover:bg-white/70'"
             >
               <span
                 class="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-full transition-colors"
@@ -112,32 +131,9 @@
               ></span>
               <component :is="item.icon" class="w-[18px] h-[18px] shrink-0" :class="isActive(item.path) ? 'text-[#FF5C1A]' : ''"></component>
               <span class="rail-hide flex-1">{{ item.label }}</span>
-              <span class="rail-hide ff-mono text-[9px] font-bold  opacity-40">{{ item.code }}</span>
+              <span class="rail-hide ff-mono text-[9px] font-bold opacity-40">{{ item.code }}</span>
             </NuxtLink>
-          </TransitionGroup>
-        </nav>
-
-        <!-- Shared bottom nav -->
-        <div class="mt-auto p-4 border-t border-dashed border-[#E7E2DA] space-y-0.5">
-          <NuxtLink
-            v-for="item in sharedNavItems"
-            :key="item.path"
-            :to="item.path"
-            :title="item.label"
-            :aria-label="item.label"
-            class="flex items-center gap-3 pl-3.5 pr-3 py-3 rounded-lg text-[13px] font-bold transition-all relative"
-            :class="isActive(item.path)
-              ? 'bg-white text-[#171310] shadow-[0_1px_3px_rgba(23,19,16,0.06)]'
-              : 'text-[#9C968E] hover:text-[#171310] hover:bg-white/70'"
-          >
-            <span
-              class="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-full transition-colors"
-              :class="isActive(item.path) ? 'bg-[#FF5C1A]' : 'bg-transparent'"
-            ></span>
-            <component :is="item.icon" class="w-[18px] h-[18px] shrink-0" :class="isActive(item.path) ? 'text-[#FF5C1A]' : ''"></component>
-            <span class="rail-hide flex-1">{{ item.label }}</span>
-            <span class="rail-hide ff-mono text-[9px] font-bold  opacity-40">{{ item.code }}</span>
-          </NuxtLink>
+          </div>
         </div>
       </div>
     </aside>
@@ -224,119 +220,147 @@
         leave-from-class="translate-x-0"
         leave-to-class="-translate-x-full"
       >
-        <div v-if="isMobileSidebarOpen" class="lg:hidden fixed inset-y-0 left-0 w-[85%] max-w-sm z-[101] bg-[#FAF8F5] shadow-sm border border-gray-50 flex flex-col overflow-hidden">
-
-          <!-- Brand row -->
-          <div class="px-5 pt-5 pb-4 flex items-center justify-between">
-            <NuxtLink to="/" @click="isMobileSidebarOpen = false" class="flex items-center gap-2">
-              <img src="@/assets/img/logo-light.png" class="h-10 w-auto" />
+        <div
+          v-if="isMobileSidebarOpen"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigation menu"
+          class="lg:hidden fixed inset-y-0 left-0 w-[86%] max-w-[360px] z-[101] bg-[#FAF8F5] shadow-2xl border-r border-[#E7E2DA] flex flex-col overflow-hidden"
+        >
+          <!-- Pinned Brand Header -->
+          <div class="px-4 py-3 bg-white border-b border-[#EFECE6] flex items-center justify-between shrink-0">
+            <NuxtLink to="/" @click="isMobileSidebarOpen = false" class="flex items-center gap-2 min-w-0">
+              <img src="@/assets/img/logo-light.png" alt="Erranders" class="h-8 w-auto" />
+              <span class="px-2 py-0.5 rounded-full bg-[#FFF4EE] text-[#FF5C1A] border border-[#FFD8C4] text-[9.5px] font-extrabold uppercase tracking-wider">
+                Student
+              </span>
             </NuxtLink>
-            <button @click="isMobileSidebarOpen = false" class="p-2 hover:bg-white rounded-lg transition-colors border border-transparent hover:border-[#E7E2DA]">
-              <X class="w-4.5 h-4.5 text-[#171310]" />
-            </button>
-          </div>
-
-          <!-- ID Badge -->
-          <div class="mx-4 mb-4 rounded-xl bg-white border border-[#E7E2DA] p-4">
-            <div class="flex items-center gap-3">
-              <div class="w-11 h-11 rounded-lg bg-[#171310] text-white flex items-center justify-center font-bold text-base uppercase shrink-0">
-                {{ userInitials }}
-              </div>
-              <div class="min-w-0 flex-1">
-                <p class="text-[13px] font-bold text-[#171310] truncate leading-tight">{{ userDisplayName }}</p>
-                <p class="ff-mono text-[9.5px] font-bold text-[#FF5C1A] tracking-[0.1em] mt-1">STUDENT · VERIFIED</p>
-              </div>
-            </div>
-
-            <!-- Campus quick switch -->
             <button
               type="button"
-              @click="openPicker(); isMobileSidebarOpen = false"
-              class="w-full flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[#FAF8F5] border border-[#E7E2DA] hover:border-[#FF5C1A]/40 transition-all text-left my-3 group"
+              aria-label="Close navigation menu"
+              @click="isMobileSidebarOpen = false"
+              class="w-9 h-9 rounded-full bg-[#FAF8F5] border border-[#E7E2DA] hover:bg-gray-100 text-[#171310] flex items-center justify-center transition-colors shrink-0"
             >
-              <div class="flex items-center gap-2 min-w-0">
-                <MapPin class="w-3.5 h-3.5 text-[#FF5C1A] shrink-0" />
-                <span class="text-[11px] font-bold text-[#171310] truncate">{{ currentCampusLabel }}</span>
-              </div>
-              <span class="text-[10px] font-bold text-[#FF5C1A] group-hover:underline shrink-0">Switch</span>
+              <X class="w-4 h-4" aria-hidden="true" />
             </button>
+          </div>
 
-            <div class="flex items-center gap-1.5 my-3">
-              <span class="w-1.5 h-1.5 rounded-full bg-[#FAF8F5] border border-[#E7E2DA] shrink-0"></span>
-              <div class="flex-1 border-t border-dashed border-[#D9D2C7]"></div>
-              <span class="w-1.5 h-1.5 rounded-full bg-[#FAF8F5] border border-[#E7E2DA] shrink-0"></span>
+          <!-- Single Unified Scrollable Body (never crushes middle items!) -->
+          <div class="flex-1 overflow-y-auto overscroll-contain hide-scrollbar px-3.5 py-3.5 space-y-4">
+            <!-- Compact Identity + Campus + Mode Card -->
+            <div class="rounded-2xl bg-white border border-[#E7E2DA] p-3.5 shadow-[0_1px_3px_rgba(23,19,16,0.04)] space-y-3">
+              <div class="flex items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-10 h-10 rounded-xl bg-[#171310] text-white flex items-center justify-center font-bold text-sm uppercase shrink-0">
+                    {{ userInitials }}
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-[13.5px] font-extrabold text-[#171310] truncate leading-tight">{{ userDisplayName }}</p>
+                    <p class="text-[10px] font-bold text-emerald-700 flex items-center gap-1 mt-0.5">
+                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                      Verified student
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  @click="openPicker(); isMobileSidebarOpen = false"
+                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#FFF4EE] border border-[#FFD8C4] text-[11px] font-bold text-[#C2410C] hover:bg-[#FFE8DA] transition-colors shrink-0 max-w-[120px]"
+                >
+                  <MapPin class="w-3 h-3 text-[#FF5C1A] shrink-0" aria-hidden="true" />
+                  <span class="truncate">{{ currentCampusLabel }}</span>
+                </button>
+              </div>
+
+              <!-- Segmented Mode Switcher -->
+              <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#FAF8F5] border border-[#E7E2DA]">
+                <button
+                  type="button"
+                  @click="setMode('errands')"
+                  class="py-2 rounded-lg text-[11px] font-extrabold uppercase tracking-wide transition-all flex items-center justify-center gap-1.5"
+                  :class="mode === 'errands' ? 'bg-[#171310] text-white shadow-xs' : 'text-[#6B655D] hover:text-[#171310]'"
+                >
+                  <Package class="w-3.5 h-3.5" :class="mode === 'errands' ? 'text-[#FF5C1A]' : ''" aria-hidden="true" />
+                  Errands
+                </button>
+                <button
+                  type="button"
+                  @click="setMode('services')"
+                  class="py-2 rounded-lg text-[11px] font-extrabold uppercase tracking-wide transition-all flex items-center justify-center gap-1.5"
+                  :class="mode === 'services' ? 'bg-[#171310] text-white shadow-xs' : 'text-[#6B655D] hover:text-[#171310]'"
+                >
+                  <Scissors class="w-3.5 h-3.5" :class="mode === 'services' ? 'text-[#FF5C1A]' : ''" aria-hidden="true" />
+                  Services
+                </button>
+              </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-2">
-              <button
-                @click="setMode('errands')"
-                class="py-2 rounded-lg text-[11px] font-bold uppercase tracking-wide border transition-all flex items-center justify-center gap-1.5"
-                :class="mode === 'errands' ? 'bg-[#171310] text-white border-[#171310]' : 'text-[#9C968E] border-[#E7E2DA]'"
-              >
-                <Package class="w-3.5 h-3.5" />
-                Errands
-              </button>
-              <button
-                @click="setMode('services')"
-                class="py-2 rounded-lg text-[11px] font-bold uppercase tracking-wide border transition-all flex items-center justify-center gap-1.5"
-                :class="mode === 'services' ? 'bg-[#171310] text-white border-[#171310]' : 'text-[#9C968E] border-[#E7E2DA]'"
-              >
-                <Scissors class="w-3.5 h-3.5" />
-                Services
-              </button>
+            <!-- Primary Nav: Clean 2-column grid so EVERY item fits & is visible cleanly -->
+            <div>
+              <p class="px-1 mb-2 text-[10.5px] font-extrabold uppercase tracking-wider text-[#7C756D]">
+                {{ mode === 'errands' ? 'Errands & Food' : 'Campus Services' }}
+              </p>
+              <nav aria-label="Primary sections" class="grid grid-cols-2 gap-2">
+                <NuxtLink
+                  v-for="item in activeNavItems"
+                  :key="item.path"
+                  :to="item.path"
+                  @click="isMobileSidebarOpen = false"
+                  class="flex items-center gap-2.5 p-2.5 rounded-xl border transition-all min-h-[48px] relative"
+                  :class="isActive(item.path)
+                    ? 'bg-[#FFF4EE] border-[#FF5C1A] text-[#171310] shadow-[0_2px_8px_-3px_rgba(255,92,26,0.28)]'
+                    : 'bg-white border-[#E7E2DA] text-[#57534E] hover:border-[#FF5C1A]/40 hover:text-[#171310]'"
+                >
+                  <span
+                    class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors"
+                    :class="isActive(item.path) ? 'bg-[#FF5C1A] text-white' : 'bg-[#FAF8F5] text-[#6B655D]'"
+                  >
+                    <component :is="item.icon" class="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <span class="text-[12.5px] font-bold leading-tight truncate">{{ item.label }}</span>
+                </NuxtLink>
+              </nav>
+            </div>
+
+            <!-- Account & Extras -->
+            <div>
+              <p class="px-1 mb-2 text-[10.5px] font-extrabold uppercase tracking-wider text-[#7C756D]">
+                Account &amp; Extras
+              </p>
+              <nav aria-label="Account sections" class="rounded-2xl bg-white border border-[#E7E2DA] divide-y divide-[#F3EFE8] overflow-hidden">
+                <NuxtLink
+                  v-for="item in sharedNavItems"
+                  :key="item.path"
+                  :to="item.path"
+                  @click="isMobileSidebarOpen = false"
+                  class="flex items-center gap-3 px-3.5 py-2.5 text-[13px] font-bold transition-colors relative"
+                  :class="isActive(item.path)
+                    ? 'bg-[#FFF8F4] text-[#171310]'
+                    : 'text-[#57534E] hover:bg-[#FAF8F5] hover:text-[#171310]'"
+                >
+                  <span
+                    class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
+                    :class="isActive(item.path) ? 'bg-[#FF5C1A] text-white' : 'bg-[#FAF8F5] text-[#6B655D]'"
+                  >
+                    <component :is="item.icon" class="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <span class="flex-1 truncate">{{ item.label }}</span>
+                  <span v-if="isActive(item.path)" class="w-2 h-2 rounded-full bg-[#FF5C1A] shrink-0" aria-hidden="true"></span>
+                  <ChevronRight v-else class="w-4 h-4 text-gray-300 shrink-0" aria-hidden="true" />
+                </NuxtLink>
+              </nav>
             </div>
           </div>
 
-          <!-- Nav -->
-          <nav class="flex-1 space-y-0.5 overflow-y-auto hide-scrollbar px-4">
-            <TransitionGroup name="nav-list" tag="div" class="space-y-0.5 relative">
-              <NuxtLink
-                v-for="item in activeNavItems"
-                :key="item.path"
-                :to="item.path"
-                @click="isMobileSidebarOpen = false"
-                class="flex items-center gap-3 pl-3.5 pr-3 py-3 rounded-lg text-[13px] font-bold transition-all relative"
-                :class="isActive(item.path)
-                  ? 'bg-white text-[#171310] shadow-[0_1px_3px_rgba(23,19,16,0.06)]'
-                  : 'text-[#9C968E] hover:text-[#171310] hover:bg-white/70'"
-              >
-                <span
-                  class="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-full transition-colors"
-                  :class="isActive(item.path) ? 'bg-[#FF5C1A]' : 'bg-transparent'"
-                ></span>
-                <component :is="item.icon" class="w-[18px] h-[18px] shrink-0" :class="isActive(item.path) ? 'text-[#FF5C1A]' : ''"></component>
-                <span class="flex-1">{{ item.label }}</span>
-                <span class="ff-mono text-[9px] font-bold  opacity-40">{{ item.code }}</span>
-              </NuxtLink>
-            </TransitionGroup>
-          </nav>
-
-          <!-- Shared bottom nav + Sign out -->
-          <div class="mt-auto p-4 border-t border-dashed border-[#E7E2DA] space-y-0.5">
-            <NuxtLink
-              v-for="item in sharedNavItems"
-              :key="item.path"
-              :to="item.path"
-              @click="isMobileSidebarOpen = false"
-              class="flex items-center gap-3 pl-3.5 pr-3 py-3 rounded-lg text-[13px] font-bold transition-all relative"
-              :class="isActive(item.path)
-                ? 'bg-white text-[#171310] shadow-[0_1px_3px_rgba(23,19,16,0.06)]'
-                : 'text-[#9C968E] hover:text-[#171310] hover:bg-white'"
-            >
-              <span
-                class="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-full transition-colors"
-                :class="isActive(item.path) ? 'bg-[#FF5C1A]' : 'bg-transparent'"
-              ></span>
-              <component :is="item.icon" class="w-[18px] h-[18px] shrink-0" :class="isActive(item.path) ? 'text-[#FF5C1A]' : ''"></component>
-              <span class="flex-1">{{ item.label }}</span>
-              <span class="ff-mono text-[9px] font-bold  opacity-40">{{ item.code }}</span>
-            </NuxtLink>
-
+          <!-- Slim Pinned Sign Out Bar -->
+          <div class="px-3.5 py-3 pb-[calc(12px+env(safe-area-inset-bottom))] bg-white border-t border-[#EFECE6] shrink-0">
             <button
+              type="button"
               @click="handleLogoutClick(); isMobileSidebarOpen = false"
-              class="w-full py-3.5 mt-2 border border-rose-200 text-rose-500 bg-white hover:bg-rose-50 rounded-lg text-[13px] font-bold transition-all flex items-center justify-center gap-2"
+              class="w-full py-2.5 border border-rose-200 text-rose-600 bg-rose-50/60 hover:bg-rose-50 rounded-xl text-[13px] font-bold transition-colors flex items-center justify-center gap-2"
             >
-              <LogOut class="w-4 h-4" />
+              <LogOut class="w-4 h-4" aria-hidden="true" />
               <span>Sign Out</span>
             </button>
           </div>
@@ -491,6 +515,7 @@ import {
   ShieldCheck,
   MapPin,
   ChevronDown,
+  ChevronRight,
   ChevronsLeft,
   ChevronsRight
 } from 'lucide-vue-next'
