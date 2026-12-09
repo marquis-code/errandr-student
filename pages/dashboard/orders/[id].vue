@@ -14,6 +14,18 @@
 
         <p v-if="isCancelled && refundNote" class="hero-refund">{{ refundNote }}</p>
 
+        <!-- Post-Delivery 1-Tap Modal Trigger (above the fold, no scrolling needed) -->
+        <div v-if="order.status === 'delivered'" class="mt-4 flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            class="inline-flex items-center gap-2 rounded-full bg-[#FF5C1A] hover:bg-[#e6511a] px-4 py-2 text-xs font-extrabold text-white shadow-sm transition-all active:scale-95"
+            @click="showPostDeliveryModal = true"
+          >
+            <Sparkles class="h-3.5 w-3.5" />
+            <span>{{ postDeliveryCtaLabel }}</span>
+          </button>
+        </div>
+
         <!-- Stepper lives inside the hero so status and progress never disagree. -->
         <ol v-if="!isCancelled" class="steps" :style="{ '--step-progress': stepProgress }">
           <li
@@ -708,62 +720,17 @@
 
              </div>
 
-             <!-- Tip Your Ninja (post-delivery appreciation) -->
-             <TipNinjaCard
-               v-if="order && order.status === 'delivered'"
-               :order="order"
-               @tipped="(updated: any) => { if (updated?._id) order = updated; else fetchOrder(); }"
-             />
-
-             <!-- Rating -->
-             <div v-if="order && order.status === 'delivered' && (!order.hasRatedVendor || !order.hasRatedErrander)" class="pt-6 border-t border-gray-100">
-                   <div class="text-center mb-5">
-                      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-yellow-50 text-yellow-600 text-[10px] font-bold tracking-wide mb-3">
-                         <Sparkles class="w-3 h-3" /> Earn 20 Reward Points
-                      </div>
-                      <h2 class="text-lg font-bold tracking-tight text-gray-900 mb-1">How was your experience?</h2>
-                      <p class="text-gray-400 text-sm">Your feedback helps us maintain top quality service.</p>
-                   </div>
-
-                   <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div v-if="order.type !== 'custom_errand' && !order.hasRatedVendor" class="p-5 rounded-2xl border border-gray-50 flex flex-col items-center">
-                         <Utensils class="w-4 h-4 text-gray-300 mb-3" />
-                         <h4 class="font-bold text-sm text-gray-900 mb-0.5">The Meal</h4>
-                         <p class="text-[11px] text-gray-400 mb-4">Rate the vendor</p>
-
-                         <div class="flex gap-1.5 mb-4">
-                            <button v-for="i in 5" :key="i" @click="ratingForm.vendorRating = i" class="transition-transform focus:outline-none hover:scale-110">
-                               <Star :class="['w-6 h-6 transition-colors', ratingForm.vendorRating >= i ? 'text-[#FF5C1A] fill-[#FF5C1A]' : 'text-gray-200']" />
-                            </button>
-                         </div>
-                         <textarea v-model="ratingForm.vendorReview" placeholder="Feedback on the food..." class="w-full p-3 rounded-lg border border-gray-50 text-sm focus:outline-none focus:border-[#FF5C1A] resize-none h-20 transition-colors"></textarea>
-                      </div>
-
-                      <div v-if="!order.hasRatedErrander" class="p-5 rounded-2xl border border-gray-50 flex flex-col items-center" :class="{ 'md:col-span-2 max-w-sm mx-auto w-full': order.type === 'custom_errand' || order.hasRatedVendor }">
-                         <Bike class="w-4 h-4 text-gray-300 mb-3" />
-                         <h4 class="font-bold text-sm text-gray-900 mb-0.5">The Delivery</h4>
-                         <p class="text-[11px] text-gray-400 mb-4">Rate your rider</p>
-
-                         <div class="flex gap-1.5 mb-4">
-                            <button v-for="i in 5" :key="i" @click="ratingForm.erranderRating = i" class="transition-transform focus:outline-none hover:scale-110">
-                               <Star :class="['w-6 h-6 transition-colors', ratingForm.erranderRating >= i ? 'text-[#FF5C1A] fill-[#FF5C1A]' : 'text-gray-200']" />
-                            </button>
-                         </div>
-                         <textarea v-model="ratingForm.erranderReview" placeholder="How was the service?" class="w-full p-3 rounded-lg border border-gray-50 text-sm focus:outline-none focus:border-[#FF5C1A] resize-none h-20 transition-colors"></textarea>
-                      </div>
-                   </div>
-
-                   <div class="mt-5 max-w-xs mx-auto">
-                      <button @click="submitRatings" :disabled="isSubmittingRating || (!ratingForm.vendorRating && !ratingForm.erranderRating)" class="w-full py-3 rounded-lg bg-[#FF5C1A] text-white text-sm font-bold hover:bg-[#e6511a] transition-colors disabled:opacity-50 disabled:bg-gray-300 flex items-center justify-center gap-2">
-                         <Loader2 v-if="isSubmittingRating" class="w-4 h-4 animate-spin" />
-                         {{ isSubmittingRating ? 'Submitting...' : 'Submit Feedback' }}
-                      </button>
-                   </div>
-                </div>
-
       </div>
-
     </div>
+
+    <!-- Spring-up Post-Delivery Tip & Rating Modal -->
+    <PostDeliveryModal
+      v-if="order"
+      :order="order"
+      :is-open="showPostDeliveryModal"
+      @close="dismissPostDeliveryModal"
+      @updated="handlePostDeliveryUpdate"
+    />
   </div>
 
   <!-- Loading State -->
@@ -915,34 +882,6 @@
   </Teleport>
 
   <!-- P2P Payment Confirmation Modal removed -->
-
-    <!-- Order Completed Modal -->
-    <UiModal
-      :is-open="isOrderCompletedModalOpen"
-      title="Errand Completed!"
-      description="Your custom errand has been successfully delivered."
-      size="sm"
-      @close="isOrderCompletedModalOpen = false"
-    >
-      <div class="flex flex-col items-center text-center py-4">
-        <div class="w-16 h-16 rounded-full bg-emerald-50 border border-emerald-100 flex items-center justify-center mb-4">
-          <Check class="w-8 h-8 text-emerald-500" />
-        </div>
-        <h4 class="text-lg font-bold text-gray-900 mb-2">Delivery Successful</h4>
-        <p class="text-sm text-gray-500 leading-relaxed max-w-[260px]">
-          Your errander has completed the request. Thank you for using Erranders!
-        </p>
-      </div>
-
-      <template #footer>
-        <button 
-          @click="router.replace('/dashboard')" 
-          class="px-6 py-3 w-full justify-center text-center rounded-xl bg-[#FF5C1A] text-white font-bold text-sm hover:bg-[#e6511a] transition-all flex items-center gap-2"
-        >
-          Return to Dashboard
-        </button>
-      </template>
-    </UiModal>
 
     <!-- Accept Bid Confirmation Modal -->
     <UiModal
@@ -1463,6 +1402,7 @@ onMounted(async () => {
            } else {
              showToast({ title: 'Tip Sent! 🎉', message: '100% of your tip went straight to your Errand Ninja!', toastType: 'success' });
              await fetchWallet();
+             showPostDeliveryModal.value = true;
            }
          } catch (e: any) {
            showToast({
@@ -1504,6 +1444,7 @@ onMounted(async () => {
              if (metaType === 'ninja_tip' && vData?.status === 'success') {
                showToast({ title: 'Tip Sent! 🎉', message: '100% of your tip went straight to your Errand Ninja!', toastType: 'success' });
                await fetchWallet();
+               showPostDeliveryModal.value = true;
              } else if (!vRes || vRes.type === 'ERROR') {
                showToast({ title: 'Payment not confirmed', message: vData?.message || 'Could not confirm payment.', toastType: 'error' });
              } else {
@@ -1671,13 +1612,57 @@ const increaseFee = async () => {
 
 const isAcceptingBid = ref<string | null>(null);
 
-const isOrderCompletedModalOpen = ref(false);
+const showPostDeliveryModal = ref(false);
 
-watch(() => order.value?.status, (newStatus) => {
-  if (order.value?.type === 'custom_errand' && newStatus === 'delivered') {
-    isOrderCompletedModalOpen.value = true;
+const hasPendingPostDeliveryAction = (o: any) => {
+  if (!o || o.status !== 'delivered') return false;
+  const hasRider = Boolean(o.errander || o.interception?.secondErrander);
+  const needsRiderRating = hasRider && !o.hasRatedErrander && !o.erranderRating;
+  const needsVendorRating = o.type !== 'custom_errand' && !o.hasRatedVendor && !o.vendorRating;
+  const needsTip = hasRider && !Number(o.tipAmount || 0);
+  return needsRiderRating || needsVendorRating || needsTip;
+};
+
+const postDeliveryCtaLabel = computed(() => {
+  const o = order.value;
+  if (!o) return 'Rate & Tip';
+  const tipped = Number(o.tipAmount || 0);
+  const hasRider = Boolean(o.errander || o.interception?.secondErrander);
+  const rated = (!hasRider || o.hasRatedErrander) && (o.type === 'custom_errand' || o.hasRatedVendor);
+  if (tipped > 0 && rated) return `Tipped ₦${tipped.toLocaleString()} · View Summary`;
+  if (tipped > 0) return `Tipped ₦${tipped.toLocaleString()} · Rate Order`;
+  if (rated && hasRider) return 'Tip Your Ninja 🙌';
+  return hasRider ? 'Rate & Tip Your Ninja ⭐' : 'Rate Your Order ⭐';
+});
+
+const dismissPostDeliveryModal = () => {
+  showPostDeliveryModal.value = false;
+  if (typeof window !== 'undefined' && order.value?._id) {
+    sessionStorage.setItem(`post_delivery_dismissed_${order.value._id}`, '1');
   }
-}, { immediate: true });
+};
+
+const handlePostDeliveryUpdate = (updated: any) => {
+  if (updated?._id) order.value = updated;
+  else fetchOrder();
+};
+
+watch(
+  () => [order.value?._id, order.value?.status],
+  ([id, newStatus], oldVal) => {
+    if (!id || newStatus !== 'delivered') return;
+    const prevStatus = oldVal?.[1];
+    const justDelivered = prevStatus && prevStatus !== 'delivered';
+    const dismissed =
+      typeof window !== 'undefined' &&
+      sessionStorage.getItem(`post_delivery_dismissed_${id}`) === '1';
+
+    if (justDelivered || (!dismissed && hasPendingPostDeliveryAction(order.value))) {
+      showPostDeliveryModal.value = true;
+    }
+  },
+  { immediate: true },
+);
 const isAcceptBidModalOpen = ref(false);
 const selectedBidId = ref<string | null>(null);
 const selectedBid = ref<any>(null);

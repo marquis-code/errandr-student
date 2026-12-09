@@ -89,6 +89,33 @@
  </div>
 
  <div v-else-if="order" class="space-y-4 md:space-y-6">
+ <!-- Delivered Quick-Action Banner (above the fold) -->
+ <div
+   v-if="order.status === 'delivered'"
+   class="rounded-2xl bg-gradient-to-r from-[#171310] via-[#241913] to-[#3B1B0D] text-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md"
+ >
+   <div class="flex items-center gap-3 min-w-0">
+     <div class="h-10 w-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center shrink-0">
+       <PartyPopper class="h-5 w-5 text-emerald-300" />
+     </div>
+     <div class="min-w-0">
+       <p class="text-sm font-extrabold text-white">Order Delivered! 🎉</p>
+       <p class="text-xs text-white/75 truncate">
+         {{ Number(order.tipAmount || 0) > 0
+           ? `You tipped ₦${Number(order.tipAmount).toLocaleString()} — tap to view or rate your experience.`
+           : 'Rate your experience & tip your Errand Ninja in 1 tap.' }}
+       </p>
+     </div>
+   </div>
+   <button
+     type="button"
+     class="shrink-0 rounded-xl bg-[#FF5C1A] hover:bg-[#e6511a] px-4 py-2.5 text-xs font-extrabold text-white transition-all active:scale-95 shadow-sm"
+     @click="showPostDeliveryModal = true"
+   >
+     {{ postDeliveryCtaLabel }}
+   </button>
+ </div>
+
  <!-- PROMINENT SECURITY DELIVERY PIN (Always visible at top of active orders) -->
  <div 
  v-if="order.deliveryPin && ['confirmed', 'preparing', 'ready_for_pickup', 'picked_up', 'in_transit', 'interception_in_progress'].includes(order.status) && !['awaiting_payment', 'awaiting_payment_confirmation', 'negotiating'].includes(order.status)" 
@@ -642,72 +669,6 @@
  </div>
  </div>
 
-               <!-- Delivered Celebration / Rate -->
-              <div v-if="order.status === 'delivered'" class="bg-gradient-to-br from-emerald-50 to-green-50 rounded-[2rem] border border-emerald-100 p-6 text-center shadow-lg relative overflow-hidden">
-                <div class="absolute top-0 right-0 w-32 h-32 bg-emerald-200/50 rounded-full blur-3xl -translate-y-12 translate-x-12"></div>
-                
-                <div class="relative z-10">
-                  <div class="w-16 h-16 bg-white rounded-3xl flex items-center justify-center mx-auto mb-4 shadow-sm animate-bounce-slow">
-                    <PartyPopper class="w-8 h-8 text-emerald-500" />
-                  </div>
-                  <h3 class="text-2xl font-bold text-gray-900 tracking-tight mb-2">Hooray! It's here! 🎉</h3>
-                  <p class="text-sm text-gray-600 mb-6 font-medium">
-                    Enjoy! We'd love to hear how {{ order.errander?.firstName || 'your errander' }} did.
-                  </p>
-                  
-                  <div v-if="order.erranderRating">
-                    <div class="bg-white/60 backdrop-blur-md rounded-2xl p-4 inline-block">
-                      <div class="flex items-center justify-center gap-1 mb-2">
-                        <Star v-for="i in 5" :key="i" class="w-5 h-5 transition-colors" :class="i <= order.erranderRating ? 'text-yellow-400 fill-yellow-400' : 'text-gray-200 fill-gray-200'" />
-                      </div>
-                      <p class="text-[11px] font-bold text-emerald-600 uppercase tracking-wider">Thanks for rating!</p>
-                      <p v-if="order.erranderReview" class="text-sm font-medium text-gray-600 mt-2 ">"{{ order.erranderReview }}"</p>
-                    </div>
-                  </div>
-                  
-                  <div v-else class="bg-white/80 backdrop-blur-md rounded-2xl p-4 shadow-sm border border-emerald-100/50">
-                    <div class="flex justify-center gap-2 mb-4" @mouseleave="hoverRating = 0">
-                      <button 
-                        v-for="star in 5" 
-                        :key="star"
-                        @click="rating = star"
-                        @mouseover="hoverRating = star"
-                        class="p-2 transition-transform hover:scale-110 focus:outline-none"
-                      >
-                        <Star 
-                          class="w-8 h-8 transition-colors"
-                          :class="(hoverRating || rating) >= star ? 'text-yellow-400 fill-yellow-400' : 'text-gray-200 fill-gray-200 hover:text-gray-300'"
-                        />
-                      </button>
-                    </div>
-                    
-                    <div v-if="rating > 0" class="space-y-3 animate-fade-in">
-                      <textarea
-                        v-model="reviewText"
-                        rows="2"
-                        placeholder="Say something nice about the rider..."
-                        class="w-full bg-white border border-emerald-100 rounded-xl p-3 text-sm font-medium focus:border-emerald-300 focus:ring-1 focus:ring-emerald-300 transition-all outline-none resize-none placeholder:text-gray-400 shadow-inner"
-                      ></textarea>
-                      <button 
-                        @click="submitRating"
-                        :disabled="submittingRating"
-                        class="w-full py-3 bg-emerald-600 text-white rounded-xl text-[11px] font-bold tracking-[0.2em] hover:bg-emerald-700 active:scale-95 transition-all shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 disabled:opacity-50"
-                      >
-                        <div v-if="submittingRating" class="w-4 h-4 border border-white/20 border-t-white rounded-full animate-spin" />
-                        <span v-else>SUBMIT REVIEW</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Tip Your Ninja (post-delivery appreciation) -->
-              <TipNinjaCard
-                v-if="order && order.status === 'delivered'"
-                :order="order"
-                @tipped="(updated: any) => { if (updated?._id) order = updated; else fetchOrder(); }"
-              />
-
  <!-- Help Section -->
  <div class="bg-parentPrimary rounded-2xl p-4 md:p-4 text-white relative overflow-hidden group">
  <div class="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent" />
@@ -863,133 +824,15 @@
  </div>
  </Transition>
  
- <Transition name="fade">
- <div v-if="showRatingModal" class="fixed inset-0 z-[100] flex items-end sm:items-center justify-center px-4 pb-4 sm:p-0">
- <div class="fixed inset-0 bg-gray-900/40 backdrop-blur-sm transition-opacity" @click="showRatingModal = false" />
- 
- <div class="relative w-full max-w-sm bg-white rounded-[2rem] overflow-hidden transform transition-all animate-slide-up sm:animate-fade-in">
- <div class="p-4 md:p-5 relative">
- <button 
- @click="showRatingModal = false"
- class="absolute top-4 right-4 w-10 h-10 bg-gray-50 hover:bg-gray-100 rounded-full flex items-center justify-center text-gray-400 transition-colors z-10"
- >
- <X class="w-5 h-5" />
- </button>
- 
- <div class="text-center mb-6">
- <div class="w-16 h-16 bg-parentPrimary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
- <Star class="w-8 h-8 text-parentPrimary fill-parentPrimary" />
- </div>
- <h3 class="text-xl font-medium text-gray-900 tracking-tight">{{ storeCount > 1 ? 'Rate your stores' : 'Rate your experience' }}</h3>
- <p class="text-[13px] text-gray-500 mt-2">{{ storeCount > 1 ? 'Each store is rated separately. Your rider is rated once.' : 'How was your delivery with Erranders?' }}</p>
- </div>
-
- <div v-if="storeCount <= 1" class="flex justify-center gap-2 mb-6" @mouseleave="hoverRating = 0">
- <button 
- v-for="star in 5" 
- :key="star"
- @click="rating = star"
- @mouseover="hoverRating = star"
- class="p-2 transition-transform hover:scale-110 focus:outline-none"
- >
- <Star 
- class="w-10 h-10 transition-colors"
- :class="(hoverRating || rating) >= star ? 'text-yellow-400 fill-yellow-400' : 'text-gray-100 fill-gray-100 hover:text-gray-200'"
+ <!-- Spring-up Post-Delivery Tip & Rating Modal -->
+ <PostDeliveryModal
+   v-if="order"
+   :order="order"
+   :is-open="showPostDeliveryModal"
+   @close="dismissPostDeliveryModal"
+   @updated="handlePostDeliveryUpdate"
  />
- </button>
- </div>
 
- <!-- Multi-store: one score per store, plus one for the rider. -->
- <div v-else class="mb-6 space-y-3">
-   <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-gray-400">Stores</p>
-   <div v-for="store in order.stores" :key="store.vendorId" class="rounded-2xl bg-gray-50 p-3">
-     <div class="flex items-center justify-between gap-2">
-       <p class="truncate text-sm font-bold text-gray-900">{{ store.storeName }}</p>
-       <span v-if="store.hasRated" class="rounded-md bg-emerald-50 px-1.5 py-0.5 text-[9px] font-bold uppercase text-emerald-700">Rated</span>
-     </div>
-     <div class="mt-1 flex gap-1">
-       <button
-         v-for="star in 5"
-         :key="star"
-         type="button"
-         :disabled="store.hasRated"
-         class="p-0.5 transition-transform hover:scale-110 disabled:opacity-60"
-         @click="setStoreRating(store.vendorId, star)"
-       >
-         <Star
-           class="h-6 w-6 transition-colors"
-           :class="(storeRatings[store.vendorId]?.rating || 0) >= star ? 'text-yellow-400 fill-yellow-400' : 'text-gray-200 fill-gray-200'"
-         />
-       </button>
-     </div>
-   </div>
-
-   <div v-if="order.errander" class="border-t border-gray-100 pt-3">
-     <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-gray-400">Your rider</p>
-     <div class="mt-1 flex justify-center gap-2" @mouseleave="hoverRating = 0">
-       <button
-         v-for="star in 5"
-         :key="star"
-         type="button"
-         class="p-1 transition-transform hover:scale-110 focus:outline-none"
-         @click="rating = star"
-         @mouseover="hoverRating = star"
-       >
-         <Star
-           class="h-8 w-8 transition-colors"
-           :class="(hoverRating || rating) >= star ? 'text-yellow-400 fill-yellow-400' : 'text-gray-100 fill-gray-100 hover:text-gray-200'"
-         />
-       </button>
-     </div>
-   </div>
- </div>
-
- <div class="space-y-4">
- <textarea
- v-model="reviewText"
- rows="3"
- :placeholder="storeCount > 1 ? 'Tell your rider what stood out (optional)...' : 'Tell us what you loved (or what needs improvement)...'"
- class="w-full bg-gray-50 border border-gray-50 rounded-2xl p-4 text-sm font-medium focus:border-parentPrimary focus:ring-1 focus:ring-parentPrimary transition-all outline-none resize-none placeholder:text-gray-400 "
- ></textarea>
-
- <button 
- @click="submitRating"
- :disabled="submittingRating || !hasAnyNewRating"
- class="w-full py-4 bg-gray-900 text-white rounded-2xl text-[11px] font-medium tracking-[0.2em] hover:bg-parentPrimary active:scale-95 transition-all shadow-black/10 flex items-center justify-center gap-3 disabled:opacity-50"
- >
- <div v-if="submittingRating" class="w-4 h-4 border border-white/20 border-t-white rounded-full animate-spin" />
- <span v-else>SUBMIT REVIEW</span>
- </button>
- </div>
- </div>
- </div>
- </div>
- </Transition>
- 
- <Transition name="fade">
- <div v-if="showThankYouModal" class="fixed inset-0 z-[100] flex items-center justify-center p-4">
- <div class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm transition-opacity" @click="showThankYouModal = false" />
- 
- <div class="relative w-full max-w-sm bg-white rounded-[2rem] overflow-hidden p-4 md:p-5 text-center transform transition-all animate-fade-in scale-in">
- <div class="w-20 h-20 bg-emerald-50 rounded-[2rem] flex items-center justify-center mx-auto mb-6">
- <Heart class="w-10 h-10 text-emerald-500 fill-emerald-500 animate-pulse" />
- </div>
- 
- <h3 class="text-2xl font-medium text-gray-900 tracking-tight mb-2">Thank You!</h3>
- <p class="text-sm text-gray-500 mb-8 leading-relaxed">
- Your feedback is incredibly valuable. It helps our vendors and riders provide the best experience possible.
- </p>
- 
- <button 
- @click="showThankYouModal = false"
- class="w-full py-4 bg-gray-100 text-gray-900 rounded-2xl text-[11px] font-medium tracking-[0.2em] hover:bg-gray-200 active:scale-95 transition-all"
- >
- CLOSE
- </button>
- </div>
- </div>
- </Transition>
- 
  <!-- Ping Alert Banner - slides in from top -->
  <Transition name="fade">
  <div v-if="showPingBanner" class="fixed top-0 left-0 right-0 z-[200] animate-slide-down">
@@ -1346,6 +1189,57 @@ const cancelling = ref(false);
 const approvingReconciliation = ref(false);
 const showRatingModal = ref(false);
 const showThankYouModal = ref(false);
+const showPostDeliveryModal = ref(false);
+
+const hasPendingPostDeliveryAction = (o: any) => {
+  if (!o || o.status !== 'delivered') return false;
+  const hasRider = Boolean(o.errander || o.interception?.secondErrander);
+  const needsRiderRating = hasRider && !o.hasRatedErrander && !o.erranderRating;
+  const needsVendorRating = o.type !== 'custom_errand' && !o.hasRatedVendor && !o.vendorRating;
+  const needsTip = hasRider && !Number(o.tipAmount || 0);
+  return needsRiderRating || needsVendorRating || needsTip;
+};
+
+const postDeliveryCtaLabel = computed(() => {
+  const o = order.value;
+  if (!o) return 'Rate & Tip';
+  const tipped = Number(o.tipAmount || 0);
+  const hasRider = Boolean(o.errander || o.interception?.secondErrander);
+  const rated = (!hasRider || o.hasRatedErrander) && (o.type === 'custom_errand' || o.hasRatedVendor);
+  if (tipped > 0 && rated) return `Tipped ₦${tipped.toLocaleString()} · View`;
+  if (tipped > 0) return `Tipped ₦${tipped.toLocaleString()} · Rate`;
+  if (rated && hasRider) return 'Tip Your Ninja 🙌';
+  return hasRider ? 'Rate & Tip Ninja ⭐' : 'Rate Order ⭐';
+});
+
+const dismissPostDeliveryModal = () => {
+  showPostDeliveryModal.value = false;
+  if (typeof window !== 'undefined' && order.value?._id) {
+    sessionStorage.setItem(`post_delivery_dismissed_${order.value._id}`, '1');
+  }
+};
+
+const handlePostDeliveryUpdate = (updated: any) => {
+  if (updated?._id) order.value = updated;
+  else fetchOrder();
+};
+
+watch(
+  () => [order.value?._id, order.value?.status],
+  ([id, newStatus], oldVal) => {
+    if (!id || newStatus !== 'delivered') return;
+    const prevStatus = oldVal?.[1];
+    const justDelivered = prevStatus && prevStatus !== 'delivered';
+    const dismissed =
+      typeof window !== 'undefined' &&
+      sessionStorage.getItem(`post_delivery_dismissed_${id}`) === '1';
+
+    if (justDelivered || (!dismissed && hasPendingPostDeliveryAction(order.value))) {
+      showPostDeliveryModal.value = true;
+    }
+  },
+  { immediate: true },
+);
 
 const approveReconciliation = async () => {
  approvingReconciliation.value = true;
@@ -1641,9 +1535,9 @@ const checkAutoOpenChat = () => {
  rating.value = order.value.vendorRating;
  }
  
- // Automatically show rating modal if order is delivered and unrated
+ // Automatically show post-delivery modal if order is delivered and unrated
  if (order.value.status === 'delivered' && !order.value.rating && !order.value.hasRatedVendor) {
- showRatingModal.value = true;
+ showPostDeliveryModal.value = true;
  }
 
  if (order.value.vendor && (targetId === order.value.vendor.owner || targetId === order.value.vendor._id)) {
@@ -1690,6 +1584,7 @@ onMounted(async () => {
        await fetchOrder();
        if (isTipReturn) {
          showToast({ title: 'Tip Sent! 🎉', message: '100% of your tip went straight to your Errand Ninja!', toastType: 'success' });
+         showPostDeliveryModal.value = true;
        }
      }
    } catch (e: any) {
