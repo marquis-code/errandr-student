@@ -708,6 +708,13 @@
 
              </div>
 
+             <!-- Tip Your Ninja (post-delivery appreciation) -->
+             <TipNinjaCard
+               v-if="order && order.status === 'delivered'"
+               :order="order"
+               @tipped="(updated: any) => { if (updated?._id) order = updated; else fetchOrder(); }"
+             />
+
              <!-- Rating -->
              <div v-if="order && order.status === 'delivered' && (!order.hasRatedVendor || !order.hasRatedErrander)" class="pt-6 border-t border-gray-100">
                    <div class="text-center mb-5">
@@ -1435,10 +1442,23 @@ onMounted(async () => {
     checkAutoOpenChat();
 
     if (route.query.reference) {
+       const isTipReturn = route.query.tip_order === 'true';
        const isWalletReturn = route.query.wallet_topup === 'true' || 
          (typeof window !== 'undefined' && localStorage.getItem('pending_order_autopay') === (order.value?._id || route.params.id));
 
-       if (isWalletReturn) {
+       if (isTipReturn) {
+         try {
+           await verifyPayment(route.query.reference as string);
+           showToast({ title: 'Tip Sent! 🎉', message: '100% of your tip went straight to your Errand Ninja!', toastType: 'success' });
+           await fetchWallet();
+         } catch (e: any) {
+           showToast({
+             title: 'Tip verification pending',
+             message: e?.response?.data?.message || 'Could not confirm your tip payment yet.',
+             toastType: 'error',
+           });
+         }
+       } else if (isWalletReturn) {
          try {
            await verifyPayment(route.query.reference as string);
            showToast({ title: 'Wallet Funded! 💳', message: 'Funds credited successfully. Completing escrow payment...', toastType: 'success' });
@@ -1501,6 +1521,7 @@ onMounted(async () => {
        url.searchParams.delete('reference');
        url.searchParams.delete('trxref');
        url.searchParams.delete('wallet_topup');
+       url.searchParams.delete('tip_order');
        url.searchParams.delete('order_id');
        window.history.replaceState({}, '', url.toString());
     }

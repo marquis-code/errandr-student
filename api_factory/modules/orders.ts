@@ -73,6 +73,9 @@ export const orders_api = {
   rateOrder: (id: string, payload: any) => {
     return GATEWAY_ENDPOINT_WITH_AUTH.put(`/orders/${id}/rate`, payload);
   },
+  tipOrder: (id: string, payload: { amount: number; message?: string; paymentMethod?: 'wallet' | 'card'; paymentReference?: string }) => {
+    return GATEWAY_ENDPOINT_WITH_AUTH.post(`/orders/${id}/tip`, payload);
+  },
   submitFeedback: (id: string, payload: any) => {
     return GATEWAY_ENDPOINT_WITH_AUTH.post(`/orders/${id}/feedback`, payload);
   },

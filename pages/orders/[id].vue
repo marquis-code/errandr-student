@@ -701,6 +701,13 @@
                 </div>
               </div>
 
+              <!-- Tip Your Ninja (post-delivery appreciation) -->
+              <TipNinjaCard
+                v-if="order && order.status === 'delivered'"
+                :order="order"
+                @tipped="(updated: any) => { if (updated?._id) order = updated; else fetchOrder(); }"
+              />
+
  <!-- Help Section -->
  <div class="bg-parentPrimary rounded-2xl p-4 md:p-4 text-white relative overflow-hidden group">
  <div class="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent" />
@@ -1227,7 +1234,7 @@ const getWhatsAppLink = (phone: string) => {
 };
 const showSupportModal = ref(false);
 const { user } = useUser();
-const { initializePayment } = usePayments();
+const { initializePayment, verifyPayment } = usePayments();
 const { showToast } = useCustomToast();
 
 const payForOrder = async () => {
@@ -1649,8 +1656,24 @@ const checkAutoOpenChat = () => {
  }
 }
 
-onMounted(() => {
- fetchOrder();
+onMounted(async () => {
+ await fetchOrder();
+ if (route.query.reference) {
+   try {
+     await verifyPayment(route.query.reference as string);
+     await fetchOrder();
+     if (route.query.tip_order === 'true') {
+       showToast({ title: 'Tip Sent! 🎉', message: '100% of your tip went straight to your Errand Ninja!', toastType: 'success' });
+     }
+   } catch (e: any) {
+     console.error('Payment verify on order page failed:', e);
+   }
+   const url = new URL(window.location.href);
+   url.searchParams.delete('reference');
+   url.searchParams.delete('trxref');
+   url.searchParams.delete('tip_order');
+   window.history.replaceState({}, '', url.toString());
+ }
  connect();
  
  // Explicitly register user with the realtime gateway for targeted notifications
