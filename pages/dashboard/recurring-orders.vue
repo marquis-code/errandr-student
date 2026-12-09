@@ -1,11 +1,11 @@
 <template>
-  <div class="bg-white min-h-screen pb-24 animate-fade-in selection:bg-parentPrimary/15 selection:text-parentPrimary px-3 md:px-4">
+  <div class="bg-white min-h-screen pb-24 animate-fade-in selection:bg-parentPrimary/15 selection:text-parentPrimary px-0">
 
     <!-- ============================================== -->
     <!-- ============================================== -->
     <!-- MEAL AUTOPILOT ACTIVE ROUTINE & KICKOFF BAR    -->
     <!-- ============================================== -->
-    <div v-if="importedPlan" class="mb-8 rounded-3xl bg-white border border-[#E7E2DA] p-5 sm:p-6 shadow-sm relative overflow-hidden">
+    <div v-if="importedPlan" class="mt-1 sm:mt-2 mb-6 rounded-2xl sm:rounded-3xl bg-white border border-[#E7E2DA] p-3.5 sm:p-6 shadow-sm relative overflow-hidden">
       <!-- Top Status Row -->
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-gray-100">
         <div class="flex items-center gap-3.5">
@@ -151,7 +151,7 @@
     <!-- ============================================== -->
     <section
       v-else
-      class="mt-3 sm:mt-4 mb-6 rounded-3xl border border-[#EFE6DD] bg-gradient-to-br from-[#FFF8F4] via-white to-white p-4 sm:p-6 shadow-[0_2px_12px_rgba(17,24,39,0.04)]"
+      class="mt-1 sm:mt-2 mb-5 rounded-2xl sm:rounded-3xl border border-[#EFE6DD] bg-gradient-to-br from-[#FFF8F4] via-white to-white p-3.5 sm:p-6 shadow-[0_2px_12px_rgba(17,24,39,0.04)]"
     >
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div class="space-y-3 min-w-0 flex-1">
@@ -204,7 +204,7 @@
     </section>
 
     <!-- Day Selector (Clear 7-Day Schedule Strip) -->
-    <section class="mb-6 rounded-2xl border border-gray-200 bg-[#FAFAFA] p-3.5 sm:p-4">
+    <section class="mb-5 rounded-2xl border border-gray-200 bg-[#FAFAFA] p-3 sm:p-4">
       <div class="flex items-center justify-between gap-2 mb-3">
         <div class="flex items-center gap-2 min-w-0">
           <div class="w-7 h-7 rounded-lg bg-white border border-gray-200 flex items-center justify-center text-[#FF5C1A] shrink-0">
@@ -425,93 +425,235 @@
             </div>
 
             <!-- ========== STEP 3: DELIVERY DETAILS ========== -->
-            <div v-else-if="modalView === 'delivery'" class="space-y-5">
-              
-              <div class="bg-white  rounded-2xl p-4">
-                <label class="text-sm font-bold text-gray-900 block mb-3">Recipient Info</label>
-                <div class="space-y-3">
-                  <input 
-                    v-model="recipientName" type="text" placeholder="Full Name"
-                    class="w-full bg-gray-50 border border-gray-50 focus:border-parentPrimary/50 rounded-xl px-4 py-4 text-sm font-medium text-gray-900 outline-none transition-all"
+            <div v-else-if="modalView === 'delivery'" style="color-scheme: light;" class="space-y-4">
+              <!-- Recipient Info -->
+              <div class="bg-white border border-gray-200/80 rounded-2xl p-4 space-y-3">
+                <h4 class="text-sm font-bold text-gray-900">Recipient Info</h4>
+                <div>
+                  <label class="block text-xs font-bold text-gray-600 mb-1">Full Name</label>
+                  <input
+                    v-model="recipientName"
+                    type="text"
+                    placeholder="Full Name"
+                    class="w-full bg-[#F9FAFB] focus:bg-white border border-gray-200 focus:border-[#FF5C1A] focus:ring-2 focus:ring-[#FF5C1A]/15 rounded-xl px-3.5 py-3 text-sm font-semibold text-gray-900 outline-none transition-all"
                   />
-                  <input 
-                    v-model="recipientPhone" type="tel" placeholder="Phone Number"
-                    class="w-full bg-gray-50 border border-gray-50 focus:border-parentPrimary/50 rounded-xl px-4 py-4 text-sm font-medium text-gray-900 outline-none transition-all"
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-gray-600 mb-1">Phone Number</label>
+                  <input
+                    v-model="recipientPhone"
+                    type="tel"
+                    placeholder="Phone Number"
+                    class="w-full bg-[#F9FAFB] focus:bg-white border border-gray-200 focus:border-[#FF5C1A] focus:ring-2 focus:ring-[#FF5C1A]/15 rounded-xl px-3.5 py-3 text-sm font-semibold text-gray-900 outline-none transition-all"
                   />
                 </div>
               </div>
 
-              <div class="bg-white  rounded-2xl p-4">
-                <label class="text-sm font-bold text-gray-900 block mb-3">Delivery Method</label>
-                <div class="grid grid-cols-2 gap-3">
-                  <button 
-                    @click="deliveryMode = 'room_delivery'"
-                    class="flex flex-col items-center justify-center p-3 rounded-xl border transition-all"
-                    :class="deliveryMode === 'room_delivery' ? 'border-parentPrimary bg-parentPrimary/5' : 'border-gray-100 bg-white hover:border-gray-200'"
-                  >
-                    <MapPin class="w-4 h-4 mb-1" :class="deliveryMode === 'room_delivery' ? 'text-parentPrimary' : 'text-gray-400'" />
-                    <span class="text-sm font-bold" :class="deliveryMode === 'room_delivery' ? 'text-parentPrimary' : 'text-gray-900'">Room Delivery</span>
-                  </button>
-                  <button 
-                    @click="deliveryMode = 'dropoff_service'"
-                    class="flex flex-col items-center justify-center p-3 rounded-xl border transition-all"
-                    :class="deliveryMode === 'dropoff_service' ? 'border-parentPrimary bg-parentPrimary/5' : 'border-gray-100 bg-white hover:border-gray-200'"
-                  >
-                    <Building class="w-4 h-4 mb-1" :class="deliveryMode === 'dropoff_service' ? 'text-parentPrimary' : 'text-gray-400'" />
-                    <span class="text-sm font-bold" :class="deliveryMode === 'dropoff_service' ? 'text-parentPrimary' : 'text-gray-900'">Drop-off</span>
-                  </button>
+              <!-- Campus Configured Delivery Points (matches current cart.vue setup) -->
+              <div v-if="deliveryLocations.length" class="bg-white border border-gray-200/80 rounded-2xl p-4 space-y-3.5">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="text-sm font-bold text-gray-900">Where is it going?</label>
+                  <span v-if="rainNow" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-[10px] font-bold text-sky-700">
+                    <CloudRain class="w-3 h-3" aria-hidden="true" /> Rain surcharge active
+                  </span>
                 </div>
-                <div class="bg-gray-50 p-3 rounded-xl mt-3">
-                  <p class="text-[11px] font-medium text-gray-600 leading-relaxed">
-                    <span class="font-bold text-gray-900">Room Delivery:</span> Delivered to your exact door. <br/>
-                    <span class="font-bold text-gray-900">Drop-off:</span> Left at a central point (porter, gate).
-                  </p>
+
+                <!-- Selected Location Trigger -->
+                <button
+                  type="button"
+                  @click="locationPickerOpen = !locationPickerOpen"
+                  class="w-full flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 text-left transition-colors"
+                  :class="locationPickerOpen ? 'border-[#FF5C1A] bg-[#FFF9F5]' : 'border-gray-200 bg-[#F9FAFB] hover:border-gray-300'"
+                >
+                  <div class="min-w-0 flex-1">
+                    <p v-if="selectedLocation" class="text-sm font-bold text-gray-900 truncate">{{ selectedLocation.label }}</p>
+                    <p v-else class="text-sm font-medium text-gray-400">Choose a delivery point</p>
+                    <p v-if="selectedLocation?.hint" class="text-[11px] font-medium text-gray-500 truncate mt-0.5">{{ selectedLocation.hint }}</p>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span v-if="selectedLocation" class="text-xs font-extrabold text-[#FF5C1A]">
+                      <template v-if="isNegotiatedLocation">From ₦{{ locationFloor.toLocaleString() }}</template>
+                      <template v-else>₦{{ (selectedLocation.fee + (rainNow ? Number(deliverySettings?.rainDeliverySurcharge || 0) : 0)).toLocaleString() }}</template>
+                    </span>
+                    <ChevronDown class="w-4 h-4 text-gray-400 transition-transform" :class="{ 'rotate-180': locationPickerOpen }" />
+                  </div>
+                </button>
+
+                <!-- Inline Searchable Point List -->
+                <div v-if="locationPickerOpen" class="rounded-xl border border-gray-200 bg-white overflow-hidden">
+                  <div class="p-2.5 border-b border-gray-100 relative">
+                    <Search class="w-4 h-4 text-gray-400 absolute left-5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      v-model="locationQuery"
+                      type="search"
+                      placeholder="Search campus points or type your address…"
+                      class="w-full bg-[#F9FAFB] border border-gray-200 rounded-lg pl-8 pr-8 py-2 text-xs font-medium text-gray-900 outline-none focus:border-[#FF5C1A] focus:bg-white"
+                    />
+                    <button
+                      v-if="locationQuery"
+                      type="button"
+                      @click="locationQuery = ''"
+                      class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700"
+                    >
+                      <X class="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  <div class="max-h-56 overflow-y-auto divide-y divide-gray-100">
+                    <button
+                      v-for="location in filteredLocations"
+                      :key="location.key"
+                      type="button"
+                      @click="selectDeliveryLocation(location)"
+                      class="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 text-left hover:bg-gray-50 transition-colors"
+                      :class="{ 'bg-[#FFF8F4]': deliveryLocationKey === location.key }"
+                    >
+                      <div class="min-w-0 flex-1">
+                        <p class="text-xs font-bold text-gray-900">{{ location.label }}</p>
+                        <p v-if="location.hint" class="text-[10.5px] text-gray-500 leading-snug mt-0.5">{{ location.hint }}</p>
+                      </div>
+                      <div class="flex items-center gap-2 shrink-0">
+                        <span class="text-xs font-extrabold text-gray-800">
+                          ₦{{ (Number(location.fee || 0) + (rainNow ? Number(deliverySettings?.rainDeliverySurcharge || 0) : 0)).toLocaleString() }}
+                        </span>
+                        <Check v-if="deliveryLocationKey === location.key" class="w-4 h-4 text-[#FF5C1A]" />
+                      </div>
+                    </button>
+
+                    <button
+                      v-if="otherLocation"
+                      type="button"
+                      @click="chooseOtherDeliveryLocation"
+                      class="w-full flex items-center gap-3 px-3.5 py-3 text-left bg-[#FAFAFA] hover:bg-[#FFF8F4] transition-colors"
+                    >
+                      <div class="w-7 h-7 rounded-lg bg-[#FFF0E6] text-[#FF5C1A] flex items-center justify-center shrink-0">
+                        <MapPin class="w-3.5 h-3.5" />
+                      </div>
+                      <div class="min-w-0 flex-1">
+                        <p class="text-xs font-bold text-gray-900">Use another address</p>
+                        <p class="text-[10.5px] text-gray-500">Not on the list? Enter an address &amp; propose a rider fee.</p>
+                      </div>
+                      <ArrowUpRight class="w-4 h-4 text-gray-400 shrink-0" />
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Room / Hostel Input for Fixed Points -->
+                <div v-if="selectedLocation?.requiresRoom">
+                  <label class="block text-xs font-bold text-gray-700 mb-1.5">{{ selectedLocation.roomLabel || 'Room number' }}</label>
+                  <input
+                    v-model="deliveryRoom"
+                    type="text"
+                    :placeholder="`Enter your ${selectedLocation.roomLabel || 'room number'}`"
+                    class="w-full bg-[#F9FAFB] focus:bg-white border border-gray-200 focus:border-[#FF5C1A] focus:ring-2 focus:ring-[#FF5C1A]/15 rounded-xl px-3.5 py-3 text-sm font-semibold text-gray-900 outline-none transition-all"
+                  />
+                </div>
+
+                <!-- Negotiated / Other Custom Address -->
+                <div v-if="isNegotiatedLocation" class="space-y-3 pt-1">
+                  <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">Delivery address or landmark</label>
+                    <input
+                      v-model="specificAddress"
+                      type="text"
+                      placeholder="e.g. 12 Alubarika Street, off campus"
+                      class="w-full bg-[#F9FAFB] focus:bg-white border border-gray-200 focus:border-[#FF5C1A] focus:ring-2 focus:ring-[#FF5C1A]/15 rounded-xl px-3.5 py-3 text-sm font-semibold text-gray-900 outline-none transition-all"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">Your delivery offer</label>
+                    <div class="relative">
+                      <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-gray-400">₦</span>
+                      <input
+                        v-model.number="proposedDeliveryFee"
+                        type="number"
+                        :min="locationFloor"
+                        class="w-full bg-[#F9FAFB] focus:bg-white border border-gray-200 focus:border-[#FF5C1A] focus:ring-2 focus:ring-[#FF5C1A]/15 rounded-xl px-3.5 py-3 pl-8 text-sm font-bold text-gray-900 outline-none transition-all"
+                      />
+                    </div>
+                    <p class="mt-1 text-[11px] text-gray-500">
+                      Minimum ₦{{ locationFloor.toLocaleString() }} based on current campus configuration.
+                    </p>
+                  </div>
                 </div>
               </div>
 
-              <div class="bg-white  rounded-2xl p-4">
-                <label class="text-sm font-bold text-gray-900 block mb-3">Location Type</label>
-                <div class="grid grid-cols-2 gap-3 mb-4">
-                  <button 
-                    @click="locationType = 'inside_campus'"
-                    class="flex flex-col items-center justify-center p-3 rounded-xl border transition-all"
-                    :class="locationType === 'inside_campus' ? 'border-parentPrimary bg-parentPrimary/5' : 'border-gray-100 bg-white hover:border-gray-200'"
-                  >
-                    <span class="text-sm font-bold" :class="locationType === 'inside_campus' ? 'text-parentPrimary' : 'text-gray-900'">Inside Campus</span>
-                  </button>
-                  <button 
-                    @click="locationType = 'outside_campus'"
-                    class="flex flex-col items-center justify-center p-3 rounded-xl border transition-all"
-                    :class="locationType !== 'inside_campus' ? 'border-parentPrimary bg-parentPrimary/5' : 'border-gray-100 bg-white hover:border-gray-200'"
-                  >
-                    <span class="text-sm font-bold" :class="locationType !== 'inside_campus' ? 'text-parentPrimary' : 'text-gray-900'">Outside Campus</span>
-                  </button>
+              <!-- Generic Zones Fallback (for campuses without named delivery points) -->
+              <template v-else>
+                <div class="bg-white border border-gray-200/80 rounded-2xl p-4 space-y-3">
+                  <label class="text-sm font-bold text-gray-900 block">How should it reach you?</label>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      @click="deliveryMode = 'room_delivery'"
+                      class="flex flex-col items-center justify-center p-3 rounded-xl border transition-all"
+                      :class="deliveryMode === 'room_delivery' ? 'border-[#FF5C1A] bg-[#FFF4EE]' : 'border-gray-200 bg-white hover:border-gray-300'"
+                    >
+                      <DoorOpen class="w-4 h-4 mb-1" :class="deliveryMode === 'room_delivery' ? 'text-[#FF5C1A]' : 'text-gray-400'" />
+                      <span class="text-xs font-bold" :class="deliveryMode === 'room_delivery' ? 'text-[#FF5C1A]' : 'text-gray-900'">{{ handoverRoomLabel }}</span>
+                    </button>
+                    <button
+                      type="button"
+                      @click="deliveryMode = 'dropoff_service'"
+                      class="flex flex-col items-center justify-center p-3 rounded-xl border transition-all relative"
+                      :class="deliveryMode === 'dropoff_service' ? 'border-[#FF5C1A] bg-[#FFF4EE]' : 'border-gray-200 bg-white hover:border-gray-300'"
+                    >
+                      <Building class="w-4 h-4 mb-1" :class="deliveryMode === 'dropoff_service' ? 'text-[#FF5C1A]' : 'text-gray-400'" />
+                      <span class="text-xs font-bold" :class="deliveryMode === 'dropoff_service' ? 'text-[#FF5C1A]' : 'text-gray-900'">{{ handoverDropLabel }}</span>
+                      <span v-if="dropoffSaving > 0" class="text-[10px] font-bold text-emerald-700 mt-0.5">-₦{{ dropoffSaving }}</span>
+                    </button>
+                  </div>
                 </div>
-                <input 
-                  v-model="specificAddress" type="text"
-                  :placeholder="locationType === 'inside_campus' ? 'e.g. Block 4 Common Room' : 'e.g. 123 Main Street, Yaba, Lagos'"
-                  class="w-full bg-gray-50 border border-gray-50 focus:border-parentPrimary/50 rounded-xl px-4 py-3 text-sm font-medium text-gray-900 outline-none transition-all"
-                />
-              </div>
 
-              <div class="bg-white  rounded-2xl p-4">
-                <label class="text-sm font-bold text-gray-900 block mb-3">Note for Vendor (Optional)</label>
-                <textarea 
-                  v-model="vendorNote" rows="2" placeholder="e.g. Extra spicy, no onions..."
-                  class="w-full bg-gray-50 border border-gray-50 focus:border-parentPrimary/50 rounded-xl px-4 py-3 text-sm font-medium text-gray-900 outline-none transition-all resize-none"
+                <div class="bg-white border border-gray-200/80 rounded-2xl p-4 space-y-3">
+                  <label class="text-sm font-bold text-gray-900 block">Delivery Zone</label>
+                  <div class="space-y-2">
+                    <button
+                      v-for="z in deliveryZones"
+                      :key="z.id"
+                      type="button"
+                      @click="selectDeliveryZone(z.id)"
+                      class="w-full flex items-center justify-between gap-3 p-3 rounded-xl border text-left transition-all"
+                      :class="deliveryZone === z.id ? 'border-[#FF5C1A] bg-[#FFF4EE]' : 'border-gray-200 bg-white hover:border-gray-300'"
+                    >
+                      <div class="min-w-0 flex-1">
+                        <p class="text-xs font-bold text-gray-900">{{ z.title }}</p>
+                        <p class="text-[10.5px] text-gray-500 mt-0.5">{{ z.hint }}</p>
+                      </div>
+                      <span class="text-xs font-extrabold text-[#FF5C1A] shrink-0">₦{{ effectiveZoneFee(z).toLocaleString() }}</span>
+                    </button>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">Specific Address</label>
+                    <input
+                      v-model="specificAddress"
+                      type="text"
+                      :placeholder="deliveryZone === 'outside_school' ? 'e.g. 123 Main Street, Yaba, Lagos' : 'e.g. Block 4 Room 421'"
+                      class="w-full bg-[#F9FAFB] focus:bg-white border border-gray-200 focus:border-[#FF5C1A] focus:ring-2 focus:ring-[#FF5C1A]/15 rounded-xl px-3.5 py-3 text-sm font-semibold text-gray-900 outline-none transition-all"
+                    />
+                  </div>
+                </div>
+              </template>
+
+              <div class="bg-white border border-gray-200/80 rounded-2xl p-4">
+                <label class="text-sm font-bold text-gray-900 block mb-2">Note for Vendor (Optional)</label>
+                <textarea
+                  v-model="vendorNote"
+                  rows="2"
+                  placeholder="e.g. Extra spicy, no onions..."
+                  class="w-full bg-[#F9FAFB] focus:bg-white border border-gray-200 focus:border-[#FF5C1A] focus:ring-2 focus:ring-[#FF5C1A]/15 rounded-xl px-3.5 py-3 text-sm font-medium text-gray-900 outline-none transition-all resize-none"
                 ></textarea>
               </div>
 
               <div class="flex items-center gap-3 px-1">
-                <div 
+                <button
+                  type="button"
                   @click="saveDeliveryAsDefault = !saveDeliveryAsDefault"
-                  class="w-5 h-5 rounded flex items-center justify-center border transition-all cursor-pointer"
-                  :class="saveDeliveryAsDefault ? 'bg-parentPrimary border-parentPrimary' : 'bg-white border-gray-200'"
+                  class="w-5 h-5 rounded flex items-center justify-center border transition-all cursor-pointer shrink-0"
+                  :class="saveDeliveryAsDefault ? 'bg-[#FF5C1A] border-[#FF5C1A]' : 'bg-white border-gray-300'"
                 >
-                  <svg v-if="saveDeliveryAsDefault" xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-white" viewBox="0 0 20 20" fill="currentColor">
-                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
-                  </svg>
-                </div>
+                  <Check v-if="saveDeliveryAsDefault" class="h-3.5 w-3.5 text-white" />
+                </button>
                 <span class="text-sm text-gray-600 font-medium cursor-pointer" @click="saveDeliveryAsDefault = !saveDeliveryAsDefault">Save this delivery info for next time</span>
               </div>
             </div>
@@ -619,14 +761,14 @@
               </div>
 
               <!-- Delivery Summary -->
-              <div class="bg-white  rounded-2xl p-4">
+              <div class="bg-white rounded-2xl p-4 border border-gray-100">
                 <h4 class="text-sm font-bold text-gray-900 mb-3">Delivery Summary</h4>
                 <div class="space-y-3 text-sm">
-                  <div class="flex justify-between"><span class="text-gray-500 flex items-center gap-1.5"><User class="w-4 h-4"/> Recipient</span><span class="font-bold text-gray-900">{{ recipientName || 'Not set' }}</span></div>
-                  <div class="flex justify-between"><span class="text-gray-500 flex items-center gap-1.5"><Phone class="w-4 h-4"/> Phone</span><span class="font-bold text-gray-900">{{ recipientPhone || 'Not set' }}</span></div>
-                  <div class="flex justify-between"><span class="text-gray-500 flex items-center gap-1.5"><Navigation class="w-4 h-4"/> Method</span><span class="font-bold text-gray-900 capitalize">{{ deliveryMode.replace('_', ' ') }}</span></div>
-                  <div class="flex justify-between"><span class="text-gray-500 flex items-center gap-1.5"><Building class="w-4 h-4"/> Location</span><span class="font-bold text-gray-900 capitalize">{{ locationType.replace('_', ' ') }}</span></div>
-                  <div class="flex justify-between"><span class="text-gray-500 flex items-center gap-1.5"><Map class="w-4 h-4"/> Address</span><span class="font-bold text-gray-900 text-right max-w-[200px]">{{ specificAddress || 'Not set' }}</span></div>
+                  <div class="flex justify-between gap-3"><span class="text-gray-500 flex items-center gap-1.5"><User class="w-4 h-4"/> Recipient</span><span class="font-bold text-gray-900">{{ recipientName || 'Not set' }}</span></div>
+                  <div class="flex justify-between gap-3"><span class="text-gray-500 flex items-center gap-1.5"><Phone class="w-4 h-4"/> Phone</span><span class="font-bold text-gray-900">{{ recipientPhone || 'Not set' }}</span></div>
+                  <div v-if="selectedLocation" class="flex justify-between gap-3"><span class="text-gray-500 flex items-center gap-1.5"><MapPin class="w-4 h-4"/> Point</span><span class="font-bold text-gray-900 text-right">{{ selectedLocation.label }}</span></div>
+                  <div v-else class="flex justify-between gap-3"><span class="text-gray-500 flex items-center gap-1.5"><Navigation class="w-4 h-4"/> Method</span><span class="font-bold text-gray-900 capitalize">{{ deliveryMode.replace('_', ' ') }}</span></div>
+                  <div class="flex justify-between gap-3"><span class="text-gray-500 flex items-center gap-1.5"><Map class="w-4 h-4"/> Address</span><span class="font-bold text-gray-900 text-right max-w-[200px]">{{ specificAddress || 'Not set' }}</span></div>
                 </div>
               </div>
 
@@ -670,7 +812,7 @@
 
           <!-- Delivery -> Review -->
           <div v-if="modalView === 'delivery'" class="shrink-0 w-full p-4 bg-white border-t border-gray-100 shadow-[0_-10px_30px_rgba(0,0,0,0.05)]">
-            <button @click="goToConfirm" :disabled="!recipientName || !specificAddress" class="w-full bg-parentPrimary hover:bg-parentPrimary/90 disabled:opacity-40 text-white font-bold py-4 rounded-2xl transition-all flex justify-center items-center gap-2">
+            <button @click="goToConfirm" :disabled="!canProceedFromDelivery" class="w-full bg-parentPrimary hover:bg-parentPrimary/90 disabled:opacity-40 text-white font-bold py-4 rounded-2xl transition-all flex justify-center items-center gap-2">
               <span>Review Automation</span>
               <ChevronRight class="w-4 h-4"/>
             </button>
@@ -752,8 +894,8 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
-import { Repeat, X, Plus, Clock, Trash2, Store, ChevronRight, ChevronLeft, Loader2, ChevronDown, Package, MapPin, Building, Check, Info, User, Phone, Navigation, Map, Receipt, Truck, ShieldCheck, Banknote, Sparkles, Eye, Flame, CheckCircle2, ExternalLink, Calendar, Pause, Play, Edit2, RotateCcw, SlidersHorizontal, ArrowRight } from 'lucide-vue-next'
+import { ref, computed, onMounted, watch } from 'vue'
+import { Repeat, X, Plus, Clock, Trash2, Store, ChevronRight, ChevronLeft, Loader2, ChevronDown, Package, MapPin, Building, Check, Info, User, Phone, Navigation, Map, Receipt, Truck, ShieldCheck, Banknote, Sparkles, Eye, Flame, CheckCircle2, ExternalLink, Calendar, Pause, Play, Edit2, RotateCcw, SlidersHorizontal, ArrowRight, Search, CloudRain, ArrowUpRight, DoorOpen } from 'lucide-vue-next'
 import { orders_api } from '@/api_factory/modules/orders'
 import { vendors_api } from '@/api_factory/modules/vendors'
 import { menu_items_api } from '@/api_factory/modules/menu-items'
@@ -942,20 +1084,123 @@ const selectedVendor = ref(null)
 const selectedItems = ref([])
 const selectedPacks = ref([])
 
-// Delivery State
+// Delivery State (aligned with current cart.vue / campus delivery config)
 const recipientName = ref('')
 const recipientPhone = ref('')
 const deliveryMode = ref('room_delivery')
+const deliveryZone = ref('hostel')
 const locationType = ref('inside_campus')
 const specificAddress = ref('')
+const deliveryRoom = ref('')
+const deliveryLocationKey = ref('')
+const proposedDeliveryFee = ref(0)
 const vendorNote = ref('')
 const saveDeliveryAsDefault = ref(false)
 const userProfile = ref(null)
 
-// Admin Config State (populated purely from /settings/errands/custom API)
+// Campus Delivery Config & Admin Config State
+const deliveryLocations = ref([])
+const deliverySettings = ref(null)
+const rainNow = ref(false)
+const locationPickerOpen = ref(false)
+const locationQuery = ref('')
+
 const platformBaseFee = ref(0)
 const platformConvenienceFee = ref(0)
 const platformProcessingFee = ref(0)
+const platformRoomDeliveryFee = ref(350)
+const platformDropoffServiceFee = ref(300)
+const platformHostelDeliveryFee = ref(350)
+const platformWithinSchoolFee = ref(450)
+const platformOutsideSchoolFee = ref(700)
+
+const campusLocations = computed(() =>
+  deliveryLocations.value.filter((loc) => !loc.negotiated && loc.key !== 'other')
+)
+const otherLocation = computed(() =>
+  deliveryLocations.value.find((loc) => loc.negotiated || loc.key === 'other') || null
+)
+const filteredLocations = computed(() => {
+  const term = locationQuery.value.trim().toLowerCase()
+  if (!term) return campusLocations.value
+  return campusLocations.value.filter((loc) =>
+    `${loc.label || ''} ${loc.hint || ''} ${loc.key || ''}`.toLowerCase().includes(term)
+  )
+})
+const selectedLocation = computed(() =>
+  deliveryLocations.value.find((loc) => loc.key === deliveryLocationKey.value) || null
+)
+const isNegotiatedLocation = computed(() => selectedLocation.value?.negotiated === true)
+const locationFloor = computed(() => {
+  const settings = deliverySettings.value
+  const base = Number(settings?.minimumNegotiatedFee ?? 400)
+  const rain = rainNow.value ? Number(settings?.rainDeliverySurcharge ?? 50) : 0
+  return base + rain
+})
+
+const handoverRoomLabel = computed(() =>
+  deliveryZone.value === 'hostel' ? 'To your room' : deliveryZone.value === 'within_school' ? 'To your block' : 'To your address'
+)
+const handoverDropLabel = computed(() =>
+  deliveryZone.value === 'hostel' ? 'Hostel reception' : deliveryZone.value === 'within_school' ? 'School gate' : 'Reception'
+)
+const handoverSavingPerStore = computed(() =>
+  Math.max(0, Number(platformRoomDeliveryFee.value || 0) - Number(platformDropoffServiceFee.value || 0))
+)
+const dropoffSaving = computed(() => handoverSavingPerStore.value)
+const deliveryZones = computed(() => [
+  { id: 'hostel', title: 'Inside the hostel', hint: 'Within school, delivered inside your hostel building.', fee: platformHostelDeliveryFee.value },
+  { id: 'within_school', title: 'Within school, away from the hostel', hint: 'Faculty, another hall, or gate area.', fee: platformWithinSchoolFee.value },
+  { id: 'outside_school', title: 'Outside the school environment', hint: 'Anywhere beyond the school gates.', fee: platformOutsideSchoolFee.value }
+])
+const effectiveZoneFee = (zone) => {
+  const discount = deliveryMode.value === 'dropoff_service' ? handoverSavingPerStore.value : 0
+  return Math.max(0, Number(zone.fee || 0) - discount)
+}
+const selectDeliveryZone = (zoneId) => {
+  deliveryZone.value = zoneId
+  locationType.value = zoneId === 'outside_school' ? 'outside_campus' : 'inside_campus'
+}
+const syncLocationAddress = () => {
+  const location = selectedLocation.value
+  if (!location || location.negotiated) return
+  const room = String(deliveryRoom.value || '').trim()
+  specificAddress.value = `${location.label}${room ? ` · ${room}` : ''}`
+}
+const selectDeliveryLocation = (location) => {
+  deliveryLocationKey.value = location.key
+  deliveryZone.value = location.negotiated ? 'outside_school' : 'hostel'
+  locationType.value = location.negotiated ? 'outside_campus' : 'inside_campus'
+  deliveryMode.value = 'room_delivery'
+  if (location.negotiated) {
+    proposedDeliveryFee.value = Math.max(Number(proposedDeliveryFee.value) || 0, locationFloor.value)
+  } else {
+    syncLocationAddress()
+  }
+  locationPickerOpen.value = false
+  locationQuery.value = ''
+}
+const chooseOtherDeliveryLocation = () => {
+  if (!otherLocation.value) return
+  const typed = locationQuery.value.trim()
+  selectDeliveryLocation(otherLocation.value)
+  if (typed) specificAddress.value = typed
+}
+watch([deliveryLocationKey, deliveryRoom], () => syncLocationAddress())
+
+const canProceedFromDelivery = computed(() => {
+  if (!recipientName.value?.trim()) return false
+  if (deliveryLocations.value.length > 0) {
+    if (!selectedLocation.value) return false
+    if (selectedLocation.value.requiresRoom && !deliveryRoom.value?.trim()) return false
+    if (isNegotiatedLocation.value) {
+      if (!specificAddress.value?.trim()) return false
+      if ((Number(proposedDeliveryFee.value) || 0) < locationFloor.value) return false
+    }
+    return Boolean(specificAddress.value?.trim())
+  }
+  return Boolean(specificAddress.value?.trim())
+})
 const selectedPackagingPackName = ref('')
 const isPackagingDropdownOpen = ref(false)
 
@@ -1237,7 +1482,11 @@ const openEditMealModal = async (day, time, order) => {
         recipientName.value = rawOrder.recipientName || ''
         recipientPhone.value = rawOrder.recipientPhone || ''
         deliveryMode.value = rawOrder.deliveryMode || 'room_delivery'
+        deliveryZone.value = rawOrder.deliveryZone || (rawOrder.locationType === 'outside_campus' ? 'outside_school' : 'hostel')
         locationType.value = rawOrder.locationType || 'inside_campus'
+        deliveryLocationKey.value = rawOrder.deliveryLocationKey || ''
+        deliveryRoom.value = rawOrder.deliveryRoom || ''
+        proposedDeliveryFee.value = rawOrder.proposedDeliveryFee || 0
         specificAddress.value = rawOrder.specificAddress || rawOrder.deliveryAddress || ''
         vendorNote.value = rawOrder.vendorNote || ''
         const scheduleForDay = (rawOrder.schedules || []).find(s => s.day === day)
@@ -1271,15 +1520,26 @@ const resetModalState = () => {
     recipientName.value = prefs.recipientName || (userProfile.value.firstName ? `${userProfile.value.firstName} ${userProfile.value.lastName || ''}` : '')
     recipientPhone.value = prefs.recipientPhone || userProfile.value.phone || ''
     deliveryMode.value = prefs.deliveryMode || 'room_delivery'
+    deliveryZone.value = prefs.deliveryZone || (prefs.locationType === 'outside_campus' ? 'outside_school' : 'hostel')
     locationType.value = prefs.locationType || 'inside_campus'
+    deliveryLocationKey.value = prefs.deliveryLocationKey || ''
+    deliveryRoom.value = prefs.deliveryRoom || ''
+    proposedDeliveryFee.value = prefs.proposedDeliveryFee || 0
     specificAddress.value = prefs.specificAddress || ''
   } else {
     recipientName.value = userProfile.value?.firstName ? `${userProfile.value.firstName} ${userProfile.value.lastName || ''}` : ''
     recipientPhone.value = userProfile.value?.phone || ''
     deliveryMode.value = 'room_delivery'
+    deliveryZone.value = 'hostel'
     locationType.value = 'inside_campus'
+    deliveryLocationKey.value = ''
+    deliveryRoom.value = ''
+    proposedDeliveryFee.value = 0
     specificAddress.value = ''
   }
+
+  locationPickerOpen.value = false
+  locationQuery.value = ''
 
   vendorNote.value = ''
   vendorPackagingPacks.value = []
@@ -1401,10 +1661,23 @@ const cartSubtotal = computed(() => {
   return sum
 })
 
-// Fee Calculations (matching cart.vue exactly: all from admin config)
+// Fee Calculations (matching cart.vue and live campus delivery configuration)
 const serviceFee = computed(() => platformConvenienceFee.value + platformProcessingFee.value)
 const packagingFee = computed(() => selectedPackagingPack.value?.price || 0)
-const deliveryFee = computed(() => platformBaseFee.value)
+const deliveryFee = computed(() => {
+  const location = selectedLocation.value
+  if (location) {
+    if (location.negotiated) {
+      return Math.max(locationFloor.value, Number(proposedDeliveryFee.value) || 0)
+    }
+    const rain = rainNow.value ? Number(deliverySettings.value?.rainDeliverySurcharge ?? 0) : 0
+    return Number(location.fee || 0) + rain
+  }
+  const zoneDiscount = deliveryMode.value === 'dropoff_service' ? handoverSavingPerStore.value : 0
+  if (deliveryZone.value === 'within_school') return Math.max(0, platformWithinSchoolFee.value - zoneDiscount)
+  if (deliveryZone.value === 'outside_school') return Math.max(0, platformOutsideSchoolFee.value - zoneDiscount)
+  return Math.max(0, platformHostelDeliveryFee.value - zoneDiscount)
+})
 const orderTotal = computed(() => cartSubtotal.value + serviceFee.value + packagingFee.value + deliveryFee.value)
 
 const onPackagingSelect = () => {
@@ -1473,7 +1746,13 @@ const submitAutomation = async () => {
       paymentMethod: 'wallet',
       deliveryOption: 'use_an_errander',
       deliveryMode: deliveryMode.value,
+      deliveryZone: deliveryZone.value,
       locationType: locationType.value,
+      deliveryLocationKey: selectedLocation.value ? selectedLocation.value.key : undefined,
+      deliveryLocationLabel: selectedLocation.value ? selectedLocation.value.label : undefined,
+      deliveryRoom: deliveryRoom.value || undefined,
+      deliveryPricing: isNegotiatedLocation.value ? 'negotiated' : 'zone',
+      proposedDeliveryFee: isNegotiatedLocation.value ? deliveryFee.value : undefined,
       recipientName: recipientName.value,
       recipientPhone: recipientPhone.value,
       specificAddress: specificAddress.value,
@@ -1487,7 +1766,11 @@ const submitAutomation = async () => {
           recipientName: recipientName.value,
           recipientPhone: recipientPhone.value,
           deliveryMode: deliveryMode.value,
+          deliveryZone: deliveryZone.value,
           locationType: locationType.value,
+          deliveryLocationKey: deliveryLocationKey.value || undefined,
+          deliveryRoom: deliveryRoom.value || undefined,
+          proposedDeliveryFee: isNegotiatedLocation.value ? deliveryFee.value : undefined,
           specificAddress: specificAddress.value,
         }
       }).catch(err => console.error('Failed to save delivery preferences', err))
@@ -1573,18 +1856,42 @@ const fetchPlatformSettings = async () => {
       platformBaseFee.value = data.baseFee ?? 350
       platformConvenienceFee.value = data.convenienceFee ?? data.platformFee ?? 100
       platformProcessingFee.value = data.platformProcessingFee ?? 0
+      platformRoomDeliveryFee.value = data.roomDeliveryFee ?? 350
+      platformDropoffServiceFee.value = data.dropoffServiceFee ?? 300
+      platformHostelDeliveryFee.value = data.hostelDeliveryFee ?? platformRoomDeliveryFee.value
+      platformWithinSchoolFee.value = data.withinSchoolFee ?? 450
+      platformOutsideSchoolFee.value = data.outsideSchoolFee ?? 700
+    }
+
+    try {
+      const institutionId =
+        userProfile.value?.institution?._id || userProfile.value?.institution || undefined
+      const deliveryRes = await orders_api.getDeliveryConfig(
+        typeof institutionId === 'string' ? institutionId : undefined
+      )
+      const config = deliveryRes?.data
+      if (config?.locations?.length) {
+        deliveryLocations.value = config.locations
+        deliverySettings.value = config.settings
+        rainNow.value = config.rain?.rain === true
+        platformConvenienceFee.value =
+          Number(config.settings?.serviceCharge ?? platformConvenienceFee.value) +
+          (rainNow.value ? Number(config.settings?.rainServiceSurcharge ?? 0) : 0)
+        platformProcessingFee.value = 0
+      }
+    } catch (e) {
+      console.warn('Campus delivery config unavailable, keeping zone pricing:', e)
     }
   } catch (error) {
     console.error('Failed to fetch platform settings', error)
-    // Fallbacks if API fails
     platformBaseFee.value = 350
     platformConvenienceFee.value = 100
   }
 }
 
-onMounted(() => {
+onMounted(async () => {
   fetchOrders()
-  fetchUserProfile()
+  await fetchUserProfile()
   fetchPlatformSettings()
 
   try {
