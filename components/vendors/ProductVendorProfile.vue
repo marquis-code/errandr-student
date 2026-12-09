@@ -5,7 +5,7 @@
     vendor who picked 'Pharmacy clean' should get teal cards, not their old orange.
   -->
   <div
-    class="min-h-screen w-full max-w-full overflow-x-hidden bg-white"
+    class="vendor-profile-page min-h-screen w-full max-w-full overflow-x-hidden bg-white"
     v-if="vendor"
     :style="themeStyle"
     :data-theme="vendor.storefrontTheme?.preset || 'default'"
@@ -64,111 +64,132 @@
       </div>
     </header>
 
-    <div class="animate-fade-in pb-32 lg:pb-8">
+    <div class="animate-fade-in pb-32 lg:pb-8 bg-white vendor-shell">
       <!-- ============================================ -->
-      <!-- HERO: the shop's own face, then one card that holds everything you can do -->
+      <!-- HERO: crisp white-first header card & store identity -->
       <!-- ============================================ -->
       <section class="hero">
-        <div class="hero-media">
-          <video
-            v-if="vendor.coverVideo || vendor.video || (vendor.banner && vendor.banner.match(/\.(mp4|webm|ogg|mov)$/i)) || (vendor.logo && vendor.logo.match(/\.(mp4|webm|ogg|mov)$/i))"
-            :src="vendor.coverVideo || vendor.video || vendor.banner || vendor.logo"
-            class="hero-img"
-            autoplay
-            loop
-            muted
-            playsinline
-          />
-          <!-- A shop with no banner gets a calm panel, not its own logo stretched across the top. -->
-          <img
-            v-else-if="vendor.banner || vendor.image"
-            :src="vendor.banner || vendor.image"
-            class="hero-img"
-            alt=""
-          />
-          <div v-else class="hero-plain" aria-hidden="true"></div>
+        <!-- Top action bar sits cleanly on white for guaranteed icon contrast -->
+        <div class="hero-topbar">
+          <button type="button" class="hero-nav-btn" aria-label="Back" @click="handleBack()">
+            <ArrowLeft class="w-4 h-4" aria-hidden="true" />
+            <span class="hidden sm:inline">Back</span>
+          </button>
 
-          <div class="hero-scrim" aria-hidden="true"></div>
-          <div v-if="!vendor.isOpen && route.query.schedule !== 'true'" class="hero-dim" aria-hidden="true"></div>
-
-          <div class="hero-actions">
-            <button type="button" class="hero-btn" aria-label="Back" @click="handleBack()">
-              <ArrowLeft class="w-4 h-4" aria-hidden="true" />
+          <div class="hero-actions-right">
+            <button type="button" class="hero-btn" aria-label="Cart" @click="showGlobalCartModal = true">
+              <ShoppingCart class="w-4 h-4" aria-hidden="true" />
+              <span v-if="globalItemCount > 0" class="hero-badge">{{ globalItemCount }}</span>
             </button>
-
-            <div class="hero-actions-right">
-              <button type="button" class="hero-btn" aria-label="Cart" @click="showGlobalCartModal = true">
-                <ShoppingCart class="w-4 h-4" aria-hidden="true" />
-                <span v-if="globalItemCount > 0" class="hero-badge">{{ globalItemCount }}</span>
-              </button>
-              <button type="button" class="hero-btn" aria-label="Share" @click="isShareModalOpen = true">
-                <Share2 class="w-4 h-4" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                class="hero-btn"
-                :aria-pressed="isFavorited"
-                aria-label="Save store"
-                @click="toggleFavoriteVendor"
-              >
-                <Heart class="w-4 h-4" :class="{ saved: isFavorited }" aria-hidden="true" />
-              </button>
-              <button type="button" class="hero-btn" aria-label="Store information" @click="showStoreInfo = true">
-                <Info class="w-4 h-4" aria-hidden="true" />
-              </button>
-            </div>
+            <button type="button" class="hero-btn" aria-label="Share" @click="isShareModalOpen = true">
+              <Share2 class="w-4 h-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              class="hero-btn"
+              :aria-pressed="isFavorited"
+              aria-label="Save store"
+              @click="toggleFavoriteVendor"
+            >
+              <Heart class="w-4 h-4" :class="{ saved: isFavorited }" aria-hidden="true" />
+            </button>
+            <button type="button" class="hero-btn" aria-label="Store information" @click="showStoreInfo = true">
+              <Info class="w-4 h-4" aria-hidden="true" />
+            </button>
           </div>
         </div>
 
-        <!-- One card under the photo: identity, state, and the things you can do. -->
+        <!-- Clean white showcase card with optional compact framed banner -->
         <div class="hero-card">
-          <div class="id-row">
-            <div class="logo">
-              <video v-if="vendor.logo && vendor.logo.match(/\.(mp4|webm|ogg|mov)$/i)" :src="vendor.logo" class="logo-img" autoplay loop muted playsinline />
-              <img v-else :src="vendor.logo || '/placeholder-store.jpg'" class="logo-img" alt="" />
-            </div>
+          <div
+            v-if="vendor.coverVideo || vendor.video || vendor.banner || vendor.image || (vendor.logo && vendor.logo.match(/\.(mp4|webm|ogg|mov)$/i))"
+            class="hero-media"
+          >
+            <video
+              v-if="vendor.coverVideo || vendor.video || (vendor.banner && vendor.banner.match(/\.(mp4|webm|ogg|mov)$/i)) || (vendor.logo && vendor.logo.match(/\.(mp4|webm|ogg|mov)$/i))"
+              :src="vendor.coverVideo || vendor.video || vendor.banner || vendor.logo"
+              class="hero-img"
+              autoplay
+              loop
+              muted
+              playsinline
+            />
+            <img
+              v-else
+              :src="vendor.banner || vendor.image"
+              class="hero-img"
+              alt=""
+            />
+            <div class="hero-scrim" aria-hidden="true"></div>
+            <div v-if="!vendor.isOpen && route.query.schedule !== 'true'" class="hero-dim" aria-hidden="true"></div>
+          </div>
+          <div v-else class="hero-ribbon" aria-hidden="true"></div>
 
-            <div class="id-main">
-              <h1 class="shop-name">{{ toTitleCase(vendor.storeName) }}</h1>
-              <div class="meta">
-                <span class="state" :class="vendor.isOpen !== false ? 'open' : 'shut'">
-                  <span class="dot" aria-hidden="true"></span>
-                  {{ vendor.isOpen !== false ? 'Open now' : 'Closed now' }}
-                </span>
+          <div
+            class="hero-body"
+            :class="{
+              'has-banner': Boolean(
+                vendor.coverVideo ||
+                  vendor.video ||
+                  vendor.banner ||
+                  vendor.image ||
+                  (vendor.logo && vendor.logo.match(/\.(mp4|webm|ogg|mov)$/i))
+              )
+            }"
+          >
+            <div class="id-row">
+              <div class="logo">
+                <video v-if="vendor.logo && vendor.logo.match(/\.(mp4|webm|ogg|mov)$/i)" :src="vendor.logo" class="logo-img" autoplay loop muted playsinline />
+                <img v-else :src="vendor.logo || '/placeholder-store.jpg'" class="logo-img" alt="" />
+              </div>
 
-                <template v-if="(vendor.totalRatings || 0) > 0">
-                  <button type="button" class="meta-link" @click="showReviewsModal = true">
-                    <Star class="w-3.5 h-3.5" aria-hidden="true" />
-                    {{ Number(vendor.rating).toFixed(1) }}
-                    <span class="count">({{ vendor.totalRatings }})</span>
-                  </button>
-                </template>
-                <span v-else class="meta-plain">New here</span>
+              <div class="id-main">
+                <div class="name-line">
+                  <h1 class="shop-name">{{ toTitleCase(vendor.storeName) }}</h1>
+                  <span v-if="vendor.preOrderOnly" class="shop-tag">Pre-order only</span>
+                  <span v-if="vendor.isInsideCampus" class="shop-tag">On campus</span>
+                </div>
 
-                <span v-if="vendor.preparationTime > 0" class="meta-plain">{{ vendor.preparationTime }} min</span>
-                <span v-if="lowestProductPrice > 0" class="meta-plain">From ₦{{ lowestProductPrice.toLocaleString() }}</span>
+                <div class="meta">
+                  <span class="state" :class="vendor.isOpen !== false ? 'open' : 'shut'">
+                    <span class="dot" aria-hidden="true"></span>
+                    {{ vendor.isOpen !== false ? 'Open now' : 'Closed now' }}
+                  </span>
+
+                  <template v-if="(vendor.totalRatings || 0) > 0">
+                    <button type="button" class="meta-link" @click="showReviewsModal = true">
+                      <Star class="w-3.5 h-3.5" aria-hidden="true" />
+                      {{ Number(vendor.rating).toFixed(1) }}
+                      <span class="count">({{ vendor.totalRatings }})</span>
+                    </button>
+                  </template>
+                  <span v-else class="meta-plain">New here</span>
+
+                  <span v-if="vendor.preparationTime > 0" class="meta-plain">
+                    <Clock class="w-3.5 h-3.5" aria-hidden="true" />
+                    {{ vendor.preparationTime }} min
+                  </span>
+                  <span v-if="lowestProductPrice > 0" class="meta-plain">From ₦{{ lowestProductPrice.toLocaleString() }}</span>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div class="shop-actions">
-            <button
-              type="button"
-              class="shop-btn"
-              :class="{ on: isGroupOrderActiveForThisVendor }"
-              @click="handleStartGroupOrder"
-            >
-              <Users class="w-4 h-4" aria-hidden="true" />
-              {{ isGroupOrderActiveForThisVendor ? `Group ${activeCode}` : 'Group order' }}
-            </button>
+            <div class="shop-actions">
+              <button
+                type="button"
+                class="shop-btn"
+                :class="{ on: isGroupOrderActiveForThisVendor }"
+                @click="handleStartGroupOrder"
+              >
+                <Users class="w-4 h-4" aria-hidden="true" />
+                {{ isGroupOrderActiveForThisVendor ? `Group ${activeCode}` : 'Group order' }}
+              </button>
 
-            <button v-if="isPharmacy" type="button" class="shop-btn pharmacist" @click="showPharmacistChat = true">
-              <MessageCircle class="w-4 h-4" aria-hidden="true" />
-              Ask a pharmacist
-            </button>
-
-            <button v-if="vendor.preOrderOnly" type="button" class="shop-tag">Pre-order only</button>
-            <span v-if="vendor.isInsideCampus" class="shop-tag">On campus</span>
+              <button v-if="isPharmacy" type="button" class="shop-btn pharmacist" @click="showPharmacistChat = true">
+                <MessageCircle class="w-4 h-4" aria-hidden="true" />
+                Ask a pharmacist
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -232,49 +253,60 @@
       <!-- ============================================ -->
       <div 
         class="cat-bar"
-        :class="scrolled ? 'top-[57px]' : 'top-0'"
+        :class="[scrolled ? 'top-[57px] is-stuck' : 'top-0']"
       >
-        <div class="max-w-[1400px] mx-auto px-4 md:px-4 py-2.5 flex flex-col md:flex-row items-center gap-3">
-          <!-- Search Bar -->
-          <div class="relative w-full md:w-1/2 lg:max-w-md">
-            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <Search class="h-4 w-4 text-gray-400" />
-            </div>
-            <input 
-              v-model="searchQuery"
-              type="text" 
-              :placeholder="`Search ${vendor?.storeName || 'Store'}...`"
-              class="cat-search"
-            />
-          </div>
-
-          <!-- Category Tabs (Chowdeck Style) -->
-          <div class="flex-1 w-full overflow-x-auto scrollbar-hide flex items-center gap-2 pb-1">
-            <button 
-              @click="scrollToCategory('')"
-              class="cat-chip"
-              :class="{ on: !activeCategory }"
-            >
-              All
-            </button>
-            <button 
-              v-if="packs.length > 0 && !isMiniMart"
-              @click="scrollToCategory('combos-promos')"
-              class="cat-chip"
-              :class="{ on: activeCategory === 'combos-promos' }"
-            >
-              Combos
-            </button>
-            <template v-for="cat in categories" :key="cat">
+        <div class="cat-bar-inner">
+          <div class="max-w-[1400px] mx-auto px-4 md:px-4 py-3 flex flex-col md:flex-row items-center gap-3">
+            <!-- Search Bar -->
+            <div class="relative w-full md:w-1/2 lg:max-w-md">
+              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                <Search class="h-4 w-4 text-gray-500" aria-hidden="true" />
+              </div>
+              <input 
+                v-model="searchQuery"
+                type="text" 
+                :placeholder="`Search ${vendor?.storeName || 'Store'}...`"
+                class="cat-search"
+              />
               <button
-                v-if="groupedProducts[cat] && groupedProducts[cat].length > 0"
-                @click="scrollToCategory(cat)"
-                class="cat-chip"
-                :class="{ on: activeCategory === cat }"
+                v-if="searchQuery"
+                type="button"
+                aria-label="Clear search"
+                @click="searchQuery = ''"
+                class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-700"
               >
-                {{ toTitleCase(cat) }}
+                <X class="h-4 w-4" aria-hidden="true" />
               </button>
-            </template>
+            </div>
+
+            <!-- Category Tabs (Chowdeck Style) -->
+            <div class="flex-1 w-full overflow-x-auto scrollbar-hide flex items-center gap-2 pb-0.5">
+              <button 
+                @click="scrollToCategory('')"
+                class="cat-chip"
+                :class="{ on: !activeCategory }"
+              >
+                All
+              </button>
+              <button 
+                v-if="packs.length > 0 && !isMiniMart"
+                @click="scrollToCategory('combos-promos')"
+                class="cat-chip"
+                :class="{ on: activeCategory === 'combos-promos' }"
+              >
+                Combos
+              </button>
+              <template v-for="cat in categories" :key="cat">
+                <button
+                  v-if="groupedProducts[cat] && groupedProducts[cat].length > 0"
+                  @click="scrollToCategory(cat)"
+                  class="cat-chip"
+                  :class="{ on: activeCategory === cat }"
+                >
+                  {{ toTitleCase(cat) }}
+                </button>
+              </template>
+            </div>
           </div>
         </div>
       </div>
@@ -2945,12 +2977,35 @@ onUnmounted(() => {
 </style>
 
 <style scoped>
-/* STOREFRONT — skim of the new direction. Palette comes from assets/css/theme.css. */
+/* STOREFRONT — clean white-first direction. Palette comes from assets/css/theme.css. */
 
-/* The page sits on the warm page colour, not on white. */
-:deep(.min-h-screen) {
-  background: var(--bg);
-  color: var(--ink);
+.vendor-profile-page {
+  --vp-bg: #ffffff;
+  --vp-surface: #ffffff;
+  --vp-soft: #f8fafc;
+  --vp-line: #e5e7eb;
+  --vp-control-border: #d1d5db;
+  --vp-ink: #111827;
+  --vp-mute: #57534e;
+  background: var(--vp-bg);
+  color: var(--vp-ink);
+  scroll-padding-top: 132px;
+}
+
+:global(html.dark) .vendor-profile-page {
+  --vp-bg: var(--bg);
+  --vp-surface: var(--card);
+  --vp-soft: #26221f;
+  --vp-line: var(--line);
+  --vp-control-border: var(--line);
+  --vp-ink: var(--ink);
+  --vp-mute: var(--mute);
+}
+
+.vendor-shell {
+  background: var(--vp-bg);
+  color: var(--vp-ink);
+  overflow-anchor: none;
 }
 
 /* Category headers: chunky and tight, with the count as information rather than decoration. */
@@ -2962,16 +3017,16 @@ onUnmounted(() => {
 /* Search and category chips share one shape. */
 :deep(input[type='text']),
 :deep(input[type='search']) {
-  border-color: var(--line);
-  background: var(--card);
-  color: var(--ink);
+  border-color: var(--vp-control-border);
+  background: var(--vp-surface);
+  color: var(--vp-ink);
 }
 
 /* Product cards: one border, one radius, one hover. */
 :deep(.grid > div.group),
 :deep(.space-y-3 > div.group) {
-  border-color: var(--line);
-  background: var(--card);
+  border-color: var(--vp-line);
+  background: var(--vp-surface);
   border-radius: 16px;
 }
 
@@ -2982,85 +3037,51 @@ onUnmounted(() => {
 
 /* The cart panel reads as a card, not a floating sheet. */
 :deep(.lg\:col-span-4 > div) {
-  border-color: var(--line);
-  background: var(--card);
+  border-color: var(--vp-line);
+  background: var(--vp-surface);
 }
 
 /* ─── Hero ───
-   The photo is the shop's; the card is ours. State, rating and actions all live in one place so the
-   banner is not asked to carry text over a photo the vendor chose. */
-/* Full-bleed cover: the shop's own picture is the page's first impression, not a thumbnail in a gutter. */
+   Crisp white header wrapper with high-contrast controls above the framed vendor showcase. */
 .hero {
-  max-width: none;
-  margin: 0;
-  padding: 0;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 12px 16px 10px;
+  background: var(--vp-bg);
 }
 
-.hero-media {
-  position: relative;
-  height: 300px;
-  border-radius: 0;
-  border: 0;
-  overflow: hidden;
-  background: #0d0b09;
-}
-
-@media (min-width: 768px) {
-  .hero-media {
-    height: 420px;
-  }
-}
-
-@media (min-width: 1280px) {
-  .hero-media {
-    height: 480px;
-  }
-}
-
-.hero-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform: scale(1.02);
-  animation: hero-drift 18s ease-in-out infinite alternate;
-}
-
-/* A slow drift makes a still banner feel alive without ever stealing attention from the shop name. */
-@keyframes hero-drift {
-  from { transform: scale(1.02) translateY(0); }
-  to { transform: scale(1.08) translateY(-8px); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-img { animation: none; }
-}
-
-.hero-scrim {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(to top, rgba(13, 11, 9, 0.78) 0%, rgba(13, 11, 9, 0.35) 38%, rgba(13, 11, 9, 0.05) 70%),
-    linear-gradient(to bottom, rgba(13, 11, 9, 0.45) 0%, transparent 28%),
-    linear-gradient(to top, #ffffff 0%, rgba(255, 255, 255, 0) 14%);
-}
-
-.hero-dim {
-  position: absolute;
-  inset: 0;
-  background: rgba(18, 16, 16, 0.4);
-}
-
-.hero-actions {
-  position: absolute;
-  inset: 0;
+.hero-topbar {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  padding: 12px;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.hero-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--vp-control-border);
+  background: var(--vp-surface);
+  color: var(--vp-ink);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.hero-nav-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .hero-actions-right {
   display: flex;
+  align-items: center;
   gap: 8px;
 }
 
@@ -3069,22 +3090,23 @@ onUnmounted(() => {
   width: 38px;
   height: 38px;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(23, 19, 15, 0.38);
-  backdrop-filter: blur(10px);
-  color: #fff;
+  border: 1px solid var(--vp-control-border);
+  background: var(--vp-surface);
+  color: var(--vp-ink);
   display: grid;
   place-items: center;
   cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
 }
 
 .hero-btn:hover {
-  background: rgba(23, 19, 15, 0.6);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .hero-btn .saved {
-  fill: var(--accent);
-  color: var(--accent);
+  fill: #e11d48;
+  color: #e11d48;
 }
 
 .hero-badge {
@@ -3101,22 +3123,91 @@ onUnmounted(() => {
   display: grid;
   place-items: center;
   padding: 0 4px;
+  border: 2px solid var(--vp-surface);
 }
 
 .hero-card {
   position: relative;
-  margin: -34px 12px 0;
-  padding: 16px;
-  border-radius: 18px;
-  border: 1px solid var(--line);
-  background: var(--card);
+  border-radius: 20px;
+  border: 1px solid var(--vp-line);
+  background: var(--vp-surface);
+  overflow: hidden;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 8px 24px -14px rgba(15, 23, 42, 0.08);
+}
+
+.hero-media {
+  position: relative;
+  height: 116px;
+  overflow: hidden;
+  background: var(--vp-soft);
 }
 
 @media (min-width: 768px) {
-  .hero-card {
-    margin-left: 24px;
-    margin-right: 24px;
-    padding: 18px 20px;
+  .hero-media {
+    height: 156px;
+  }
+}
+
+.hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    var(--vp-surface) 0%,
+    color-mix(in srgb, var(--vp-surface) 35%, transparent) 24%,
+    transparent 60%
+  );
+}
+
+.hero-dim {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--vp-surface) 45%, transparent);
+}
+
+.hero-ribbon {
+  height: 44px;
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--accent) 10%, var(--vp-surface)) 0%,
+    var(--vp-surface) 58%,
+    var(--vp-soft) 100%
+  );
+  border-bottom: 1px solid var(--vp-line);
+}
+
+.hero-body {
+  position: relative;
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--vp-surface);
+}
+
+.hero-body.has-banner {
+  padding-top: 10px;
+}
+
+@media (min-width: 768px) {
+  .hero-body {
+    padding: 18px 24px 20px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .hero-body.has-banner {
+    padding-top: 14px;
   }
 }
 
@@ -3124,16 +3215,30 @@ onUnmounted(() => {
   display: flex;
   align-items: flex-start;
   gap: 14px;
+  min-width: 0;
+  flex: 1;
 }
 
 .logo {
+  position: relative;
   width: 60px;
   height: 60px;
-  border-radius: 14px;
+  margin-top: -28px;
+  border-radius: 16px;
   overflow: hidden;
   flex: none;
-  border: 1px solid var(--line);
-  background: var(--bg);
+  border: 3px solid var(--vp-surface);
+  background: var(--vp-surface);
+  box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.12), 0 0 0 1px var(--vp-line);
+}
+
+@media (min-width: 768px) {
+  .logo {
+    width: 68px;
+    height: 68px;
+    margin-top: -34px;
+    border-radius: 18px;
+  }
 }
 
 .logo-img {
@@ -3147,21 +3252,28 @@ onUnmounted(() => {
   flex: 1;
 }
 
+.name-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 .shop-name {
   margin: 0;
-  font-size: clamp(21px, 3.4vw, 28px);
+  font-size: clamp(20px, 2.8vw, 26px);
   font-weight: 800;
   letter-spacing: -0.03em;
-  line-height: 1.1;
-  color: var(--ink);
+  line-height: 1.15;
+  color: var(--vp-ink);
 }
 
 .meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-top: 8px;
+  gap: 8px 12px;
+  margin-top: 7px;
 }
 
 .state {
@@ -3170,19 +3282,24 @@ onUnmounted(() => {
   gap: 6px;
   padding: 4px 10px;
   border-radius: 999px;
-  font-size: 13px;
-  font-weight: 750;
+  font-size: 12.5px;
+  font-weight: 700;
 }
 
 .state.open {
+  background: #dcfce7;
+  color: #166534;
+}
+
+:global(html.dark) .state.open {
   background: var(--green-soft);
-  color: #15803d;
+  color: #86efac;
 }
 
 .state.shut {
-  background: var(--bg);
-  color: var(--mute);
-  border: 1px solid var(--line);
+  background: var(--vp-soft);
+  color: var(--vp-mute);
+  border: 1px solid var(--vp-line);
 }
 
 .state .dot {
@@ -3197,9 +3314,9 @@ onUnmounted(() => {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--mute);
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--vp-mute);
 }
 
 .meta-link {
@@ -3207,12 +3324,18 @@ onUnmounted(() => {
   background: transparent;
   cursor: pointer;
   padding: 0;
-  color: var(--ink);
+  color: var(--vp-ink);
+  font-weight: 700;
+}
+
+.meta-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .meta-link .count {
-  color: var(--mute);
-  font-weight: 650;
+  color: var(--vp-mute);
+  font-weight: 600;
 }
 
 .meta-link :global(svg) {
@@ -3223,29 +3346,39 @@ onUnmounted(() => {
 .shop-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
-  margin-top: 14px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  border-top: 1px solid var(--vp-line);
+}
+
+@media (min-width: 768px) {
+  .shop-actions {
+    flex: none;
+    padding-top: 0;
+    border-top: 0;
+  }
 }
 
 .shop-btn {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 10px 14px;
-  border-radius: 11px;
-  border: 1px solid var(--line);
-  background: var(--card);
-  color: var(--ink);
-  font-size: 14.5px;
+  padding: 9px 15px;
+  border-radius: 12px;
+  border: 1px solid var(--vp-control-border);
+  background: var(--vp-surface);
+  color: var(--vp-ink);
+  font-size: 13.5px;
   font-weight: 700;
   cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
 }
 
 .shop-btn:hover {
   border-color: var(--accent);
   color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 5%, var(--vp-surface));
 }
 
 .shop-btn.on {
@@ -3255,35 +3388,36 @@ onUnmounted(() => {
 }
 
 .shop-btn.pharmacist {
-  border-color: var(--green-soft);
-  background: var(--green-soft);
-  color: #15803d;
+  border-color: #bbf7d0;
+  background: #dcfce7;
+  color: #166534;
 }
 
 .shop-tag {
   display: inline-flex;
   align-items: center;
-  padding: 8px 12px;
+  padding: 4px 10px;
   border-radius: 999px;
-  border: 1px solid var(--line);
-  color: var(--mute);
-  font-size: 13.5px;
+  border: 1px solid var(--vp-line);
+  color: var(--vp-mute);
+  font-size: 12px;
   font-weight: 700;
-  background: transparent;
+  background: var(--vp-soft);
 }
 
 /* ─── Category chips ─── */
 .cat-chip {
   flex: none;
-  padding: 9px 15px;
+  padding: 8px 15px;
   border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--card);
-  color: var(--mute);
-  font-size: 14.5px;
+  border: 1px solid var(--vp-control-border);
+  background: var(--vp-surface);
+  color: var(--vp-mute);
+  font-size: 13.5px;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .cat-chip:hover {
@@ -3295,6 +3429,7 @@ onUnmounted(() => {
   background: var(--accent);
   border-color: var(--accent);
   color: #fff;
+  box-shadow: 0 3px 10px -2px color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 /* ─── Category headers ─── */
@@ -3393,33 +3528,54 @@ onUnmounted(() => {
   border-top: 1px solid var(--line);
 }
 
-/* ─── Sticky category bar ─── */
+/* ─── Sticky category bar (state-aware progressive enhancement + clean white surface) ─── */
 .cat-bar {
   position: sticky;
   z-index: 30;
-  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  container-type: scroll-state;
+  container-name: vendor-cat-bar;
+}
+
+.cat-bar-inner {
+  background: color-mix(in srgb, var(--vp-bg) 96%, transparent);
   backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--line);
+  border-top: 1px solid var(--vp-line);
+  border-bottom: 1px solid var(--vp-line);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+@container vendor-cat-bar scroll-state(stuck: top) {
+  .cat-bar-inner {
+    background: var(--vp-bg);
+    box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.14);
+  }
+}
+
+.cat-bar.is-stuck .cat-bar-inner {
+  background: var(--vp-bg);
+  box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.12);
 }
 
 .cat-search {
   display: block;
   width: 100%;
-  padding: 11px 12px 11px 38px;
+  padding: 10px 36px 10px 38px;
   border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--card);
-  color: var(--ink);
-  font-size: 15px;
+  border: 1px solid var(--vp-control-border);
+  background: var(--vp-soft);
+  color: var(--vp-ink);
+  font-size: 14.5px;
   outline: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .cat-search::placeholder {
-  color: var(--mute);
+  color: var(--vp-mute);
 }
 
 .cat-search:focus {
   border-color: var(--accent);
+  background: var(--vp-surface);
   box-shadow: 0 0 0 3px rgba(242, 106, 46, 0.16);
 }
 
@@ -3554,78 +3710,80 @@ onUnmounted(() => {
 }
 
 /* ─── Hero on a phone ─── */
-.hero-plain {
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(135deg, var(--orsoft), var(--bg) 70%);
-}
-
 @media (max-width: 640px) {
-  /* Shallower banner: the shop's name is the subject, not the photo. */
-  .hero-media {
-    height: 150px;
-    border-radius: 16px;
+  .hero {
+    padding: 10px 12px 8px;
   }
 
-  .hero-actions {
-    padding: 10px;
+  .hero-topbar {
+    margin-bottom: 10px;
   }
 
-  .hero-actions-right {
-    gap: 6px;
-  }
-
-  .hero-btn {
-    width: 34px;
-    height: 34px;
+  .hero-btn,
+  .hero-nav-btn {
+    height: 36px;
     border-radius: 10px;
   }
 
+  .hero-btn {
+    width: 36px;
+  }
+
   .hero-card {
-    margin: -22px 8px 0;
+    border-radius: 18px;
+  }
+
+  .hero-media {
+    height: 104px;
+  }
+
+  .hero-ribbon {
+    height: 36px;
+  }
+
+  .hero-body {
     padding: 14px;
-    border-radius: 16px;
+    gap: 12px;
+  }
+
+  .hero-body.has-banner {
+    padding-top: 8px;
   }
 
   .logo {
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
+    width: 52px;
+    height: 52px;
+    margin-top: -24px;
+    border-radius: 14px;
   }
 
   .shop-name {
-    font-size: 20px;
-    line-height: 1.15;
+    font-size: 19px;
+    line-height: 1.18;
   }
 
-  /* State, rating and time wrap onto their own lines rather than being squeezed into one. */
+  /* State, rating and time wrap cleanly rather than being squeezed. */
   .meta {
-    gap: 6px;
-    margin-top: 8px;
+    gap: 6px 10px;
+    margin-top: 6px;
   }
 
   .state,
   .meta-link,
   .meta-plain {
-    font-size: 13px;
+    font-size: 12.5px;
   }
 
   .shop-actions {
-    gap: 6px;
-    margin-top: 12px;
-    padding-top: 12px;
+    gap: 8px;
+    padding-top: 10px;
   }
 
   .shop-btn {
     flex: 1 1 auto;
     justify-content: center;
-    padding: 11px 12px;
-    font-size: 14px;
-  }
-
-  .shop-tag {
-    padding: 7px 11px;
-    font-size: 12.5px;
+    padding: 10px 12px;
+    font-size: 13.5px;
   }
 }
 
@@ -3645,8 +3803,6 @@ onUnmounted(() => {
   color: var(--accent) !important;
   stroke: var(--accent) !important;
 }
-</style>
-
 
 /* Final say on the product sheet: its height is its content, never the viewport. */
 .sheet-overlay.tall {
@@ -3663,3 +3819,4 @@ onUnmounted(() => {
     align-items: flex-end !important;
   }
 }
+</style>
