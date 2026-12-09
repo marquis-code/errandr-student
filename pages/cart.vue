@@ -129,7 +129,7 @@
       </header>
 
       <!-- Main Content -->
-      <div class="flex-1 max-w-[1200px] mx-auto w-full px-3 md:px-4 py-3 pb-60 lg:pb-10">
+      <div class="flex-1 max-w-[1200px] mx-auto w-full px-2.5 sm:px-4 py-3 pb-60 lg:pb-10">
         <div class="flex flex-col lg:flex-row gap-6">
 
           <!-- LEFT: Delivery + Payment -->
@@ -1039,8 +1039,8 @@
             <!-- Order Items (Step 1) - PREMIUM REDESIGN -->
             <div v-if="checkoutStep === 'cart'" class="w-full mx-auto space-y-6">
               <!-- FULL GROUP ORDER ITEMS (Visible to Host & All Participants) -->
-              <div v-if="groupOrder && groupOrder.participants" class="vendor-card space-y-5">
-                <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-gray-100">
+              <div v-if="groupOrder && groupOrder.participants" class="vendor-card group-order-card space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-gray-100">
                   <div class="flex items-center gap-3">
                     <div class="w-10 h-10 bg-gray-900 text-white rounded-[1.1rem] flex items-center justify-center shrink-0">
                       <Users class="w-5 h-5" />
@@ -1075,11 +1075,11 @@
                 </div>
 
                 <!-- Each participant's items grouped by store -->
-                <div class="space-y-4">
+                <div class="space-y-3">
                   <div
                     v-for="(participant, pIdx) in groupOrder.participants"
                     :key="'grp-p-' + (participant.user?._id || participant.user || pIdx)"
-                    class="rounded-2xl border border-gray-100 bg-gray-50/50 p-4 space-y-3"
+                    class="rounded-2xl border border-gray-100 bg-gray-50/50 p-2.5 sm:p-4 space-y-2.5 sm:space-y-3"
                   >
                     <div class="flex items-center justify-between gap-3">
                       <div class="flex items-center gap-2.5 min-w-0">
@@ -1117,11 +1117,11 @@
                     </div>
 
                     <!-- Participant items grouped by store -->
-                    <div v-if="participant.items && participant.items.length > 0" class="space-y-3 pt-1">
+                    <div v-if="participant.items && participant.items.length > 0" class="space-y-2.5 pt-0.5">
                       <div
                         v-for="storeGroup in groupParticipantByVendor(participant)"
                         :key="storeGroup.key"
-                        class="rounded-xl bg-white border border-gray-100 p-3 space-y-2.5"
+                        class="rounded-xl bg-white border border-gray-100 p-2.5 sm:p-3.5 space-y-2.5"
                       >
                         <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-gray-50">
                           <span class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-800">
@@ -1478,7 +1478,7 @@
       <div class="h-24 lg:hidden" aria-hidden="true"></div>
 
       <!-- ===== MOBILE FLOATING CHECKOUT BAR ===== -->
-      <div v-if="!cartStore.isEmpty.value || (groupOrder && totalGroupItemsCount > 0)" class="fixed bottom-[calc(76px+env(safe-area-inset-bottom))] left-4 right-4 z-40 lg:hidden">
+      <div v-if="!cartStore.isEmpty.value || (groupOrder && totalGroupItemsCount > 0)" class="fixed bottom-[calc(76px+env(safe-area-inset-bottom))] left-3 right-3 sm:left-4 sm:right-4 z-40 lg:hidden">
         <div class="bg-gray-900 rounded-2xl px-5 py-4 text-white flex items-center justify-between border border-gray-50">
           <div>
             <p class="text-[9px] font-bold text-white/40 tracking-wider mb-0.5">Total</p>
@@ -4677,8 +4677,24 @@ const preCreateOrders = async (): Promise<string[]> => {
   border-radius: 18px;
   border: 1px solid var(--line);
   background: var(--card);
-  padding: 20px;
+  padding: 14px;
   transition: border-color 0.15s ease;
+}
+
+@media (min-width: 640px) {
+  .vendor-card {
+    padding: 20px;
+  }
+}
+
+.group-order-card {
+  padding: 12px;
+}
+
+@media (min-width: 640px) {
+  .group-order-card {
+    padding: 20px;
+  }
 }
 
 .vendor-card:hover {
