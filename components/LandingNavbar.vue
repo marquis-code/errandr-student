@@ -90,18 +90,22 @@
 
                   <!-- Group Orders -->
                   <MenuItem v-slot="{ active }">
-                    <NuxtLink to="/dashboard/group-orders" :class="[active ? 'bg-emerald-50/80 scale-[0.99]' : 'hover:bg-gray-50', 'flex items-center gap-3 p-2.5 rounded-2xl transition-all group']">
+                    <button
+                      type="button"
+                      @click="isStartGroupModalOpen = true"
+                      :class="[active ? 'bg-emerald-50/80 scale-[0.99]' : 'hover:bg-gray-50', 'w-full text-left flex items-center gap-3 p-2.5 rounded-2xl transition-all group cursor-pointer']"
+                    >
                       <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
                         <Users class="w-4 h-4" />
                       </div>
                       <div class="flex-1 min-w-0">
                         <div class="flex items-center gap-2">
-                          <span class="text-xs font-bold text-gray-900 group-hover:text-emerald-700 transition-colors">Group Orders</span>
+                          <span class="text-xs font-bold text-gray-900 group-hover:text-emerald-700 transition-colors">Start Group Order</span>
                           <span class="text-[9px] font-bold text-emerald-700 bg-emerald-100/70 px-1.5 py-0.2 rounded-full">SPLIT FEE</span>
                         </div>
                         <p class="text-[11px] text-gray-500 truncate mt-0.5">Order together with roomies & split delivery</p>
                       </div>
-                    </NuxtLink>
+                    </button>
                   </MenuItem>
 
                   <!-- Wholesale Market Pool -->
@@ -270,10 +274,14 @@
                   </MenuItem>
 
                   <MenuItem v-slot="{ active }">
-                    <NuxtLink to="/dashboard/group-orders" :class="[active ? 'bg-gray-100 scale-95' : 'bg-gray-50/50 hover:bg-gray-100/50', 'group flex items-center gap-3 rounded-2xl p-3 transition-all text-left']">
+                    <button
+                      type="button"
+                      @click="isStartGroupModalOpen = true"
+                      :class="[active ? 'bg-gray-100 scale-95' : 'bg-gray-50/50 hover:bg-gray-100/50', 'group flex items-center gap-3 rounded-2xl p-3 transition-all text-left cursor-pointer']"
+                    >
                       <Users class="w-4 h-4 text-gray-600" />
-                      <span class="text-sm font-bold text-gray-700">Group Orders</span>
-                    </NuxtLink>
+                      <span class="text-sm font-bold text-gray-700">Group Order</span>
+                    </button>
                   </MenuItem>
 
                   <MenuItem v-slot="{ active }">
@@ -617,19 +625,19 @@
                 </button>
 
                 <!-- Group Orders -->
-                <NuxtLink 
-                  to="/dashboard/group-orders" 
-                  @click="closeMobileMenu"
-                  class="p-2.5 rounded-xl bg-white border border-[#E7E2DA] hover:border-[#FF5C1A]/40 text-left transition-all active:scale-95 shadow-2xs flex items-center gap-2.5 group"
+                <button
+                  type="button"
+                  @click="openStartGroupFromMobile"
+                  class="p-2.5 rounded-xl bg-white border border-[#E7E2DA] hover:border-[#FF5C1A]/40 text-left transition-all active:scale-95 shadow-2xs flex items-center gap-2.5 group cursor-pointer"
                 >
                   <div class="w-7 h-7 rounded-lg bg-blue-50 border border-blue-100/80 flex items-center justify-center text-blue-600 shrink-0 group-hover:scale-105 transition-transform">
                     <Users class="w-3.5 h-3.5" />
                   </div>
                   <div class="min-w-0 flex-1">
                     <span class="block text-xs font-bold text-gray-900 truncate group-hover:text-blue-600 transition-colors">Group Orders</span>
-                    <span class="block text-[10px] text-gray-500 font-medium truncate">Pool with friends</span>
+                    <span class="block text-[10px] text-gray-500 font-medium truncate">Start or pool</span>
                   </div>
-                </NuxtLink>
+                </button>
 
                 <!-- Market Pool -->
                 <NuxtLink 
@@ -735,6 +743,7 @@
 
     <CoreManageBookingModal :isOpen="isBookingModalOpen" @close="isBookingModalOpen = false" />
     <CoreManageOrderModal :isOpen="isOrderModalOpen" @close="isOrderModalOpen = false" />
+    <CoreStartGroupOrderModal :isOpen="isStartGroupModalOpen" @close="isStartGroupModalOpen = false" />
     <CoreLogoutModal :isOpen="isLogoutModalOpen" @close="isLogoutModalOpen = false" />
   </nav>
 </template>
@@ -756,6 +765,7 @@ import { useGlobalFilter } from '@/composables/core/useGlobalFilter'
 
 const isBookingModalOpen = ref(false)
 const isOrderModalOpen = ref(false)
+const isStartGroupModalOpen = ref(false)
 const isMobileMenuOpen = ref(false)
 const scrolled = ref(false)
 
@@ -806,6 +816,11 @@ const openBookingModalFromMobile = () => {
 const openOrderModalFromMobile = () => {
   closeMobileMenu()
   isOrderModalOpen.value = true
+}
+
+const openStartGroupFromMobile = () => {
+  closeMobileMenu()
+  isStartGroupModalOpen.value = true
 }
 
 const handleLogoutFromMobile = () => {

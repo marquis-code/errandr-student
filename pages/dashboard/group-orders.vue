@@ -1,5 +1,57 @@
 <template>
   <div class="space-y-4">
+    <!-- Top Start Group Order Bar -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-orange-100 bg-gradient-to-br from-[#FFF6F0] via-white to-white p-4">
+      <div class="min-w-0">
+        <p class="text-[10.5px] font-extrabold uppercase tracking-wider text-[#FF5C1A]">Multi-Vendor Group Pool</p>
+        <h2 class="text-base sm:text-lg font-extrabold text-gray-900 mt-0.5">Order together, split delivery</h2>
+        <p class="text-xs text-gray-500 mt-0.5">Start a group pool first, share the link, and add items from any campus store.</p>
+      </div>
+      <button
+        type="button"
+        @click="showStartModal = true"
+        class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#FF5C1A] hover:bg-[#e54e12] text-white text-xs sm:text-sm font-bold shadow-[0_6px_18px_-4px_rgba(255,92,26,0.45)] transition-all shrink-0 cursor-pointer"
+      >
+        <Plus class="w-4 h-4" aria-hidden="true" />
+        <span>Start Group Order</span>
+      </button>
+    </div>
+
+    <!-- Active Open Pool Banner -->
+    <div
+      v-if="groupOrder && groupOrder.status === 'open'"
+      class="rounded-2xl border border-emerald-200/80 bg-emerald-50/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+    >
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold uppercase">
+            Live Pool
+          </span>
+          <span class="font-extrabold text-sm text-gray-900 truncate">{{ groupOrder.name || 'Group Order' }}</span>
+          <span class="text-xs font-extrabold text-[#FF5C1A]">#{{ groupOrder.inviteCode }}</span>
+        </div>
+        <p class="text-xs text-gray-600 mt-1">
+          {{ groupOrder.participants?.length || 1 }} {{ (groupOrder.participants?.length || 1) === 1 ? 'person' : 'people' }} · Anyone with the link can add from any store
+        </p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          @click="copyActiveInvite(groupOrder.inviteCode)"
+          class="px-3 py-2 rounded-xl bg-white border border-gray-200 hover:border-[#FF5C1A] text-xs font-bold text-gray-800 inline-flex items-center gap-1.5 cursor-pointer"
+        >
+          <Copy class="w-3.5 h-3.5 text-[#FF5C1A]" aria-hidden="true" />
+          <span>Copy Link</span>
+        </button>
+        <NuxtLink
+          :to="`/cart?group=${groupOrder.inviteCode}`"
+          class="px-3.5 py-2 rounded-xl bg-[#FF5C1A] hover:bg-[#e54e12] text-white text-xs font-bold inline-flex items-center gap-1.5"
+        >
+          <span>Open Cart</span>
+          <ArrowRight class="w-3.5 h-3.5" aria-hidden="true" />
+        </NuxtLink>
+      </div>
+    </div>
 
     <!-- Loading State -->
     <div v-if="loading" class="flex flex-col items-center justify-center py-20 gap-4">
@@ -8,17 +60,27 @@
     </div>
 
     <!-- Empty State -->
-    <div v-else-if="!history.length" class="bg-white rounded-3xl border border-gray-50 shadow-sm p-12 text-center">
-      <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-6">
-        <Users class="w-10 h-10 text-gray-300" />
+    <div v-else-if="!history.length" class="bg-white rounded-3xl border border-gray-100 shadow-xs p-8 sm:p-12 text-center">
+      <div class="w-16 h-16 bg-[#FFF4EE] border border-orange-100 rounded-2xl flex items-center justify-center mx-auto mb-5 text-[#FF5C1A]">
+        <Users class="w-8 h-8" />
       </div>
-      <h3 class="text-lg font-bold text-gray-900 mb-2">No group orders yet</h3>
-      <p class="text-sm text-gray-500 max-w-sm mx-auto mb-8">
-        You haven't hosted or joined any group orders yet. Start one from a vendor's page to shop together with friends!
+      <h3 class="text-lg font-extrabold text-gray-900 mb-2">No group orders yet</h3>
+      <p class="text-sm text-gray-500 max-w-sm mx-auto mb-6">
+        Start an open group pool right now to get an invite link, or pick a vendor first!
       </p>
-      <NuxtLink to="/dashboard/search" class="inline-flex items-center justify-center px-4 py-3 bg-parentPrimary text-white text-sm font-bold rounded-xl shadow-sm border border-gray-50 hover:bg-parentPrimary/90 transition-all">
-        Find a Vendor
-      </NuxtLink>
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5 max-w-xs mx-auto">
+        <button
+          type="button"
+          @click="showStartModal = true"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-3 bg-[#FF5C1A] hover:bg-[#e54e12] text-white text-sm font-bold rounded-xl shadow-sm transition-all cursor-pointer"
+        >
+          <Plus class="w-4 h-4" aria-hidden="true" />
+          <span>Start Group Order</span>
+        </button>
+        <NuxtLink to="/vendors" class="w-full sm:w-auto inline-flex items-center justify-center px-5 py-3 bg-gray-100 hover:bg-gray-200 text-gray-800 text-sm font-bold rounded-xl transition-all">
+          Browse Vendors
+        </NuxtLink>
+      </div>
     </div>
 
     <!-- History List -->
@@ -156,12 +218,18 @@
         </div>
       </div>
     </Teleport>
+
+    <CoreStartGroupOrderModal
+      :isOpen="showStartModal"
+      @close="showStartModal = false"
+      @created="loadHistory"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { Users, RefreshCw, ShoppingBag, Trash2, ArrowRight, CalendarDays } from 'lucide-vue-next'
+import { Users, RefreshCw, Plus, Copy, Trash2, ArrowRight, CalendarDays } from 'lucide-vue-next'
 import { useGroupOrder } from '@/composables/modules/group-order'
 import { useUser } from '@/composables/modules/auth/user'
 import { useDateFormat } from '@vueuse/core'
@@ -172,7 +240,7 @@ definePageMeta({
   layout: 'student'
 })
 
-const { fetchHistory, createGroupOrder, deleteGroupOrder } = useGroupOrder()
+const { groupOrder, fetchHistory, createGroupOrder, deleteGroupOrder } = useGroupOrder()
 const { user } = useUser()
 const router = useRouter()
 const { showToast } = useToast()
@@ -181,6 +249,17 @@ const loading = ref(true)
 const history = ref<any[]>([])
 const deleteTarget = ref<any>(null)
 const deleting = ref(false)
+const showStartModal = ref(false)
+
+const copyActiveInvite = async (code: string) => {
+  if (!code || typeof window === 'undefined') return
+  try {
+    await navigator.clipboard.writeText(`${window.location.origin}/cart?group=${code}`)
+    showToast('Invite link copied!', 'success')
+  } catch {
+    showToast('Could not copy invite link', 'error')
+  }
+}
 
 const loadHistory = async () => {
   loading.value = true
@@ -192,14 +271,15 @@ const loadHistory = async () => {
 }
 
 const handleReuse = async (order: any) => {
-  if (!order.vendor?._id) {
-    showToast('Cannot reuse this order: Vendor missing', 'error')
-    return
-  }
   try {
-    const newGroup = await createGroupOrder(order.vendor._id, order.name)
+    const vendorId = order.vendor?._id || undefined
+    const newGroup = await createGroupOrder(vendorId, order.name)
     showToast('Re-used group order! Redirecting...', 'success')
-    router.push(`/vendors/${order.vendor._id}?group=${newGroup.inviteCode}`)
+    if (vendorId) {
+      router.push(`/vendors/${vendorId}?group=${newGroup.inviteCode}`)
+    } else {
+      router.push(`/cart?group=${newGroup.inviteCode}`)
+    }
   } catch (error) {
     showToast('Failed to re-use order', 'error')
   }

@@ -3,8 +3,52 @@
 
     <!-- ===== EMPTY STATE ===== -->
     <div v-if="cartStore.isEmpty.value && (!groupOrder || totalGroupItemsCount === 0)" class="empty-wrap">
-      <!-- An empty cart is a first impression, not an error. One picture, one sentence, two ways forward. -->
-      <section class="empty-hero">
+      <!-- Active Store-less Group Pool Banner (host or guest before items are added) -->
+      <section
+        v-if="groupOrder && groupOrder.status === 'open'"
+        class="mb-6 rounded-2xl border border-orange-200/80 bg-gradient-to-br from-[#FFF6F0] via-white to-white p-4 sm:p-5 text-left"
+      >
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold uppercase">Live Group Pool</span>
+              <span class="px-2 py-0.5 rounded-md bg-white border border-orange-200 text-[11px] font-extrabold text-[#FF5C1A]">#{{ groupOrder.inviteCode }}</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-extrabold text-gray-900 mt-1.5">{{ groupOrder.name || 'Group Order' }}</h1>
+            <p class="text-xs sm:text-sm text-gray-600 mt-0.5">
+              {{ groupOrder.participants?.length || 1 }} {{ (groupOrder.participants?.length || 1) === 1 ? 'person' : 'people' }} joined · Pick any store below to start adding items!
+            </p>
+          </div>
+          <button
+            type="button"
+            @click="leaveGroupOrder"
+            class="text-xs font-bold text-gray-500 hover:text-rose-600 px-2.5 py-1 rounded-lg bg-white border border-gray-200 shrink-0 cursor-pointer"
+          >
+            Leave
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 mt-4">
+          <button
+            type="button"
+            @click="copyActiveGroupInvite"
+            class="px-3.5 py-2 rounded-xl bg-[#FF5C1A] hover:bg-[#e54e12] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <Copy class="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Copy Invite Link</span>
+          </button>
+          <button
+            type="button"
+            @click="shareActiveGroupWhatsApp"
+            class="px-3.5 py-2 rounded-xl bg-white border border-gray-200 hover:border-emerald-400 text-emerald-700 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <Users class="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Share on WhatsApp</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- An empty cart is a first impression, not an error. One picture, one sentence, ways forward. -->
+      <section v-else class="empty-hero">
         <div class="empty-art" aria-hidden="true">
           <span class="ring ring-a" />
           <span class="ring ring-b" />
@@ -18,7 +62,7 @@
 
         <h1>Your cart is empty</h1>
         <p class="empty-copy">
-          Nothing in the basket yet. Most stores around you deliver to the hostel in 15–30 minutes.
+          Nothing in the basket yet. Shop solo or start a group order from any store with friends.
         </p>
 
         <div class="empty-actions">
@@ -26,6 +70,10 @@
             Browse stores
             <ArrowRight class="h-4 w-4" aria-hidden="true" />
           </NuxtLink>
+          <button type="button" class="empty-secondary" @click="showStartGroupModal = true">
+            <Users class="h-4 w-4" aria-hidden="true" />
+            Start group order
+          </button>
           <NuxtLink to="/errands/custom" class="empty-secondary">
             <Package class="h-4 w-4" aria-hidden="true" />
             Request an errand
@@ -900,11 +948,11 @@
             </div>
 
             <!-- MOBILE: Group Order Banner -->
-            <div v-if="!groupOrder" class="lg:hidden relative overflow-hidden bg-gray-900 rounded-[1.5rem] p-5 mb-4 flex items-center justify-between cursor-pointer active:scale-[0.98] transition-all group border border-gray-800" @click="router.push('/dashboard/group-orders')">
+            <div v-if="!groupOrder" class="lg:hidden relative overflow-hidden bg-gray-900 rounded-[1.5rem] p-5 mb-4 flex items-center justify-between cursor-pointer active:scale-[0.98] transition-all group border border-gray-800" @click="showStartGroupModal = true">
               <div class="absolute -right-4 -top-4 w-32 h-32 bg-parentPrimary/20 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-700"></div>
               <div class="flex-1 relative z-10">
-                <h4 class="text-sm font-black text-white mb-1 flex items-center gap-2">Save on delivery? <Users class="w-4 h-4" aria-hidden="true" /></h4>
-                <p class="text-sm font-medium text-white leading-relaxed">Invite roommates to this order and split the fee!</p>
+                <h4 class="text-sm font-black text-white mb-1 flex items-center gap-2">Start a Group Order <Users class="w-4 h-4" aria-hidden="true" /></h4>
+                <p class="text-xs font-medium text-white/90 leading-relaxed">Turn this cart into a group pool — invite friends &amp; split delivery!</p>
               </div>
               <div class="w-10 h-10 rounded-full bg-white/10 backdrop-blur-md text-white flex items-center justify-center shrink-0 ml-4 relative z-10">
                 <Users class="w-4 h-4" />
@@ -1280,11 +1328,11 @@
             <div class="sticky top-[65px] space-y-6">
               
               <!-- DESKTOP: Group Order Banner -->
-              <div v-if="!groupOrder" class="relative overflow-hidden bg-gray-900 rounded-[1.5rem] p-5 flex items-center justify-between cursor-pointer hover:shadow-xl hover: hover:-translate-y-1 transition-all group border border-gray-800" @click="router.push('/dashboard/group-orders')">
+              <div v-if="!groupOrder" class="relative overflow-hidden bg-gray-900 rounded-[1.5rem] p-5 flex items-center justify-between cursor-pointer hover:shadow-xl hover:-translate-y-1 transition-all group border border-gray-800" @click="showStartGroupModal = true">
                 <div class="absolute -right-4 -top-4 w-32 h-32 bg-parentPrimary/20 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-700"></div>
                 <div class="flex-1 relative z-10">
-                  <h4 class="text-sm font-black text-white mb-1 flex items-center gap-2">Save on delivery? <Users class="w-4 h-4" aria-hidden="true" /></h4>
-                  <p class="text-sm font-medium text-white leading-relaxed">Invite roommates to this order and split the fee!</p>
+                  <h4 class="text-sm font-black text-white mb-1 flex items-center gap-2">Start a Group Order <Users class="w-4 h-4" aria-hidden="true" /></h4>
+                  <p class="text-xs font-medium text-white/90 leading-relaxed">Turn this cart into a group pool — invite friends &amp; split delivery!</p>
                 </div>
                 <div class="w-10 h-10 rounded-full bg-white/10 backdrop-blur-md text-white flex items-center justify-center shrink-0 ml-4 group-hover:bg-parentPrimary transition-colors relative z-10">
                   <Users class="w-4 h-4" />
@@ -1773,6 +1821,12 @@
       @authenticated="handleAuthenticated"
       @guest-checkout="handleGuestCheckout"
     />
+
+    <!-- Start Group Order Modal -->
+    <StartGroupOrderModal
+      :isOpen="showStartGroupModal"
+      @close="showStartGroupModal = false"
+    />
   </div>
 </template>
 
@@ -1781,6 +1835,7 @@ import { ShoppingCart, Repeat, ArrowLeft, Moon, ArrowRight, Home, Building2, Map
 import AnimatedInput from '@/components/ui/AnimatedInput.vue';
 import SelectInput from '@/components/ui/SelectInput.vue';
 import CheckoutAuthModal from '@/components/CheckoutAuthModal.vue';
+import StartGroupOrderModal from '@/components/core/StartGroupOrderModal.vue';
 import { useUser } from '@/composables/modules/auth/user';
 import { users_api } from '@/api_factory/modules/users';
 import UiDateField from '@/components/ui/DateField.vue';
@@ -1818,7 +1873,23 @@ const { balance, fetchWallet } = useWallet();
 const { initializePayment, verifyPayment, loading: loadingPayment, payWithWallet } = usePayments();
 
 const paymentMethod = ref<'card' | 'wallet'>('card');
-const { groupOrder, activeCode, fetchGroupOrder, isHost, isSponsor, getMyStatus, initiateCheckout, checkout: submitGroupCheckout, syncWithCart } = useGroupOrder();
+const { groupOrder, activeCode, fetchGroupOrder, joinGroupOrder, leaveGroupOrder, isHost, isSponsor, getMyStatus, initiateCheckout, checkout: submitGroupCheckout, syncWithCart } = useGroupOrder();
+const showStartGroupModal = ref(false);
+const copyActiveGroupInvite = async () => {
+  if (!groupOrder.value?.inviteCode || typeof window === 'undefined') return;
+  try {
+    await navigator.clipboard.writeText(`${window.location.origin}/cart?group=${groupOrder.value.inviteCode}`);
+    showToast({ title: 'Link Copied', message: 'Group invite link copied to clipboard.', toastType: 'success' });
+  } catch {
+    showToast({ title: 'Copy Failed', message: 'Please copy the link manually.', toastType: 'error' });
+  }
+};
+const shareActiveGroupWhatsApp = () => {
+  if (!groupOrder.value?.inviteCode || typeof window === 'undefined') return;
+  const link = `${window.location.origin}/cart?group=${groupOrder.value.inviteCode}`;
+  const text = `Join ${groupOrder.value.name || 'our group order'} on Erranders! Add your items here: ${link}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+};
 const { showToast } = useCustomToast();
 const { popularVendors, vendorsMetadata, fetchPopularVendors, fetchBulkMetadata, loading: loadingVendors } = useVendors();
 
@@ -3377,7 +3448,12 @@ onMounted(async () => {
   });
 
   if (route.query.group) {
-    try { await fetchGroupOrder(route.query.group as string); } catch (e) { console.error(e); }
+    const gCode = route.query.group as string;
+    try {
+      await joinGroupOrder(gCode);
+    } catch {
+      try { await fetchGroupOrder(gCode); } catch (e) { console.error(e); }
+    }
   }
 
 
