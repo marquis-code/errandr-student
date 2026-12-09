@@ -41,15 +41,64 @@
               <NuxtLink to="/errands/custom" class="xmas-btn-ghost">Send an errand</NuxtLink>
             </div>
 
-            <form class="xmas-search" @submit.prevent="go">
+            <form ref="xmasSearchRef" class="xmas-search" @submit.prevent="go">
               <Search class="xmas-search-icon" aria-hidden="true" />
               <input
                 v-model="q"
                 type="search"
-                placeholder="Search food or an errand"
-                aria-label="Search food, stores or describe an errand"
+                autocomplete="off"
+                placeholder="Search for a vendor..."
+                aria-label="Search for a vendor"
+                @focus="searchOpen = true"
+                @input="onSearchInput"
+                @keydown.esc="searchOpen = false"
               />
               <button type="submit">Search</button>
+
+              <!-- Seamless live vendor search results dropdown -->
+              <div v-if="showSearchDropdown" class="sug xmas-sug" role="listbox" aria-label="Matching vendors">
+                <template v-if="suggestions.length">
+                  <NuxtLink
+                    v-for="vendor in suggestions"
+                    :key="vendor._id"
+                    :to="`/vendors/${vendor._id}`"
+                    class="sug-item"
+                    role="option"
+                    @click="searchOpen = false"
+                  >
+                    <span class="sug-logo">
+                      <img v-if="vendor.logo" :src="vendor.logo" alt="" loading="lazy" />
+                      <span v-else class="sug-logo-fallback">{{ (cleanName(vendor.storeName) || 'V')[0] }}</span>
+                    </span>
+                    <span class="sug-text">
+                      <span class="sug-name">{{ cleanName(vendor.storeName) }}</span>
+                      <span class="sug-meta">
+                        {{ vendor.category || 'Store' }} · {{ vendor.preparationTime || 20 }} min
+                        <span class="sug-dot" :class="vendor.isOpen === false ? 'is-closed' : 'is-open'">
+                          · {{ vendor.isOpen === false ? 'Closed' : 'Open' }}
+                        </span>
+                      </span>
+                    </span>
+                    <ArrowRight class="w-4 h-4 shrink-0 text-gray-400" aria-hidden="true" />
+                  </NuxtLink>
+                </template>
+
+                <div v-else-if="searchingVendors" class="sug-state">
+                  Searching vendors...
+                </div>
+
+                <div v-else class="sug-state">
+                  No vendor matched "{{ q.trim() }}"
+                </div>
+
+                <NuxtLink
+                  :to="{ path: '/vendors', query: { q: q.trim() } }"
+                  class="sug-all"
+                  @click="searchOpen = false"
+                >
+                  See all vendors for "{{ q.trim() }}"
+                </NuxtLink>
+              </div>
             </form>
 
             <div class="xmas-landing-meta">
@@ -175,38 +224,63 @@
 
               <p :key="'s-' + phrase" class="sub swap">{{ phraseText.subtext }}</p>
 
-              <!-- One field for both jobs: find a store, or describe something to run. -->
-              <form class="field" @submit.prevent="go">
+              <!-- Search for a vendor directly with live dropdown results. -->
+              <form ref="heroSearchRef" class="field" @submit.prevent="go">
                 <input
                   v-model="q"
                   type="search"
+                  autocomplete="off"
                   class="field-input"
-                  placeholder="Jollof, a pharmacy, or pick up my laundry"
-                  aria-label="Search stores, food, or describe an errand"
+                  placeholder="Search for a vendor..."
+                  aria-label="Search for a vendor"
+                  @focus="searchOpen = true"
+                  @input="onSearchInput"
+                  @keydown.esc="searchOpen = false"
                 />
                 <button type="submit" class="field-go">Search</button>
 
-                <!-- Results as you type, from the vendors already loaded on this page. -->
-                <div v-if="suggestions.length" class="sug" role="listbox" aria-label="Matching stores">
-                  <NuxtLink
-                    v-for="vendor in suggestions"
-                    :key="vendor._id"
-                    :to="`/vendors/${vendor._id}`"
-                    class="sug-item"
-                    role="option"
-                  >
-                    <span class="sug-logo">
-                      <img v-if="vendor.logo" :src="vendor.logo" alt="" loading="lazy" />
-                    </span>
-                    <span class="sug-text">
-                      <span class="sug-name">{{ cleanName(vendor.storeName) }}</span>
-                      <span class="sug-meta">{{ vendor.category || 'Store' }} · {{ vendor.preparationTime || 20 }} min</span>
-                    </span>
-                    <ArrowRight class="w-4 h-4" aria-hidden="true" />
-                  </NuxtLink>
+                <!-- Live vendor results as you type -->
+                <div v-if="showSearchDropdown" class="sug" role="listbox" aria-label="Matching vendors">
+                  <template v-if="suggestions.length">
+                    <NuxtLink
+                      v-for="vendor in suggestions"
+                      :key="vendor._id"
+                      :to="`/vendors/${vendor._id}`"
+                      class="sug-item"
+                      role="option"
+                      @click="searchOpen = false"
+                    >
+                      <span class="sug-logo">
+                        <img v-if="vendor.logo" :src="vendor.logo" alt="" loading="lazy" />
+                        <span v-else class="sug-logo-fallback">{{ (cleanName(vendor.storeName) || 'V')[0] }}</span>
+                      </span>
+                      <span class="sug-text">
+                        <span class="sug-name">{{ cleanName(vendor.storeName) }}</span>
+                        <span class="sug-meta">
+                          {{ vendor.category || 'Store' }} · {{ vendor.preparationTime || 20 }} min
+                          <span class="sug-dot" :class="vendor.isOpen === false ? 'is-closed' : 'is-open'">
+                            · {{ vendor.isOpen === false ? 'Closed' : 'Open' }}
+                          </span>
+                        </span>
+                      </span>
+                      <ArrowRight class="w-4 h-4 shrink-0 text-gray-400" aria-hidden="true" />
+                    </NuxtLink>
+                  </template>
 
-                  <NuxtLink :to="{ path: '/vendors', query: { q: q } }" class="sug-all">
-                    See all results for "{{ q }}"
+                  <div v-else-if="searchingVendors" class="sug-state">
+                    Searching vendors...
+                  </div>
+
+                  <div v-else class="sug-state">
+                    No vendor matched "{{ q.trim() }}"
+                  </div>
+
+                  <NuxtLink
+                    :to="{ path: '/vendors', query: { q: q.trim() } }"
+                    class="sug-all"
+                    @click="searchOpen = false"
+                  >
+                    See all vendors for "{{ q.trim() }}"
                   </NuxtLink>
                 </div>
               </form>
@@ -516,10 +590,12 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { onClickOutside } from '@vueuse/core';
 import { ArrowRight, ArrowUpRight, Moon, PackageSearch, Search, Star, Sun, Tag, UtensilsCrossed } from 'lucide-vue-next';
 import LandingNavbar from '@/components/LandingNavbar.vue';
 import { useLandingPage } from '@/composables/modules/landing';
 import { useUser } from '@/composables/modules/auth/user';
+import { vendors_api } from '@/api_factory/modules/vendors';
 
 definePageMeta({ layout: false });
 
@@ -860,34 +936,73 @@ const select = (i: number) => {
 };
 
 /**
- * One field, two destinations. Anything that reads like a task goes to the custom errand form with
- * the description prefilled; everything else is a store search.
+ * Live vendor autocomplete: filters loaded vendors immediately on every keystroke and
+ * merges debounced backend search results so all matching stores appear seamlessly.
  */
-const suggestions = computed(() => {
-  const term = q.value.trim().toLowerCase();
-  if (term.length < 2) return [];
-  return (onlineVendors.value || [])
-    .filter((v: any) => {
-      const hay = `${v.storeName || ''} ${v.category || ''}`.toLowerCase();
-      return hay.includes(term);
-    })
-    .slice(0, 5);
+const searchOpen = ref(false);
+const searchingVendors = ref(false);
+const remoteVendors = ref<any[]>([]);
+const xmasSearchRef = ref<HTMLElement | null>(null);
+const heroSearchRef = ref<HTMLElement | null>(null);
+
+onClickOutside(xmasSearchRef, () => { searchOpen.value = false; });
+onClickOutside(heroSearchRef, () => { searchOpen.value = false; });
+
+const onSearchInput = () => {
+  searchOpen.value = q.value.trim().length > 0;
+};
+
+let searchSeq = 0;
+let searchDebounce: ReturnType<typeof setTimeout> | null = null;
+
+watch(q, (val) => {
+  const term = String(val || '').trim();
+  if (searchDebounce) clearTimeout(searchDebounce);
+  if (!term) {
+    remoteVendors.value = [];
+    searchingVendors.value = false;
+    searchOpen.value = false;
+    return;
+  }
+  searchOpen.value = true;
+  searchingVendors.value = true;
+  const seq = ++searchSeq;
+  searchDebounce = setTimeout(async () => {
+    try {
+      const res = await vendors_api.getAll({ search: term, limit: 12 });
+      if (seq !== searchSeq) return;
+      const raw = res.data?.vendors || res.data?.data?.vendors || res.data || [];
+      remoteVendors.value = Array.isArray(raw) ? raw : [];
+    } catch {
+      if (seq === searchSeq) remoteVendors.value = [];
+    } finally {
+      if (seq === searchSeq) searchingVendors.value = false;
+    }
+  }, 200);
 });
 
-const TASK_WORDS = /\b(pick up|drop off|deliver|buy|get me|laundry|print|photocopy|document|package|parcel|queue|stand in|repair|fix|clean|fetch)\b/i;
+const suggestions = computed(() => {
+  const term = q.value.trim().toLowerCase();
+  if (!term) return [];
+  const localMatches = (onlineVendors.value || []).filter((v: any) => {
+    const tags = Array.isArray(v?.tags) ? v.tags.join(' ') : '';
+    const hay = `${v?.storeName || ''} ${v?.category || ''} ${tags} ${v?.description || ''}`.toLowerCase();
+    return hay.includes(term);
+  });
+  const combined = [...localMatches, ...(remoteVendors.value || [])];
+  const deduped = Array.from(new Map(combined.filter((v: any) => v?._id).map((v: any) => [String(v._id), v])).values());
+  return deduped.slice(0, 6);
+});
+
+const showSearchDropdown = computed(() => searchOpen.value && q.value.trim().length >= 1);
 
 const go = () => {
   const term = q.value?.trim() ?? '';
+  searchOpen.value = false;
   if (!term) {
     navigateTo('/vendors');
     return;
   }
-
-  if (TASK_WORDS.test(term)) {
-    navigateTo({ path: '/errands/custom', query: { describe: term } });
-    return;
-  }
-
   navigateTo({ path: '/vendors', query: { q: term } });
 };
 
@@ -1189,7 +1304,9 @@ useHead({
 /* Hero: fixed heights so switching slides never moves the page. */
 .xmas-landing {
   position: relative;
-  overflow: hidden;
+  z-index: 20;
+  overflow-x: clip;
+  overflow-y: visible;
   background:
     radial-gradient(circle at 82% 10%, rgba(245, 212, 138, 0.18), transparent 34%),
     radial-gradient(circle at 4% 100%, rgba(242, 106, 46, 0.15), transparent 38%),
@@ -1200,6 +1317,7 @@ useHead({
 .xmas-landing-pattern {
   position: absolute;
   inset: 0;
+  overflow: hidden;
   opacity: 0.2;
   background-image: radial-gradient(rgba(245, 212, 138, 0.55) 1px, transparent 1px);
   background-size: 27px 27px;
@@ -1303,6 +1421,8 @@ useHead({
 }
 
 .xmas-search {
+  position: relative;
+  z-index: 45;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -1310,9 +1430,15 @@ useHead({
   max-width: 440px;
   margin-top: 18px;
   padding: 4px;
-  border: 1px solid rgba(245, 212, 138, 0.22);
+  border: 1px solid rgba(245, 212, 138, 0.28);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.08);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.xmas-search:focus-within {
+  border-color: #f5d48a;
+  box-shadow: 0 0 0 3px rgba(245, 212, 138, 0.22);
 }
 
 .xmas-search-icon {
@@ -1323,15 +1449,18 @@ useHead({
   color: rgba(245, 212, 138, 0.75);
 }
 
-.xmas-search input {
+.xmas-search input,
+.xmas-search input:focus,
+.xmas-search input:focus-visible {
   min-width: 0;
   flex: 1;
   padding: 9px 8px;
-  border: 0;
-  outline: none;
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
   background: transparent;
   color: #fff;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .xmas-search input::placeholder {
@@ -2880,12 +3009,49 @@ useHead({
   overflow: hidden;
   flex: none;
   background: var(--page);
+  display: grid;
+  place-items: center;
 }
 
 .sug-logo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.sug-logo-fallback {
+  font-size: 13px;
+  font-weight: 800;
+  color: #ff5c1a;
+  text-transform: uppercase;
+}
+
+.sug-dot.is-open {
+  color: #15803d;
+  font-weight: 700;
+}
+
+.sug-dot.is-closed {
+  color: #6b7280;
+  font-weight: 600;
+}
+
+.sug-state {
+  padding: 14px 12px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #6b7280;
+  border-bottom: 1px solid var(--line);
+}
+
+.xmas-sug {
+  z-index: 60;
+  text-align: left;
+  background: #ffffff;
+  color: #17130f;
+  border-color: rgba(23, 19, 15, 0.12);
+  box-shadow: 0 22px 48px rgba(6, 31, 24, 0.35);
 }
 
 .sug-text {

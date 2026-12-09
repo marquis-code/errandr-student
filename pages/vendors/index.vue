@@ -305,7 +305,7 @@ const { globalFilter, setFilter, globalFiltersList } = useGlobalFilter();
 
 const loading = ref(true);
 const vendors = ref<any[]>([]);
-const searchQuery = ref(globalFilter.value || '');
+const searchQuery = ref(String(route.query.q || globalFilter.value || ''));
 const selectedCategory = ref(route.query.category as string || 'all');
 const showOnlyOffers = ref(false);
 const showQuickDelivery = ref(false);
@@ -330,6 +330,13 @@ onClickOutside(sortDropdownRef, () => {
 
 watch(globalFilter, (newVal) => {
   searchQuery.value = newVal;
+});
+
+watch(() => route.query.q, (newQ) => {
+  const next = String(newQ || '');
+  if (next !== searchQuery.value) {
+    searchQuery.value = next;
+  }
 });
 
 const ratingOptions = [
