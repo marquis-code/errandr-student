@@ -718,7 +718,7 @@
                       Review & Pay for Group Order
                     </button>
                     <NuxtLink
-                      to="/dashboard/search"
+                      :to="activeCode ? `/vendors?group=${activeCode}` : '/vendors'"
                       class="w-full py-2 bg-gray-50 hover:bg-gray-100 text-gray-700 rounded-xl text-xs font-semibold transition-all border border-gray-200 flex items-center justify-center gap-1.5"
                     >
                       <Store class="w-3.5 h-3.5 text-parentPrimary" />
@@ -840,11 +840,23 @@
                   </div>
                 </div>
                 
-                <!-- Empty Cart -->
-                <div v-else class="p-5 text-center">
-                  <div class="w-14 h-14 bg-gray-50 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl">🛒</div>
-                  <p class="text-sm font-medium text-gray-900 mb-1">Your cart is empty</p>
-                  <p class="text-sm font-medium text-gray-400">Tap + on any item to start your order</p>
+                <!-- Empty Cart at this vendor -->
+                <div v-else class="p-5 text-center space-y-3">
+                  <div class="w-14 h-14 bg-gray-50 rounded-2xl flex items-center justify-center mx-auto mb-2 text-2xl">🛒</div>
+                  <template v-if="isGroupOrderActiveForThisVendor && globalItemCount > 0">
+                    <p class="text-sm font-medium text-gray-900">No items from {{ vendor.storeName }} yet</p>
+                    <p class="text-xs font-medium text-gray-500">You already have {{ globalItemCount }} item{{ globalItemCount === 1 ? '' : 's' }} from other stores in this group order.</p>
+                    <NuxtLink
+                      :to="`/cart?group=${activeCode}`"
+                      class="block w-full py-3 bg-parentPrimary text-white rounded-xl text-center text-sm font-semibold hover:bg-parentPrimary/90 transition-all"
+                    >
+                      View Group Cart ({{ totalGroupItems }})
+                    </NuxtLink>
+                  </template>
+                  <template v-else>
+                    <p class="text-sm font-medium text-gray-900 mb-1">Your cart is empty</p>
+                    <p class="text-sm font-medium text-gray-400">Tap + on any item to start your order</p>
+                  </template>
                 </div>
               </div>
             </div>
@@ -959,7 +971,7 @@
                   Review & Pay for Group Order
                 </button>
                 <NuxtLink
-                  to="/dashboard/search"
+                  :to="activeCode ? `/vendors?group=${activeCode}` : '/vendors'"
                   @click="showMobileCartDrawer = false"
                   class="w-full py-2 bg-gray-50 hover:bg-gray-100 text-gray-700 rounded-xl text-xs font-semibold transition-all border border-gray-200 flex items-center justify-center gap-1.5"
                 >
@@ -1122,11 +1134,27 @@
             
             <div v-else class="flex-1 flex flex-col items-center justify-center p-5 text-center min-h-[50vh]">
               <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">🛒</div>
-              <p class="text-lg font-bold text-gray-900 mb-2">Your cart is empty</p>
-              <p class="text-[15px] font-medium text-gray-400 mb-8 max-w-[220px]">Tap + on any item to start building your order.</p>
-              <button @click="showMobileCartDrawer = false" class="px-5 h-12 bg-parentPrimary text-white rounded-[14px] font-bold text-[15px] hover:bg-parentPrimary/90 transition-all active:scale-[0.98]">
-                Browse Menu
-              </button>
+              <template v-if="isGroupOrderActiveForThisVendor && (globalItemCount > 0 || totalGroupItems > 0)">
+                <p class="text-lg font-bold text-gray-900 mb-2">No items from this store yet</p>
+                <p class="text-[14px] font-medium text-gray-500 mb-6 max-w-[260px]">
+                  Your group basket currently has {{ totalGroupItems }} item{{ totalGroupItems === 1 ? '' : 's' }}. Tap any item here to add from {{ vendor?.storeName }}, or view the full group cart.
+                </p>
+                <div class="flex flex-col gap-2.5 w-full max-w-[260px]">
+                  <NuxtLink :to="`/cart?group=${activeCode}`" @click="showMobileCartDrawer = false" class="px-5 h-12 bg-parentPrimary text-white rounded-[14px] font-bold text-[15px] flex items-center justify-center">
+                    View Group Cart ({{ totalGroupItems }})
+                  </NuxtLink>
+                  <button @click="showMobileCartDrawer = false" class="px-5 h-11 bg-gray-100 text-gray-800 rounded-[14px] font-bold text-[14px]">
+                    Browse {{ vendor?.storeName }}
+                  </button>
+                </div>
+              </template>
+              <template v-else>
+                <p class="text-lg font-bold text-gray-900 mb-2">Your cart is empty</p>
+                <p class="text-[15px] font-medium text-gray-400 mb-8 max-w-[220px]">Tap + on any item to start building your order.</p>
+                <button @click="showMobileCartDrawer = false" class="px-5 h-12 bg-parentPrimary text-white rounded-[14px] font-bold text-[15px] hover:bg-parentPrimary/90 transition-all active:scale-[0.98]">
+                  Browse Menu
+                </button>
+              </template>
             </div>
           </div>
         </div>
@@ -1316,9 +1344,9 @@
         <div>
           <h3 class="text-lg font-bold text-gray-900 mb-2">Welcome to "{{ groupOrder?.name }}"</h3>
           <p class="text-sm text-gray-500 leading-relaxed max-w-sm mx-auto">
-            You are now shopping together with your friends at <span class="font-bold text-gray-900">{{ vendor?.storeName }}</span>.
+            You are now shopping together with your friends starting at <span class="font-bold text-gray-900">{{ vendor?.storeName }}</span>.
             <br><br>
-            Add the food you want to the cart. Your items will automatically sync with the host's cart, and the host will handle the final checkout!
+            Add items from this store or tap <strong>+ Add Items From Other Stores</strong> to mix items across campus. Your cart automatically syncs with the host for final checkout!
           </p>
         </div>
         <button 
@@ -2161,6 +2189,13 @@ const canCheckout = computed(() => {
 const canProceedToCheckout = computed(() => {
   if (!vendor.value) return false;
   const stats = cart.getVendorStats(vendor.value._id);
+  if (isGroupOrderActiveForThisVendor.value) {
+    if (stats.itemCount === 0 && globalItemCount.value === 0 && totalGroupItems.value === 0) return false;
+    if (stats.itemCount > 0 && vendor.value.requiresTakeawayPack && vendor.value.packs && vendor.value.packs.length > 0) {
+      return stats.packs.every((p: any) => p.packType && p.packType.name);
+    }
+    return true;
+  }
   if (stats.itemCount === 0) return false;
   if (vendor.value.requiresTakeawayPack && vendor.value.packs && vendor.value.packs.length > 0) {
     return stats.packs.every((p: any) => p.packType && p.packType.name);
@@ -2362,6 +2397,9 @@ const addToCart = (product: any) => {
         const customTotal = customItems.reduce((s, c) => s + c.price, 0);
         pack.items[itemIndex].subtotal = (pack.items[itemIndex].price + customTotal) * pack.items[itemIndex].quantity;
         cart.saveToStorage();
+        if (isGroupOrderActiveForThisVendor.value) {
+          setTimeout(() => syncWithCart(vendor.value?._id), 100);
+        }
         if (typeof (window as any).showToast === 'function') (window as any).showToast('Item updated', 'success');
       }
     }
@@ -2374,6 +2412,7 @@ const addToCart = (product: any) => {
   cart.addItem({
     productId: product._id,
     vendorId: vendor.value._id,
+    vendorName: vendor.value?.storeName || '',
     name: product.name,
     price: product.discountPrice || product.pricePerPortion || product.bundlePrice || product.price || 0,
     image: getMediaItems(product)[0]?.url || product.image,
@@ -2396,6 +2435,7 @@ const quickAddToCart = (product: any) => {
   cart.addItem({
     productId: product._id,
     vendorId: vendor.value._id,
+    vendorName: vendor.value?.storeName || '',
     name: product.name,
     price: product.discountPrice || product.pricePerPortion || product.bundlePrice || product.price || 0,
     image: getMediaItems(product)[0]?.url || product.image,
@@ -2737,8 +2777,8 @@ onMounted(async () => {
     window.addEventListener('scroll', handleScroll);
     checkIfFavorited();
     if (route.query.group) {
-      handleJoinGroup(route.query.group as string);
-    } else if (activeCode.value && !groupOrder.value) {
+      await handleJoinGroup(route.query.group as string);
+    } else if (activeCode.value && (!groupOrder.value || groupOrder.value.inviteCode !== activeCode.value)) {
       try {
         await fetchGroupOrder(activeCode.value);
       } catch (e) {
@@ -2763,15 +2803,35 @@ onMounted(async () => {
 });
 
 const handleJoinGroup = async (code: string) => {
+  const alreadyJoined = Boolean(
+    groupOrder.value?.inviteCode === code &&
+    (getMyStatus.value || isHost.value)
+  );
   try {
     await joinGroupOrder(code);
-    showGuestInstructionsModal.value = true;
-    syncWithCart(vendor.value._id);
+    if (!alreadyJoined && !isHost.value) {
+      showGuestInstructionsModal.value = true;
+    }
+    syncWithCart(vendor.value?._id);
   } catch (e) {
     console.error('Failed to join group order', e);
     showToast('Failed to join group order. Invalid or expired code.', 'error');
   }
 };
+
+let vendorCartSyncTimer: any = null;
+watch(
+  () => cart.carts.value,
+  () => {
+    if (isGroupOrderActiveForThisVendor.value) {
+      clearTimeout(vendorCartSyncTimer);
+      vendorCartSyncTimer = setTimeout(() => {
+        syncWithCart(vendor.value?._id);
+      }, 250);
+    }
+  },
+  { deep: true }
+);
 
 const goToGroupCheckout = () => {
   if (!canCheckout.value) return;

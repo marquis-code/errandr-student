@@ -61,28 +61,28 @@ export const useGroupOrder = () => {
 
   const isHost = computed(() => {
     if (!groupOrder.value) return false
-    const uId = user.value?._id
-    const gId = typeof window !== 'undefined' ? localStorage.getItem('errandr_guest_id') : null
-    const hostId = groupOrder.value.host?._id || groupOrder.value.host
-    return Boolean((uId && hostId === uId) || (gId && hostId === gId))
+    const uId = user.value?._id ? String(user.value._id) : ''
+    const gId = typeof window !== 'undefined' ? String(localStorage.getItem('errandr_guest_id') || '') : ''
+    const hostId = String(groupOrder.value.host?._id || groupOrder.value.host || '')
+    return Boolean(hostId && ((uId && hostId === uId) || (gId && hostId === gId)))
   })
   
   const getMyStatus = computed(() => {
     if (!groupOrder.value) return null
-    const uId = user.value?._id
-    const gId = typeof window !== 'undefined' ? localStorage.getItem('errandr_guest_id') : null
-    return groupOrder.value.participants.find((p: any) => {
-      const pId = p.user?._id || p.user
-      return (uId && pId === uId) || (gId && pId === gId)
+    const uId = user.value?._id ? String(user.value._id) : ''
+    const gId = typeof window !== 'undefined' ? String(localStorage.getItem('errandr_guest_id') || '') : ''
+    return (groupOrder.value.participants || []).find((p: any) => {
+      const pId = String(p.user?._id || p.user || '')
+      return Boolean(pId && ((uId && pId === uId) || (gId && pId === gId)))
     })
   })
 
   const isSponsor = computed(() => {
     if (!groupOrder.value || groupOrder.value.splitType !== 'sponsor') return false
-    const uId = user.value?._id
-    const gId = typeof window !== 'undefined' ? localStorage.getItem('errandr_guest_id') : null
-    const sId = groupOrder.value.sponsorId?._id || groupOrder.value.sponsorId
-    return Boolean((uId && sId === uId) || (gId && sId === gId))
+    const uId = user.value?._id ? String(user.value._id) : ''
+    const gId = typeof window !== 'undefined' ? String(localStorage.getItem('errandr_guest_id') || '') : ''
+    const sId = String(groupOrder.value.sponsorId?._id || groupOrder.value.sponsorId || '')
+    return Boolean(sId && ((uId && sId === uId) || (gId && sId === gId)))
   })
   const createGroupOrder = async (vendorId?: string, name?: string) => {
     isLoading.value = true
@@ -137,7 +137,7 @@ export const useGroupOrder = () => {
     if (!activeCode.value) return
     try {
       const { data } = await api.patch(`/group-orders/${activeCode.value}/items`, { items, ...guestPayload() })
-      groupOrder.value = data
+      if (data) groupOrder.value = data
     } catch (e) {
       console.error('Failed to update group items', e)
     }

@@ -917,6 +917,7 @@ import { vendors_api } from '@/api_factory/modules/vendors';
 import { products_api } from '@/api_factory/modules/products';
 import { GATEWAY_ENDPOINT_WITH_AUTH as api } from '@/api_factory/axios.config';
 import { useCart } from '@/composables/modules/cart';
+import { useGroupOrder } from '@/composables/modules/group-order';
 import { useUser as useAuthUser } from '@/composables/modules/auth/user';
 import { useCustomToast } from '@/composables/core/useCustomToast';
 import { useRealtimeSocket } from '@/composables/core/useRealtimeSocket';
@@ -925,6 +926,7 @@ import UiDateField from '@/components/ui/DateField.vue';
 const route = useRoute();
 const router = useRouter();
 const cart = useCart();
+const { groupOrder, activeCode: activeGroupCode, syncWithCart: syncGroupWithCart } = useGroupOrder();
 const { showToast } = useCustomToast();
 
 const vendor = ref<any>(null);
@@ -1171,11 +1173,12 @@ const addFromDetails = async () => {
 
 const add = async (p: any, qty = 1, mode: 'pack' | 'loose' = 'pack', variant: any = null) => {
   /*
-   * The cart holds one store at a time. Adding a medicine used to fail silently with a toast while a restaurant basket sat
+   * The cart holds one store at a time unless a group order is active. Adding a medicine used to fail silently with a toast while a restaurant basket sat
    * in the cart — and that basket then showed up on the pharmacy checkout. Offer the swap instead of a dead end.
    */
+  const inOpenGroupOrder = Boolean(activeGroupCode.value && (!groupOrder.value || groupOrder.value.status === 'open'));
   const otherVendors = cart.allVendorIds.value.filter((id: string) => id !== vendor.value?._id);
-  if (otherVendors.length) {
+  if (otherVendors.length && !inOpenGroupOrder) {
     const swap = await confirm({
       title: 'Start a pharmacy basket?',
       message: 'Your cart has items from another store. Adding this medicine will clear them.',
@@ -1189,6 +1192,7 @@ const add = async (p: any, qty = 1, mode: 'pack' | 'loose' = 'pack', variant: an
 
   cart.addItem({
     vendorId: vendor.value._id,
+    vendorName: vendor.value?.storeName || '',
     productId: p._id,
     // The strength travels in the line name so the cart, the pharmacist and the receipt all read the same thing.
     name: variant ? `${p.name} — ${variant.label}` : p.name,
@@ -1210,6 +1214,9 @@ const add = async (p: any, qty = 1, mode: 'pack' | 'loose' = 'pack', variant: an
     minimumAge: p.minimumAge ?? null,
     isColdChain: Boolean(p.isColdChain),
   } as any);
+  if (inOpenGroupOrder) {
+    setTimeout(() => syncGroupWithCart(vendor.value?._id), 100);
+  }
   showToast({ title: 'Added', message: `${p.name} in your cart`, toastType: 'success' } as any);
 };
 

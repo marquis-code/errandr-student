@@ -19,7 +19,7 @@
         />
       </div>
 
-      <NuxtLink to="/cart" class="icon-btn cart-btn" aria-label="Cart">
+      <NuxtLink :to="activeGroupCode ? `/cart?group=${activeGroupCode}` : '/cart'" class="icon-btn cart-btn" aria-label="Cart">
         <ShoppingBag class="w-5 h-5" aria-hidden="true" />
         <span v-if="cartCount > 0" class="cart-dot">{{ cartCount }}</span>
       </NuxtLink>
@@ -281,6 +281,7 @@ import { Search, Tag, Clock, Star, Heart, Filter, X, Share2, Bell, SlidersHorizo
 import { onClickOutside } from '@vueuse/core';
 import VendorNotifyModal from '@/components/vendors/VendorNotifyModal.vue';
 import { useFavorites } from '@/composables/modules/favorites';
+import { useGroupOrder } from '@/composables/modules/group-order';
 import UiSelectInput from '@/components/ui/SelectInput.vue';
 import VendorClosedModal from '@/components/VendorClosedModal.vue';
 import ServicesShowcase from '@/components/services/ServicesShowcase.vue';
@@ -292,6 +293,8 @@ definePageMeta({
 })
 
 const route = useRoute();
+const { activeCode } = useGroupOrder();
+const activeGroupCode = computed(() => String(route.query.group || activeCode.value || '').trim());
 const activeDirectoryTab = ref<'stores' | 'services'>((route.query.tab as string) === 'services' ? 'services' : 'stores');
 
 watch(() => route.query.tab, (t) => {
@@ -381,12 +384,13 @@ const handleVendorClick = (vendor: any) => {
    * A pharmacy is not a shop. Sending students to the generic store page hid the prescription upload, the pharmacist
    * consult and the Rx checks, so the only pharmacy on the platform could never actually be ordered from.
    */
+  const groupQuery = activeGroupCode.value ? { group: activeGroupCode.value } : undefined;
   if (isPharmacy(vendor)) {
-    navigateTo(`/pharmacy/${vendorId}`);
+    navigateTo({ path: `/pharmacy/${vendorId}`, query: groupQuery });
     return;
   }
 
-  navigateTo(`/vendors/${vendorId}`);
+  navigateTo({ path: `/vendors/${vendorId}`, query: groupQuery });
 }
 
 const handleScheduleVendor = (vendor: any) => {

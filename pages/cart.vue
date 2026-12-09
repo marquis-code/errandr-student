@@ -2,7 +2,7 @@
   <div class="min-h-screen bg-white selection:bg-parentPrimary/10 selection:text-parentPrimary font-sans">
 
     <!-- ===== EMPTY STATE ===== -->
-    <div v-if="cartStore.isEmpty.value" class="empty-wrap">
+    <div v-if="cartStore.isEmpty.value && (!groupOrder || totalGroupItemsCount === 0)" class="empty-wrap">
       <!-- An empty cart is a first impression, not an error. One picture, one sentence, two ways forward. -->
       <section class="empty-hero">
         <div class="empty-art" aria-hidden="true">
@@ -107,12 +107,12 @@
               <ArrowLeft class="w-4 h-4" aria-hidden="true" />
             </button>
             <div>
-              <h1 class="head-title">{{ checkoutStep === 'cart' ? 'Your cart' : 'Checkout' }}</h1>
-              <p class="head-sub">{{ cartStore.itemCount }} {{ cartStore.itemCount === 1 ? 'item' : 'items' }}</p>
+              <h1 class="head-title">{{ checkoutStep === 'cart' ? (groupOrder ? 'Group cart' : 'Your cart') : 'Checkout' }}</h1>
+              <p class="head-sub">{{ groupOrder ? totalGroupItemsCount : cartStore.itemCount }} {{ (groupOrder ? totalGroupItemsCount : cartStore.itemCount) === 1 ? 'item' : 'items' }}<template v-if="groupOrder"> · {{ groupOrder.participants?.length || 0 }} people</template></p>
             </div>
           </div>
           <div class="flex items-center gap-2">
-            <NuxtLink to="/dashboard/search" class="head-btn" aria-label="Search">
+            <NuxtLink :to="user ? '/dashboard/search' : (activeCode ? `/vendors?group=${activeCode}` : '/vendors')" class="head-btn" aria-label="Search">
               <Search class="w-4 h-4" aria-hidden="true" />
             </NuxtLink>
             
@@ -238,6 +238,48 @@
                       <span class="text-sm font-bold">Waiting</span>
                     </div>
                   </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Group Basket Summary during Checkout Step (Host & Guests) -->
+            <div v-if="groupOrder && totalGroupItemsCount > 0" class="bg-white rounded-none sm:rounded-2xl border-y sm:border-x border-gray-100 overflow-hidden">
+              <div class="flex items-center justify-between gap-3 px-5 py-4 bg-orange-50/60 border-b border-orange-100">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-8 h-8 bg-[#FF5C1A] rounded-xl flex items-center justify-center text-white shrink-0">
+                    <Users class="w-4 h-4" />
+                  </div>
+                  <div class="min-w-0">
+                    <h3 class="text-sm font-bold text-gray-900 truncate">{{ groupOrder.name || 'Group Order' }}</h3>
+                    <p class="text-xs font-medium text-gray-500">{{ groupOrder.participants?.length || 0 }} people · {{ totalGroupItemsCount }} items across {{ activeGroupVendorIds.length }} {{ activeGroupVendorIds.length === 1 ? 'store' : 'stores' }}</p>
+                  </div>
+                </div>
+                <button type="button" class="text-xs font-bold text-[#FF5C1A] hover:underline shrink-0" @click="checkoutStep = 'cart'">View full list</button>
+              </div>
+              <div class="p-4 space-y-3 max-h-72 overflow-y-auto">
+                <div v-for="(p, pIdx) in groupOrder.participants" :key="'chk-p-' + (p.user?._id || p.user || pIdx)" class="p-3 rounded-xl bg-gray-50/70 border border-gray-100 space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-[11px] font-bold text-gray-700 shrink-0">{{ participantDisplayName(p, pIdx)[0] }}</span>
+                      <span class="text-xs font-bold text-gray-900 truncate">{{ participantDisplayName(p, pIdx) }}</span>
+                      <span v-if="isParticipantHost(p)" class="px-1.5 py-0.5 bg-amber-100 text-amber-800 rounded text-[9px] font-bold">Host</span>
+                      <span v-if="isCurrentParticipant(p)" class="px-1.5 py-0.5 bg-orange-100 text-[#FF5C1A] rounded text-[9px] font-bold">You</span>
+                    </div>
+                    <span class="text-xs font-bold text-gray-900 shrink-0">₦{{ participantItemsTotal(p).toLocaleString() }}</span>
+                  </div>
+                  <div v-if="p.items && p.items.length" class="space-y-1 pl-8">
+                    <div v-for="(item, iIdx) in p.items" :key="'chk-item-' + iIdx" class="flex items-start justify-between gap-2 text-xs text-gray-600">
+                      <div class="min-w-0">
+                        <span class="font-semibold text-gray-800">{{ item.quantity }}× {{ toTitleCase(item.name) }}</span>
+                        <span class="ml-1.5 text-[10px] font-medium text-gray-400">· {{ resolveGroupItemVendorName(item) }}</span>
+                        <p v-if="item.customizations?.length" class="text-[10px] text-gray-400 truncate">
+                          {{ getGroupedCustomizations(item.customizations).map((c: any) => `${c.quantity > 1 ? c.quantity + 'x ' : ''}${c.name}`).join(', ') }}
+                        </p>
+                      </div>
+                      <span class="font-semibold text-gray-700 shrink-0">₦{{ groupItemLineTotal(item).toLocaleString() }}</span>
+                    </div>
+                  </div>
+                  <p v-else class="pl-8 text-[11px] text-gray-400 italic">No items added yet</p>
                 </div>
               </div>
             </div>
@@ -996,14 +1038,141 @@
 
             <!-- Order Items (Step 1) - PREMIUM REDESIGN -->
             <div v-if="checkoutStep === 'cart'" class="w-full mx-auto space-y-6">
-              <div class="flex items-center justify-between px-2">
+              <!-- FULL GROUP ORDER ITEMS (Visible to Host & All Participants) -->
+              <div v-if="groupOrder && groupOrder.participants" class="vendor-card space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-gray-100">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-gray-900 text-white rounded-[1.1rem] flex items-center justify-center shrink-0">
+                      <Users class="w-5 h-5" />
+                    </div>
+                    <div>
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <h3 class="text-base font-bold text-gray-900 tracking-tight">{{ groupOrder.name || 'Group Order' }}</h3>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-orange-50 text-[#FF5C1A] border border-orange-200">{{ groupOrder.inviteCode }}</span>
+                      </div>
+                      <p class="text-xs text-gray-500 font-medium mt-0.5">
+                        {{ groupOrder.participants.length }} {{ groupOrder.participants.length === 1 ? 'person' : 'people' }} · {{ totalGroupItemsCount }} {{ totalGroupItemsCount === 1 ? 'item' : 'items' }} · {{ activeGroupVendorIds.length }} {{ activeGroupVendorIds.length === 1 ? 'store' : 'stores' }}
+                      </p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button
+                      v-if="groupOrder.status === 'open'"
+                      type="button"
+                      @click="copyGroupInviteLink"
+                      class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs font-bold text-gray-700 hover:border-[#FF5C1A] hover:text-[#FF5C1A] transition-colors"
+                    >
+                      <Copy class="w-3.5 h-3.5" /> Invite Link
+                    </button>
+                    <NuxtLink
+                      v-if="groupOrder.status === 'open'"
+                      :to="activeCode ? `/vendors?group=${activeCode}` : '/vendors'"
+                      class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gray-900 text-white text-xs font-bold hover:bg-[#FF5C1A] transition-colors"
+                    >
+                      <Store class="w-3.5 h-3.5" /> + Add Store
+                    </NuxtLink>
+                  </div>
+                </div>
+
+                <!-- Each participant's items grouped by store -->
+                <div class="space-y-4">
+                  <div
+                    v-for="(participant, pIdx) in groupOrder.participants"
+                    :key="'grp-p-' + (participant.user?._id || participant.user || pIdx)"
+                    class="rounded-2xl border border-gray-100 bg-gray-50/50 p-4 space-y-3"
+                  >
+                    <div class="flex items-center justify-between gap-3">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-8 h-8 rounded-full bg-white border border-gray-200 flex items-center justify-center text-xs font-bold text-gray-700 overflow-hidden shrink-0">
+                          <img v-if="participant.user?.avatar" :src="participant.user.avatar" class="w-full h-full object-cover" />
+                          <span v-else>{{ participantDisplayName(participant, pIdx)[0] }}</span>
+                        </div>
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-1.5 flex-wrap">
+                            <p class="text-sm font-bold text-gray-900 truncate">{{ participantDisplayName(participant, pIdx) }}</p>
+                            <span v-if="isParticipantHost(participant)" class="px-1.5 py-0.5 bg-amber-100 text-amber-800 rounded text-[9px] font-bold">Host</span>
+                            <span v-if="isCurrentParticipant(participant)" class="px-1.5 py-0.5 bg-orange-100 text-[#FF5C1A] rounded text-[9px] font-bold">You</span>
+                          </div>
+                          <p class="text-[11px] font-medium text-gray-500">
+                            {{ (participant.items || []).reduce((s: number, it: any) => s + (Number(it.quantity) || 1), 0) }} items · ₦{{ participantItemsTotal(participant).toLocaleString() }}
+                          </p>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <span
+                          v-if="groupOrder.status === 'locked' && groupOrder.splitType === 'split_bill'"
+                          class="px-2 py-0.5 rounded-full text-[10px] font-bold"
+                          :class="participant.hasPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'"
+                        >
+                          {{ participant.hasPaid ? 'Paid' : 'Unpaid' }}
+                        </span>
+                        <span
+                          v-else
+                          class="px-2 py-0.5 rounded-full text-[10px] font-bold"
+                          :class="participant.isReady ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-200 text-gray-600'"
+                        >
+                          {{ participant.isReady ? 'Ready' : 'Carting' }}
+                        </span>
+                      </div>
+                    </div>
+
+                    <!-- Participant items grouped by store -->
+                    <div v-if="participant.items && participant.items.length > 0" class="space-y-3 pt-1">
+                      <div
+                        v-for="storeGroup in groupParticipantByVendor(participant)"
+                        :key="storeGroup.key"
+                        class="rounded-xl bg-white border border-gray-100 p-3 space-y-2.5"
+                      >
+                        <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-gray-50">
+                          <span class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-800">
+                            <Store class="w-3.5 h-3.5 text-[#FF5C1A]" />
+                            {{ toTitleCase(storeGroup.storeName) }}
+                          </span>
+                          <span class="text-[11px] font-semibold text-gray-400">
+                            {{ storeGroup.items.reduce((s: number, i: any) => s + (Number(i.quantity) || 1), 0) }} {{ storeGroup.items.reduce((s: number, i: any) => s + (Number(i.quantity) || 1), 0) === 1 ? 'item' : 'items' }}
+                          </span>
+                        </div>
+                        <div
+                          v-for="(item, iIdx) in storeGroup.items"
+                          :key="String(item.productId || item._id || '') + '-' + iIdx"
+                          class="flex items-start gap-3"
+                        >
+                          <div class="w-11 h-11 rounded-lg overflow-hidden shrink-0 border border-gray-100 bg-gray-50 relative">
+                            <video v-if="item.image && item.image.match(/\.(mp4|webm|ogg|mov)/i)" :src="item.image" class="w-full h-full object-cover" autoplay loop muted playsinline></video>
+                            <img v-else-if="item.image" :src="item.image" @error="item.image = ''" class="w-full h-full object-cover" />
+                            <div v-else class="flex h-full w-full items-center justify-center bg-[#F6FAF3]">
+                              <Package class="h-4 w-4 text-[#C9DCC0]" />
+                            </div>
+                            <span class="absolute top-0 right-0 bg-gray-900/85 text-white text-[9px] font-bold px-1 rounded-bl">x{{ item.quantity }}</span>
+                          </div>
+                          <div class="flex-1 min-w-0">
+                            <div class="flex items-start justify-between gap-2">
+                              <p class="text-sm font-semibold text-gray-900 leading-tight">{{ toTitleCase(item.name) }}</p>
+                              <p class="text-sm font-bold text-gray-900 shrink-0">₦{{ groupItemLineTotal(item).toLocaleString() }}</p>
+                            </div>
+                            <div v-if="item.customizations && item.customizations.length > 0" class="mt-1 space-y-0.5 pl-2 border-l-2 border-[#FF5C1A]/20">
+                              <p v-for="(c, cIdx) in getGroupedCustomizations(item.customizations)" :key="cIdx" class="text-[11px] font-medium text-gray-500 flex justify-between gap-2">
+                                <span class="truncate">{{ c.quantity > 1 ? c.quantity + 'x ' : '' }}{{ c.name }}</span>
+                                <span v-if="c.price > 0" class="shrink-0 text-gray-600">+₦{{ c.price.toLocaleString() }}</span>
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <p v-else class="text-xs text-gray-400 italic pl-1">Still browsing stores — no items added yet.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div v-if="cartStore.allVendorIds.value.length > 0" class="flex items-center justify-between px-2">
                 <div class="flex items-center gap-4">
                   <div class="w-10 h-10 bg-orange-500 text-white rounded-[1.25rem] flex items-center justify-center shadow-orange-500/30">
                     <ShoppingCart class="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 class="text-lg font-bold text-gray-900 tracking-tight">Your Order</h3>
-                    <p class="text-sm text-gray-500 font-medium">Review your items before checkout</p>
+                    <h3 class="text-lg font-bold text-gray-900 tracking-tight">{{ groupOrder ? 'Your Personal Items' : 'Your Order' }}</h3>
+                    <p class="text-sm text-gray-500 font-medium">{{ groupOrder ? 'Adjust your own items below — changes sync with the group' : 'Review your items before checkout' }}</p>
                   </div>
                 </div>
                 <button @click="goBack" class="shrink-0 rounded-lg border border-gray-100 px-3 py-1.5 text-[11.5px] font-bold text-gray-600 transition-all hover:bg-gray-50 active:scale-95">Edit</button>
@@ -1309,7 +1478,7 @@
       <div class="h-24 lg:hidden" aria-hidden="true"></div>
 
       <!-- ===== MOBILE FLOATING CHECKOUT BAR ===== -->
-      <div v-if="!cartStore.isEmpty.value" class="fixed bottom-[calc(76px+env(safe-area-inset-bottom))] left-4 right-4 z-40 lg:hidden">
+      <div v-if="!cartStore.isEmpty.value || (groupOrder && totalGroupItemsCount > 0)" class="fixed bottom-[calc(76px+env(safe-area-inset-bottom))] left-4 right-4 z-40 lg:hidden">
         <div class="bg-gray-900 rounded-2xl px-5 py-4 text-white flex items-center justify-between border border-gray-50">
           <div>
             <p class="text-[9px] font-bold text-white/40 tracking-wider mb-0.5">Total</p>
@@ -1373,7 +1542,31 @@
           </div>
           
           <div class="flex-1 overflow-y-auto px-5 py-4 space-y-6 pb-8 scrollbar-hide">
-            <div v-for="vendorId in cartStore.allVendorIds.value" :key="'mb-' + vendorId" class="space-y-4">
+            <template v-if="groupOrder && totalGroupItemsCount > 0">
+              <div v-for="(participant, pIdx) in groupOrder.participants" :key="'mb-grp-' + (participant.user?._id || participant.user || pIdx)" class="space-y-3 pb-4 border-b border-gray-100 last:border-0">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center text-xs font-bold text-gray-700">{{ participantDisplayName(participant, pIdx)[0] }}</span>
+                    <span class="text-sm font-bold text-gray-900">{{ participantDisplayName(participant, pIdx) }}</span>
+                    <span v-if="isParticipantHost(participant)" class="px-1.5 py-0.5 bg-amber-100 text-amber-800 rounded text-[9px] font-bold">Host</span>
+                  </div>
+                  <span class="text-sm font-bold text-gray-900">₦{{ participantItemsTotal(participant).toLocaleString() }}</span>
+                </div>
+                <div v-for="storeGroup in groupParticipantByVendor(participant)" :key="'mb-sg-' + storeGroup.key" class="pl-3 border-l-2 border-orange-100 space-y-2">
+                  <p class="text-xs font-bold text-[#FF5C1A]">{{ toTitleCase(storeGroup.storeName) }}</p>
+                  <div v-for="(item, iIdx) in storeGroup.items" :key="'mb-gi-' + iIdx" class="flex items-start justify-between gap-2 text-sm">
+                    <div class="min-w-0">
+                      <p class="font-medium text-gray-900">{{ item.quantity }}× {{ toTitleCase(item.name) }}</p>
+                      <p v-if="item.customizations?.length" class="text-xs text-gray-500">
+                        {{ getGroupedCustomizations(item.customizations).map((c: any) => `${c.quantity > 1 ? c.quantity + 'x ' : ''}${c.name}`).join(', ') }}
+                      </p>
+                    </div>
+                    <span class="font-bold text-gray-900 shrink-0">₦{{ groupItemLineTotal(item).toLocaleString() }}</span>
+                  </div>
+                </div>
+              </div>
+            </template>
+            <div v-else v-for="vendorId in cartStore.allVendorIds.value" :key="'mb-' + vendorId" class="space-y-4">
               <div class="flex items-center gap-2.5">
                 <div class="w-7 h-7 bg-parentPrimary/10 rounded-lg flex items-center justify-center">
                   <ShoppingBag class="w-3.5 h-3.5 text-parentPrimary" />
@@ -1584,7 +1777,7 @@
 </template>
 
 <script setup lang="ts">
-import { ShoppingCart, Repeat, ArrowLeft, Moon, ArrowRight, Home, Building2, MapPin, Search, Plus, Calendar, Clock, Lock, CreditCard, ChevronDown, Check, FileText, Gift, Wallet, Loader2, RefreshCw, Trash2, Tag, Percent, Users, Package, Ticket, Store, Receipt, Box, Info, ShoppingBag, ImagePlus, CheckCircle2, ShieldCheck, DoorOpen, ShoppingBasket, CloudRain, X, ArrowUpRight } from 'lucide-vue-next';
+import { ShoppingCart, Repeat, ArrowLeft, Moon, ArrowRight, Home, Building2, MapPin, Search, Plus, Copy, Calendar, Clock, Lock, CreditCard, ChevronDown, Check, FileText, Gift, Wallet, Loader2, RefreshCw, Trash2, Tag, Percent, Users, Package, Ticket, Store, Receipt, Box, Info, ShoppingBag, ImagePlus, CheckCircle2, ShieldCheck, DoorOpen, ShoppingBasket, CloudRain, X, ArrowUpRight } from 'lucide-vue-next';
 import AnimatedInput from '@/components/ui/AnimatedInput.vue';
 import SelectInput from '@/components/ui/SelectInput.vue';
 import CheckoutAuthModal from '@/components/CheckoutAuthModal.vue';
@@ -2620,7 +2813,7 @@ const cartSubtotalSafe = computed(() => {
 
 const currentSubtotal = computed(() => {
   if (groupOrder.value && groupOrder.value.status === 'locked' && groupOrder.value.splitType === 'split_bill') {
-    const base = getMyStatus.value?.items.reduce((s: number, i: any) => s + (i.price * i.quantity), 0) || 0;
+    const base = (getMyStatus.value?.items || []).reduce((s: number, i: any) => s + groupItemLineTotal(i), 0);
     return isMysteryBox.value ? base + 800 : base;
   }
   const base = groupOrder.value ? groupSubtotal.value : cartSubtotalSafe.value;
@@ -2865,7 +3058,8 @@ const getVendorPackagingFee = (vId: string, stats: any, vendorMeta: any) => {
 
 const computedTotalPackagingFee = computed(() => {
   let total = 0;
-  cartStore.allVendorIds.value.forEach(vId => {
+  const vendorIds = groupOrder.value ? activeGroupVendorIds.value : cartStore.allVendorIds.value;
+  vendorIds.forEach(vId => {
     const stats = cartStore.getVendorStats(vId);
     const vendorMeta = vendorsMetadata.value[vId];
     total += getVendorPackagingFee(vId, stats, vendorMeta);
@@ -2877,7 +3071,10 @@ const computedTotalPackagingFee = computed(() => {
   return Math.round(total);
 });
 
-const computedTotalServiceFee = computed(() => cartStore.allVendorIds.value.length === 0 ? 0 : platformConvenienceFee.value);
+const computedTotalServiceFee = computed(() => {
+  const vendorCount = groupOrder.value ? activeGroupVendorIds.value.length : cartStore.allVendorIds.value.length;
+  return vendorCount === 0 ? 0 : platformConvenienceFee.value;
+});
 
 const computedBirthdayDiscount = computed(() => {
   if (!isBirthday.value) return 0;
@@ -2978,10 +3175,93 @@ const computedTokenDiscount = computed(() => {
   return 0;
 });
 
+const groupItemLineTotal = (item: any): number => {
+  const base = Number(item?.price) || 0;
+  const customExtra = Array.isArray(item?.customizations)
+    ? item.customizations.reduce((s: number, c: any) => s + (Number(c?.price) || 0), 0)
+    : 0;
+  const qty = Math.max(1, Number(item?.quantity) || 1);
+  return (base + customExtra) * qty;
+};
+
+const participantItemsTotal = (participant: any): number => {
+  const items = participant?.items || [];
+  return items.reduce((sum: number, item: any) => sum + groupItemLineTotal(item), 0);
+};
+
+const totalGroupItemsCount = computed(() => {
+  if (!groupOrder.value?.participants) return 0;
+  return groupOrder.value.participants.reduce(
+    (sum: number, p: any) => sum + (p.items || []).reduce((s: number, i: any) => s + (Number(i.quantity) || 1), 0),
+    0,
+  );
+});
+
+const participantDisplayName = (participant: any, idx = 0): string => {
+  const first = participant?.user?.firstName || '';
+  const last = participant?.user?.lastName || '';
+  const full = `${first} ${last}`.trim();
+  if (full && full !== 'Guest') return full;
+  if (isParticipantHost(participant)) return 'Host';
+  if (isCurrentParticipant(participant)) return 'You (Guest)';
+  return `Guest ${idx + 1}`;
+};
+
+const isParticipantHost = (participant: any): boolean => {
+  const pId = String(participant?.user?._id || participant?.user || '');
+  const hId = String(groupOrder.value?.host?._id || groupOrder.value?.host || '');
+  return Boolean(pId && hId && pId === hId);
+};
+
+const isCurrentParticipant = (participant: any): boolean => {
+  const pId = String(participant?.user?._id || participant?.user || '');
+  if (!pId) return false;
+  const uId = user.value?._id ? String(user.value._id) : '';
+  const gId = typeof window !== 'undefined' ? String(localStorage.getItem('errandr_guest_id') || '') : '';
+  return (Boolean(uId) && pId === uId) || (Boolean(gId) && pId === gId);
+};
+
+const resolveGroupItemVendorName = (item: any): string => {
+  if (item?.vendorName) return item.vendorName;
+  if (item?.vendorId && typeof item.vendorId === 'object' && item.vendorId.storeName) {
+    return item.vendorId.storeName;
+  }
+  const vId = String(item?.vendorId?._id || item?.vendorId || '');
+  if (vId && vendorsMetadata.value?.[vId]?.storeName) {
+    return vendorsMetadata.value[vId].storeName;
+  }
+  return groupOrder.value?.vendor?.storeName || 'Store';
+};
+
+const groupParticipantByVendor = (participant: any) => {
+  const map = new Map<string, { key: string; storeName: string; items: any[] }>();
+  (participant?.items || []).forEach((item: any) => {
+    const vId = String(item?.vendorId?._id || item?.vendorId || groupOrder.value?.vendor?._id || groupOrder.value?.vendor || 'store');
+    const storeName = resolveGroupItemVendorName(item);
+    if (!map.has(vId)) {
+      map.set(vId, { key: vId, storeName, items: [] });
+    }
+    map.get(vId)!.items.push(item);
+  });
+  return Array.from(map.values());
+};
+
+const copyGroupInviteLink = () => {
+  if (typeof window === 'undefined' || !activeCode.value) return;
+  const baseUrl = (!window.location.host.includes('localhost') && !window.location.host.includes('127.0.0.1'))
+    ? 'https://www.erranders.org'
+    : window.location.origin;
+  const primaryVendorId = groupOrder.value?.vendor?._id || groupOrder.value?.vendor || activeGroupVendorIds.value[0];
+  const link = primaryVendorId
+    ? `${baseUrl}/vendors/${primaryVendorId}?group=${activeCode.value}`
+    : `${baseUrl}/vendors?group=${activeCode.value}`;
+  navigator.clipboard.writeText(link);
+  showToast({ title: 'Invite link copied', message: 'Friends can join and add items from any store.', toastType: 'success' });
+};
+
 const groupSubtotal = computed(() => {
-  if (!groupOrder.value) return 0;
-  return groupOrder.value.participants.reduce((acc: number, p: any) =>
-    acc + p.items.reduce((sum: number, i: any) => sum + (i.price * i.quantity), 0), 0);
+  if (!groupOrder.value?.participants) return 0;
+  return groupOrder.value.participants.reduce((acc: number, p: any) => acc + participantItemsTotal(p), 0);
 });
 
 const subtotalBeforeFee = computed(() =>
@@ -3220,6 +3500,17 @@ watch([isWithinLuth, outsideCampusLocation], ([inside, loc]) => {
     proposedDeliveryFee.value = activeMinOutsideFee.value;
   }
 });
+
+watch(
+  activeGroupVendorIds,
+  async (ids) => {
+    const missing = (ids || []).filter((id) => id && !vendorsMetadata.value?.[id]);
+    if (missing.length) {
+      await fetchBulkMetadata(missing);
+    }
+  },
+  { immediate: true, deep: true },
+);
 
 let syncTimeout: any;
 watch(
@@ -3524,7 +3815,7 @@ const startPayment = async () => {
     } else {
       const amount = Math.round(finalTotal.value);
       const metadata = groupOrder.value 
-         ? { isGroupCheckout: true, activeCode: activeCode.value, deliveryOption: deliveryOption.value, recipientName: recipientName.value, recipientPhone: recipientPhone.value, specificAddress: specificAddress.value }
+         ? { isGroupCheckout: true, activeCode: activeCode.value, deliveryOption: deliveryOption.value, deliveryMode: deliveryMode.value, recipientName: recipientName.value, recipientPhone: recipientPhone.value, specificAddress: specificAddress.value, deliveryLocation: deliveryCoordinates.value ? { type: 'Point', coordinates: deliveryCoordinates.value } : undefined }
          : { orderIds, vendorIds: cartStore.allVendorIds.value, deliveryOption: deliveryOption.value, recipientName: recipientName.value, recipientPhone: recipientPhone.value, specificAddress: specificAddress.value, isMysteryBox: isMysteryBox.value, isDormDelivery: isDormDelivery.value, isPreOrder: isPreOrderCart.value, scheduledDate: scheduledDate.value };
          
       const data = await initializePayment({

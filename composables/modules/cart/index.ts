@@ -3,6 +3,7 @@ import { ref, computed } from 'vue';
 interface CartItem {
   productId: string;
   vendorId: string;
+  vendorName?: string;
   name: string;
   price: number;
   image: string;
