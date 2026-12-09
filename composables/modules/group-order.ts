@@ -133,13 +133,30 @@ export const useGroupOrder = () => {
     }
   }
 
+  let itemSyncInFlight = false
+  let queuedSyncItems: any[] | null = null
+
   const updateItems = async (items: any[]) => {
     if (!activeCode.value) return
+    if (itemSyncInFlight) {
+      queuedSyncItems = items
+      return
+    }
+    itemSyncInFlight = true
     try {
-      const { data } = await api.patch(`/group-orders/${activeCode.value}/items`, { items, ...guestPayload() })
-      if (data) groupOrder.value = data
+      let currentItems: any[] | null = items
+      while (currentItems !== null && activeCode.value) {
+        const batch = currentItems
+        queuedSyncItems = null
+        const { data } = await api.patch(`/group-orders/${activeCode.value}/items`, { items: batch, ...guestPayload() })
+        if (data) groupOrder.value = data
+        currentItems = queuedSyncItems
+      }
     } catch (e) {
       console.error('Failed to update group items', e)
+    } finally {
+      itemSyncInFlight = false
+      queuedSyncItems = null
     }
   }
 
