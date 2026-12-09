@@ -101,6 +101,35 @@
               </div>
             </form>
 
+            <!-- Compact 2-feature spotlight: introduces Group Order & Meal Autopilot without clutter -->
+            <div class="xmas-quick" aria-label="Popular campus features">
+              <button
+                type="button"
+                class="xmas-quick-card"
+                @click="showStartGroupModal = true"
+              >
+                <span class="xmas-quick-icon" aria-hidden="true">
+                  <Users class="w-4 h-4" />
+                </span>
+                <span class="xmas-quick-text">
+                  <span class="xmas-quick-title">Group Order</span>
+                  <span class="xmas-quick-sub">Split one delivery</span>
+                </span>
+                <ArrowRight class="xmas-quick-arrow" aria-hidden="true" />
+              </button>
+
+              <NuxtLink to="/dashboard/recurring-orders" class="xmas-quick-card">
+                <span class="xmas-quick-icon is-autopilot" aria-hidden="true">
+                  <Repeat class="w-4 h-4" />
+                </span>
+                <span class="xmas-quick-text">
+                  <span class="xmas-quick-title">Meal Autopilot</span>
+                  <span class="xmas-quick-sub">Auto-deliver daily</span>
+                </span>
+                <ArrowRight class="xmas-quick-arrow" aria-hidden="true" />
+              </NuxtLink>
+            </div>
+
             <div class="xmas-landing-meta">
               <span class="xmas-count">
                 <b>{{ daysToChristmas }}</b>
@@ -291,13 +320,17 @@
                   <UtensilsCrossed class="w-4 h-4" aria-hidden="true" />
                   Order food
                 </NuxtLink>
+                <button type="button" class="mode" @click="showStartGroupModal = true">
+                  <Users class="w-4 h-4" aria-hidden="true" />
+                  Group order
+                </button>
+                <NuxtLink to="/dashboard/recurring-orders" class="mode">
+                  <Repeat class="w-4 h-4" aria-hidden="true" />
+                  Meal autopilot
+                </NuxtLink>
                 <NuxtLink to="/errands/custom" class="mode">
                   <PackageSearch class="w-4 h-4" aria-hidden="true" />
-                  Make a custom errand
-                </NuxtLink>
-                <NuxtLink to="/market-pool" class="mode">
-                  <Tag class="w-4 h-4" aria-hidden="true" />
-                  Declutter and sell
+                  Custom errand
                 </NuxtLink>
               </div>
 
@@ -585,13 +618,14 @@
     </main>
 
     <LandingFooter />
+    <CoreStartGroupOrderModal :isOpen="showStartGroupModal" @close="showStartGroupModal = false" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { onClickOutside } from '@vueuse/core';
-import { ArrowRight, ArrowUpRight, Moon, PackageSearch, Search, Star, Sun, Tag, UtensilsCrossed } from 'lucide-vue-next';
+import { ArrowRight, ArrowUpRight, Moon, PackageSearch, Repeat, Search, Star, Sun, Tag, Users, UtensilsCrossed } from 'lucide-vue-next';
 import LandingNavbar from '@/components/LandingNavbar.vue';
 import { useLandingPage } from '@/composables/modules/landing';
 import { useUser } from '@/composables/modules/auth/user';
@@ -601,6 +635,7 @@ definePageMeta({ layout: false });
 
 const { loading, onlineVendors, fetchHomeData } = useLandingPage();
 const { isLoggedIn } = useUser();
+const showStartGroupModal = ref(false);
 
 const AUTO_MS = 6500;
 
@@ -1486,6 +1521,90 @@ useHead({
 
 .xmas-search button:hover {
   background: #ffe5ab;
+}
+
+.xmas-quick {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  max-width: 440px;
+  margin-top: 10px;
+}
+
+.xmas-quick-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 9px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(245, 212, 138, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.xmas-quick-card:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(245, 212, 138, 0.45);
+  transform: translateY(-1px);
+}
+
+.xmas-quick-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: rgba(245, 212, 138, 0.14);
+  color: #f5d48a;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.xmas-quick-icon.is-autopilot {
+  background: rgba(255, 92, 26, 0.22);
+  color: #ffb293;
+}
+
+.xmas-quick-text {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.xmas-quick-title {
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.xmas-quick-sub {
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.62);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.xmas-quick-arrow {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: rgba(245, 212, 138, 0.65);
 }
 
 .xmas-landing-meta {
