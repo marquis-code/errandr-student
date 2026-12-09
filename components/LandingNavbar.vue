@@ -686,18 +686,6 @@
                 </a>
               </div>
             </div>
-
-            <!-- Quick Links Footer -->
-            <div class="pt-2 pb-1 border-t border-[#E7E2DA]/80 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-semibold text-gray-500">
-              <NuxtLink to="/faq" @click="closeMobileMenu" class="hover:text-gray-900 transition-colors">FAQ</NuxtLink>
-              <span class="text-gray-300">·</span>
-              <NuxtLink to="/about" @click="closeMobileMenu" class="hover:text-gray-900 transition-colors">About Us</NuxtLink>
-              <span class="text-gray-300">·</span>
-              <NuxtLink to="/contact" @click="closeMobileMenu" class="hover:text-gray-900 transition-colors">Contact</NuxtLink>
-              <span class="text-gray-300">·</span>
-              <NuxtLink to="/terms" @click="closeMobileMenu" class="hover:text-gray-900 transition-colors">Terms & Privacy</NuxtLink>
-            </div>
-
           </div>
 
           <!-- Bottom Sticky Auth Bar -->
