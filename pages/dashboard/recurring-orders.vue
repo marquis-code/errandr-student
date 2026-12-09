@@ -483,7 +483,7 @@
             <!-- ========== STEP 3: DELIVERY DETAILS ========== -->
             <div v-else-if="modalView === 'delivery'" style="color-scheme: light;" class="space-y-3">
               <!-- Order Trigger Time -->
-              <div class="bg-white border border-gray-100 rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+              <div class="bg-white border border-gray-100 rounded-2xl p-3.5 sm:p-4 space-y-2.5 relative z-30" @keydown.esc="closeTimeDropdowns">
                 <div class="flex items-center justify-between gap-2">
                   <div>
                     <h4 class="text-sm font-bold text-gray-900">Time Order Triggers</h4>
@@ -495,24 +495,110 @@
                   </span>
                 </div>
 
-                <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-                  <select
-                    v-model="selectedHour"
-                    aria-label="Trigger hour"
-                    class="w-full bg-[#F9FAFB] focus:bg-white border border-gray-200/70 focus:border-[#FF5C1A] rounded-xl px-3 py-2.5 text-sm font-bold text-gray-900 outline-none transition-colors"
-                  >
-                    <option value="" disabled>Hour</option>
-                    <option v-for="h in availableHours" :key="h" :value="h">{{ h }}</option>
-                  </select>
-                  <span class="font-extrabold text-gray-400 text-base">:</span>
-                  <select
-                    v-model="selectedMinute"
-                    aria-label="Trigger minute"
-                    class="w-full bg-[#F9FAFB] focus:bg-white border border-gray-200/70 focus:border-[#FF5C1A] rounded-xl px-3 py-2.5 text-sm font-bold text-gray-900 outline-none transition-colors"
-                  >
-                    <option value="" disabled>Min</option>
-                    <option v-for="m in availableMinutes" :key="m" :value="m">{{ m }}</option>
-                  </select>
+                <!-- Click-outside backdrop for time dropdowns -->
+                <div v-if="showHourDropdown || showMinuteDropdown" @click="closeTimeDropdowns" class="fixed inset-0 z-40"></div>
+
+                <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 relative z-50">
+                  <!-- Custom Hour Dropdown -->
+                  <div class="relative">
+                    <button
+                      type="button"
+                      aria-label="Trigger hour"
+                      aria-haspopup="listbox"
+                      :aria-expanded="showHourDropdown"
+                      @click="showHourDropdown = !showHourDropdown; showMinuteDropdown = false"
+                      class="w-full flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-sm font-bold text-gray-900 transition-colors cursor-pointer"
+                      :class="showHourDropdown ? 'border-[#FF5C1A] bg-[#FFF8F4] ring-2 ring-[#FF5C1A]/15' : 'border-gray-200/70 bg-[#F9FAFB] hover:bg-white hover:border-gray-300'"
+                    >
+                      <span class="inline-flex items-baseline gap-1.5 truncate">
+                        <span :class="selectedHour ? 'text-gray-900 tabular-nums' : 'text-gray-400'">{{ selectedHour || 'Hour' }}</span>
+                        <span v-if="selectedHour" class="text-[10.5px] font-semibold text-gray-400">{{ formatHour12(selectedHour) }}</span>
+                      </span>
+                      <ChevronDown class="w-4 h-4 text-gray-400 shrink-0 transition-transform" :class="{ 'rotate-180 text-[#FF5C1A]': showHourDropdown }" />
+                    </button>
+
+                    <div
+                      v-if="showHourDropdown"
+                      role="listbox"
+                      aria-label="Choose trigger hour"
+                      class="absolute top-full left-0 w-full min-w-[140px] mt-1.5 bg-white rounded-2xl border border-gray-200/80 shadow-[0_12px_32px_rgba(17,24,39,0.12)] p-1.5 max-h-56 overflow-y-auto z-50"
+                    >
+                      <button
+                        v-for="h in availableHours"
+                        :key="h"
+                        type="button"
+                        role="option"
+                        :aria-selected="selectedHour === h"
+                        @click="selectedHour = h; showHourDropdown = false"
+                        class="w-full px-3 py-2 rounded-xl text-sm font-bold cursor-pointer transition-colors flex items-center justify-between gap-2"
+                        :class="selectedHour === h ? 'bg-[#FFF4EE] text-[#FF5C1A]' : 'text-gray-800 hover:bg-gray-50'"
+                      >
+                        <span class="inline-flex items-baseline gap-2 tabular-nums">
+                          <span>{{ h }}</span>
+                          <span class="text-[11px] font-semibold" :class="selectedHour === h ? 'text-[#FF5C1A]/80' : 'text-gray-400'">{{ formatHour12(h) }}</span>
+                        </span>
+                        <Check v-if="selectedHour === h" class="w-3.5 h-3.5 text-[#FF5C1A] shrink-0" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <span class="font-extrabold text-gray-400 text-base select-none">:</span>
+
+                  <!-- Custom Minute Dropdown -->
+                  <div class="relative">
+                    <button
+                      type="button"
+                      aria-label="Trigger minute"
+                      aria-haspopup="listbox"
+                      :aria-expanded="showMinuteDropdown"
+                      @click="showMinuteDropdown = !showMinuteDropdown; showHourDropdown = false"
+                      class="w-full flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-sm font-bold text-gray-900 transition-colors cursor-pointer"
+                      :class="showMinuteDropdown ? 'border-[#FF5C1A] bg-[#FFF8F4] ring-2 ring-[#FF5C1A]/15' : 'border-gray-200/70 bg-[#F9FAFB] hover:bg-white hover:border-gray-300'"
+                    >
+                      <span class="inline-flex items-baseline gap-1.5 truncate">
+                        <span :class="selectedMinute ? 'text-gray-900 tabular-nums' : 'text-gray-400'">{{ selectedMinute || 'Min' }}</span>
+                        <span v-if="selectedMinute" class="text-[10.5px] font-semibold text-gray-400">min</span>
+                      </span>
+                      <ChevronDown class="w-4 h-4 text-gray-400 shrink-0 transition-transform" :class="{ 'rotate-180 text-[#FF5C1A]': showMinuteDropdown }" />
+                    </button>
+
+                    <div
+                      v-if="showMinuteDropdown"
+                      role="listbox"
+                      aria-label="Choose trigger minute"
+                      class="absolute top-full right-0 w-60 sm:w-64 mt-1.5 bg-white rounded-2xl border border-gray-200/80 shadow-[0_12px_32px_rgba(17,24,39,0.12)] p-2.5 z-50"
+                    >
+                      <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1.5 px-0.5">Quick Pick</p>
+                      <div class="grid grid-cols-4 gap-1.5 pb-2 mb-2 border-b border-gray-100">
+                        <button
+                          v-for="qm in quickMinutes"
+                          :key="`qm-s3-${qm}`"
+                          type="button"
+                          @click="selectedMinute = qm; showMinuteDropdown = false"
+                          class="py-1.5 rounded-lg text-xs font-bold tabular-nums border transition-colors cursor-pointer"
+                          :class="selectedMinute === qm ? 'bg-[#FF5C1A] text-white border-[#FF5C1A]' : 'bg-[#F9FAFB] text-gray-700 border-gray-200/70 hover:border-[#FF5C1A]/60 hover:text-[#FF5C1A]'"
+                        >
+                          :{{ qm }}
+                        </button>
+                      </div>
+
+                      <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1.5 px-0.5">All Minutes</p>
+                      <div class="grid grid-cols-6 gap-1 max-h-40 overflow-y-auto pr-0.5">
+                        <button
+                          v-for="m in availableMinutes"
+                          :key="`m-s3-${m}`"
+                          type="button"
+                          role="option"
+                          :aria-selected="selectedMinute === m"
+                          @click="selectedMinute = m; showMinuteDropdown = false"
+                          class="py-1.5 rounded-lg text-xs font-bold tabular-nums transition-colors cursor-pointer"
+                          :class="selectedMinute === m ? 'bg-[#FF5C1A] text-white' : 'text-gray-700 hover:bg-orange-50 hover:text-[#FF5C1A]'"
+                        >
+                          {{ m }}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -848,45 +934,116 @@
               <div v-if="isPackagingDropdownOpen" @click="isPackagingDropdownOpen = false" class="fixed inset-0 z-20"></div>
 
               <!-- Exact Time Picker -->
-              <div class="bg-white  rounded-2xl p-4 relative z-20">
-                <div class="flex items-center justify-between mb-2">
+              <div class="bg-white border border-gray-100 rounded-2xl p-3.5 sm:p-4 relative z-20" @keydown.esc="closeTimeDropdowns">
+                <div class="flex items-center justify-between mb-2.5">
                   <div>
                     <h4 class="text-sm font-bold text-gray-900">Meal Delivery Time</h4>
-                    <p class="text-sm text-gray-500 mt-0.5">Pick the exact time we should process this order.</p>
+                    <p class="text-xs text-gray-500 mt-0.5">Pick the exact time we should process this order.</p>
                   </div>
-                  <Clock class="w-4 h-4 text-gray-400" />
+                  <Clock class="w-4 h-4 text-[#FF5C1A]" />
                 </div>
-                
-                <!-- Backdrop for closing custom dropdowns -->
-                <div v-if="showHourDropdown || showMinuteDropdown" @click="showHourDropdown = false; showMinuteDropdown = false" class="fixed inset-0 z-40"></div>
 
-                <div class="flex items-center gap-3 mt-2 relative z-50">
-                  <div class="relative flex-1">
-                    <div @click="showHourDropdown = !showHourDropdown; showMinuteDropdown = false" class="w-full bg-gray-50 hover:bg-gray-100 rounded-xl px-4 py-3 text-sm font-bold text-gray-900 flex justify-between items-center cursor-pointer transition-all">
-                      <span :class="selectedHour ? 'text-gray-900' : 'text-gray-500'">{{ selectedHour || 'Hour' }}</span>
-                      <ChevronDown class="w-4 h-4 text-gray-400" />
-                    </div>
-                    <!-- Custom Hour Dropdown -->
-                    <div v-if="showHourDropdown" class="absolute top-full left-0 w-full mt-2 bg-white/95 backdrop-blur-xl rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-gray-50/50 py-2 max-h-48 overflow-y-auto z-50">
-                      <div v-for="h in availableHours" :key="h" @click="selectedHour = h; showHourDropdown = false" class="px-4 py-2.5 text-sm font-bold cursor-pointer transition-colors flex justify-between items-center" :class="selectedHour === h ? 'text-parentPrimary bg-parentPrimary/5' : 'text-gray-700 hover:bg-gray-50'">
-                        <span>{{ h }}</span>
-                        <Check v-if="selectedHour === h" class="w-4 h-4 text-parentPrimary"/>
-                      </div>
+                <!-- Backdrop for closing custom dropdowns -->
+                <div v-if="showHourDropdown || showMinuteDropdown" @click="closeTimeDropdowns" class="fixed inset-0 z-40"></div>
+
+                <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 mt-2 relative z-50">
+                  <!-- Custom Hour Dropdown -->
+                  <div class="relative">
+                    <button
+                      type="button"
+                      aria-label="Meal hour"
+                      aria-haspopup="listbox"
+                      :aria-expanded="showHourDropdown"
+                      @click="showHourDropdown = !showHourDropdown; showMinuteDropdown = false"
+                      class="w-full flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-sm font-bold text-gray-900 transition-colors cursor-pointer"
+                      :class="showHourDropdown ? 'border-[#FF5C1A] bg-[#FFF8F4] ring-2 ring-[#FF5C1A]/15' : 'border-gray-200/70 bg-[#F9FAFB] hover:bg-white hover:border-gray-300'"
+                    >
+                      <span class="inline-flex items-baseline gap-1.5 truncate">
+                        <span :class="selectedHour ? 'text-gray-900 tabular-nums' : 'text-gray-400'">{{ selectedHour || 'Hour' }}</span>
+                        <span v-if="selectedHour" class="text-[10.5px] font-semibold text-gray-400">{{ formatHour12(selectedHour) }}</span>
+                      </span>
+                      <ChevronDown class="w-4 h-4 text-gray-400 shrink-0 transition-transform" :class="{ 'rotate-180 text-[#FF5C1A]': showHourDropdown }" />
+                    </button>
+
+                    <div
+                      v-if="showHourDropdown"
+                      role="listbox"
+                      aria-label="Choose meal hour"
+                      class="absolute top-full left-0 w-full min-w-[140px] mt-1.5 bg-white rounded-2xl border border-gray-200/80 shadow-[0_12px_32px_rgba(17,24,39,0.12)] p-1.5 max-h-56 overflow-y-auto z-50"
+                    >
+                      <button
+                        v-for="h in availableHours"
+                        :key="`h-s4-${h}`"
+                        type="button"
+                        role="option"
+                        :aria-selected="selectedHour === h"
+                        @click="selectedHour = h; showHourDropdown = false"
+                        class="w-full px-3 py-2 rounded-xl text-sm font-bold cursor-pointer transition-colors flex items-center justify-between gap-2"
+                        :class="selectedHour === h ? 'bg-[#FFF4EE] text-[#FF5C1A]' : 'text-gray-800 hover:bg-gray-50'"
+                      >
+                        <span class="inline-flex items-baseline gap-2 tabular-nums">
+                          <span>{{ h }}</span>
+                          <span class="text-[11px] font-semibold" :class="selectedHour === h ? 'text-[#FF5C1A]/80' : 'text-gray-400'">{{ formatHour12(h) }}</span>
+                        </span>
+                        <Check v-if="selectedHour === h" class="w-3.5 h-3.5 text-[#FF5C1A] shrink-0" />
+                      </button>
                     </div>
                   </div>
-                  
-                  <span class="font-bold text-gray-900 text-lg">:</span>
-                  
-                  <div class="relative flex-1">
-                    <div @click="showMinuteDropdown = !showMinuteDropdown; showHourDropdown = false" class="w-full bg-gray-50 hover:bg-gray-100 rounded-xl px-4 py-3 text-sm font-bold text-gray-900 flex justify-between items-center cursor-pointer transition-all">
-                      <span :class="selectedMinute ? 'text-gray-900' : 'text-gray-500'">{{ selectedMinute || 'Min' }}</span>
-                      <ChevronDown class="w-4 h-4 text-gray-400" />
-                    </div>
-                    <!-- Custom Minute Dropdown -->
-                    <div v-if="showMinuteDropdown" class="absolute top-full left-0 w-full mt-2 bg-white/95 backdrop-blur-xl rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-gray-50/50 py-2 max-h-48 overflow-y-auto z-50">
-                      <div v-for="m in availableMinutes" :key="m" @click="selectedMinute = m; showMinuteDropdown = false" class="px-4 py-2.5 text-sm font-bold cursor-pointer transition-colors flex justify-between items-center" :class="selectedMinute === m ? 'text-parentPrimary bg-parentPrimary/5' : 'text-gray-700 hover:bg-gray-50'">
-                        <span>{{ m }}</span>
-                        <Check v-if="selectedMinute === m" class="w-4 h-4 text-parentPrimary"/>
+
+                  <span class="font-extrabold text-gray-400 text-base select-none">:</span>
+
+                  <!-- Custom Minute Dropdown -->
+                  <div class="relative">
+                    <button
+                      type="button"
+                      aria-label="Meal minute"
+                      aria-haspopup="listbox"
+                      :aria-expanded="showMinuteDropdown"
+                      @click="showMinuteDropdown = !showMinuteDropdown; showHourDropdown = false"
+                      class="w-full flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-sm font-bold text-gray-900 transition-colors cursor-pointer"
+                      :class="showMinuteDropdown ? 'border-[#FF5C1A] bg-[#FFF8F4] ring-2 ring-[#FF5C1A]/15' : 'border-gray-200/70 bg-[#F9FAFB] hover:bg-white hover:border-gray-300'"
+                    >
+                      <span class="inline-flex items-baseline gap-1.5 truncate">
+                        <span :class="selectedMinute ? 'text-gray-900 tabular-nums' : 'text-gray-400'">{{ selectedMinute || 'Min' }}</span>
+                        <span v-if="selectedMinute" class="text-[10.5px] font-semibold text-gray-400">min</span>
+                      </span>
+                      <ChevronDown class="w-4 h-4 text-gray-400 shrink-0 transition-transform" :class="{ 'rotate-180 text-[#FF5C1A]': showMinuteDropdown }" />
+                    </button>
+
+                    <div
+                      v-if="showMinuteDropdown"
+                      role="listbox"
+                      aria-label="Choose meal minute"
+                      class="absolute top-full right-0 w-60 sm:w-64 mt-1.5 bg-white rounded-2xl border border-gray-200/80 shadow-[0_12px_32px_rgba(17,24,39,0.12)] p-2.5 z-50"
+                    >
+                      <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1.5 px-0.5">Quick Pick</p>
+                      <div class="grid grid-cols-4 gap-1.5 pb-2 mb-2 border-b border-gray-100">
+                        <button
+                          v-for="qm in quickMinutes"
+                          :key="`qm-s4-${qm}`"
+                          type="button"
+                          @click="selectedMinute = qm; showMinuteDropdown = false"
+                          class="py-1.5 rounded-lg text-xs font-bold tabular-nums border transition-colors cursor-pointer"
+                          :class="selectedMinute === qm ? 'bg-[#FF5C1A] text-white border-[#FF5C1A]' : 'bg-[#F9FAFB] text-gray-700 border-gray-200/70 hover:border-[#FF5C1A]/60 hover:text-[#FF5C1A]'"
+                        >
+                          :{{ qm }}
+                        </button>
+                      </div>
+
+                      <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1.5 px-0.5">All Minutes</p>
+                      <div class="grid grid-cols-6 gap-1 max-h-40 overflow-y-auto pr-0.5">
+                        <button
+                          v-for="m in availableMinutes"
+                          :key="`m-s4-${m}`"
+                          type="button"
+                          role="option"
+                          :aria-selected="selectedMinute === m"
+                          @click="selectedMinute = m; showMinuteDropdown = false"
+                          class="py-1.5 rounded-lg text-xs font-bold tabular-nums transition-colors cursor-pointer"
+                          :class="selectedMinute === m ? 'bg-[#FF5C1A] text-white' : 'text-gray-700 hover:bg-orange-50 hover:text-[#FF5C1A]'"
+                        >
+                          {{ m }}
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -1347,6 +1504,20 @@ const selectedHour = ref('')
 const selectedMinute = ref('')
 const showHourDropdown = ref(false)
 const showMinuteDropdown = ref(false)
+const quickMinutes = ['00', '15', '30', '45']
+
+const closeTimeDropdowns = () => {
+  showHourDropdown.value = false
+  showMinuteDropdown.value = false
+}
+
+const formatHour12 = (hourStr) => {
+  const num = Number(hourStr)
+  if (isNaN(num)) return ''
+  const suffix = num >= 12 ? 'PM' : 'AM'
+  const h12 = num % 12 || 12
+  return `${h12} ${suffix}`
+}
 
 const setExactTime = (timeStr, slotWindow = '') => {
   const clean = String(timeStr || '').trim()
@@ -1754,21 +1925,25 @@ const resetModalState = () => {
   isPackagingDropdownOpen.value = false
   previewItem.value = null
   saveDeliveryAsDefault.value = false
+  closeTimeDropdowns()
   setExactTime('12:30')
 }
 
 const closeModal = () => {
+  closeTimeDropdowns()
   showAddModal.value = false
   setTimeout(resetModalState, 200)
 }
 
 const goBack = () => {
+  closeTimeDropdowns()
   if (modalView.value === 'confirm') modalView.value = 'delivery'
   else if (modalView.value === 'delivery') modalView.value = 'menu'
   else if (modalView.value === 'menu') modalView.value = 'vendors'
 }
 
 const goToConfirm = () => {
+  closeTimeDropdowns()
   // Load packaging options from vendor
   if (selectedVendor.value) {
     vendorPackagingPacks.value = (selectedVendor.value.packs || []).filter(p => p.isActive !== false)
