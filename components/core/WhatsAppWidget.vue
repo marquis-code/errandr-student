@@ -1,5 +1,9 @@
 <template>
-  <div v-if="showWidget" class="floating-support-whatsapp fixed bottom-4 left-4 z-[90] flex flex-col items-start">
+  <div
+    v-if="showWidget"
+    class="floating-support-whatsapp fixed bottom-4 left-4 z-[90] flex flex-col items-start"
+    :class="{ 'lg:left-[284px]': isDashboardRoute }"
+  >
     <!-- Modal -->
     <Transition
       enter-active-class="transition duration-200 ease-out"
@@ -65,6 +69,8 @@ const showWidget = computed(() => {
   const path = String(route?.path || '')
   return !['/cart', '/checkout', '/pharmacy/checkout'].some((p) => path === p || path.startsWith(p + '/'))
 })
+
+const isDashboardRoute = computed(() => String(route?.path || '').startsWith('/dashboard'))
 
 import { ref } from 'vue'
 import { MessageCircle, X } from 'lucide-vue-next'

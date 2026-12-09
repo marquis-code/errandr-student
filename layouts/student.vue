@@ -6,19 +6,37 @@
     <!-- Mounted at the layout so a call reaches the user wherever they are. -->
     <CallOverlay />
 
-    <!-- Desktop Sidebar: ID Badge -->
-    <aside class="side-rail app-aside hidden lg:flex flex-col w-[84px] h-[calc(100vh-2rem)] fixed left-4 top-4 bottom-4 z-50">
+    <!-- Desktop Sidebar: ID Badge + Full Navigation -->
+    <aside
+      class="app-aside hidden lg:flex flex-col h-[calc(100vh-2rem)] fixed left-4 top-4 bottom-4 z-50 transition-[width] duration-200"
+      :class="isSidebarCollapsed ? 'side-rail w-[84px]' : 'w-[252px]'"
+    >
       <div class="h-full bg-[#FAF8F5] rounded-2xl flex flex-col overflow-hidden border border-[#E7E2DA] relative">
 
         <!-- Brand row -->
-        <div class="px-5 pt-5 pb-4 flex items-center justify-between">
-          <NuxtLink to="/" class="flex items-center gap-2">
-            <img src="@/assets/img/logo-light.png" class="h-10 w-auto" />
+        <div
+          class="pt-4 pb-3 flex items-center justify-between gap-2"
+          :class="isSidebarCollapsed ? 'flex-col px-2' : 'px-4'"
+        >
+          <NuxtLink to="/" class="flex items-center gap-2 min-w-0">
+            <img src="@/assets/img/logo-light.png" class="h-9 w-auto shrink-0" />
           </NuxtLink>
-          <span class="relative flex h-2 w-2">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60"></span>
-            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-          </span>
+          <div class="flex items-center gap-2 shrink-0">
+            <span v-if="!isSidebarCollapsed" class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            </span>
+            <button
+              type="button"
+              @click="toggleSidebarCollapsed"
+              :title="isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+              :aria-label="isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+              class="w-8 h-8 rounded-lg bg-white border border-[#E7E2DA] text-[#6B655D] hover:text-[#171310] hover:border-[#FF5C1A]/40 flex items-center justify-center transition-colors"
+            >
+              <ChevronsRight v-if="isSidebarCollapsed" class="w-4 h-4" />
+              <ChevronsLeft v-else class="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         <!-- ID Badge card -->
@@ -327,7 +345,10 @@
     </Teleport>
 
     <!-- Main Content -->
-    <main class="dash flex-1 w-full lg:w-auto lg:ml-[108px] transition-all duration-700 py-2.5 px-3 sm:p-4 lg:p-10 pb-28 lg:pb-32 overflow-x-hidden">
+    <main
+      class="dash flex-1 w-full lg:w-auto transition-[margin] duration-200 py-2.5 px-3 sm:p-4 lg:p-10 pb-28 lg:pb-32 overflow-x-hidden"
+      :class="isSidebarCollapsed ? 'lg:ml-[108px]' : 'lg:ml-[276px]'"
+    >
 
       <!-- Desktop manifest header -->
       <div v-if="!route.path.startsWith('/vendors') && !isOrderTracker" class="hidden lg:block mb-8 animate-fade-in">
@@ -433,7 +454,6 @@
       </ul>
     </nav>
 
-    <CoreWhatsAppWidget />
   </div>
 </template>
 
@@ -470,7 +490,9 @@ import {
   ChefHat,
   ShieldCheck,
   MapPin,
-  ChevronDown
+  ChevronDown,
+  ChevronsLeft,
+  ChevronsRight
 } from 'lucide-vue-next'
 import { useRealtimeNotifications } from '@/composables/core/useRealtimeNotifications'
 import { useNotifications } from '@/composables/modules/notifications/useNotifications'
@@ -501,6 +523,15 @@ const totalCartItems = computed(() => {
 })
 
 const isMobileSidebarOpen = ref(false)
+const isSidebarCollapsed = ref(false)
+const toggleSidebarCollapsed = () => {
+  isSidebarCollapsed.value = !isSidebarCollapsed.value
+  try {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('errandr_student_sidebar_collapsed', String(isSidebarCollapsed.value))
+    }
+  } catch {}
+}
 const logoutModalOpen = ref(false)
 const pendingOrderModalOpen = ref(false)
 const pendingOrder = ref<any>(null)
@@ -614,6 +645,11 @@ const handleLogoutClick = () => {
 
 
 onMounted(() => {
+  try {
+    if (typeof window !== 'undefined') {
+      isSidebarCollapsed.value = localStorage.getItem('errandr_student_sidebar_collapsed') === 'true'
+    }
+  } catch {}
   checkTeam();
 });
 
@@ -799,8 +835,8 @@ watch(() => studentOrders.value, () => {
   width: 100%;
 }
 
-/* ── Desktop rail ──
-   Icons only. Labels stay in the markup for the mobile drawer, which renders the same list in full. */
+/* ── Collapsed Desktop rail ──
+   Only applies when user explicitly toggles compact rail mode (.side-rail). By default labels remain visible. */
 @media (min-width: 1024px) {
   .side-rail .rail-hide {
     display: none !important;
@@ -817,12 +853,6 @@ watch(() => studentOrders.value, () => {
   .side-rail nav a span,
   .side-rail .mt-auto a span {
     display: none;
-  }
-
-  .side-rail > div:first-child {
-    justify-content: center;
-    padding-left: 0;
-    padding-right: 0;
   }
 }
 
