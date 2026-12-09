@@ -1,382 +1,371 @@
 <template>
-  <dialog
-    ref="dialogRef"
-    closedby="any"
-    aria-labelledby="post-delivery-title"
-    class="post-delivery-dialog"
-    @cancel.prevent="requestClose"
-    @close="onNativeClose"
-  >
-    <div class="sheet-card">
-      <!-- Mobile drag handle indicator -->
-      <div class="flex justify-center pt-2.5 pb-1 sm:hidden">
-        <span class="h-1 w-10 rounded-full bg-gray-200" aria-hidden="true"></span>
-      </div>
-
-      <!-- Celebratory Header -->
-      <div class="relative overflow-hidden bg-gradient-to-br from-[#171310] via-[#241913] to-[#3B1B0D] px-5 pt-4 pb-5 text-white">
-        <div class="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#FF5C1A]/25 blur-2xl"></div>
-
-        <div class="relative z-10 flex items-start justify-between gap-3">
-          <div class="flex items-center gap-3 min-w-0">
-            <div class="h-11 w-11 shrink-0 overflow-hidden rounded-2xl border border-white/20 bg-white/10 flex items-center justify-center font-bold text-sm text-white">
-              <img v-if="ninjaAvatar" :src="ninjaAvatar" :alt="ninjaName" class="h-full w-full object-cover" />
-              <span v-else>{{ ninjaInitials }}</span>
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
-                  Delivered 🎉
-                </span>
-                <span class="text-[11px] font-semibold text-white/60">#{{ order?.orderNumber || String(order?._id || '').slice(-6) }}</span>
-              </div>
-              <h1 id="post-delivery-title" class="mt-1 truncate text-lg font-extrabold tracking-tight text-white">
-                {{ headerHeadline }}
-              </h1>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            aria-label="Close delivery feedback modal"
-            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-white/80 hover:bg-white/20 hover:text-white transition-colors"
-            @click="requestClose"
-          >
-            <X class="h-4 w-4" />
-          </button>
+  <Teleport to="body">
+    <dialog
+      ref="dialogRef"
+      closedby="any"
+      aria-labelledby="post-delivery-title"
+      class="post-delivery-dialog"
+      @cancel.prevent="requestClose"
+      @close="onNativeClose"
+    >
+      <div class="sheet-card">
+        <!-- Mobile drag handle indicator -->
+        <div class="drag-handle-wrap sm:hidden">
+          <span class="drag-handle" aria-hidden="true"></span>
         </div>
 
-        <!-- Step / Mode Pills (only when user can still rate or tip) -->
-        <div v-if="hasDeliveringRider && (!isFullyRated || !hasTipped)" class="relative z-10 mt-4 grid grid-cols-2 gap-2 rounded-xl bg-black/30 p-1">
-          <button
-            type="button"
-            class="flex items-center justify-center gap-1.5 rounded-lg py-2 px-3 text-xs font-bold transition-all"
-            :class="activeTab === 'rate' ? 'bg-white text-gray-900 shadow-sm' : 'text-white/75 hover:text-white'"
-            @click="activeTab = 'rate'"
-          >
-            <Star class="h-3.5 w-3.5" :class="isFullyRated ? 'text-emerald-500 fill-emerald-500' : 'text-[#FF5C1A]'" />
-            <span>{{ isFullyRated ? 'Rated ✓' : '1. Rate (+20 pts)' }}</span>
-          </button>
-          <button
-            type="button"
-            class="flex items-center justify-center gap-1.5 rounded-lg py-2 px-3 text-xs font-bold transition-all"
-            :class="activeTab === 'tip' ? 'bg-[#FF5C1A] text-white shadow-sm' : 'text-white/75 hover:text-white'"
-            @click="activeTab = 'tip'"
-          >
-            <Heart class="h-3.5 w-3.5" :class="hasTipped ? 'fill-current' : ''" />
-            <span>{{ hasTipped ? `Tipped ₦${Number(order.tipAmount).toLocaleString()} ✓` : '2. Tip Ninja 🙌' }}</span>
-          </button>
-        </div>
-      </div>
+        <!-- Celebratory Dark Header -->
+        <div class="sheet-header">
+          <div class="header-glow" aria-hidden="true"></div>
 
-      <!-- Scrollable Body -->
-      <div class="sheet-body p-5 space-y-4">
-        <!-- TAB 1: RATE EXPERIENCE -->
-        <div v-if="activeTab === 'rate' && !isFullyRated" class="space-y-4">
-          <!-- Rider Rating -->
-          <div v-if="hasDeliveringRider && !order?.hasRatedErrander" class="rounded-2xl border border-gray-100 bg-gray-50/70 p-4 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <Bike class="h-4 w-4 text-[#FF5C1A]" />
-                <span class="text-xs font-bold text-gray-900">Rate {{ ninjaName }}</span>
+          <div class="header-top">
+            <div class="header-identity">
+              <div class="ninja-avatar">
+                <img v-if="ninjaAvatar" :src="ninjaAvatar" :alt="ninjaName" class="ninja-avatar-img" />
+                <span v-else class="ninja-avatar-initials">{{ ninjaInitials }}</span>
               </div>
-              <span v-if="erranderScore > 0" class="rounded-full bg-orange-100 px-2.5 py-0.5 text-[11px] font-bold text-[#FF5C1A]">
-                {{ ratingMood(erranderScore) }}
-              </span>
+              <div class="header-titles">
+                <div class="header-meta">
+                  <span class="delivered-pill">Delivered 🎉</span>
+                  <span class="order-ref">#{{ order?.orderNumber || String(order?._id || '').slice(-6) }}</span>
+                </div>
+                <h1 id="post-delivery-title" class="keep-type header-headline">
+                  {{ headerHeadline }}
+                </h1>
+              </div>
             </div>
 
-            <div class="flex justify-center gap-2 py-1" @mouseleave="hoverErrander = 0">
-              <button
-                v-for="star in 5"
-                :key="'err-' + star"
-                type="button"
-                :aria-label="`Rate rider ${star} out of 5 stars`"
-                class="p-1 transition-transform hover:scale-110 active:scale-95 focus:outline-none"
-                @click="erranderScore = star"
-                @mouseover="hoverErrander = star"
-              >
-                <Star
-                  class="h-9 w-9 transition-colors"
-                  :class="(hoverErrander || erranderScore) >= star ? 'text-[#FF5C1A] fill-[#FF5C1A]' : 'text-gray-200 fill-gray-100'"
-                />
-              </button>
-            </div>
-
-            <!-- Quick compliment chips -->
-            <div class="flex flex-wrap justify-center gap-1.5">
-              <button
-                v-for="tag in riderCompliments"
-                :key="tag"
-                type="button"
-                class="rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-all"
-                :class="selectedCompliments.includes(tag)
-                  ? 'border-[#FF5C1A] bg-[#FF5C1A]/10 text-[#FF5C1A]'
-                  : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'"
-                @click="toggleCompliment(tag)"
-              >
-                {{ tag }}
-              </button>
-            </div>
-
-            <input
-              v-model="erranderNote"
-              type="text"
-              maxlength="200"
-              placeholder="Optional comment for your rider..."
-              class="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-xs font-medium text-gray-800 outline-none focus:border-[#FF5C1A] placeholder:text-gray-400"
-            />
-          </div>
-
-          <!-- Multi-Store Ratings -->
-          <div v-if="order?.type !== 'custom_errand' && storeCount > 1 && pendingStores.length" class="space-y-2.5">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Rate Each Vendor</p>
-            <div
-              v-for="store in order.stores"
-              :key="store.vendorId"
-              class="flex items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-gray-50/70 px-3.5 py-3"
+            <button
+              type="button"
+              aria-label="Close delivery feedback modal"
+              class="close-btn"
+              @click="requestClose"
             >
-              <div class="min-w-0">
-                <p class="truncate text-xs font-bold text-gray-900">{{ store.storeName }}</p>
-                <p v-if="store.hasRated" class="text-[10px] font-semibold text-emerald-600">Already rated</p>
+              <X class="h-4 w-4" />
+            </button>
+          </div>
+
+          <!-- Mode Pills -->
+          <div v-if="hasDeliveringRider && (!isFullyRated || !hasTipped)" class="tab-bar">
+            <button
+              type="button"
+              class="tab-pill"
+              :class="{ 'is-active-light': activeTab === 'rate' }"
+              @click="activeTab = 'rate'"
+            >
+              <Star class="h-3.5 w-3.5" :class="isFullyRated ? 'text-emerald-500 fill-emerald-500' : 'text-[#FF5C1A]'" />
+              <span>{{ isFullyRated ? 'Rated ✓' : '1. Rate (+20 pts)' }}</span>
+            </button>
+            <button
+              type="button"
+              class="tab-pill"
+              :class="{ 'is-active-orange': activeTab === 'tip' }"
+              @click="activeTab = 'tip'"
+            >
+              <Heart class="h-3.5 w-3.5" :class="hasTipped ? 'fill-current' : ''" />
+              <span>{{ hasTipped ? `Tipped ₦${Number(order.tipAmount).toLocaleString()} ✓` : '2. Tip Ninja 🙌' }}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Scrollable Body -->
+        <div class="sheet-body">
+          <!-- TAB 1: RATE EXPERIENCE -->
+          <div v-if="activeTab === 'rate' && !isFullyRated" class="section-stack">
+            <!-- Rider Rating -->
+            <div v-if="hasDeliveringRider && !order?.hasRatedErrander" class="rate-box">
+              <div class="rate-box-head">
+                <div class="rate-box-title">
+                  <Bike class="h-4 w-4 text-[#FF5C1A]" />
+                  <span>Rate {{ ninjaName }}</span>
+                </div>
+                <span v-if="erranderScore > 0" class="mood-pill">
+                  {{ ratingMood(erranderScore) }}
+                </span>
               </div>
-              <div class="flex gap-1 shrink-0">
+
+              <div class="star-row" @mouseleave="hoverErrander = 0">
                 <button
                   v-for="star in 5"
-                  :key="store.vendorId + '-' + star"
+                  :key="'err-' + star"
                   type="button"
-                  :disabled="store.hasRated"
-                  class="p-0.5 transition-transform hover:scale-110 disabled:opacity-50"
-                  @click="setStoreScore(store.vendorId, star)"
+                  :aria-label="`Rate rider ${star} out of 5 stars`"
+                  class="star-btn"
+                  @click="erranderScore = star"
+                  @mouseover="hoverErrander = star"
                 >
                   <Star
-                    class="h-6 w-6 transition-colors"
-                    :class="(storeScores[store.vendorId]?.rating || 0) >= star ? 'text-amber-400 fill-amber-400' : 'text-gray-200 fill-gray-100'"
+                    class="h-9 w-9 transition-colors"
+                    :class="(hoverErrander || erranderScore) >= star ? 'text-[#FF5C1A] fill-[#FF5C1A]' : 'text-gray-200 fill-gray-100'"
                   />
                 </button>
               </div>
-            </div>
-          </div>
 
-          <!-- Single Vendor Rating -->
-          <div
-            v-else-if="order?.type !== 'custom_errand' && !order?.hasRatedVendor"
-            class="rounded-2xl border border-gray-100 bg-gray-50/70 p-4 space-y-2.5"
-          >
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <Utensils class="h-4 w-4 text-amber-500" />
-                <span class="text-xs font-bold text-gray-900">Rate {{ order?.vendor?.storeName || 'The Store' }}</span>
+              <!-- Quick compliment chips -->
+              <div class="chip-wrap justify-center">
+                <button
+                  v-for="tag in riderCompliments"
+                  :key="tag"
+                  type="button"
+                  class="compliment-chip"
+                  :class="{ 'is-picked': selectedCompliments.includes(tag) }"
+                  @click="toggleCompliment(tag)"
+                >
+                  {{ tag }}
+                </button>
               </div>
-              <span v-if="vendorScore > 0" class="text-[11px] font-bold text-amber-600">{{ ratingMood(vendorScore) }}</span>
-            </div>
 
-            <div class="flex justify-center gap-2 py-0.5" @mouseleave="hoverVendor = 0">
-              <button
-                v-for="star in 5"
-                :key="'vnd-' + star"
-                type="button"
-                :aria-label="`Rate store ${star} out of 5 stars`"
-                class="p-1 transition-transform hover:scale-110 active:scale-95 focus:outline-none"
-                @click="vendorScore = star"
-                @mouseover="hoverVendor = star"
-              >
-                <Star
-                  class="h-8 w-8 transition-colors"
-                  :class="(hoverVendor || vendorScore) >= star ? 'text-amber-400 fill-amber-400' : 'text-gray-200 fill-gray-100'"
-                />
-              </button>
-            </div>
-
-            <input
-              v-model="vendorNote"
-              type="text"
-              maxlength="200"
-              placeholder="How was the food / item? (optional)"
-              class="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-xs font-medium text-gray-800 outline-none focus:border-[#FF5C1A] placeholder:text-gray-400"
-            />
-          </div>
-
-          <!-- Actions -->
-          <div class="space-y-2 pt-1">
-            <button
-              type="button"
-              :disabled="submittingRating || !canSubmitRating"
-              class="w-full rounded-xl bg-[#FF5C1A] hover:bg-[#e6511a] py-3.5 px-4 text-xs font-extrabold uppercase tracking-wider text-white shadow-sm shadow-[#FF5C1A]/25 transition-all active:scale-[0.98] disabled:opacity-45 flex items-center justify-center gap-2"
-              @click="submitRating"
-            >
-              <Loader2 v-if="submittingRating" class="h-4 w-4 animate-spin" />
-              <span>{{ hasDeliveringRider && !hasTipped ? 'Save Rating & Tip Ninja →' : 'Submit Rating (+20 pts)' }}</span>
-            </button>
-
-            <button
-              v-if="hasDeliveringRider && !hasTipped"
-              type="button"
-              class="w-full py-2 text-xs font-bold text-gray-500 hover:text-gray-900 transition-colors"
-              @click="activeTab = 'tip'"
-            >
-              Skip to Tip Your Ninja →
-            </button>
-          </div>
-        </div>
-
-        <!-- TAB 2: TIP YOUR NINJA -->
-        <div v-else-if="activeTab === 'tip' && hasDeliveringRider && !hasTipped" class="space-y-4">
-          <div class="rounded-2xl bg-gradient-to-r from-orange-50 to-amber-50/70 border border-orange-100 p-3.5 flex items-center gap-3">
-            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FF5C1A] text-white shadow-sm">
-              <Sparkles class="h-5 w-5" />
-            </div>
-            <div class="min-w-0">
-              <p class="text-xs font-extrabold text-gray-900">100% goes straight to {{ ninjaName }}</p>
-              <p class="text-[11px] text-gray-600">Zero platform commission · credited to their wallet instantly.</p>
-            </div>
-          </div>
-
-          <!-- Tactile Preset Grid -->
-          <div class="grid grid-cols-2 gap-2.5">
-            <button
-              v-for="preset in tipPresets"
-              :key="preset.amount"
-              type="button"
-              class="flex items-center justify-between rounded-2xl border px-3.5 py-3 text-left transition-all active:scale-[0.98]"
-              :class="!isCustomTip && selectedTip === preset.amount
-                ? 'border-[#FF5C1A] bg-[#FF5C1A] text-white shadow-md shadow-[#FF5C1A]/20'
-                : 'border-gray-200 bg-white text-gray-900 hover:border-[#FF5C1A]/50'"
-              @click="selectPresetTip(preset.amount)"
-            >
-              <div>
-                <p class="text-sm font-black">₦{{ preset.amount.toLocaleString() }}</p>
-                <p class="text-[10px] font-semibold" :class="!isCustomTip && selectedTip === preset.amount ? 'text-white/85' : 'text-gray-400'">
-                  {{ preset.label }}
-                </p>
-              </div>
-              <span class="text-lg">{{ preset.emoji }}</span>
-            </button>
-          </div>
-
-          <!-- Custom Amount Row -->
-          <div class="flex items-center gap-2">
-            <button
-              type="button"
-              class="shrink-0 rounded-xl border px-3.5 py-2.5 text-xs font-bold transition-colors"
-              :class="isCustomTip ? 'border-gray-900 bg-gray-900 text-white' : 'border-gray-200 bg-gray-50 text-gray-600 hover:bg-gray-100'"
-              @click="enableCustomTip"
-            >
-              Custom
-            </button>
-            <div v-if="isCustomTip" class="relative flex-1">
-              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400">₦</span>
               <input
-                v-model.number="customTipAmount"
-                type="number"
-                min="50"
-                max="50000"
-                step="50"
-                placeholder="Min ₦50"
-                class="w-full rounded-xl border border-gray-200 bg-gray-50 py-2 pl-7 pr-3 text-sm font-bold text-gray-900 outline-none focus:border-[#FF5C1A] focus:bg-white"
+                v-model="erranderNote"
+                type="text"
+                maxlength="200"
+                placeholder="Optional comment for your rider..."
+                class="modal-input"
               />
             </div>
-            <p class="text-[11px] font-medium text-gray-500 ml-auto">
-              Wallet: <strong class="text-gray-900">₦{{ Number(balance || 0).toLocaleString() }}</strong>
-            </p>
-          </div>
 
-          <!-- Quick Thank-you Chips + Note -->
-          <div class="space-y-2">
-            <div class="flex flex-wrap gap-1.5">
-              <button
-                v-for="chip in tipChips"
-                :key="chip"
-                type="button"
-                class="rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors"
-                :class="tipNote === chip
-                  ? 'border-[#FF5C1A] bg-[#FF5C1A]/10 text-[#FF5C1A]'
-                  : 'border-gray-200 bg-gray-50 text-gray-600 hover:bg-gray-100'"
-                @click="tipNote = tipNote === chip ? '' : chip"
+            <!-- Multi-Store Ratings -->
+            <div v-if="order?.type !== 'custom_errand' && storeCount > 1 && pendingStores.length" class="space-y-2.5">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Rate Each Vendor</p>
+              <div
+                v-for="store in order.stores"
+                :key="store.vendorId"
+                class="multi-store-row"
               >
-                {{ chip }}
+                <div class="min-w-0">
+                  <p class="truncate text-xs font-bold text-gray-900">{{ store.storeName }}</p>
+                  <p v-if="store.hasRated" class="text-[10px] font-semibold text-emerald-600">Already rated</p>
+                </div>
+                <div class="flex gap-1 shrink-0">
+                  <button
+                    v-for="star in 5"
+                    :key="store.vendorId + '-' + star"
+                    type="button"
+                    :disabled="store.hasRated"
+                    class="p-0.5 transition-transform hover:scale-110 disabled:opacity-50"
+                    @click="setStoreScore(store.vendorId, star)"
+                  >
+                    <Star
+                      class="h-6 w-6 transition-colors"
+                      :class="(storeScores[store.vendorId]?.rating || 0) >= star ? 'text-amber-400 fill-amber-400' : 'text-gray-200 fill-gray-100'"
+                    />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Single Vendor Rating -->
+            <div
+              v-else-if="order?.type !== 'custom_errand' && !order?.hasRatedVendor"
+              class="rate-box"
+            >
+              <div class="rate-box-head">
+                <div class="rate-box-title">
+                  <Utensils class="h-4 w-4 text-amber-500" />
+                  <span>Rate {{ order?.vendor?.storeName || 'The Store' }}</span>
+                </div>
+                <span v-if="vendorScore > 0" class="mood-pill-amber">{{ ratingMood(vendorScore) }}</span>
+              </div>
+
+              <div class="star-row" @mouseleave="hoverVendor = 0">
+                <button
+                  v-for="star in 5"
+                  :key="'vnd-' + star"
+                  type="button"
+                  :aria-label="`Rate store ${star} out of 5 stars`"
+                  class="star-btn"
+                  @click="vendorScore = star"
+                  @mouseover="hoverVendor = star"
+                >
+                  <Star
+                    class="h-8 w-8 transition-colors"
+                    :class="(hoverVendor || vendorScore) >= star ? 'text-amber-400 fill-amber-400' : 'text-gray-200 fill-gray-100'"
+                  />
+                </button>
+              </div>
+
+              <input
+                v-model="vendorNote"
+                type="text"
+                maxlength="200"
+                placeholder="How was the food / item? (optional)"
+                class="modal-input"
+              />
+            </div>
+
+            <!-- Actions -->
+            <div class="space-y-2 pt-1">
+              <button
+                type="button"
+                :disabled="submittingRating || !canSubmitRating"
+                class="primary-cta"
+                @click="submitRating"
+              >
+                <Loader2 v-if="submittingRating" class="h-4 w-4 animate-spin" />
+                <span>{{ hasDeliveringRider && !hasTipped ? 'Save Rating & Tip Ninja →' : 'Submit Rating (+20 pts)' }}</span>
+              </button>
+
+              <button
+                v-if="hasDeliveringRider && !hasTipped"
+                type="button"
+                class="skip-link"
+                @click="activeTab = 'tip'"
+              >
+                Skip to Tip Your Ninja →
               </button>
             </div>
-            <input
-              v-model="tipNote"
-              type="text"
-              maxlength="200"
-              placeholder="Add a personal thank-you note (optional)..."
-              class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-xs font-medium text-gray-800 outline-none focus:border-[#FF5C1A] focus:bg-white placeholder:text-gray-400"
-            />
           </div>
 
-          <!-- Payment CTAs -->
-          <div class="space-y-2 pt-1">
-            <button
-              v-if="canPayWithWallet"
-              type="button"
-              :disabled="submittingTip || !isValidTip"
-              class="w-full rounded-xl bg-[#FF5C1A] hover:bg-[#e6511a] py-3.5 px-4 text-xs font-extrabold uppercase tracking-wider text-white shadow-sm shadow-[#FF5C1A]/25 transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2"
-              @click="sendWalletTip"
-            >
-              <Loader2 v-if="submittingMethod === 'wallet'" class="h-4 w-4 animate-spin" />
-              <Wallet v-else class="h-4 w-4" />
-              <span>Tip ₦{{ activeTipAmount.toLocaleString() }} from Wallet</span>
-            </button>
+          <!-- TAB 2: TIP YOUR NINJA -->
+          <div v-else-if="activeTab === 'tip' && hasDeliveringRider && !hasTipped" class="section-stack">
+            <div class="assurance-banner">
+              <div class="assurance-icon">
+                <Sparkles class="h-5 w-5" />
+              </div>
+              <div class="min-w-0">
+                <p class="assurance-title">100% goes straight to {{ ninjaName }}</p>
+                <p class="assurance-sub">Zero platform commission · credited to their wallet instantly.</p>
+              </div>
+            </div>
 
-            <button
-              type="button"
-              :disabled="submittingTip || !isValidTip"
-              class="w-full rounded-xl py-3.5 px-4 text-xs font-extrabold uppercase tracking-wider transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2"
-              :class="canPayWithWallet
-                ? 'bg-gray-100 hover:bg-gray-200 text-gray-800'
-                : 'bg-gray-900 hover:bg-black text-white shadow-sm'"
-              @click="sendCardTip"
-            >
-              <Loader2 v-if="submittingMethod === 'card'" class="h-4 w-4 animate-spin" />
-              <CreditCard v-else class="h-4 w-4" />
-              <span>{{ canPayWithWallet ? `Pay ₦${activeTipAmount.toLocaleString()} with Card` : `Tip ₦${activeTipAmount.toLocaleString()} via Paystack` }}</span>
-            </button>
+            <!-- Tactile Preset Grid -->
+            <div class="preset-grid">
+              <button
+                v-for="preset in tipPresets"
+                :key="preset.amount"
+                type="button"
+                class="tip-preset-card"
+                :class="{ 'is-selected': !isCustomTip && selectedTip === preset.amount }"
+                @click="selectPresetTip(preset.amount)"
+              >
+                <div>
+                  <p class="tip-preset-amount">₦{{ preset.amount.toLocaleString() }}</p>
+                  <p class="tip-preset-label">{{ preset.label }}</p>
+                </div>
+                <span class="tip-preset-emoji">{{ preset.emoji }}</span>
+              </button>
+            </div>
+
+            <!-- Custom Amount Row -->
+            <div class="custom-row">
+              <button
+                type="button"
+                class="custom-toggle"
+                :class="{ 'is-active': isCustomTip }"
+                @click="enableCustomTip"
+              >
+                Custom
+              </button>
+              <div v-if="isCustomTip" class="custom-input-wrap">
+                <span class="currency-prefix">₦</span>
+                <input
+                  v-model.number="customTipAmount"
+                  type="number"
+                  min="50"
+                  max="50000"
+                  step="50"
+                  placeholder="Min ₦50"
+                  class="modal-input pl-7"
+                />
+              </div>
+              <p class="wallet-readout">
+                Wallet: <strong>₦{{ Number(balance || 0).toLocaleString() }}</strong>
+              </p>
+            </div>
+
+            <!-- Quick Thank-you Chips + Note -->
+            <div class="space-y-2">
+              <div class="chip-wrap">
+                <button
+                  v-for="chip in tipChips"
+                  :key="chip"
+                  type="button"
+                  class="compliment-chip"
+                  :class="{ 'is-picked': tipNote === chip }"
+                  @click="tipNote = tipNote === chip ? '' : chip"
+                >
+                  {{ chip }}
+                </button>
+              </div>
+              <input
+                v-model="tipNote"
+                type="text"
+                maxlength="200"
+                placeholder="Add a personal thank-you note (optional)..."
+                class="modal-input"
+              />
+            </div>
+
+            <!-- Payment CTAs -->
+            <div class="space-y-2 pt-1">
+              <button
+                v-if="canPayWithWallet"
+                type="button"
+                :disabled="submittingTip || !isValidTip"
+                class="primary-cta"
+                @click="sendWalletTip"
+              >
+                <Loader2 v-if="submittingMethod === 'wallet'" class="h-4 w-4 animate-spin" />
+                <Wallet v-else class="h-4 w-4" />
+                <span>Tip ₦{{ activeTipAmount.toLocaleString() }} from Wallet</span>
+              </button>
+
+              <button
+                type="button"
+                :disabled="submittingTip || !isValidTip"
+                :class="canPayWithWallet ? 'secondary-cta' : 'dark-cta'"
+                @click="sendCardTip"
+              >
+                <Loader2 v-if="submittingMethod === 'card'" class="h-4 w-4 animate-spin" />
+                <CreditCard v-else class="h-4 w-4" />
+                <span>{{ canPayWithWallet ? `Pay ₦${activeTipAmount.toLocaleString()} with Card` : `Tip ₦${activeTipAmount.toLocaleString()} via Paystack` }}</span>
+              </button>
+            </div>
           </div>
-        </div>
 
-        <!-- DONE / CELEBRATION STATE -->
-        <div v-else class="py-3 text-center space-y-4">
-          <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-emerald-50 border border-emerald-100">
-            <Heart class="h-8 w-8 text-emerald-500 fill-emerald-500" />
-          </div>
+          <!-- DONE / CELEBRATION STATE -->
+          <div v-else class="done-view">
+            <div class="done-badge">
+              <Heart class="h-8 w-8 text-emerald-500 fill-emerald-500" />
+            </div>
 
-          <div class="space-y-1.5">
-            <h2 class="text-lg font-extrabold text-gray-900">
-              {{ hasTipped ? `You tipped ${ninjaName} ₦${Number(order.tipAmount).toLocaleString()}! 🎉` : 'Thanks for your feedback! 🎉' }}
-            </h2>
-            <p class="text-xs text-gray-500 max-w-xs mx-auto leading-relaxed">
-              {{ hasTipped
-                ? `100% of your tip is already in ${ninjaName}'s wallet. Thank you for brightening their day!`
-                : 'Your review helps our vendors and Errand Ninjas deliver even better service on campus.' }}
+            <div class="space-y-1.5">
+              <h2 class="keep-type done-title">
+                {{ hasTipped ? `You tipped ${ninjaName} ₦${Number(order.tipAmount).toLocaleString()}! 🎉` : 'Thanks for your feedback! 🎉' }}
+              </h2>
+              <p class="done-sub">
+                {{ hasTipped
+                  ? `100% of your tip is already in ${ninjaName}'s wallet. Thank you for brightening their day!`
+                  : 'Your review helps our vendors and Errand Ninjas deliver even better service on campus.' }}
+              </p>
+            </div>
+
+            <p v-if="order?.tipMessage" class="done-quote">
+              "{{ order.tipMessage }}"
             </p>
-          </div>
 
-          <p v-if="order?.tipMessage" class="mx-auto max-w-xs rounded-xl border border-amber-100 bg-amber-50/70 px-3.5 py-2 text-xs italic text-amber-900">
-            "{{ order.tipMessage }}"
-          </p>
+            <div v-if="hasDeliveringRider && !hasTipped" class="pt-1">
+              <button
+                type="button"
+                class="primary-cta"
+                @click="activeTab = 'tip'"
+              >
+                Tip {{ ninjaName }} 🙌
+              </button>
+            </div>
 
-          <div v-if="hasDeliveringRider && !hasTipped" class="pt-1">
             <button
               type="button"
-              class="w-full rounded-xl bg-[#FF5C1A] hover:bg-[#e6511a] py-3.5 px-4 text-xs font-extrabold uppercase tracking-wider text-white shadow-sm transition-all active:scale-[0.98]"
-              @click="activeTab = 'tip'"
+              class="secondary-cta"
+              @click="requestClose"
             >
-              Tip {{ ninjaName }} 🙌
+              Done
             </button>
           </div>
-
-          <button
-            type="button"
-            class="w-full rounded-xl bg-gray-100 hover:bg-gray-200 py-3 px-4 text-xs font-bold uppercase tracking-wider text-gray-800 transition-colors"
-            @click="requestClose"
-          >
-            Done
-          </button>
         </div>
       </div>
-    </div>
-  </dialog>
+    </dialog>
+  </Teleport>
 </template>
 
 <script setup lang="ts">
@@ -856,7 +845,7 @@ dialog.post-delivery-dialog {
   max-width: 100vw;
   max-height: 92dvh;
   margin: auto auto 0;
-  color: inherit;
+  color: #171310;
   opacity: 0;
   transition-property: opacity, transform, display, overlay;
   transition-duration: 0.28s;
@@ -942,9 +931,10 @@ dialog.post-delivery-dialog::backdrop {
 .sheet-card {
   width: 100%;
   background: #ffffff;
+  color: #171310;
   border-radius: 24px 24px 0 0;
   overflow: hidden;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
   display: flex;
   flex-direction: column;
   max-height: 92dvh;
@@ -956,8 +946,583 @@ dialog.post-delivery-dialog::backdrop {
   }
 }
 
+.drag-handle-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 10px 0 4px;
+  background: #171310;
+}
+
+.drag-handle {
+  height: 4px;
+  width: 40px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.sheet-header {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #171310 0%, #241913 55%, #3b1b0d 100%);
+  padding: 16px 20px 20px;
+  color: #ffffff;
+}
+
+.header-glow {
+  pointer-events: none;
+  position: absolute;
+  right: -36px;
+  top: -36px;
+  height: 128px;
+  width: 128px;
+  border-radius: 999px;
+  background: rgba(255, 92, 26, 0.28);
+  filter: blur(28px);
+}
+
+.header-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.header-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ninja-avatar {
+  height: 44px;
+  width: 44px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 92, 26, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ninja-avatar-img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+
+.ninja-avatar-initials {
+  font-size: 14px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.02em;
+}
+
+.header-titles {
+  min-width: 0;
+}
+
+.header-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.delivered-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.22);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  padding: 2px 9px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #6ee7b7;
+}
+
+.order-ref {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.header-headline {
+  margin: 4px 0 0;
+  font-size: 18px;
+  line-height: 1.25;
+  font-weight: 800;
+  color: #ffffff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.close-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  width: 34px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  transition: background-color 0.15s ease;
+}
+
+.close-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.tab-bar {
+  position: relative;
+  z-index: 1;
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 4px;
+}
+
+.tab-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.8);
+  background: transparent;
+  transition: all 0.15s ease;
+}
+
+.tab-pill:hover {
+  color: #ffffff;
+}
+
+.tab-pill.is-active-light {
+  background: #ffffff;
+  color: #171310;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+.tab-pill.is-active-orange {
+  background: #ff5c1a;
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(255, 92, 26, 0.35);
+}
+
 .sheet-body {
   overflow-y: auto;
   overscroll-behavior: contain;
+  padding: 18px 20px 22px;
+  background: #ffffff;
+}
+
+.section-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.rate-box {
+  border-radius: 16px;
+  border: 1px solid #ece7df;
+  background: #faf8f5;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rate-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rate-box-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #171310;
+}
+
+.mood-pill {
+  border-radius: 999px;
+  background: #fff0e8;
+  color: #c2410c;
+  padding: 2px 10px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.mood-pill-amber {
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #b45309;
+  padding: 2px 10px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.star-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 2px 0;
+}
+
+.star-btn {
+  padding: 3px;
+  transition: transform 0.15s ease;
+}
+
+.star-btn:hover {
+  transform: scale(1.1);
+}
+
+.multi-store-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-radius: 14px;
+  border: 1px solid #ece7df;
+  background: #faf8f5;
+  padding: 10px 14px;
+}
+
+.assurance-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 16px;
+  border: 1px solid #fed7aa;
+  background: linear-gradient(90deg, #fff7ed 0%, #fffbeb 100%);
+  padding: 12px 14px;
+}
+
+.assurance-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  width: 38px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #ff5c1a;
+  color: #ffffff;
+}
+
+.assurance-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #171310;
+  line-height: 1.3;
+}
+
+.assurance-sub {
+  font-size: 11px;
+  font-weight: 500;
+  color: #57534e;
+  margin-top: 2px;
+  line-height: 1.35;
+}
+
+.preset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.tip-preset-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 16px;
+  border: 1.5px solid #e7e2da;
+  background: #ffffff;
+  padding: 12px 14px;
+  text-align: left;
+  transition: all 0.15s ease;
+}
+
+.tip-preset-card:hover {
+  border-color: #ff5c1a;
+}
+
+.tip-preset-card.is-selected {
+  border-color: #ff5c1a;
+  background: #ff5c1a;
+  box-shadow: 0 8px 20px rgba(255, 92, 26, 0.28);
+}
+
+.tip-preset-amount {
+  font-size: 15px;
+  font-weight: 800;
+  color: #171310;
+  line-height: 1.2;
+}
+
+.tip-preset-card.is-selected .tip-preset-amount {
+  color: #ffffff;
+}
+
+.tip-preset-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #6b655e;
+  margin-top: 2px;
+}
+
+.tip-preset-card.is-selected .tip-preset-label {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.tip-preset-emoji {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.custom-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.custom-toggle {
+  flex-shrink: 0;
+  border-radius: 12px;
+  border: 1.5px solid #e7e2da;
+  background: #f7f5f2;
+  padding: 9px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #44403c;
+  transition: all 0.15s ease;
+}
+
+.custom-toggle.is-active {
+  border-color: #171310;
+  background: #171310;
+  color: #ffffff;
+}
+
+.custom-input-wrap {
+  position: relative;
+  flex: 1;
+}
+
+.currency-prefix {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 13px;
+  font-weight: 700;
+  color: #78716c;
+}
+
+.wallet-readout {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 500;
+  color: #6b655e;
+  white-space: nowrap;
+}
+
+.wallet-readout strong {
+  color: #171310;
+  font-weight: 800;
+}
+
+.chip-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.compliment-chip {
+  border-radius: 999px;
+  border: 1px solid #e7e2da;
+  background: #f8f6f3;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #44403c;
+  transition: all 0.15s ease;
+}
+
+.compliment-chip.is-picked {
+  border-color: #ff5c1a;
+  background: #fff0e8;
+  color: #c2410c;
+}
+
+.modal-input {
+  width: 100%;
+  border-radius: 12px;
+  border: 1.5px solid #e7e2da;
+  background: #faf8f5;
+  padding: 10px 13px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #171310;
+  outline: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.modal-input::placeholder {
+  color: #8c857d;
+}
+
+.modal-input:focus {
+  border-color: #ff5c1a;
+  background: #ffffff;
+}
+
+.primary-cta {
+  width: 100%;
+  border-radius: 14px;
+  background: #ff5c1a;
+  color: #ffffff;
+  padding: 13px 16px;
+  font-size: 13px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 6px 18px rgba(255, 92, 26, 0.28);
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.primary-cta:hover:not(:disabled) {
+  background: #e6511a;
+}
+
+.primary-cta:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.primary-cta:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dark-cta {
+  width: 100%;
+  border-radius: 14px;
+  background: #171310;
+  color: #ffffff;
+  padding: 13px 16px;
+  font-size: 13px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.dark-cta:hover:not(:disabled) {
+  background: #000000;
+}
+
+.dark-cta:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.secondary-cta {
+  width: 100%;
+  border-radius: 14px;
+  background: #f1efec;
+  color: #171310;
+  padding: 12px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 0.15s ease;
+}
+
+.secondary-cta:hover:not(:disabled) {
+  background: #e7e4df;
+}
+
+.skip-link {
+  width: 100%;
+  padding: 6px 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #6b655e;
+  text-align: center;
+}
+
+.skip-link:hover {
+  color: #171310;
+}
+
+.done-view {
+  padding: 10px 0 4px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.done-badge {
+  margin: 0 auto;
+  height: 62px;
+  width: 62px;
+  border-radius: 20px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.done-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: #171310;
+  margin: 0;
+}
+
+.done-sub {
+  font-size: 13px;
+  color: #57534e;
+  max-width: 300px;
+  margin: 0 auto;
+  line-height: 1.45;
+}
+
+.done-quote {
+  margin: 0 auto;
+  max-width: 300px;
+  border-radius: 12px;
+  border: 1px solid #fde68a;
+  background: #fffbeb;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-style: italic;
+  color: #78350f;
 }
 </style>
