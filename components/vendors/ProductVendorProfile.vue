@@ -1452,9 +1452,9 @@
         leave-to-class="opacity-0"
       >
         <div v-if="selectedProduct" class="sheet-overlay tall" @click.self="selectedProduct = null; editingCartItem = null">
-          <div class="sheet md:max-w-sm">
+          <div class="sheet product-detail-sheet md:max-w-md" role="dialog" aria-modal="true" :aria-label="selectedProduct.name">
             <!-- Product Media Carousel -->
-            <div class="h-56 md:h-64 relative group">
+            <div class="h-60 md:h-64 relative group shrink-0">
               <div 
                 class="w-full h-full flex overflow-x-auto snap-x snap-mandatory scrollbar-hide"
                 v-if="getMediaItems(selectedProduct).length > 1"
@@ -1477,13 +1477,18 @@
                 <img v-else :src="isFoodVendor ? '/placeholder-food.jpg' : '/placeholder-store.jpg'" class="w-full h-full object-cover" />
               </div>
               <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none"></div>
-              <button @click="selectedProduct = null; editingCartItem = null" class="absolute top-4 right-4 w-9 h-9 bg-black/30 backdrop-blur-md rounded-xl flex items-center justify-center text-white hover:bg-black/50 transition-all border border-white/10 border border-gray-50 z-10">
-                <X class="w-5 h-5" />
+              <button
+                type="button"
+                aria-label="Close product details"
+                @click="selectedProduct = null; editingCartItem = null"
+                class="product-sheet-close absolute top-4 right-4 w-9 h-9 bg-black/40 backdrop-blur-md rounded-xl flex items-center justify-center text-white hover:bg-black/60 transition-all border border-white/20 z-10"
+              >
+                <X class="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
-            <!-- Content -->
-            <div class="p-4 space-y-5 pb-8">
+            <!-- Scrollable Content -->
+            <div class="product-sheet-body p-4 md:p-5 space-y-5 flex-1 overflow-y-auto">
               <!-- Chowdeck style header -->
               <div class="flex flex-col space-y-1 pb-4 border-b border-gray-100">
                 <h2 class="text-xl font-bold text-gray-900">{{ selectedProduct.name }}</h2>
@@ -1575,7 +1580,7 @@
               </div>
 
               <!-- Product Note / Special Instructions -->
-              <div class="mt-6 border-t border-gray-100 pt-6">
+              <div class="mt-6 border-t border-gray-100 pt-6 pb-2">
                 <h4 class="text-sm font-bold text-gray-900 mb-2">Special Instructions</h4>
                 <textarea 
                   v-model="productNote" 
@@ -1585,38 +1590,38 @@
                 ></textarea>
                 <p class="text-sm text-gray-600 mt-1">Special requests are subject to the vendor's approval and may incur extra charges.</p>
               </div>
+            </div>
 
-              <!-- Quantity & Add -->
-              <div class="flex items-center justify-between pt-6 border-t border-gray-100 mt-6 sticky bottom-0 bg-white z-10 pb-2">
+            <!-- Docked Footer: Quantity & Add -->
+            <div class="product-sheet-footer flex items-center justify-between px-4 md:px-5 py-3.5 border-t border-gray-100 bg-white shrink-0 z-10">
+              <div>
+                <p class="text-[10px] font-medium text-gray-400 tracking-wider mb-1">Total Price</p>
                 <div>
-                  <p class="text-[10px] font-medium text-gray-400 tracking-wider mb-1">Total Price</p>
-                  <div>
-                    <span v-if="selectedProduct.discountPrice && dynamicPrice === selectedProduct.discountPrice" class="text-sm text-gray-300 line-through">₦{{ selectedProduct.price.toLocaleString() }}</span>
-                    <div class="flex items-baseline gap-1">
-                      <span class="text-2xl font-medium text-gray-900 tracking-tighter">₦{{ dynamicPrice.toLocaleString() }}</span>
-                      <span v-if="selectedProduct.portionUnit || isFoodVendor" class="text-sm text-gray-500 font-medium">{{ selectedProduct.portionUnit ? `per ${selectedProduct.portionUnit}` : 'per portion' }}</span>
-                    </div>
+                  <span v-if="selectedProduct.discountPrice && dynamicPrice === selectedProduct.discountPrice" class="text-sm text-gray-300 line-through">₦{{ selectedProduct.price.toLocaleString() }}</span>
+                  <div class="flex items-baseline gap-1">
+                    <span class="text-2xl font-medium text-gray-900 tracking-tighter">₦{{ dynamicPrice.toLocaleString() }}</span>
+                    <span v-if="selectedProduct.portionUnit || isFoodVendor" class="text-sm text-gray-500 font-medium">{{ selectedProduct.portionUnit ? `per ${selectedProduct.portionUnit}` : 'per portion' }}</span>
                   </div>
                 </div>
-                
-                <div v-if="isProductOutOfStock(selectedProduct)" class="flex items-center gap-3">
-                  <span class="text-sm font-bold text-red-500 uppercase tracking-wider">Out of stock</span>
-                  <button 
-                    @click="notifyRestock(selectedProduct._id)"
-                    class="h-12 px-5 bg-gray-100 hover:bg-amber-100 text-gray-700 hover:text-amber-700 rounded-xl font-bold transition-all flex items-center gap-2"
-                  >
-                    <Bell class="w-5 h-5" /> Notify Me
-                  </button>
-                </div>
+              </div>
+              
+              <div v-if="isProductOutOfStock(selectedProduct)" class="flex items-center gap-3">
+                <span class="text-sm font-bold text-red-500 uppercase tracking-wider">Out of stock</span>
                 <button 
-                  v-else
-                  :disabled="!isProductModalValid"
-                  @click="addToCart(selectedProduct)"
-                  class="h-12 px-5 bg-gray-900 hover:bg-parentPrimary text-white rounded-xl font-bold transition-all border border-gray-50 active:scale-95 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                  @click="notifyRestock(selectedProduct._id)"
+                  class="h-12 px-5 bg-gray-100 hover:bg-amber-100 text-gray-700 hover:text-amber-700 rounded-xl font-bold transition-all flex items-center gap-2"
                 >
-                  <Plus class="w-5 h-5" /> {{ editingCartItem ? 'Update Cart' : 'Add to cart' }}
+                  <Bell class="w-5 h-5" /> Notify Me
                 </button>
               </div>
+              <button 
+                v-else
+                :disabled="!isProductModalValid"
+                @click="addToCart(selectedProduct)"
+                class="h-12 px-5 bg-gray-900 hover:bg-parentPrimary text-white rounded-xl font-bold transition-all border border-gray-50 active:scale-95 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <Plus class="w-5 h-5" /> {{ editingCartItem ? 'Update Cart' : 'Add to cart' }}
+              </button>
             </div>
           </div>
         </div>
@@ -3591,6 +3596,8 @@ onUnmounted(() => {
   justify-content: center;
   background: var(--overlay);
   backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
 }
 
 @media (min-width: 768px) {
@@ -3601,21 +3608,23 @@ onUnmounted(() => {
 }
 
 .sheet-overlay.tall {
-  /* The product sheet is sized by its content: stretching it to the viewport left a block of empty space under the Add button. */
-  align-items: flex-end;
+  align-items: stretch;
+  padding: 0;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 768px) {
   .sheet-overlay.tall {
     align-items: center;
+    padding: 16px;
   }
 }
 
 .sheet {
   position: relative;
   width: 100%;
-  max-height: 90vh;
+  max-height: 90dvh;
   overflow-y: auto;
+  overscroll-behavior: contain;
   border-radius: 20px 20px 0 0;
   border: 1px solid var(--line);
   background: var(--card);
@@ -3625,7 +3634,7 @@ onUnmounted(() => {
 @media (min-width: 768px) {
   .sheet {
     border-radius: 20px;
-    max-height: 86vh;
+    max-height: 86dvh;
   }
 }
 
@@ -3688,24 +3697,54 @@ onUnmounted(() => {
   background: color-mix(in srgb, var(--card) 88%, var(--ink));
 }
 
-/* The product sheet is the one that reaches the bottom of a phone. It was 90vh inside a stretched
-   overlay, so it ended above the browser chrome with the page showing underneath. */
+/* Product details modal: full-screen on mobile (<768px) with docked footer; centered auto-height dialog on md+. */
+.sheet-overlay.tall .product-detail-sheet {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.product-sheet-body {
+  overscroll-behavior: contain;
+}
+
+.product-sheet-footer {
+  background: var(--card);
+  border-color: var(--line);
+}
+
 @media (max-width: 767px) {
   .sheet-overlay.tall {
     align-items: stretch;
     padding: 0;
   }
 
-  .sheet-overlay.tall .sheet {
+  .sheet-overlay.tall .product-detail-sheet {
+    width: 100%;
     height: 100dvh;
+    min-height: 100dvh;
     max-height: 100dvh;
     border-radius: 0;
     border: 0;
   }
 
-  /* The add-to-cart bar sits above the home indicator, not under it. */
-  .sheet-overlay.tall .sheet > :last-child {
-    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  .product-sheet-close {
+    top: max(16px, env(safe-area-inset-top));
+  }
+
+  /* The add-to-cart bar sits cleanly above the home indicator without any gap underneath. */
+  .product-sheet-footer {
+    padding-bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (min-width: 768px) {
+  .sheet-overlay.tall .product-detail-sheet {
+    height: auto;
+    max-height: 88dvh;
+    border-radius: 20px;
+    border: 1px solid var(--line);
   }
 }
 
@@ -3802,21 +3841,5 @@ onUnmounted(() => {
 .pack-icon :deep(svg) {
   color: var(--accent) !important;
   stroke: var(--accent) !important;
-}
-
-/* Final say on the product sheet: its height is its content, never the viewport. */
-.sheet-overlay.tall {
-  align-items: center !important;
-}
-
-.sheet-overlay.tall .sheet {
-  height: auto !important;
-  max-height: 88vh;
-}
-
-@media (max-width: 640px) {
-  .sheet-overlay.tall {
-    align-items: flex-end !important;
-  }
 }
 </style>
