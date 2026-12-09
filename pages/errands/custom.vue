@@ -376,7 +376,7 @@
                         class="w-full bg-transparent outline-none py-2 text-xl font-sans font-bold border-b-2 border-dashed border-[#D8D2C4] focus:border-b-[3px] focus:border-b-[#FF5C1A] focus:border-solid text-[#170D08] transition-colors"
                       />
                     </div>
-                    <div v-if="form.estimatedItemCost > 0" class="flex items-start gap-2 mt-2 px-3 py-2 bg-emerald-50 border border-dashed border-emerald-300 rounded-sm">
+                    <div v-if="safetyBuffer > 0" class="flex items-start gap-2 mt-2 px-3 py-2 bg-emerald-50 border border-dashed border-emerald-300 rounded-sm">
                       <ShieldCheck class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                       <p class="text-xs text-emerald-800 font-medium leading-relaxed">
                         <strong class="font-bold text-emerald-900">+₦{{ formatMoney(safetyBuffer) }} Refundable Safety Buffer</strong> added. Your Ninja buys directly in 1 trip; any unused change is automatically refunded to your wallet!
@@ -585,11 +585,13 @@ const failedPaymentReference = ref('')
 const minRunnerFee = ref(300)
 const customCommissionPercentage = ref(20)
 const customCustomerFee = ref(100)
+const safetyBufferPercentage = ref(0)
+const minSafetyBuffer = ref(0)
 const enableTransferFee = ref(false)
 
 // Customer pays a fixed platform service fee specially for custom errands
 const serviceCharge = computed(() => {
-  return Number(customCustomerFee.value || 100)
+  return Number(customCustomerFee.value ?? 0)
 })
 
 const errandType = ref<'custom' | 'market'>('custom')
@@ -649,6 +651,12 @@ const fetchInitialData = async () => {
     } else if (settings?.convenienceFee != null && !isNaN(Number(settings.convenienceFee))) {
       customCustomerFee.value = Number(settings.convenienceFee)
     }
+    safetyBufferPercentage.value = settings?.customErrandSafetyBufferPercentage != null && !isNaN(Number(settings.customErrandSafetyBufferPercentage))
+      ? Math.max(0, Number(settings.customErrandSafetyBufferPercentage))
+      : 0
+    minSafetyBuffer.value = settings?.customErrandMinSafetyBuffer != null && !isNaN(Number(settings.customErrandMinSafetyBuffer))
+      ? Math.max(0, Number(settings.customErrandMinSafetyBuffer))
+      : 0
     enableTransferFee.value = false
   } catch (e) {
     console.error('Failed to fetch custom errand settings:', e)
@@ -1027,10 +1035,11 @@ const isStep2Valid = computed(() => {
 // Transfer fee commented out / disabled for custom errands
 const transferFee = computed(() => 0)
 
-// Smart safety buffer (10% with min ₦300 floor when item cost > 0)
+// Dynamic safety buffer configured from admin settings (0 when disabled)
 const safetyBuffer = computed(() => {
   const cost = form.value.estimatedItemCost || 0
-  return cost > 0 ? Math.max(300, Math.round(cost * 0.1)) : 0
+  if (cost <= 0 || safetyBufferPercentage.value <= 0) return 0
+  return Math.max(minSafetyBuffer.value, Math.round(cost * (safetyBufferPercentage.value / 100)))
 })
 
 // Service charge is dynamically rendered as customErrandCommissionPercentage / 100 of the negotiated runner fee
