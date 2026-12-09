@@ -1,6 +1,6 @@
 <template>
   <TransitionRoot appear :show="isOpen" as="template">
-    <Dialog as="div" @close="closeModal" class="relative z-[100]">
+    <Dialog as="div" @close="closeModal" class="relative z-[120]">
       <TransitionChild
         as="template"
         enter="duration-300 ease-out"
@@ -13,204 +13,221 @@
         <div class="fixed inset-0 bg-black/50 backdrop-blur-sm" />
       </TransitionChild>
 
-      <div class="fixed inset-0 overflow-y-auto">
-        <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
+      <div class="fixed inset-0 overflow-y-auto overscroll-contain">
+        <div class="flex min-h-full items-end sm:items-center justify-center p-0 sm:p-4">
           <TransitionChild
             as="template"
             enter="duration-300 ease-out"
-            enter-from="opacity-0 scale-95"
-            enter-to="opacity-100 scale-100"
+            enter-from="translate-y-full sm:translate-y-4 sm:scale-95 opacity-0"
+            enter-to="translate-y-0 sm:scale-100 opacity-100"
             leave="duration-200 ease-in"
-            leave-from="opacity-100 scale-100"
-            leave-to="opacity-0 scale-95"
+            leave-from="translate-y-0 sm:scale-100 opacity-100"
+            leave-to="translate-y-full sm:translate-y-4 sm:scale-95 opacity-0"
           >
             <DialogPanel
-              class="relative transform overflow-hidden rounded-3xl bg-white text-left shadow-sm border border-gray-50 transition-all sm:my-8 w-full"
-              :class="appointment ? 'max-w-2xl' : 'max-w-4xl'"
+              style="color-scheme: light;"
+              class="relative w-full h-[100dvh] sm:h-auto sm:max-h-[90dvh] sm:max-w-lg flex flex-col overflow-y-auto overscroll-contain rounded-none sm:rounded-3xl bg-white text-left text-gray-900 shadow-2xl border-0 sm:border sm:border-gray-200 transition-all"
             >
               <!-- Close Button -->
               <button
+                type="button"
+                aria-label="Close booking manager"
                 @click="closeModal"
-                class="absolute top-4 right-4 z-10 w-10 h-10 bg-white/20 hover:bg-white/40 backdrop-blur-md rounded-full flex items-center justify-center transition-colors"
-                :class="!appointment ? 'text-white' : 'text-gray-900 bg-gray-100 hover:bg-gray-200'"
+                class="fixed sm:absolute top-[max(14px,env(safe-area-inset-top))] right-4 z-20 w-9 h-9 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-full flex items-center justify-center transition-colors cursor-pointer"
               >
-                <XIcon class="w-5 h-5" />
+                <XIcon class="w-4 h-4" aria-hidden="true" />
               </button>
 
-              <!-- State 1: Login Form -->
-              <div v-if="!appointment" class="flex flex-col md:flex-row min-h-[500px]">
-                <!-- Left Side: Form -->
-                <div class="flex-1 p-5 md:p-12 flex flex-col justify-center bg-white">
-                  <div class="max-w-md w-full mx-auto">
-                    <h2 class="text-2xl font-bold text-[#1a1a1a] mb-2">Manage your booking</h2>
-                    <p class="text-sm text-gray-500 mb-8">
-                      If you have an existing booking with us please enter your booking details below to get tailored advice
-                    </p>
-
-                    <form @submit.prevent="handleTrackBooking" class="space-y-5">
-                      <div>
-                        <div class="relative">
-                          <input
-                            id="reference"
-                            v-model="form.reference"
-                            type="text"
-                            required
-                            class="peer w-full border border-gray-25 rounded-xl px-4 py-3.5 text-base placeholder-transparent focus:border-parentPrimary focus:ring-1 focus:ring-parentPrimary outline-none transition-all"
-                            placeholder="Booking reference"
-                          />
-                          <label
-                            for="reference"
-                            class="absolute left-4 -top-2.5 bg-white px-1 text-sm text-gray-400 transition-all peer-placeholder-shown:text-sm peer-placeholder-shown:text-gray-400 peer-placeholder-shown:top-3.5 peer-focus:-top-2.5 peer-focus:text-sm peer-focus:text-parentPrimary"
-                          >
-                            Booking reference
-                          </label>
-                          <InfoIcon class="absolute right-4 top-3.5 w-5 h-5 text-gray-300" />
-                        </div>
-                      </div>
-
-                      <div>
-                        <div class="relative">
-                          <input
-                            id="email"
-                            v-model="form.email"
-                            type="email"
-                            required
-                            class="peer w-full border border-gray-25 rounded-xl px-4 py-3.5 text-base placeholder-transparent focus:border-parentPrimary focus:ring-1 focus:ring-parentPrimary outline-none transition-all"
-                            placeholder="Email address"
-                          />
-                          <label
-                            for="email"
-                            class="absolute left-4 -top-2.5 bg-white px-1 text-sm text-gray-400 transition-all peer-placeholder-shown:text-sm peer-placeholder-shown:text-gray-400 peer-placeholder-shown:top-3.5 peer-focus:-top-2.5 peer-focus:text-sm peer-focus:text-parentPrimary"
-                          >
-                            Email address
-                          </label>
-                        </div>
-                      </div>
-
-                      <button
-                        type="submit"
-                        :disabled="loading"
-                        class="w-full mt-4 bg-parentPrimary hover:bg-parentPrimary/90 text-white py-3.5 rounded-xl font-medium transition-colors flex items-center justify-center shadow-sm border border-gray-50 shadow-parentPrimary/20"
-                      >
-                        <Loader2 v-if="loading" class="w-5 h-5 animate-spin" />
-                        <span v-else>Login</span>
-                      </button>
-                    </form>
+              <!-- State 1: Lookup Booking Form -->
+              <div v-if="!appointment" class="flex-1 flex flex-col justify-between bg-[#FAFAFA] sm:bg-white">
+                <div class="px-5 pt-[max(24px,env(safe-area-inset-top))] pb-6 sm:p-6 bg-white flex-1 flex flex-col justify-center sm:block">
+                  <div class="flex items-start gap-3 pr-10 mb-6">
+                    <div class="w-10 h-10 rounded-2xl bg-[#FFF4EE] border border-[#FFD8C4] text-[#FF5C1A] flex items-center justify-center shrink-0">
+                      <CalendarIcon class="w-5 h-5" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <DialogTitle as="h2" class="text-xl font-extrabold text-gray-900 tracking-tight leading-snug">
+                        Manage your booking
+                      </DialogTitle>
+                      <p class="text-xs sm:text-sm text-gray-500 mt-1 leading-relaxed">
+                        Enter your booking reference and email to view your slot, invoice, or cancel.
+                      </p>
+                    </div>
                   </div>
-                </div>
 
-                <!-- Right Side: Promotional Carousel -->
-                <div class="flex-1 bg-gradient-to-br from-[#6f7ea2] to-[#a292aa] p-5 md:p-12 flex flex-col justify-center items-center text-white relative overflow-hidden">
-                  <!-- Background Pattern/Image placeholder if needed -->
-                  <div class="absolute inset-0 opacity-20 mix-blend-overlay"></div>
-                  
-                  <div class="relative z-10 w-full max-w-sm text-center">
-                    <p class="text-sm font-medium mb-6">Benefits of manage my booking</p>
-
-                    <div class="bg-white rounded-2xl p-5 text-left shadow-sm border border-gray-50 transform transition-transform hover:scale-105 duration-300">
-                      <h3 class="text-xl font-bold text-gray-900 mb-2">Your invoice</h3>
-                      <p class="text-sm text-gray-500">View, download and print your invoice</p>
+                  <form @submit.prevent="handleTrackBooking" class="space-y-4" aria-label="Find booking form">
+                    <div>
+                      <label for="bookingReference" class="block text-xs font-bold text-gray-800 mb-1.5">
+                        Booking reference <span class="text-[#FF5C1A]" aria-hidden="true">*</span>
+                      </label>
+                      <input
+                        id="bookingReference"
+                        name="reference"
+                        v-model="form.reference"
+                        type="text"
+                        required
+                        autocorrect="off"
+                        autocapitalize="characters"
+                        spellcheck="false"
+                        enterkeyhint="next"
+                        aria-describedby="bookingRefHelp"
+                        placeholder="e.g. BK-A1B2C3D4"
+                        class="w-full min-h-[48px] bg-white text-gray-900 placeholder:text-gray-400 border border-gray-200 focus:border-[#FF5C1A] focus:ring-2 focus:ring-[#FF5C1A]/20 rounded-xl px-3.5 py-3 text-base outline-none transition-all shadow-xs"
+                      />
+                      <p id="bookingRefHelp" class="mt-1 text-[11.5px] text-gray-500">
+                        Sent in your booking confirmation email or receipt.
+                      </p>
                     </div>
 
-                    <!-- Carousel indicators -->
-                    <div class="flex justify-center gap-2 mt-8">
-                      <div class="w-1.5 h-1.5 rounded-full bg-white/50"></div>
-                      <div class="w-1.5 h-1.5 rounded-full bg-white/50"></div>
-                      <div class="w-6 h-1.5 rounded-full bg-white"></div>
-                      <div class="w-1.5 h-1.5 rounded-full bg-white/50"></div>
+                    <div>
+                      <label for="bookingEmail" class="block text-xs font-bold text-gray-800 mb-1.5">
+                        Email address <span class="text-[#FF5C1A]" aria-hidden="true">*</span>
+                      </label>
+                      <input
+                        id="bookingEmail"
+                        name="email"
+                        v-model="form.email"
+                        type="email"
+                        required
+                        autocomplete="email"
+                        autocorrect="off"
+                        autocapitalize="none"
+                        spellcheck="false"
+                        enterkeyhint="done"
+                        placeholder="you@example.com"
+                        class="w-full min-h-[48px] bg-white text-gray-900 placeholder:text-gray-400 border border-gray-200 focus:border-[#FF5C1A] focus:ring-2 focus:ring-[#FF5C1A]/20 rounded-xl px-3.5 py-3 text-base outline-none transition-all shadow-xs"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      :disabled="loading"
+                      class="w-full min-h-[48px] mt-2 bg-[#FF5C1A] hover:bg-[#e54e12] disabled:opacity-60 text-white py-3.5 px-4 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 shadow-[0_6px_18px_-4px_rgba(255,92,26,0.45)] active:scale-[0.98] cursor-pointer"
+                    >
+                      <Loader2 v-if="loading" class="w-4 h-4 animate-spin" aria-hidden="true" />
+                      <template v-else>
+                        <span>Find Booking</span>
+                        <ArrowRight class="w-4 h-4" aria-hidden="true" />
+                      </template>
+                    </button>
+                  </form>
+                </div>
+
+                <!-- Clean light footer capabilities strip -->
+                <div class="bg-[#FAFAFA] border-t border-gray-100 px-5 py-4 pb-[max(20px,env(safe-area-inset-bottom))]">
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-2.5">
+                    What you can do here
+                  </p>
+                  <div class="grid grid-cols-3 gap-2">
+                    <div
+                      v-for="item in capabilities"
+                      :key="item.title"
+                      class="rounded-xl bg-white border border-gray-200/70 p-2.5"
+                    >
+                      <p class="text-[11.5px] font-bold text-gray-900 leading-tight">{{ item.title }}</p>
+                      <p class="text-[10.5px] text-gray-500 mt-0.5 leading-snug">{{ item.desc }}</p>
                     </div>
                   </div>
                 </div>
               </div>
 
               <!-- State 2: Booking Details -->
-              <div v-else class="bg-white p-4 md:p-5">
-                <div class="flex items-center gap-4 mb-6 pb-6 border-b border-gray-100">
-                  <div class="w-14 h-14 rounded-2xl bg-gray-50 border border-gray-50 overflow-hidden shrink-0">
-                    <img :src="appointment.vendor?.logo || '/placeholder-store.jpg'" class="w-full h-full object-cover" />
+              <div v-else class="bg-white flex-1 px-5 pt-[max(20px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))] sm:p-6">
+                <div class="flex items-center justify-between gap-3 mb-5 pb-4 border-b border-gray-100 pr-10">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-12 h-12 rounded-2xl bg-gray-50 border border-gray-200/80 overflow-hidden flex items-center justify-center shrink-0">
+                      <img v-if="appointment.vendor?.logo" :src="appointment.vendor.logo" alt="" class="w-full h-full object-cover" />
+                      <CalendarIcon v-else class="w-5 h-5 text-gray-400" aria-hidden="true" />
+                    </div>
+                    <div class="min-w-0">
+                      <h3 class="font-bold text-gray-900 text-base truncate">{{ appointment.vendor?.storeName || 'Service Provider' }}</h3>
+                      <p class="text-xs text-gray-500 truncate">{{ appointment.vendor?.address }}</p>
+                    </div>
                   </div>
-                  <div class="flex-1">
-                    <h3 class="font-bold text-gray-900 text-lg">{{ appointment.vendor?.storeName }}</h3>
-                    <p class="text-sm text-gray-500">{{ appointment.vendor?.address }}</p>
-                  </div>
-                  <button @click="appointment = null" class="text-sm font-bold text-gray-400 hover:text-gray-900 transition-colors px-3 py-1.5 rounded-lg hover:bg-gray-50">
+                  <button
+                    type="button"
+                    @click="appointment = null"
+                    class="inline-flex items-center gap-1 text-xs font-bold text-gray-600 hover:text-gray-900 transition-colors px-2.5 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 shrink-0 cursor-pointer"
+                  >
+                    <ChevronLeft class="w-3.5 h-3.5" aria-hidden="true" />
                     Back
                   </button>
                 </div>
 
-                <div class="space-y-6">
+                <div class="space-y-4">
                   <!-- Status and Total -->
-                  <div class="flex justify-between items-center bg-gray-50 p-4 rounded-2xl border border-gray-50">
+                  <div class="flex justify-between items-center bg-[#FAFAFA] p-4 rounded-2xl border border-gray-200/70">
                     <div>
-                      <p class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-1">Status</p>
-                      <span class="inline-flex items-center px-2.5 py-1 rounded-full text-sm font-medium" :class="statusClass(appointment.status)">
-                        {{ appointment.status }}
+                      <p class="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Status</p>
+                      <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold capitalize" :class="statusClass(appointment.status)">
+                        {{ String(appointment.status || '').replace(/_/g, ' ') }}
                       </span>
                     </div>
                     <div class="text-right">
-                      <p class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-1">Total</p>
-                      <p class="text-xl font-extrabold text-[#5b52e6]">NGN {{ appointment.price?.toLocaleString() }}</p>
+                      <p class="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Total</p>
+                      <p class="text-lg font-extrabold text-[#FF5C1A] tabular-nums">₦{{ appointment.price?.toLocaleString() }}</p>
                     </div>
                   </div>
 
                   <!-- Date & Time -->
-                  <div class="grid grid-cols-2 gap-4">
-                    <div class="bg-gray-50 rounded-2xl p-4 border border-gray-50 flex items-center gap-3">
-                      <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm border border-gray-50 text-[#5b52e6]">
-                        <CalendarIcon class="w-5 h-5" />
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="bg-[#FAFAFA] rounded-2xl p-3.5 border border-gray-200/70 flex items-center gap-3">
+                      <div class="w-9 h-9 rounded-full bg-white flex items-center justify-center border border-gray-200/80 text-[#FF5C1A] shrink-0">
+                        <CalendarIcon class="w-4 h-4" aria-hidden="true" />
                       </div>
-                      <div>
-                        <p class="text-sm font-bold text-gray-500 mb-0.5">Date</p>
-                        <p class="text-sm font-bold text-gray-900">{{ formatDate(appointment.scheduledDate) }}</p>
+                      <div class="min-w-0">
+                        <p class="text-[11px] font-bold text-gray-500">Date</p>
+                        <p class="text-xs font-bold text-gray-900 mt-0.5">{{ formatDate(appointment.scheduledDate) }}</p>
                       </div>
                     </div>
-                    <div class="bg-gray-50 rounded-2xl p-4 border border-gray-50 flex items-center gap-3">
-                      <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm border border-gray-50 text-[#5b52e6]">
-                        <ClockIcon class="w-5 h-5" />
+                    <div class="bg-[#FAFAFA] rounded-2xl p-3.5 border border-gray-200/70 flex items-center gap-3">
+                      <div class="w-9 h-9 rounded-full bg-white flex items-center justify-center border border-gray-200/80 text-[#FF5C1A] shrink-0">
+                        <ClockIcon class="w-4 h-4" aria-hidden="true" />
                       </div>
-                      <div>
-                        <p class="text-sm font-bold text-gray-500 mb-0.5">Time</p>
-                        <p class="text-sm font-bold text-gray-900">{{ appointment.startTime }} - {{ appointment.endTime }}</p>
+                      <div class="min-w-0">
+                        <p class="text-[11px] font-bold text-gray-500">Time</p>
+                        <p class="text-xs font-bold text-gray-900 mt-0.5 tabular-nums">{{ appointment.startTime }} - {{ appointment.endTime }}</p>
                       </div>
                     </div>
                   </div>
 
                   <!-- Services -->
                   <div>
-                    <h4 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-3">Services Booked</h4>
-                    <div class="space-y-3">
-                      <div v-for="(item, idx) in appointment.items" :key="idx" class="flex justify-between items-start bg-gray-50 p-4 rounded-xl border border-gray-50">
-                        <div>
+                    <h4 class="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-2.5">Services Booked</h4>
+                    <div class="space-y-2.5">
+                      <div v-for="(item, idx) in appointment.items" :key="idx" class="flex justify-between items-start gap-3 bg-[#FAFAFA] p-3.5 rounded-xl border border-gray-200/70">
+                        <div class="min-w-0">
                           <p class="text-sm font-bold text-gray-900">{{ item.variantName || item.service?.name }}</p>
-                          <p class="text-sm text-gray-500 mt-0.5">{{ item.durationInMinutes }} mins</p>
-                          <div v-if="item.extras?.length" class="mt-2 space-y-1">
-                            <p v-for="ext in item.extras" :key="ext.name" class="text-sm text-gray-500 flex items-center gap-1">
-                              <span class="w-1 h-1 rounded-full bg-gray-300"></span>
+                          <p class="text-xs text-gray-500 mt-0.5">{{ item.durationInMinutes }} mins</p>
+                          <div v-if="item.extras?.length" class="mt-1.5 space-y-0.5">
+                            <p v-for="ext in item.extras" :key="ext.name" class="text-xs text-gray-500 flex items-center gap-1.5">
+                              <span class="w-1 h-1 rounded-full bg-gray-400"></span>
                               {{ ext.name }}
                             </p>
                           </div>
                         </div>
-                        <p class="text-sm font-bold text-gray-900">NGN {{ getItemTotal(item).toLocaleString() }}</p>
+                        <p class="text-sm font-bold text-gray-900 shrink-0 tabular-nums">₦{{ getItemTotal(item).toLocaleString() }}</p>
                       </div>
                     </div>
                   </div>
 
                   <!-- Actions -->
-                  <div class="pt-2">
+                  <div class="pt-1">
                     <template v-if="canCancel">
-                      <button 
-                        @click="handleCancel" 
+                      <button
+                        type="button"
+                        @click="handleCancel"
                         :disabled="cancelling"
-                        class="w-full flex justify-center items-center py-3.5 px-4 rounded-xl text-sm font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 transition-colors"
+                        class="w-full flex justify-center items-center py-3.5 px-4 rounded-xl text-sm font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors cursor-pointer"
                       >
-                        <Loader2 v-if="cancelling" class="w-5 h-5 animate-spin mr-2" />
+                        <Loader2 v-if="cancelling" class="w-4 h-4 animate-spin mr-2" aria-hidden="true" />
                         <span>Cancel Appointment</span>
                       </button>
                     </template>
-                    <div v-else class="text-center text-sm text-gray-500 bg-gray-50 rounded-xl py-3.5 border border-gray-50">
-                      This appointment cannot be cancelled because it is {{ appointment.status }}.
+                    <div v-else class="text-center text-xs font-medium text-gray-600 bg-[#FAFAFA] rounded-xl py-3 px-4 border border-gray-200/70">
+                      This appointment cannot be cancelled because it is {{ String(appointment.status || '').replace(/_/g, ' ') }}.
                     </div>
-                    <p class="text-sm text-center text-gray-400 mt-3">To reschedule, please cancel this booking and create a new one.</p>
+                    <p class="text-xs text-center text-gray-400 mt-3">To reschedule, cancel this booking and pick a new slot.</p>
                   </div>
                 </div>
               </div>
@@ -224,13 +241,13 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import { Dialog, DialogPanel, TransitionRoot, TransitionChild } from '@headlessui/vue';
-import { X as XIcon, Info as InfoIcon, Loader2, Calendar as CalendarIcon, Clock as ClockIcon } from 'lucide-vue-next';
+import { Dialog, DialogPanel, DialogTitle, TransitionRoot, TransitionChild } from '@headlessui/vue';
+import { X as XIcon, Loader2, Calendar as CalendarIcon, Clock as ClockIcon, ArrowRight, ChevronLeft } from 'lucide-vue-next';
 import { appointments_api } from '@/api_factory/modules/appointments';
 import { useCustomToast } from '@/composables/core/useCustomToast';
 import { useConfirmModal } from '@/composables/core/useConfirmModal';
 
-const props = defineProps({
+defineProps({
   isOpen: {
     type: Boolean,
     required: true
@@ -251,17 +268,29 @@ const loading = ref(false);
 const cancelling = ref(false);
 const appointment = ref<any>(null);
 
+const capabilities = [
+  {
+    title: 'Booking status',
+    desc: 'Check confirmation & slot time.'
+  },
+  {
+    title: 'Your invoice',
+    desc: 'View service fees & breakdown.'
+  },
+  {
+    title: 'Easy cancel',
+    desc: 'Cancel eligible slots anytime.'
+  }
+];
+
 const closeModal = () => {
   emit('close');
-  // Optional: reset state on close
-  // appointment.value = null;
-  // form.value = { reference: '', email: '' };
 };
 
 const handleTrackBooking = async () => {
   loading.value = true;
   try {
-    const res = await appointments_api.trackAppointment(form.value.reference, form.value.email);
+    const res = await appointments_api.trackAppointment(form.value.reference.trim(), form.value.email.trim());
     appointment.value = res.data;
     showToast({ title: 'Success', message: 'Booking found successfully.', toastType: 'success' });
   } catch (e: any) {
@@ -280,10 +309,10 @@ const handleCancel = async () => {
     confirmText: 'Yes, Cancel'
   });
   if (!isConfirmed) return;
-  
+
   cancelling.value = true;
   try {
-    const res = await appointments_api.cancelTrackedAppointment(form.value.reference, form.value.email);
+    await appointments_api.cancelTrackedAppointment(form.value.reference.trim(), form.value.email.trim());
     appointment.value.status = 'cancelled';
     showToast({ title: 'Cancelled', message: 'Your appointment has been cancelled.', toastType: 'success' });
   } catch (e: any) {
