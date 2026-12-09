@@ -203,87 +203,161 @@
       </div>
     </section>
 
-    <!-- Day Selector (Clear 7-Day Schedule Strip) -->
-    <section class="mb-5 rounded-2xl border border-gray-200 bg-[#FAFAFA] p-3 sm:p-4">
+    <!-- Day Selector (Full-Week Visual Slot Mapper, Zero Horizontal Clipping) -->
+    <section class="mb-5 rounded-2xl border border-gray-100 bg-white p-3.5 sm:p-4 shadow-xs">
       <div class="flex items-center justify-between gap-2 mb-3">
-        <div class="flex items-center gap-2 min-w-0">
-          <div class="w-7 h-7 rounded-lg bg-white border border-gray-200 flex items-center justify-center text-[#FF5C1A] shrink-0">
-            <Calendar class="w-3.5 h-3.5" aria-hidden="true" />
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-orange-50/80 border border-orange-100 flex items-center justify-center text-[#FF5C1A] shrink-0">
+            <Calendar class="w-4 h-4" aria-hidden="true" />
           </div>
           <div class="min-w-0">
-            <p class="text-[10.5px] font-bold uppercase tracking-wider text-gray-500 leading-none">
-              Schedule Day
+            <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400 leading-none">
+              Weekly Meal Map
             </p>
-            <h2 class="text-sm sm:text-base font-extrabold text-gray-900 capitalize mt-0.5 leading-tight">
-              {{ selectedDay }}
-              <span v-if="selectedDay === today" class="ml-1 text-[10px] font-bold uppercase tracking-wider text-[#FF5C1A] bg-orange-50 border border-orange-200 px-1.5 py-0.5 rounded">Today</span>
-            </h2>
+            <div class="flex items-center gap-1.5 flex-wrap mt-1">
+              <h2 class="text-sm sm:text-base font-extrabold text-gray-900 capitalize leading-tight">
+                {{ selectedDay }}
+              </h2>
+              <span
+                v-if="selectedDay === today"
+                class="text-[10px] font-bold uppercase tracking-wider text-[#FF5C1A] bg-orange-50 border border-orange-200/70 px-1.5 py-0.5 rounded-md leading-none"
+              >
+                Today
+              </span>
+              <span class="text-[11px] font-semibold text-gray-400 tabular-nums">
+                • {{ activeDayMealsCount }}/4 slots
+              </span>
+            </div>
           </div>
         </div>
 
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 shrink-0">
           <button
             v-if="selectedDay !== today"
             type="button"
             @click="selectDayFromDropdown(today)"
-            class="px-2.5 py-1 rounded-lg bg-white border border-gray-200 text-[11px] font-bold text-gray-700 hover:border-[#FF5C1A] hover:text-[#FF5C1A] transition-colors"
+            class="px-2.5 py-1.5 rounded-xl bg-gray-50 border border-gray-200/70 text-[11px] font-bold text-gray-700 hover:border-[#FF5C1A]/60 hover:text-[#FF5C1A] transition-colors cursor-pointer"
           >
-            Jump to Today
+            Today
           </button>
-          <span class="px-2.5 py-1 rounded-lg bg-white border border-gray-200 text-[11px] font-bold text-gray-600 tabular-nums">
-            {{ totalWeeklyMealsCount }} / week
+          <span class="px-2.5 py-1.5 rounded-xl bg-orange-50/70 border border-orange-100 text-[11px] font-bold text-[#C2410C] tabular-nums">
+            {{ totalWeeklyMealsCount }} {{ totalWeeklyMealsCount === 1 ? 'meal' : 'meals' }} / wk
           </span>
         </div>
       </div>
 
+      <!-- 7-Day Grid (All 7 Days Visible Without Scrolling) -->
       <div
         role="tablist"
-        aria-label="Choose day of the week to view schedule"
-        class="day-strip flex sm:grid sm:grid-cols-7 gap-2 overflow-x-auto scrollbar-hide pb-0.5"
+        aria-label="Weekly meal schedule days"
+        class="grid grid-cols-7 gap-1 sm:gap-2"
       >
         <button
-          v-for="day in daysOfWeek"
+          v-for="(day, idx) in daysOfWeek"
           :key="day.value"
+          :id="`day-tab-${day.value}`"
+          :ref="(el) => setDayTabRef(el, idx)"
           type="button"
           role="tab"
           :aria-selected="selectedDay === day.value"
+          :tabindex="selectedDay === day.value ? 0 : -1"
+          :aria-label="`${day.shortLabel} (${day.fullLabel})${day.value === today ? ', Today' : ''}, ${getDayMealsCount(day.value)} of 4 meal slots scheduled`"
           @click="selectDayFromDropdown(day.value)"
-          class="day-tab flex-none min-w-[64px] sm:min-w-0 flex flex-col items-center justify-center gap-1 py-2.5 px-3 rounded-xl border transition-all cursor-pointer relative"
+          @keydown="handleDayTabKeydown($event, idx)"
+          class="day-tab min-h-[68px] sm:min-h-[76px] flex flex-col items-center justify-between py-2 px-0.5 sm:px-2 rounded-xl border transition-colors cursor-pointer relative select-none focus-visible:outline-2 focus-visible:outline-[#FF5C1A] focus-visible:outline-offset-2"
           :class="
             selectedDay === day.value
-              ? 'bg-[#FF5C1A] text-white border-[#FF5C1A] shadow-[0_4px_12px_-3px_rgba(255,92,26,0.45)]'
-              : 'bg-white text-gray-700 border-gray-200 hover:border-[#FF5C1A]/50 hover:text-gray-900'
+              ? 'bg-[#FF5C1A] text-white border-[#FF5C1A]'
+              : day.value === today
+                ? 'bg-[#FFF8F4] text-gray-900 border-orange-200/80 hover:border-[#FF5C1A]/60'
+                : getDayMealsCount(day.value) > 0
+                  ? 'bg-white text-gray-800 border-gray-200/80 hover:border-[#FF5C1A]/50'
+                  : 'bg-gray-50/70 text-gray-600 border-gray-100 hover:border-gray-200 hover:bg-gray-50'
           "
         >
-          <span class="text-[11px] font-extrabold uppercase tracking-wider leading-none">
-            {{ day.short }}
-          </span>
-          <span
-            class="inline-flex items-center gap-1 text-[10px] font-bold leading-none tabular-nums"
-            :class="selectedDay === day.value ? 'text-white/95' : getDayMealsCount(day.value) > 0 ? 'text-[#FF5C1A]' : 'text-gray-400'"
-          >
+          <!-- Day Name + Subtle Today Marker -->
+          <span class="inline-flex items-center gap-1 text-[11px] sm:text-xs font-bold leading-none">
+            <span>{{ day.shortLabel }}</span>
             <span
-              class="w-1.5 h-1.5 rounded-full"
-              :class="
-                selectedDay === day.value
-                  ? 'bg-white'
-                  : getDayMealsCount(day.value) > 0
-                    ? 'bg-[#FF5C1A]'
-                    : 'bg-gray-300'
-              "
+              v-if="day.value === today"
+              class="w-1.5 h-1.5 rounded-full shrink-0"
+              :class="selectedDay === day.value ? 'bg-white' : 'bg-[#FF5C1A]'"
               aria-hidden="true"
             ></span>
-            {{ getDayMealsCount(day.value) }}
+          </span>
+
+          <!-- 4-Segment Meal Window Indicator (Breakfast / Lunch / Dinner / Night) -->
+          <div class="grid grid-cols-4 gap-[2px] w-full max-w-[30px] sm:max-w-[44px]" aria-hidden="true">
+            <span
+              v-for="slotState in getDaySlotStates(day.value)"
+              :key="slotState.key"
+              class="h-1.5 rounded-full transition-colors"
+              :class="
+                selectedDay === day.value
+                  ? slotState.filled
+                    ? 'bg-white'
+                    : 'bg-white/30'
+                  : slotState.filled
+                    ? slotState.paused
+                      ? 'bg-amber-400'
+                      : 'bg-[#FF5C1A]'
+                    : 'bg-gray-200/90'
+              "
+            ></span>
+          </div>
+
+          <!-- Compact Fraction / Empty Indicator -->
+          <span
+            class="text-[10px] font-bold leading-none tabular-nums"
+            :class="
+              selectedDay === day.value
+                ? 'text-white/95'
+                : getDayMealsCount(day.value) > 0
+                  ? 'text-[#C2410C]'
+                  : 'text-gray-400'
+            "
+          >
+            {{ getDayMealsCount(day.value) > 0 ? `${getDayMealsCount(day.value)}/4` : '—' }}
           </span>
         </button>
+      </div>
+
+      <!-- Compact Selected Day Mapping Summary & Legend -->
+      <div class="mt-3 pt-2.5 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+          <template v-if="activeDayFilledSlotLabels.length">
+            <span class="text-gray-500 font-medium">Mapped:</span>
+            <span
+              v-for="slotLabel in activeDayFilledSlotLabels"
+              :key="slotLabel"
+              class="px-2 py-0.5 rounded-md bg-orange-50 text-[#C2410C] border border-orange-100 font-bold text-[10.5px]"
+            >
+              {{ slotLabel }}
+            </span>
+          </template>
+          <span v-else class="text-gray-500 font-medium">
+            No meals mapped for <span class="capitalize font-semibold text-gray-700">{{ selectedDay }}</span> — tap a slot below
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2.5 text-[10px] font-semibold text-gray-400 shrink-0" aria-hidden="true">
+          <span class="inline-flex items-center gap-1">
+            <span class="w-2.5 h-1 rounded-full bg-[#FF5C1A]"></span>
+            Set
+          </span>
+          <span class="inline-flex items-center gap-1">
+            <span class="w-2.5 h-1 rounded-full bg-gray-200"></span>
+            Open
+          </span>
+        </div>
       </div>
     </section>
 
     <!-- Time Slots for Selected Day -->
-    <div class="space-y-4">
+    <div id="schedule-day-panel" role="tabpanel" :aria-labelledby="`day-tab-${selectedDay}`" class="space-y-4">
       <div class="flex items-center justify-between mb-2 px-1">
         <h3 class="text-base font-bold text-gray-900 capitalize">{{ selectedDay }}'s Schedule</h3>
-        <span class="text-sm font-semibold text-parentPrimary bg-parentPrimary/10 px-2.5 py-1 rounded-full">{{ activeDayMealsCount }} Scheduled</span>
+        <span class="text-xs font-bold text-[#FF5C1A] bg-orange-50 border border-orange-100 px-2.5 py-1 rounded-full tabular-nums">{{ activeDayMealsCount }} Scheduled</span>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <TimeSlotCard 
@@ -1337,20 +1411,72 @@ const isTimeValid = computed(() => {
 // Item Preview
 const previewItem = ref(null)
 
-// Day Selector
+// Day Selector (Mon-Sun Campus Week)
 const today = new Date().toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase()
 const selectedDay = ref(today)
 const isDropdownOpen = ref(false)
+const dayTabRefs = ref([])
+
+const setDayTabRef = (el, idx) => {
+  if (el) dayTabRefs.value[idx] = el
+}
 
 const daysOfWeek = computed(() => {
-  const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
-  return days.map(dayName => ({ value: dayName, short: dayName.substring(0, 3) }))
+  const days = [
+    { value: 'monday', shortLabel: 'Mon', fullLabel: 'Monday' },
+    { value: 'tuesday', shortLabel: 'Tue', fullLabel: 'Tuesday' },
+    { value: 'wednesday', shortLabel: 'Wed', fullLabel: 'Wednesday' },
+    { value: 'thursday', shortLabel: 'Thu', fullLabel: 'Thursday' },
+    { value: 'friday', shortLabel: 'Fri', fullLabel: 'Friday' },
+    { value: 'saturday', shortLabel: 'Sat', fullLabel: 'Saturday' },
+    { value: 'sunday', shortLabel: 'Sun', fullLabel: 'Sunday' }
+  ]
+  return days
 })
 
 const selectDayFromDropdown = (day) => {
   selectedDay.value = day
   isDropdownOpen.value = false
 }
+
+const handleDayTabKeydown = (e, idx) => {
+  const list = daysOfWeek.value
+  let nextIdx = idx
+  if (e.key === 'ArrowRight') nextIdx = (idx + 1) % list.length
+  else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + list.length) % list.length
+  else if (e.key === 'Home') nextIdx = 0
+  else if (e.key === 'End') nextIdx = list.length - 1
+  else return
+
+  e.preventDefault()
+  selectedDay.value = list[nextIdx].value
+  dayTabRefs.value[nextIdx]?.focus()
+}
+
+const slotShortLabelMap = {
+  '08:00 AM - 10:00 AM': 'Breakfast',
+  '12:00 PM - 02:00 PM': 'Lunch',
+  '05:00 PM - 07:00 PM': 'Dinner',
+  '08:00 PM - 10:00 PM': 'Late Night'
+}
+
+const getDaySlotStates = (day) => {
+  return timeSlots.map((slot) => {
+    const order = getScheduledOrderForSlot(day, slot.key)
+    return {
+      key: slot.key,
+      shortLabel: slotShortLabelMap[slot.key] || slot.label,
+      filled: Boolean(order),
+      paused: order?.status === 'paused'
+    }
+  })
+}
+
+const activeDayFilledSlotLabels = computed(() =>
+  getDaySlotStates(selectedDay.value)
+    .filter((s) => s.filled)
+    .map((s) => s.shortLabel)
+)
 
 // ============ DATA FETCHING ============
 
@@ -2050,9 +2176,10 @@ onMounted(async () => {
 .day-tab[aria-selected="true"]::after {
   content: "";
   position: absolute;
-  inset: auto 10px -1px;
-  border-block-end: 3px solid #9a3412;
+  inset: auto 12px 3px;
+  border-block-end: 2px solid currentColor;
   border-radius: 999px;
+  opacity: 0.9;
 }
 
 .scrollbar-hide::-webkit-scrollbar {
