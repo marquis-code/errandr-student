@@ -151,55 +151,37 @@
     <!-- ============================================== -->
     <section
       v-else
-      class="mt-1 sm:mt-2 mb-5 rounded-2xl sm:rounded-3xl border border-[#EFE6DD] bg-gradient-to-br from-[#FFF8F4] via-white to-white p-3.5 sm:p-6 shadow-[0_2px_12px_rgba(17,24,39,0.04)]"
+      class="mt-1 sm:mt-2 mb-4 rounded-2xl border border-orange-100/90 bg-gradient-to-br from-[#FFF7F2] via-white to-white p-3.5 sm:p-4 shadow-xs"
     >
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
-        <div class="space-y-3 min-w-0 flex-1">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FFF0E6] text-[#C2410C] border border-[#FFD6BF] text-[10.5px] font-extrabold uppercase tracking-wider">
-              <Sparkles class="w-3.5 h-3.5 text-[#FF5C1A]" aria-hidden="true" />
-              Meal Desk
-            </span>
-            <span class="text-[11.5px] font-semibold text-gray-500">Smart Campus Meal Planner</span>
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-[#FFF0E6] border border-orange-200/70 flex items-center justify-center text-[#FF5C1A] shrink-0 mt-0.5">
+            <Sparkles class="w-4 h-4" aria-hidden="true" />
           </div>
-
-          <div>
-            <h2 class="text-lg sm:text-xl font-black text-gray-900 tracking-tight leading-snug">
-              Configure your meals once, inject into Autopilot
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#FF5C1A]">
+                Meal Desk
+              </span>
+              <span class="text-[10px] text-gray-300" aria-hidden="true">•</span>
+              <span class="text-[11px] font-semibold text-gray-500">Auto-fill your week</span>
+            </div>
+            <h2 class="text-sm sm:text-base font-extrabold text-gray-900 tracking-tight leading-snug mt-0.5">
+              Plan meals once, run on Autopilot
             </h2>
-            <p class="text-xs sm:text-sm text-gray-600 mt-1 leading-relaxed max-w-2xl">
-              Use <strong class="text-gray-900">Meal Desk</strong> to set your weekly budget, cycle length, dietary preferences, and favorite campus vendors — then push your full routine directly into Meal Autopilot.
+            <p class="text-xs text-gray-500 mt-0.5 leading-snug">
+              Set your budget &amp; favorite vendors, or add slots manually below.
             </p>
           </div>
-
-          <div class="flex flex-wrap items-center gap-2 pt-0.5">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-gray-200 text-[11px] font-semibold text-gray-700">
-              <SlidersHorizontal class="w-3 h-3 text-[#FF5C1A]" aria-hidden="true" />
-              1. Budget &amp; Diet
-            </span>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-gray-200 text-[11px] font-semibold text-gray-700">
-              <Store class="w-3 h-3 text-[#FF5C1A]" aria-hidden="true" />
-              2. Pick Vendors
-            </span>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-gray-200 text-[11px] font-semibold text-gray-700">
-              <Repeat class="w-3 h-3 text-[#FF5C1A]" aria-hidden="true" />
-              3. Push to Autopilot
-            </span>
-          </div>
         </div>
 
-        <div class="flex flex-col sm:flex-row md:flex-col items-stretch sm:items-center md:items-end gap-2 shrink-0">
-          <NuxtLink
-            to="/dashboard/meal-desk"
-            class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#FF5C1A] hover:bg-[#e54e12] text-white text-sm font-bold shadow-[0_6px_18px_-4px_rgba(255,92,26,0.45)] transition-all active:scale-[0.98]"
-          >
-            <span>Configure on Meal Desk</span>
-            <ArrowRight class="w-4 h-4" aria-hidden="true" />
-          </NuxtLink>
-          <span class="text-[11px] text-gray-500 font-medium text-center md:text-right">
-            Or add individual meals manually below
-          </span>
-        </div>
+        <NuxtLink
+          to="/dashboard/meal-desk"
+          class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#FF5C1A] hover:bg-[#e54e12] text-white text-xs sm:text-sm font-bold shadow-[0_4px_14px_-4px_rgba(255,92,26,0.45)] transition-all active:scale-[0.98] shrink-0"
+        >
+          <span>Open Meal Desk</span>
+          <ArrowRight class="w-3.5 h-3.5" aria-hidden="true" />
+        </NuxtLink>
       </div>
     </section>
 
