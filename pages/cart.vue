@@ -1159,8 +1159,8 @@
                       <p class="text-sm mt-1 leading-relaxed" :class="promoPreview.eligibility.isEligible ? 'text-emerald-700' : 'text-red-700'">
                         <template v-if="promoPreview.eligibility.isEligible">
                           Use code <strong>{{ promoPreview.promo.code }}</strong> to get 
-                          <strong>{{ promoPreview.promo.discountType === 'percentage' ? promoPreview.promo.value + '% off' : '₦' + promoPreview.promo.value?.toLocaleString() + ' off' }}</strong> your order{{ promoPreview.promo.minOrderAmount ? '. Minimum order of ₦' + promoPreview.promo.minOrderAmount?.toLocaleString() + ' required' : '' }}.
-                          {{ promoPreview.promo.maxDiscount ? 'Maximum discount: ₦' + promoPreview.promo.maxDiscount?.toLocaleString() + '.' : '' }}
+                          <strong>{{ promoPreview.promo.discountType === 'percentage' ? promoPreview.promo.value + '% off' : '₦' + promoPreview.promo.value?.toLocaleString() + ' off' }}</strong> {{ promoPreview.promo.appliesToDeliveryFeeOnly ? 'your delivery fee' : 'your order' }}{{ promoPreview.promo.minOrderAmount ? '. Minimum order of ₦' + promoPreview.promo.minOrderAmount?.toLocaleString() + ' required' : '' }}.
+                          {{ promoPreview.promo.maxDiscountAmount ? 'Maximum discount: ₦' + promoPreview.promo.maxDiscountAmount?.toLocaleString() + '.' : '' }}
                         </template>
                         <template v-else>
                           <span class="block">This code can't be used on this order:</span>
@@ -1571,8 +1571,8 @@
                         <div class="text-sm mt-1 leading-relaxed" :class="promoPreview.eligibility.isEligible ? 'text-emerald-700' : 'text-red-700'">
                           <template v-if="promoPreview.eligibility.isEligible">
                             Use code <strong>{{ promoPreview.promo.code }}</strong> to get 
-                            <strong>{{ promoPreview.promo.discountType === 'percentage' ? promoPreview.promo.value + '% off' : '₦' + promoPreview.promo.value?.toLocaleString() + ' off' }}</strong> your order{{ promoPreview.promo.minOrderAmount ? '. Minimum order of ₦' + promoPreview.promo.minOrderAmount?.toLocaleString() + ' required' : '' }}.
-                            {{ promoPreview.promo.maxDiscount ? 'Maximum discount: ₦' + promoPreview.promo.maxDiscount?.toLocaleString() + '.' : '' }}
+                            <strong>{{ promoPreview.promo.discountType === 'percentage' ? promoPreview.promo.value + '% off' : '₦' + promoPreview.promo.value?.toLocaleString() + ' off' }}</strong> {{ promoPreview.promo.appliesToDeliveryFeeOnly ? 'your delivery fee' : 'your order' }}{{ promoPreview.promo.minOrderAmount ? '. Minimum order of ₦' + promoPreview.promo.minOrderAmount?.toLocaleString() + ' required' : '' }}.
+                            {{ promoPreview.promo.maxDiscountAmount ? 'Maximum discount: ₦' + promoPreview.promo.maxDiscountAmount?.toLocaleString() + '.' : '' }}
                           </template>
                           <template v-else>
                             <span class="block">This code can't be used on this order:</span>
@@ -3185,7 +3185,9 @@ const validatePromo = async () => {
         if (!elig.vendorAllowed) reasons.push('This promo code is not valid for this vendor store');
         if (!elig.userAllowed) reasons.push('This promo code is exclusive and not applicable to your account');
         if (!elig.orderTypeAllowed) reasons.push('This promo code is not applicable for this fulfillment or order type');
-        showToast({ title: 'Code Not Eligible', message: reasons[0] || 'This promo code cannot be applied.', toastType: 'error' });
+        // Prefer the server's own wording — it knows about windows (e.g. "unlocks on 11 Dec")
+        // that this local list does not.
+        showToast({ title: 'Code Not Eligible', message: previewRes.data.reasons?.[0] || reasons[0] || 'This promo code cannot be applied.', toastType: 'error' });
       }
     }
   } catch (e: any) {

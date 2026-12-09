@@ -776,8 +776,11 @@ const $route = useRoute()
 const showWhiteLogo = computed(() => {
   const onChristmasPage =
     $route.path === '/christmas' || $route.path.startsWith('/christmas/');
+  // /black-friday also opens on a near-black hero.
+  const onBlackFridayPage =
+    $route.path === '/black-friday' || $route.path.startsWith('/black-friday/');
   const onDecemberLanding = $route.path === '/' && new Date().getMonth() === 11;
-  return (onChristmasPage || onDecemberLanding) && !scrolled.value;
+  return (onChristmasPage || onBlackFridayPage || onDecemberLanding) && !scrolled.value;
 })
 const { user, logOut } = useUser()
 

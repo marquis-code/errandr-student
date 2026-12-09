@@ -21,15 +21,15 @@
       </ClientOnly>
 
       <CoreGlobalAdModal />
-      <ChatWidget v-if="!isChristmasRoute && !isDecemberLanding" />
-      <CoreWhatsAppWidget v-if="!isChristmasRoute && !isDecemberLanding" />
+      <ChatWidget v-if="!isChristmasRoute && !isDecemberLanding && !isCampaignLanding" />
+      <CoreWhatsAppWidget v-if="!isChristmasRoute && !isDecemberLanding && !isCampaignLanding" />
 
       <!--
         Suppressed while the campus picker is open: on a first visit the push
         prompt was rendering on top of the picker, asking for notifications
         before the user had even chosen a campus.
       -->
-      <CorePushNotificationPrompt v-if="!showCampusPicker && !isChristmasRoute" />
+      <CorePushNotificationPrompt v-if="!showCampusPicker && !isChristmasRoute && !isCampaignLanding" />
       <CoreCallOverlay />
       <RequirePhoneModal />
       <GenderSetupModal />
@@ -94,10 +94,14 @@ const onVendorSubdomain = ref(typeof window !== 'undefined' ? isVendorSubdomainH
 
 const isAuthRoute = computed(() => route.path.startsWith('/auth'))
 
-// The Christmas page is a public marketing landing page: the first-visit campus overlay
-// would cover the hero and kill the campaign before a visitor sees it.
+// The Christmas and Black Friday pages are public marketing landings: the first-visit
+// campus overlay would cover the hero and kill the campaign before a visitor sees it.
 const isChristmasRoute = computed(
   () => route.path === '/christmas' || route.path.startsWith('/christmas/'),
+)
+
+const isCampaignLanding = computed(
+  () => route.path === '/black-friday' || route.path.startsWith('/black-friday/'),
 )
 
 // The December landing hero is a full-bleed composition; floating support buttons sat on
@@ -117,6 +121,7 @@ const showCampusPicker = computed(() =>
   institutions.value.length > 0 &&
   !isAuthRoute.value &&
   !isChristmasRoute.value &&
+  !isCampaignLanding.value &&
   !onVendorSubdomain.value
 )
 

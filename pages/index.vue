@@ -20,6 +20,14 @@
               <ArrowRight class="w-3 h-3" aria-hidden="true" />
             </NuxtLink>
 
+            <NuxtLink v-if="showBlackFriday" to="/black-friday" class="bf-edition">
+              <span class="xmas-edition-icon" aria-hidden="true">🎟️</span>
+              <span>Black Friday</span>
+              <span class="xmas-edition-sep" aria-hidden="true">·</span>
+              <span>Coupons 11–13 Dec</span>
+              <ArrowRight class="w-3 h-3" aria-hidden="true" />
+            </NuxtLink>
+
             <p :key="'xmas-eyebrow-' + phrase" class="xmas-landing-eyebrow swap">
               {{ phraseText.eyebrow }}
             </p>
@@ -883,6 +891,15 @@ let phraseTimer: ReturnType<typeof setInterval> | null = null;
 const phraseText = computed(() => heroMessages[phrase.value % heroMessages.length]);
 
 const isChristmasSeason = computed(() => new Date().getMonth() === 11);
+
+/* Client-only: the SSR clock can sit on a different side of midnight than the browser. */
+const showBlackFriday = ref(false);
+const blackFridayPill = () => {
+  const t = Date.now();
+  showBlackFriday.value =
+    t >= new Date('2026-12-09T00:00:00+01:00').getTime() &&
+    t < new Date('2026-12-14T00:00:00+01:00').getTime();
+};
 const daysToChristmas = computed(() => {
   const now = new Date();
   const christmas = new Date(now.getFullYear(), 11, 25);
@@ -1132,6 +1149,7 @@ onMounted(() => {
   // The slide carousel stays off while its tabs and pause control are hidden.
   running.value = false;
   fetchHomeData();
+  blackFridayPill();
 });
 
 useHead({
@@ -2375,6 +2393,38 @@ useHead({
 .xmas-edition:hover {
   border-color: #b3862f;
   transform: translateY(-1px);
+}
+
+/* Black Friday sits beside the Christmas pill for the three-day drop only. */
+.bf-edition {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  margin-bottom: 12px;
+  margin-left: 6px;
+  padding: 5px 10px;
+  border: 1px solid #ff8a3c;
+  border-radius: 999px;
+  background: #190c03;
+  color: #ffcf7a;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.bf-edition:hover {
+  border-color: #ff5c1a;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 480px) {
+  .bf-edition {
+    margin-left: 0;
+  }
 }
 
 .xmas-edition-icon {
