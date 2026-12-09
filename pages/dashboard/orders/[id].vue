@@ -1200,6 +1200,7 @@ import { orders_api } from '@/api_factory/modules/orders';
 import { upload_api } from '@/api_factory/modules/upload';
 import { useCustomToast } from '@/composables/core/useCustomToast';
 import { usePayments } from '@/composables/modules/payments';
+import { payments_api } from '@/api_factory/modules/payments';
 import { useUser } from '@/composables/modules/auth/user';
 import { useWallet } from '@/composables/modules/wallets';
 import { useRealtimeSocket } from '@/composables/core/useRealtimeSocket';
@@ -1441,22 +1442,36 @@ onMounted(async () => {
     
     checkAutoOpenChat();
 
-    if (route.query.reference) {
-       const isTipReturn = route.query.tip_order === 'true';
+    const refStr = (route.query.reference || route.query.trxref) as string | undefined;
+    if (refStr) {
+       const hadPendingTip =
+         typeof window !== 'undefined' &&
+         localStorage.getItem('pending_tip_order') === String(order.value?._id || route.params.id);
        const isWalletReturn = route.query.wallet_topup === 'true' || 
          (typeof window !== 'undefined' && localStorage.getItem('pending_order_autopay') === (order.value?._id || route.params.id));
 
-       if (isTipReturn) {
+       if (route.query.tip_order === 'true' || hadPendingTip) {
          try {
-           await verifyPayment(route.query.reference as string);
-           showToast({ title: 'Tip Sent! 🎉', message: '100% of your tip went straight to your Errand Ninja!', toastType: 'success' });
-           await fetchWallet();
+           const vRes: any = await payments_api.verify(refStr);
+           const vData = vRes?.data;
+           if (!vRes || vRes.type === 'ERROR' || vData?.status !== 'success') {
+             showToast({
+               title: 'Tip verification pending',
+               message: vData?.message || 'Could not confirm your tip payment yet.',
+               toastType: 'error',
+             });
+           } else {
+             showToast({ title: 'Tip Sent! 🎉', message: '100% of your tip went straight to your Errand Ninja!', toastType: 'success' });
+             await fetchWallet();
+           }
          } catch (e: any) {
            showToast({
              title: 'Tip verification pending',
              message: e?.response?.data?.message || 'Could not confirm your tip payment yet.',
              toastType: 'error',
            });
+         } finally {
+           if (typeof window !== 'undefined') localStorage.removeItem('pending_tip_order');
          }
        } else if (isWalletReturn) {
          try {
@@ -1480,11 +1495,21 @@ onMounted(async () => {
             * also works when the order had progressed out of awaiting_payment.
             */
            if (order.value?.type === 'custom_errand' && order.value?.paymentStatus !== 'paid') {
-             await api.post(`/orders/${order.value?._id}/custom/pay`, { paymentReference: route.query.reference });
+             await api.post(`/orders/${order.value?._id}/custom/pay`, { paymentReference: refStr });
+             showToast({ title: 'Payment Successful', message: 'Payment confirmed! Your order is being processed.', toastType: 'success' });
            } else {
-             await verifyPayment(route.query.reference as string);
+             const vRes: any = await payments_api.verify(refStr);
+             const vData = vRes?.data;
+             const metaType = vData?.data?.metadata?.type || vData?.metadata?.type;
+             if (metaType === 'ninja_tip' && vData?.status === 'success') {
+               showToast({ title: 'Tip Sent! 🎉', message: '100% of your tip went straight to your Errand Ninja!', toastType: 'success' });
+               await fetchWallet();
+             } else if (!vRes || vRes.type === 'ERROR') {
+               showToast({ title: 'Payment not confirmed', message: vData?.message || 'Could not confirm payment.', toastType: 'error' });
+             } else {
+               showToast({ title: 'Payment Successful', message: 'Payment confirmed! Your order is being processed.', toastType: 'success' });
+             }
            }
-           showToast({ title: 'Payment Successful', message: 'Payment confirmed! Your order is being processed.', toastType: 'success' });
          } catch (e: any) {
            console.error('Payment verification error:', e);
            // The server says why — 'Payment amount mismatch' is the useful one, and a generic

@@ -137,8 +137,8 @@
 import { ref, computed, onMounted } from 'vue';
 import { Heart, Sparkles, Wallet, CreditCard, Loader2 } from 'lucide-vue-next';
 import { orders_api } from '@/api_factory/modules/orders';
+import { payments_api } from '@/api_factory/modules/payments';
 import { useWallet } from '@/composables/modules/wallets';
-import { usePayments } from '@/composables/modules/payments';
 import { useUser } from '@/composables/modules/auth/user';
 import { useCustomToast } from '@/composables/core/useCustomToast';
 import { useRoute } from '#imports';
@@ -153,7 +153,6 @@ const emit = defineEmits<{
 
 const route = useRoute();
 const { balance, fetchWallet } = useWallet();
-const { initializePayment } = usePayments();
 const { user } = useUser();
 const { showToast } = useCustomToast();
 
@@ -211,17 +210,46 @@ const enableCustom = () => {
   }
 };
 
+const extractErrorMessage = (errOrRes: any, fallback: string) => {
+  const msg =
+    errOrRes?.data?.message ||
+    errOrRes?.response?.data?.message ||
+    errOrRes?.message;
+  if (Array.isArray(msg)) return msg[0] || fallback;
+  return msg || fallback;
+};
+
 const sendWalletTip = async () => {
   if (!isValidAmount.value || submitting.value) return;
   submitting.value = true;
   submittingMethod.value = 'wallet';
   try {
-    const res = await orders_api.tipOrder(props.order._id, {
+    const res: any = await orders_api.tipOrder(props.order._id, {
       amount: activeAmount.value,
       message: tipNote.value.trim() || undefined,
       paymentMethod: 'wallet',
     });
+
+    if (!res || res.type === 'ERROR' || (res.status && res.status >= 400)) {
+      showToast({
+        title: 'Could not send tip',
+        message: extractErrorMessage(res, 'Please try again.'),
+        toastType: 'error',
+      });
+      await fetchWallet();
+      return;
+    }
+
     const updated = res?.data?.data || res?.data || res;
+    if (!updated?._id || !Number(updated?.tipAmount || 0)) {
+      showToast({
+        title: 'Could not send tip',
+        message: 'Unexpected response from server. Please refresh and check.',
+        toastType: 'error',
+      });
+      return;
+    }
+
     showToast({
       title: 'Tip Sent! 🎉',
       message: `₦${activeAmount.value.toLocaleString()} sent straight to ${ninjaName.value}'s wallet!`,
@@ -232,7 +260,7 @@ const sendWalletTip = async () => {
   } catch (err: any) {
     showToast({
       title: 'Could not send tip',
-      message: err?.response?.data?.message || err?.message || 'Please try again.',
+      message: extractErrorMessage(err, 'Please try again.'),
       toastType: 'error',
     });
   } finally {
@@ -246,10 +274,15 @@ const sendCardTip = async () => {
   submitting.value = true;
   submittingMethod.value = 'card';
   try {
-    const callbackUrl = `${window.location.origin}${route.path}?tip_order=true`;
-    const data = await initializePayment({
+    // Keep callback_url clean without query params so Paystack appends ?trxref=...&reference=... cleanly
+    const callbackUrl = `${window.location.origin}${route.path}`;
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('pending_tip_order', String(props.order._id));
+    }
+
+    const res: any = await payments_api.initialize({
       amount: activeAmount.value,
-      email: user.value?.email || 'student@erranders.org',
+      email: user.value?.email || undefined,
       callback_url: callbackUrl,
       metadata: {
         type: 'ninja_tip',
@@ -259,16 +292,23 @@ const sendCardTip = async () => {
       },
     });
 
-    const authUrl = data?.data?.authorization_url || data?.authorization_url;
+    if (!res || res.type === 'ERROR' || (res.status && res.status >= 400)) {
+      if (typeof window !== 'undefined') localStorage.removeItem('pending_tip_order');
+      throw new Error(extractErrorMessage(res, 'Could not initialize card tip.'));
+    }
+
+    const payload = res.data;
+    const authUrl = payload?.data?.authorization_url || payload?.authorization_url;
     if (authUrl) {
       window.location.href = authUrl;
     } else {
+      if (typeof window !== 'undefined') localStorage.removeItem('pending_tip_order');
       throw new Error('Could not start Paystack payment');
     }
   } catch (err: any) {
     showToast({
       title: 'Payment Error',
-      message: err?.response?.data?.message || err?.message || 'Could not initialize card tip.',
+      message: extractErrorMessage(err, 'Could not initialize card tip.'),
       toastType: 'error',
     });
     submitting.value = false;

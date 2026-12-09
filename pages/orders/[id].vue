@@ -1233,6 +1233,7 @@ const getWhatsAppLink = (phone: string) => {
   return `https://wa.me/${formattedPhone.replace(/\+/g, '')}?text=${encodeURIComponent(text)}`;
 };
 const showSupportModal = ref(false);
+import { payments_api } from '@/api_factory/modules/payments';
 const { user } = useUser();
 const { initializePayment, verifyPayment } = usePayments();
 const { showToast } = useCustomToast();
@@ -1423,7 +1424,11 @@ const submitRating = async () => {
 
    submittingRating.value = true;
    try {
-     const res = await orders_api.rateOrder(route.params.id as string, payload);
+     const res: any = await orders_api.rateOrder(route.params.id as string, payload);
+     if (!res || res.type === 'ERROR') {
+       showToast({ title: 'Could not submit', message: res?.data?.message || 'Please try again.', toastType: 'error' });
+       return;
+     }
      order.value = res.data;
      initStoreRatings();
      showRatingModal.value = false;
@@ -1448,7 +1453,11 @@ const submitRating = async () => {
  payload.vendorRating = rating.value;
  payload.vendorReview = reviewText.value;
  }
- const res = await orders_api.rateOrder(route.params.id as string, payload);
+ const res: any = await orders_api.rateOrder(route.params.id as string, payload);
+ if (!res || res.type === 'ERROR') {
+   showToast({ title: 'Could not submit', message: res?.data?.message || 'Please try again.', toastType: 'error' });
+   return;
+ }
  order.value = res.data;
  showRatingModal.value = false;
  showThankYouModal.value = true;
@@ -1658,15 +1667,37 @@ const checkAutoOpenChat = () => {
 
 onMounted(async () => {
  await fetchOrder();
- if (route.query.reference) {
+ const refStr = (route.query.reference || route.query.trxref) as string | undefined;
+ if (refStr) {
+   const hadPendingTip =
+     typeof window !== 'undefined' &&
+     localStorage.getItem('pending_tip_order') === String(order.value?._id || route.params.id);
    try {
-     await verifyPayment(route.query.reference as string);
-     await fetchOrder();
-     if (route.query.tip_order === 'true') {
-       showToast({ title: 'Tip Sent! 🎉', message: '100% of your tip went straight to your Errand Ninja!', toastType: 'success' });
+     const vRes: any = await payments_api.verify(refStr);
+     const vData = vRes?.data;
+     const metaType = vData?.data?.metadata?.type || vData?.metadata?.type;
+     const isTipReturn = route.query.tip_order === 'true' || metaType === 'ninja_tip' || hadPendingTip;
+
+     if (!vRes || vRes.type === 'ERROR' || vData?.status !== 'success') {
+       if (isTipReturn) {
+         showToast({
+           title: 'Tip verification failed',
+           message: vData?.message || 'Could not confirm your tip payment.',
+           toastType: 'error',
+         });
+       }
+     } else {
+       await fetchOrder();
+       if (isTipReturn) {
+         showToast({ title: 'Tip Sent! 🎉', message: '100% of your tip went straight to your Errand Ninja!', toastType: 'success' });
+       }
      }
    } catch (e: any) {
      console.error('Payment verify on order page failed:', e);
+   } finally {
+     if (typeof window !== 'undefined' && hadPendingTip) {
+       localStorage.removeItem('pending_tip_order');
+     }
    }
    const url = new URL(window.location.href);
    url.searchParams.delete('reference');
