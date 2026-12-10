@@ -3,9 +3,9 @@
   <nav 
     class="fixed top-3 left-1/2 -translate-x-1/2 z-[60] w-[95%] transition-all duration-500 rounded-[2rem]"
     :class="[
-      scrolled
-        ? 'bg-white border border-gray-50 shadow-[0_8px_30px_rgb(0,0,0,0.08)] py-2.5'
-        : 'bg-transparent py-3'
+      showWhiteLogo
+        ? 'bg-transparent py-3'
+        : 'bg-white border border-gray-50 shadow-[0_8px_30px_rgb(0,0,0,0.08)] py-2.5'
     ]"
   >
     <div class="max-w-7xl mx-auto px-4 lg:px-10">
@@ -770,8 +770,8 @@ const scrolled = ref(false)
 
 const $route = useRoute()
 
-// The Christmas landing opens on an evergreen hero: use the white wordmark and light links
-// while the bar is transparent, then fall back to the normal logo once it turns white.
+// /black-friday opens on a dark hero: use the white wordmark while the bar is transparent.
+// Every other route now opens on a light surface, so the normal wordmark and white bar apply.
 const showWhiteLogo = computed(() => {
   // /black-friday is the only route that opens on a dark hero.
   const onBlackFridayPage =
