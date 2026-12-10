@@ -11,20 +11,27 @@
         <CoreChristmasConfetti />
 
         <div class="xmas-landing-inner">
+          <NuxtLink v-if="showBlackFriday" to="/black-friday" class="bf-hero-banner">
+            <span class="bf-hero-banner-tag">
+              <span class="bf-hero-banner-dot" aria-hidden="true" />
+              Black Friday
+            </span>
+            <span class="bf-hero-banner-copy">
+              <strong>15 coupons drop 11–13 December</strong>
+              <span>Free delivery and up to ₦2,000 off — pick your favourite.</span>
+            </span>
+            <span class="bf-hero-banner-cta">
+              See the coupons
+              <ArrowRight class="w-3.5 h-3.5" aria-hidden="true" />
+            </span>
+          </NuxtLink>
+
           <div class="xmas-landing-copy">
             <NuxtLink to="/christmas" class="xmas-edition">
               <span class="xmas-edition-icon" aria-hidden="true">🎅</span>
               <span>Christmas Edition</span>
               <span class="xmas-edition-sep" aria-hidden="true">·</span>
               <span>25 December</span>
-              <ArrowRight class="w-3 h-3" aria-hidden="true" />
-            </NuxtLink>
-
-            <NuxtLink v-if="showBlackFriday" to="/black-friday" class="bf-edition">
-              <span class="xmas-edition-icon" aria-hidden="true">🎟️</span>
-              <span>Black Friday</span>
-              <span class="xmas-edition-sep" aria-hidden="true">·</span>
-              <span>Coupons 11–13 Dec</span>
               <ArrowRight class="w-3 h-3" aria-hidden="true" />
             </NuxtLink>
 
@@ -892,14 +899,16 @@ const phraseText = computed(() => heroMessages[phrase.value % heroMessages.lengt
 
 const isChristmasSeason = computed(() => new Date().getMonth() === 11);
 
-/* Client-only: the SSR clock can sit on a different side of midnight than the browser. */
-const showBlackFriday = ref(false);
-const blackFridayPill = () => {
+/* Date-gated banner: visible from the day before the drop until the final midnight. */
+const blackFridayWindow = () => {
   const t = Date.now();
-  showBlackFriday.value =
+  return (
     t >= new Date('2026-12-09T00:00:00+01:00').getTime() &&
-    t < new Date('2026-12-14T00:00:00+01:00').getTime();
+    t < new Date('2026-12-14T00:00:00+01:00').getTime()
+  );
 };
+// Client-rendered app: computing at setup keeps the hero from jumping when the banner appears.
+const showBlackFriday = ref(typeof window !== 'undefined' ? blackFridayWindow() : false);
 const daysToChristmas = computed(() => {
   const now = new Date();
   const christmas = new Date(now.getFullYear(), 11, 25);
@@ -1149,7 +1158,7 @@ onMounted(() => {
   // The slide carousel stays off while its tabs and pause control are hidden.
   running.value = false;
   fetchHomeData();
-  blackFridayPill();
+  showBlackFriday.value = blackFridayWindow();
 });
 
 useHead({
@@ -2395,35 +2404,146 @@ useHead({
   transform: translateY(-1px);
 }
 
-/* Black Friday sits beside the Christmas pill for the three-day drop only. */
-.bf-edition {
+/* Black Friday banner: spans the hero above the copy so nobody can miss the drop. */
+.bf-hero-banner {
+  position: relative;
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  overflow: hidden;
+  margin-bottom: -14px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: linear-gradient(100deg, #ffc03a 0%, #ff8a00 52%, #ff5c1a 100%);
+  color: #1a0d03;
+  text-decoration: none;
+  box-shadow:
+    0 20px 44px rgba(0, 0, 0, 0.3),
+    inset 0 0 0 1px rgba(255, 232, 180, 0.45);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+/* A slow sheen, like light moving across the coupon foil. */
+.bf-hero-banner::after {
+  content: '';
+  position: absolute;
+  top: -60%;
+  left: -30%;
+  width: 26%;
+  height: 220%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+  transform: rotate(18deg);
+  animation: bf-banner-sheen 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.bf-hero-banner:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 24px 52px rgba(0, 0, 0, 0.34),
+    inset 0 0 0 1px rgba(255, 232, 180, 0.6);
+}
+
+.bf-hero-banner-tag {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  width: fit-content;
-  margin-bottom: 12px;
-  margin-left: 6px;
-  padding: 5px 10px;
-  border: 1px solid #ff8a3c;
+  flex: none;
+  padding: 6px 10px;
   border-radius: 999px;
-  background: #190c03;
+  background: #1a0d03;
   color: #ffcf7a;
   font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  font-weight: 900;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
-  text-decoration: none;
-  transition: border-color 0.15s ease, transform 0.15s ease;
+  white-space: nowrap;
 }
 
-.bf-edition:hover {
-  border-color: #ff5c1a;
-  transform: translateY(-1px);
+.bf-hero-banner-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #ffcf7a;
+  box-shadow: 0 0 0 3px rgba(255, 207, 122, 0.18);
 }
 
-@media (max-width: 480px) {
-  .bf-edition {
-    margin-left: 0;
+.bf-hero-banner-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.bf-hero-banner-copy strong {
+  font-size: 13.5px;
+  font-weight: 900;
+  letter-spacing: -0.015em;
+}
+
+.bf-hero-banner-copy span {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: rgba(26, 13, 3, 0.7);
+}
+
+.bf-hero-banner-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: none;
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: #1a0d03;
+  color: #ffcf7a;
+  font-size: 10.5px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+@keyframes bf-banner-sheen {
+  0%,
+  55% {
+    left: -35%;
+  }
+  80%,
+  100% {
+    left: 115%;
+  }
+}
+
+@media (max-width: 720px) {
+  .bf-hero-banner {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px;
+    padding: 12px;
+    margin-bottom: -6px;
+  }
+
+  .bf-hero-banner-copy strong {
+    font-size: 12px;
+  }
+
+  .bf-hero-banner-copy span {
+    display: none;
+  }
+
+  .bf-hero-banner-cta {
+    grid-column: 1 / -1;
+    width: 100%;
+    padding: 8px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bf-hero-banner::after {
+    animation: none;
+    display: none;
   }
 }
 
