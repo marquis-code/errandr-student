@@ -70,6 +70,11 @@
                 Open my Wrapped
                 <ArrowRight class="h-4 w-4" />
               </button>
+              <div class="wrapped-stickers" aria-hidden="true">
+                <span class="sticker sticker-a">🍗</span>
+                <span class="sticker sticker-b">🛵</span>
+                <span class="sticker sticker-c">✨</span>
+              </div>
               <p class="wrapped-hint">Tap through · {{ slideCount }} moments</p>
             </template>
 
@@ -84,7 +89,14 @@
                 <span>{{ data.stats.runners }} runners</span>
                 <span v-if="data.stats.groupOrders">{{ data.stats.groupOrders }} group orders</span>
               </div>
-              <p class="wrapped-side-note">Every one of those was a small thing you didn’t have to do yourself.</p>
+              <div class="wrapped-emoji-row" aria-hidden="true">🍗 <span>🛵</span> 📦 <span>✨</span></div>
+              <div class="wrapped-receipt">
+                <p class="receipt-head">ERRANDERS · {{ data.year }}</p>
+                <div><span>Orders</span><strong>{{ data.stats.orders }}</strong></div>
+                <div><span>Items</span><strong>{{ data.stats.itemCount }}</strong></div>
+                <div><span>Runners</span><strong>{{ data.stats.runners }}</strong></div>
+                <p class="receipt-foot">A very good year for getting things done.</p>
+              </div>
             </template>
 
             <!-- 2 · Spend -->
@@ -97,32 +109,68 @@
                 <span>₦{{ formatNumber(data.stats.averageOrder) }} average order</span>
                 <span v-if="data.stats.tips">₦{{ formatNumber(data.stats.tips) }} in tips</span>
               </div>
-              <p class="wrapped-side-note">Food, essentials, errands — and the occasional treat. No regrets.</p>
+              <p class="wrapped-side-note">Food, essentials, errands — and the occasional treat. No regrets, only receipts.</p>
             </template>
 
             <!-- 3 · Top vendor -->
             <template v-else-if="current === 3">
               <p class="wrapped-kicker">Your happy place</p>
-              <h2 class="wrapped-lead">You kept going<br /><em>back to</em></h2>
-              <div class="wrapped-big-name">{{ data.topVendor?.name || 'Campus' }}</div>
+              <div class="wrapped-vendor-head">
+                <div class="wrapped-vendor-logo">
+                  <span>{{ vendorInitials }}</span>
+                  <img v-if="data.topVendor?.logo && !vendorLogoError" :src="data.topVendor.logo" alt="" loading="eager" decoding="async" @error="vendorLogoError = true" />
+                </div>
+                <div>
+                  <h2 class="wrapped-lead">You kept going<br /><em>back to</em></h2>
+                  <div class="wrapped-big-name">{{ data.topVendor?.name || 'Campus' }}</div>
+                </div>
+              </div>
               <p class="wrapped-caption">
                 {{ data.topVendor?.count || 0 }} order{{ (data.topVendor?.count || 0) === 1 ? '' : 's' }} this year.
                 <span v-if="data.topCategory && data.topCategory.toLowerCase() !== 'campus'">Your campus craving was {{ data.topCategory.toLowerCase() }}.</span>
               </p>
-              <p class="wrapped-side-note">Some places just get you.</p>
+              <div class="wrapped-tag">certified regular <span>✦</span></div>
+              <p class="wrapped-side-note">At this point, you and {{ data.topVendor?.name || 'this place' }} are in a committed relationship.</p>
             </template>
 
             <!-- 4 · Top item -->
             <template v-else-if="current === 4">
               <p class="wrapped-kicker">The one you kept coming back to</p>
               <h2 class="wrapped-lead">Your signature<br /><em>order.</em></h2>
-              <div class="wrapped-big-name">{{ data.topItem?.name || 'The usual' }}</div>
+              <div class="wrapped-item-lockup">
+                <span class="wrapped-item-emoji" aria-hidden="true">🍽️</span>
+                <div class="wrapped-big-name">{{ data.topItem?.name || 'The usual' }}</div>
+              </div>
               <p class="wrapped-caption">{{ data.topItem?.count || 0 }} time{{ (data.topItem?.count || 0) === 1 ? '' : 's' }} in {{ data.year }}. Reliable, comforting, yours.</p>
-              <p class="wrapped-side-note">If it works, it works.</p>
+              <p class="wrapped-side-note">You and {{ data.topItem?.name || 'this' }}? Some things are just meant to be.</p>
             </template>
 
-            <!-- 5 · Rhythm -->
+            <!-- 5 · Runner -->
             <template v-else-if="current === 5">
+              <p class="wrapped-kicker">The human behind the handoff</p>
+              <h2 class="wrapped-lead">Your Errand<br /><em>Ninja.</em></h2>
+              <div v-if="data.topRunner" class="wrapped-ninja-card">
+                <div class="wrapped-runner-avatar">
+                  <span>{{ runnerInitials }}</span>
+                  <img v-if="data.topRunner.avatar && !runnerAvatarError" :src="data.topRunner.avatar" alt="" loading="eager" decoding="async" @error="runnerAvatarError = true" />
+                </div>
+                <div class="min-w-0">
+                  <p class="ninja-kicker">Most deliveries to you</p>
+                  <strong>{{ data.topRunner.name }}</strong>
+                  <p class="ninja-sub">{{ data.topRunner.deliveries }} delivery{{ data.topRunner.deliveries === 1 ? '' : 's' }} · {{ data.stats.runners }} different Ninja{{ data.stats.runners === 1 ? '' : 's' }} this year</p>
+                </div>
+                <span class="ninja-badge">★</span>
+              </div>
+              <div v-else class="wrapped-ninja-card">
+                <div class="wrapped-runner-avatar"><span>✦</span></div>
+                <div><strong>Your campus Ninjas</strong><p class="ninja-sub">{{ data.stats.runners }} different runners kept your year moving.</p></div>
+              </div>
+              <p class="wrapped-side-note">{{ data.topRunner ? `“${data.topRunner.firstName} knows your hostel better than Google Maps.”` : 'The people who know the shortcuts, the queues and the best time to arrive.' }}</p>
+              <div class="wrapped-emoji-row small" aria-hidden="true">🛵 <span>💨</span> 🏁</div>
+            </template>
+
+            <!-- 6 · Rhythm -->
+            <template v-else-if="current === 6">
               <p class="wrapped-kicker">Your campus rhythm</p>
               <h2 class="wrapped-lead">This is when<br /><em>you moved.</em></h2>
               <div class="wrapped-rhythm">
@@ -148,8 +196,8 @@
               <p v-else class="wrapped-side-note">Daylight hours, clear plans. Very campus-efficient.</p>
             </template>
 
-            <!-- 6 · Personality -->
-            <template v-else-if="current === 6">
+            <!-- 7 · Personality -->
+            <template v-else-if="current === 7">
               <p class="wrapped-kicker">Your {{ data.year }} personality</p>
               <div class="wrapped-personality-mark">{{ data.personality.emoji }}</div>
               <h2 class="wrapped-personality-title">{{ data.personality.title }}</h2>
@@ -161,7 +209,43 @@
               </div>
             </template>
 
-            <!-- 7 · Final -->
+            <!-- 8 · Starter pack -->
+            <template v-else-if="current === 8">
+              <p class="wrapped-kicker">Your {{ data.year }} starter pack</p>
+              <h2 class="wrapped-lead">Certified<br /><em>{{ data.personality.title.replace('The ', '').toLowerCase() }}.</em></h2>
+              <div class="wrapped-starter-grid">
+                <div class="starter-card">
+                  <div class="starter-logo">
+                    <span>{{ vendorInitials }}</span>
+                    <img v-if="data.topVendor?.logo && !vendorLogoError" :src="data.topVendor.logo" alt="" loading="eager" decoding="async" @error="vendorLogoError = true" />
+                  </div>
+                  <span>Happy place</span>
+                  <strong>{{ data.topVendor?.name || 'Campus' }}</strong>
+                </div>
+                <div class="starter-card">
+                  <div class="starter-emoji">🍽️</div>
+                  <span>Signature order</span>
+                  <strong>{{ data.topItem?.name || 'The usual' }}</strong>
+                </div>
+                <div class="starter-card">
+                  <div class="starter-avatar">
+                    <span>{{ runnerInitials }}</span>
+                    <img v-if="data.topRunner?.avatar && !runnerAvatarError" :src="data.topRunner.avatar" alt="" loading="eager" decoding="async" @error="runnerAvatarError = true" />
+                  </div>
+                  <span>Your Ninja</span>
+                  <strong>{{ data.topRunner?.firstName || 'Campus' }}</strong>
+                </div>
+                <div class="starter-card">
+                  <div class="starter-emoji">✦</div>
+                  <span>Personality</span>
+                  <strong>{{ data.personality.title }}</strong>
+                </div>
+              </div>
+              <p class="wrapped-side-note">If 2026 had a receipt, this would be it. Screenshot it, share it, frame it — we won’t judge.</p>
+              <div class="wrapped-tag alt">100% you <span>✦</span></div>
+            </template>
+
+            <!-- 9 · Final -->
             <template v-else>
               <p class="wrapped-kicker">That was your year</p>
               <h2 class="wrapped-final-title">See you<br /><em>in 2027.</em></h2>
@@ -176,12 +260,20 @@
                   <Share2 class="h-4 w-4" />
                   Share my Wrapped
                 </button>
-                <button type="button" class="wrapped-secondary" :disabled="downloading" @click="downloadCard">
+                <button type="button" class="wrapped-secondary" :disabled="downloading" @click="downloadCard('post')">
                   <Download class="h-4 w-4" />
-                  {{ downloading ? 'Making card…' : 'Download card' }}
+                  {{ downloading ? 'Making card…' : 'Post card' }}
+                </button>
+                <button type="button" class="wrapped-secondary" :disabled="downloading" @click="downloadCard('story')">
+                  <Download class="h-4 w-4" />
+                  Story card
                 </button>
               </div>
-              <p class="wrapped-hint">erranders.org/wrapped</p>
+              <div class="wrapped-socials">
+                <a :href="whatsappShareUrl" target="_blank" rel="noopener" class="wrapped-social">WhatsApp</a>
+                <a :href="xShareUrl" target="_blank" rel="noopener" class="wrapped-social">Share on X</a>
+              </div>
+              <p class="wrapped-hint">You understood the assignment. erranders.org/wrapped</p>
             </template>
           </section>
         </Transition>
@@ -231,18 +323,32 @@ const current = ref(0);
 const downloading = ref(false);
 const touchStartX = ref(0);
 const touchEndX = ref(0);
+const vendorLogoError = ref(false);
+const runnerAvatarError = ref(false);
 
-const slideCount = computed(() => (data.value?.hasData ? 8 : 1));
+const slideCount = computed(() => (data.value?.hasData ? 10 : 1));
 const firstName = computed(() => {
   const raw = String(data.value?.profile?.firstName || user.value?.firstName || 'there').trim();
   return raw ? raw.charAt(0).toUpperCase() + raw.slice(1) : 'there';
 });
 const theme = computed(() => {
   if (needsLogin.value || !data.value?.hasData) return 'cream';
-  return ['ink', 'orange', 'cream', 'white', 'ink', 'orange', 'cream', 'ink'][current.value] || 'ink';
+  return ['ink', 'orange', 'cream', 'white', 'ink', 'orange', 'cream', 'white', 'orange', 'ink'][current.value] || 'ink';
 });
 const isDark = computed(() => theme.value === 'ink' || theme.value === 'orange');
 
+const vendorInitials = computed(() => {
+  const name = String(data.value?.topVendor?.name || 'E').trim();
+  return name.split(/\s+/).slice(0, 2).map((p: string) => p[0]).join('').toUpperCase();
+});
+const runnerInitials = computed(() => {
+  const r = data.value?.topRunner;
+  const name = String(r?.name || 'EN').trim();
+  return name.split(/\s+/).slice(0, 2).map((p: string) => p[0]).join('').toUpperCase();
+});
+const shareText = computed(() => `My ${data.value?.year || 2026} on Erranders: ${data.value?.stats?.orders || 0} orders, ${data.value?.topItem?.name || 'good food'}, and ${data.value?.personality?.title || 'main character energy'}. See yours at erranders.org/wrapped`);
+const whatsappShareUrl = computed(() => `https://wa.me/?text=${encodeURIComponent(shareText.value)}`);
+const xShareUrl = computed(() => `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText.value)}`);
 const formatNumber = (value: number) => Number(value || 0).toLocaleString('en-NG');
 
 const goTo = (index: number) => {
@@ -269,7 +375,7 @@ const onKeydown = (event: KeyboardEvent) => {
 };
 
 const shareWrapped = async () => {
-  const text = `My ${data.value.year} on Erranders: ${data.value.stats.orders} orders, ${data.value.personality.title}. See yours at erranders.org/wrapped`;
+  const text = shareText.value;
   try {
     if (navigator.share) {
       await navigator.share({ title: `My Erranders Wrapped ${data.value.year}`, text, url: 'https://www.erranders.org/wrapped' });
@@ -282,14 +388,50 @@ const shareWrapped = async () => {
   }
 };
 
-const drawCard = async (): Promise<Blob | null> => {
+const loadImage = (src?: string | null): Promise<HTMLImageElement | null> =>
+  new Promise((resolve) => {
+    if (!src) return resolve(null);
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+
+const drawCard = async (kind: 'post' | 'story' = 'post'): Promise<Blob | null> => {
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
-  canvas.height = 1350;
+  canvas.height = kind === 'story' ? 1920 : 1350;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
   const d = data.value;
   const W = canvas.width;
+  const vendorImg = await loadImage(d.topVendor?.logo);
+  const runnerImg = await loadImage(d.topRunner?.avatar);
+
+  const drawCircleImage = (img: HTMLImageElement | null, x: number, y: number, size: number, initials: string) => {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2);
+    ctx.clip();
+    if (img) {
+      ctx.drawImage(img, x, y, size, size);
+    } else {
+      ctx.fillStyle = '#fff1e8';
+      ctx.fillRect(x, y, size, size);
+      ctx.fillStyle = '#b84416';
+      ctx.font = `800 ${Math.round(size * 0.3)}px Arial`;
+      ctx.textAlign = 'center';
+      ctx.fillText(initials, x + size / 2, y + size * 0.62);
+      ctx.textAlign = 'left';
+    }
+    ctx.restore();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(x + size / 2, y + size / 2, size / 2 - 2, 0, Math.PI * 2);
+    ctx.stroke();
+  };
 
   ctx.fillStyle = '#fff';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -319,6 +461,58 @@ const drawCard = async (): Promise<Blob | null> => {
   ctx.font = '600 18px Arial';
   ctx.fillText(String(d.year), 140, 138);
 
+  const roundedRect = (x: number, y: number, w: number, h: number, r: number) => {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  };
+  const drawSticker = (emoji: string, x: number, y: number, size: number, rotate: number) => {
+    ctx.save();
+    ctx.translate(x + size / 2, y + size / 2);
+    ctx.rotate((rotate * Math.PI) / 180);
+    ctx.shadowColor = 'rgba(20,17,14,.18)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 8;
+    ctx.fillStyle = '#fff';
+    roundedRect(-size / 2, -size / 2, size, size, size * 0.24);
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.font = `${Math.round(size * 0.55)}px "Apple Color Emoji", "Segoe UI Emoji", Arial`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(emoji, 0, 2);
+    ctx.restore();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+  };
+  const drawStamp = (text: string, x: number, y: number) => {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(-0.06);
+    ctx.font = '800 17px Arial';
+    const stampW = Math.max(190, ctx.measureText(text).width + 44);
+    ctx.fillStyle = orange;
+    roundedRect(0, 0, stampW, 54, 27);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = '800 17px Arial';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, stampW / 2, 28);
+    ctx.restore();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+  };
+
+  if (kind === 'post') {
+    drawCircleImage(vendorImg, 812, 68, 76, vendorInitials.value);
+    drawCircleImage(runnerImg, 902, 68, 76, runnerInitials.value);
+  }
+
   ctx.fillStyle = '#14110e';
   ctx.font = '700 78px Georgia';
   ctx.fillText(`${firstName.value},`, 64, 290);
@@ -339,7 +533,8 @@ const drawCard = async (): Promise<Blob | null> => {
     { label: 'YOUR SIGNATURE ORDER', value: d.topItem?.name || 'The usual' },
     { label: 'YOUR PERSONALITY', value: d.personality.title },
   ];
-  stats.forEach((s, index) => {
+  const cardStats = kind === 'story' ? [stats[0], stats[2]] : stats;
+  cardStats.forEach((s, index) => {
     const x = 64 + (index % 2) * 500;
     const y = 760 + Math.floor(index / 2) * 170;
     ctx.fillStyle = '#8a8278';
@@ -351,28 +546,69 @@ const drawCard = async (): Promise<Blob | null> => {
     ctx.fillText(value, x, y + 42);
   });
 
+  if (kind === 'story') {
+    drawCircleImage(vendorImg, 72, 1035, 180, vendorInitials.value);
+    ctx.fillStyle = '#8a8278';
+    ctx.font = '800 16px Arial';
+    ctx.fillText('YOUR HAPPY PLACE', 286, 1090);
+    ctx.fillStyle = '#14110e';
+    ctx.font = '700 38px Arial';
+    ctx.fillText((d.topVendor?.name || 'Campus').slice(0, 25), 286, 1140);
+    ctx.fillStyle = '#6c655c';
+    ctx.font = 'italic 600 17px Georgia';
+    ctx.fillText('At this point, it is a committed relationship.', 286, 1172);
+
+    drawCircleImage(runnerImg, 72, 1265, 150, runnerInitials.value);
+    ctx.fillStyle = '#8a8278';
+    ctx.font = '800 16px Arial';
+    ctx.fillText('YOUR ERRAND NINJA', 252, 1320);
+    ctx.fillStyle = '#14110e';
+    ctx.font = '700 34px Arial';
+    ctx.fillText((d.topRunner?.name || 'Your campus Ninjas').slice(0, 25), 252, 1365);
+    ctx.fillStyle = '#6c655c';
+    ctx.font = '600 18px Arial';
+    ctx.fillText(`${d.topRunner?.deliveries || d.stats.runners} deliveries to you`, 252, 1397);
+    ctx.font = 'italic 600 17px Georgia';
+    ctx.fillText('Knows your hostel better than Google Maps.', 252, 1428);
+  }
+
+  if (kind === 'post') {
+    drawSticker('🍽️', 64, 1015, 82, -7);
+    drawSticker('🛵', 166, 1030, 70, 6);
+    drawSticker('✨', 256, 1010, 62, -3);
+    drawStamp('100% YOU', 790, 1035);
+  }
+
+  if (kind === 'story') {
+    drawSticker('🍽️', 64, 1460, 96, -7);
+    drawSticker('🛵', 182, 1475, 84, 7);
+    drawSticker('✨', 288, 1450, 76, -4);
+    drawStamp(`CERTIFIED ${String(d.personality.title).replace('The ', '').toUpperCase()}`, 72, 1570);
+  }
+
+  const footerY = kind === 'story' ? 1695 : 1150;
   ctx.fillStyle = orange;
-  ctx.fillRect(64, 1150, 120, 5);
+  ctx.fillRect(64, footerY, 120, 5);
   ctx.fillStyle = '#14110e';
   ctx.font = '700 22px Arial';
-  ctx.fillText('erranders.org/wrapped', 64, 1200);
+  ctx.fillText('erranders.org/wrapped', 64, footerY + 50);
   ctx.fillStyle = '#8a8278';
   ctx.font = '600 17px Arial';
-  ctx.fillText('Campus commerce, errands and delivery.', 64, 1232);
+  ctx.fillText('Campus commerce, errands and delivery.', 64, footerY + 82);
 
   return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob), 'image/png'));
 };
 
-const downloadCard = async () => {
+const downloadCard = async (kind: 'post' | 'story' = 'post') => {
   if (downloading.value) return;
   downloading.value = true;
   try {
-    const blob = await drawCard();
+    const blob = await drawCard(kind);
     if (!blob) throw new Error('Could not create card');
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `erranders-wrapped-${data.value.year}.png`;
+    a.download = `erranders-wrapped-${data.value.year}-${kind}.png`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -389,6 +625,10 @@ onMounted(async () => {
   try {
     const res: any = await wrapped_api.getMine();
     data.value = res?.data?.data ?? res?.data;
+    vendorLogoError.value = false;
+    runnerAvatarError.value = false;
+    if (data.value.topVendor?.logo) new Image().src = data.value.topVendor.logo;
+    if (data.value.topRunner?.avatar) new Image().src = data.value.topRunner.avatar;
     if (!data.value) throw new Error('No wrapped data');
   } catch (e: any) {
     if (e?.response?.status === 401) needsLogin.value = true;
@@ -540,6 +780,66 @@ useHead({
 .wrapped-slide-enter-active, .wrapped-slide-leave-active { transition:opacity .25s ease, transform .25s ease; }
 .wrapped-slide-enter-from { opacity:0; transform:translateX(18px); }
 .wrapped-slide-leave-to { opacity:0; transform:translateX(-18px); }
+
+
+/* ── Fun visual layers ─────────────────────────────────────────── */
+.wrapped-stickers { position:absolute; inset:0; pointer-events:none; z-index:0; }
+.sticker { position:absolute; display:grid; place-items:center; width:54px; height:54px; border-radius:16px; background:#fff; box-shadow:0 10px 24px -14px rgba(0,0,0,.35); font-size:26px; transform:rotate(-9deg); animation:sticker-bob 3.8s ease-in-out infinite; }
+.sticker-a { right:8%; top:14%; }
+.sticker-b { right:18%; bottom:20%; transform:rotate(8deg); animation-delay:.8s; }
+.sticker-c { left:8%; bottom:12%; width:40px; height:40px; font-size:19px; transform:rotate(11deg); animation-delay:1.4s; }
+@keyframes sticker-bob { 0%,100% { translate:0 0; } 50% { translate:0 -8px; } }
+
+.wrapped-emoji-row { display:flex; align-items:center; gap:10px; margin-top:18px; font-size:26px; line-height:1; }
+.wrapped-emoji-row span { font-size:20px; opacity:.8; }
+.wrapped-emoji-row.small { font-size:18px; margin-top:14px; }
+
+.wrapped-receipt { width:100%; max-width:340px; margin-top:18px; padding:13px 15px; border:1px dashed rgba(255,255,255,.35); border-radius:10px; background:rgba(255,255,255,.05); color:inherit; transform:rotate(-1.2deg); }
+.wrapped-receipt .receipt-head { margin:0 0 9px; font-size:9px; font-weight:900; letter-spacing:.14em; opacity:.7; }
+.wrapped-receipt > div { display:flex; justify-content:space-between; gap:12px; padding:4px 0; border-top:1px dotted rgba(255,255,255,.18); font-size:11px; }
+.wrapped-receipt strong { font-size:14px; }
+.wrapped-receipt .receipt-foot { margin:8px 0 0; font-size:9px; opacity:.6; line-height:1.4; }
+.theme-cream .wrapped-receipt, .theme-white .wrapped-receipt { border-color:#d8cfc4; background:#fff; color:#14110e; }
+.theme-cream .wrapped-receipt > div, .theme-white .wrapped-receipt > div { border-top-color:#e7e2da; }
+
+.wrapped-vendor-head { display:flex; align-items:flex-start; gap:16px; margin-top:4px; }
+.wrapped-vendor-head > div:last-child { min-width:0; }
+.wrapped-vendor-logo { width:88px; height:88px; flex:none; border-radius:22px; overflow:hidden; background:#fff; border:1px solid rgba(20,17,14,.08); box-shadow:0 12px 26px -18px rgba(0,0,0,.45); display:grid; place-items:center; transform:rotate(-3deg); }
+.wrapped-vendor-logo { position:relative; }
+.wrapped-vendor-logo img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+.wrapped-vendor-logo span { font-size:26px; font-weight:900; color:#14110e; letter-spacing:-.04em; }
+.wrapped-vendor-head .wrapped-lead { margin-bottom:0; }
+.wrapped-vendor-head .wrapped-big-name { margin-top:4px; }
+.wrapped-item-lockup { display:flex; align-items:center; gap:14px; margin-top:10px; }
+.wrapped-item-emoji { display:grid; place-items:center; width:70px; height:70px; border-radius:22px; background:#fff; font-size:34px; box-shadow:0 12px 26px -18px rgba(0,0,0,.35); transform:rotate(-5deg); flex:none; }
+.wrapped-tag { display:inline-flex; align-items:center; gap:7px; margin-top:18px; padding:7px 11px; border:1px solid var(--line); border-radius:999px; font-size:9px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; transform:rotate(-2deg); }
+.wrapped-tag span { color:var(--accent); }
+.wrapped-tag.alt { background:var(--fg); color:var(--bg); border-color:var(--fg); transform:rotate(2deg); }
+.wrapped-tag.alt span { color:var(--accent); }
+
+.wrapped-ninja-card { display:flex; align-items:center; gap:13px; margin-top:18px; padding:14px; border:1px solid var(--line); border-radius:18px; background:var(--bg); color:var(--fg); box-shadow:0 18px 40px -30px rgba(0,0,0,.4); }
+.wrapped-runner-avatar { width:66px; height:66px; flex:none; border-radius:50%; overflow:hidden; display:grid; place-items:center; background:#fff1e8; color:#b84416; font-size:20px; font-weight:900; border:2px solid #fff; box-shadow:0 8px 18px -12px rgba(0,0,0,.4); }
+.wrapped-runner-avatar { position:relative; }
+.wrapped-runner-avatar img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+.ninja-kicker { margin:0 0 2px; font-size:8px; font-weight:900; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+.wrapped-ninja-card strong { display:block; font-size:18px; font-weight:900; letter-spacing:-.02em; }
+.ninja-sub { margin:2px 0 0; font-size:10px; line-height:1.4; color:var(--muted); }
+.ninja-badge { margin-left:auto; display:grid; place-items:center; width:32px; height:32px; border-radius:50%; background:var(--accent); color:#fff; font-size:15px; flex:none; }
+
+.wrapped-starter-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:18px; }
+.starter-card { min-width:0; padding:12px; border:1px solid var(--line); border-radius:16px; background:rgba(255,255,255,.35); }
+.theme-ink .starter-card, .theme-orange .starter-card { background:rgba(255,255,255,.07); }
+.starter-card > span { display:block; margin-top:8px; font-size:8px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+.starter-card > strong { display:block; margin-top:2px; font-size:12px; line-height:1.2; font-weight:800; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+.starter-logo, .starter-avatar, .starter-emoji { width:36px; height:36px; border-radius:11px; display:grid; place-items:center; overflow:hidden; background:#fff; color:#14110e; font-size:18px; font-weight:900; }
+.starter-avatar { border-radius:50%; }
+.starter-logo, .starter-avatar { position:relative; }
+.starter-logo img, .starter-avatar img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+.starter-emoji { background:#fff1e8; }
+
+.wrapped-socials { display:flex; flex-wrap:wrap; gap:7px; margin-top:12px; }
+.wrapped-social { border:1px solid var(--line); border-radius:999px; padding:7px 11px; font-size:9px; font-weight:800; color:var(--fg); text-decoration:none; }
+.wrapped-social:hover { border-color:var(--accent); color:var(--accent); }
 
 @media (min-width: 700px) {
   .wrapped-stage { padding:44px 40px 30px; }
