@@ -16,4 +16,8 @@ export const reports_api = {
   addMessage: (id: string, message: string) => {
     return GATEWAY_ENDPOINT_WITH_AUTH.post(`/reports/${id}/message`, { message });
   },
+
+  submitCsat: (id: string, rating: number, comment?: string) => {
+    return GATEWAY_ENDPOINT_WITH_AUTH.post(`/reports/${id}/csat`, { rating, comment });
+  },
 };

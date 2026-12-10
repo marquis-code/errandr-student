@@ -5,4 +5,6 @@ export const retention_api = {
   getPreferences: () => GATEWAY_ENDPOINT_WITH_AUTH.get('/retention/me/preferences'),
   updatePreferences: (payload: any) =>
     GATEWAY_ENDPOINT_WITH_AUTH.patch('/retention/me/preferences', payload),
+  submitNps: (score: number, comment?: string) =>
+    GATEWAY_ENDPOINT_WITH_AUTH.post('/retention/feedback/nps', { score, comment }),
 };

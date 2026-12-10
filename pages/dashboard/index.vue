@@ -136,17 +136,25 @@
       </div>
 
       <div
-        v-else-if="retentionSummary.lastOrder?.canReorder"
+        v-else-if="retentionSummary.usualOrder || retentionSummary.lastOrder?.canReorder"
         class="flex items-center gap-3 rounded-2xl border border-gray-100 bg-white p-4"
       >
         <div class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-orange-50 text-[#F26A2E]">
           <RefreshCw class="h-4 w-4" aria-hidden="true" />
         </div>
         <div class="min-w-0 flex-1">
-          <p class="text-[10px] font-extrabold uppercase tracking-[0.12em] text-gray-400">Order again</p>
-          <p class="truncate text-sm font-bold text-gray-900">{{ retentionSummary.lastOrder.vendor }}</p>
+          <p class="text-[10px] font-extrabold uppercase tracking-[0.12em] text-gray-400">Your usual</p>
+          <p class="truncate text-sm font-bold text-gray-900">
+            {{ retentionSummary.usualOrder?.vendor || retentionSummary.lastOrder.vendor }}
+          </p>
+          <p v-if="retentionSummary.usualOrder?.items?.length" class="truncate text-[10px] text-gray-400">
+            {{ retentionSummary.usualOrder.items.map((i: any) => i.name).join(' · ') }}
+          </p>
         </div>
-        <NuxtLink :to="`/orders/${retentionSummary.lastOrder.id}`" class="shrink-0 rounded-lg border border-gray-200 px-3 py-2 text-[11px] font-extrabold text-gray-900">
+        <NuxtLink
+          :to="`/orders/${retentionSummary.usualOrder?.orderId || retentionSummary.lastOrder.id}`"
+          class="shrink-0 rounded-lg border border-gray-200 px-3 py-2 text-[11px] font-extrabold text-gray-900"
+        >
           Reorder
         </NuxtLink>
       </div>
@@ -156,11 +164,40 @@
           <Trophy class="h-4 w-4" aria-hidden="true" />
         </div>
         <div class="min-w-0 flex-1">
-          <p class="text-[10px] font-extrabold uppercase tracking-[0.12em] text-gray-400">Your next reward</p>
+          <p class="text-[10px] font-extrabold uppercase tracking-[0.12em] text-gray-400">
+            {{ retentionSummary.loyalty?.tier || 'Bronze' }} · Your next reward
+          </p>
           <p class="truncate text-sm font-bold text-gray-900">{{ retentionSummary.nextPerk.label }}</p>
         </div>
         <NuxtLink to="/dashboard/quests" class="shrink-0 text-[11px] font-extrabold text-[#B84416]">View</NuxtLink>
       </div>
+    </section>
+
+    <section
+      v-if="retentionSummary?.nps?.due"
+      class="rounded-2xl border border-gray-100 bg-white p-4"
+    >
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <p class="text-[10px] font-extrabold uppercase tracking-[0.12em] text-gray-400">One quick question</p>
+          <p class="mt-1 text-sm font-bold text-gray-900">How likely are you to recommend Erranders?</p>
+        </div>
+        <button type="button" class="text-[10px] font-bold text-gray-400" @click="retentionSummary.nps.due = false">Not now</button>
+      </div>
+      <div class="mt-3 flex flex-wrap gap-1">
+        <button
+          v-for="n in 11"
+          :key="n"
+          type="button"
+          class="grid h-8 w-8 place-items-center rounded-lg border border-gray-200 text-[11px] font-bold text-gray-700 transition-colors hover:border-[#F26A2E] hover:bg-[#FFF7F2] hover:text-[#B84416] disabled:opacity-40"
+          :disabled="submittingNps"
+          :aria-label="`Score ${n - 1} out of 10`"
+          @click="submitNps(n - 1)"
+        >
+          {{ n - 1 }}
+        </button>
+      </div>
+      <p class="mt-2 text-[10px] text-gray-400">0 = not likely · 10 = extremely likely</p>
     </section>
 
     <!-- Christmas campaign card: hidden while a delivery is live, to keep focus on the order. -->
@@ -335,6 +372,21 @@ const { loading, onlineVendors, fetchError, fetchHomeData } = useLandingPage();
 const { orders: studentOrders, fetchOrders } = useStudentOrders();
 const { showToast } = useCustomToast();
 const retentionSummary = ref<any>(null);
+const submittingNps = ref(false);
+
+const submitNps = async (score: number) => {
+  if (submittingNps.value) return;
+  submittingNps.value = true;
+  try {
+    await retention_api.submitNps(score);
+    if (retentionSummary.value) retentionSummary.value.nps.due = false;
+    showToast({ title: 'Thank you', message: 'Your feedback helps us improve.', toastType: 'success' });
+  } catch {
+    showToast({ title: 'Could not send', message: 'Please try again later.', toastType: 'error' });
+  } finally {
+    submittingNps.value = false;
+  }
+};
 
 const fetchRetention = async () => {
   try {
