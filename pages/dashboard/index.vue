@@ -117,6 +117,52 @@
       </div>
     </section>
 
+    <!-- Retention: one review, one reorder, one reward. Never a wall of cards. -->
+    <section v-if="retentionSummary" class="grid gap-2 sm:grid-cols-2">
+      <div
+        v-if="retentionSummary.pendingReview"
+        class="flex items-center gap-3 rounded-2xl border border-gray-100 bg-white p-4"
+      >
+        <div class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-orange-50 text-[#F26A2E]">
+          <Star class="h-4 w-4" aria-hidden="true" />
+        </div>
+        <div class="min-w-0 flex-1">
+          <p class="text-[10px] font-extrabold uppercase tracking-[0.12em] text-gray-400">A quick rating</p>
+          <p class="truncate text-sm font-bold text-gray-900">How was {{ retentionSummary.pendingReview.vendor }}?</p>
+        </div>
+        <NuxtLink :to="`/orders/${retentionSummary.pendingReview.id}`" class="shrink-0 rounded-lg bg-[#F26A2E] px-3 py-2 text-[11px] font-extrabold text-white">
+          Rate
+        </NuxtLink>
+      </div>
+
+      <div
+        v-else-if="retentionSummary.lastOrder?.canReorder"
+        class="flex items-center gap-3 rounded-2xl border border-gray-100 bg-white p-4"
+      >
+        <div class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-orange-50 text-[#F26A2E]">
+          <RefreshCw class="h-4 w-4" aria-hidden="true" />
+        </div>
+        <div class="min-w-0 flex-1">
+          <p class="text-[10px] font-extrabold uppercase tracking-[0.12em] text-gray-400">Order again</p>
+          <p class="truncate text-sm font-bold text-gray-900">{{ retentionSummary.lastOrder.vendor }}</p>
+        </div>
+        <NuxtLink :to="`/orders/${retentionSummary.lastOrder.id}`" class="shrink-0 rounded-lg border border-gray-200 px-3 py-2 text-[11px] font-extrabold text-gray-900">
+          Reorder
+        </NuxtLink>
+      </div>
+
+      <div class="flex items-center gap-3 rounded-2xl border border-gray-100 bg-white p-4">
+        <div class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-orange-50 text-[#F26A2E]">
+          <Trophy class="h-4 w-4" aria-hidden="true" />
+        </div>
+        <div class="min-w-0 flex-1">
+          <p class="text-[10px] font-extrabold uppercase tracking-[0.12em] text-gray-400">Your next reward</p>
+          <p class="truncate text-sm font-bold text-gray-900">{{ retentionSummary.nextPerk.label }}</p>
+        </div>
+        <NuxtLink to="/dashboard/quests" class="shrink-0 text-[11px] font-extrabold text-[#B84416]">View</NuxtLink>
+      </div>
+    </section>
+
     <!-- Christmas campaign card: hidden while a delivery is live, to keep focus on the order. -->
     <CoreChristmasHero v-if="!activeOrder" />
 
@@ -268,6 +314,7 @@ import {
   RefreshCw,
   Repeat,
   Search,
+  Star,
   Trophy,
   Users,
   UtensilsCrossed,
@@ -277,6 +324,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useCustomToast } from '@/composables/core/useCustomToast';
 import RedeemPointsModal from '@/components/core/RedeemPointsModal.vue';
+import { retention_api } from '@/api_factory/modules/retention';
 
 definePageMeta({ layout: 'student' });
 
@@ -286,6 +334,16 @@ const { fetchProfile } = useAuth();
 const { loading, onlineVendors, fetchError, fetchHomeData } = useLandingPage();
 const { orders: studentOrders, fetchOrders } = useStudentOrders();
 const { showToast } = useCustomToast();
+const retentionSummary = ref<any>(null);
+
+const fetchRetention = async () => {
+  try {
+    const res: any = await retention_api.getSummary();
+    retentionSummary.value = res?.data?.data ?? res?.data ?? null;
+  } catch {
+    // Retention is a progressive enhancement; the dashboard still works without it.
+  }
+};
 
 const REDEEM_MIN = 500;
 
@@ -463,7 +521,7 @@ const refreshOrders = async () => {
 };
 
 onMounted(async () => {
-  await Promise.allSettled([fetchProfile(), fetchOrders(), fetchHomeData()]);
+  await Promise.allSettled([fetchProfile(), fetchOrders(), fetchHomeData(), fetchRetention()]);
   ordersTimer = setInterval(refreshOrders, 20000);
   document.addEventListener('visibilitychange', refreshOrders);
   window.addEventListener('focus', refreshOrders);

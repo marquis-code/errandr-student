@@ -131,12 +131,13 @@ import {
   ArrowLeft, ChevronRight, MessageSquare, Send 
 } from 'lucide-vue-next';
 import { ref, onMounted, computed } from 'vue';
-import { useRouter, useHead } from '#imports';
+import { useRoute, useRouter, useHead } from '#imports';
 import { reports_api } from '@/api_factory/modules/reports';
 import { orders_api } from '@/api_factory/modules/orders';
 import { useCustomToast } from '@/composables/core/useCustomToast';
 import SelectInput from '@/components/ui/SelectInput.vue';
 
+const route = useRoute();
 const router = useRouter();
 const { showToast } = useCustomToast();
 
@@ -232,7 +233,7 @@ const submitReport = async () => {
     await loadReports();
     
     showToast({
-      title: 'Report Submitted! 📩',
+      title: 'Report submitted',
       message: 'We will review your support ticket shortly.',
       toastType: 'success'
     });
@@ -260,6 +261,16 @@ const loadOrders = async () => {
   try {
     const res = await orders_api.getOrders();
     orders.value = (res.data?.data || res.data || []).slice(0, 10);
+
+    const orderId = String(route.query.order || '');
+    if (orderId) {
+      const selected = orders.value.find((o: any) => String(o._id) === orderId);
+      form.value.order = orderId;
+      form.value.vendor = selected?.vendor?._id || selected?.vendor || null;
+      if (!form.value.title) {
+        form.value.title = `Issue with order #${orderId.slice(-8).toUpperCase()}`;
+      }
+    }
   } catch (e) {
     console.error('Failed to load orders:', e);
   }

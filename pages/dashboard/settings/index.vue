@@ -62,6 +62,47 @@
       </div>
     </div>
     
+    <!-- Lifecycle message preferences -->
+    <div class="bg-white rounded-3xl border border-gray-50 shadow-sm overflow-hidden mb-8">
+      <div class="p-4 border-b border-gray-50 flex items-center gap-4">
+        <div class="w-12 h-12 bg-gray-50 rounded-xl flex items-center justify-center text-gray-900 shrink-0">
+          <Bell class="w-6 h-6" />
+        </div>
+        <div>
+          <h2 class="text-lg font-bold text-gray-900">Message preferences</h2>
+          <p class="text-sm text-gray-500 mt-0.5">Choose the follow-ups you want to receive</p>
+        </div>
+      </div>
+
+      <div class="p-4 space-y-6">
+        <div class="flex items-center justify-between gap-4">
+          <div>
+            <h3 class="text-sm font-bold text-gray-900">Order updates</h3>
+            <p class="text-sm text-gray-500 mt-0.5">Thank-yous, delivery check-ins and review prompts</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" class="sr-only peer" :checked="retentionPrefs.orderUpdates" :disabled="savingRetention" @change="updateRetentionPref('orderUpdates')">
+            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-gray-900"></div>
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between gap-4">
+          <div>
+            <h3 class="text-sm font-bold text-gray-900">Reminders</h3>
+            <p class="text-sm text-gray-500 mt-0.5">Reorder nudges and win-back messages</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" class="sr-only peer" :checked="retentionPrefs.reminders" :disabled="savingRetention" @change="updateRetentionPref('reminders')">
+            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-gray-900"></div>
+          </label>
+        </div>
+
+        <p class="text-[11px] leading-relaxed text-gray-400">
+          Offers are controlled by Marketing &amp; Promos above. Quiet hours apply between 9pm and 8am.
+        </p>
+      </div>
+    </div>
+
     <!-- Security Settings -->
     <div class="bg-white rounded-3xl border border-gray-50 shadow-sm overflow-hidden mb-8">
       <div class="p-4 border-b border-gray-50 flex items-center gap-4">
@@ -124,7 +165,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { Bell, Shield, Lock, ChevronRight } from 'lucide-vue-next';
 import ChangePasswordModal from '@/components/core/ChangePasswordModal.vue';
 import DeleteAccountModal from '@/components/core/DeleteAccountModal.vue';
@@ -132,11 +173,41 @@ import ConfirmPreferenceModal from '@/components/core/ConfirmPreferenceModal.vue
 import { useUser } from '@/composables/modules/auth/user';
 import { users_api } from '@/api_factory/modules/users';
 import { useCustomToast } from '@/composables/core/useCustomToast';
+import { retention_api } from '@/api_factory/modules/retention';
 
 const { user, setUser } = useUser();
 const { showToast } = useCustomToast();
 
 const showChangePasswordModal = ref(false);
+const retentionPrefs = ref({ orderUpdates: true, reminders: true });
+const savingRetention = ref(false);
+
+const loadRetentionPrefs = async () => {
+  try {
+    const res: any = await retention_api.getPreferences();
+    const data = res?.data?.data ?? res?.data;
+    if (data) retentionPrefs.value = { orderUpdates: data.orderUpdates !== false, reminders: data.reminders !== false };
+  } catch {
+    // Defaults are safe; the settings page should still render.
+  }
+};
+
+const updateRetentionPref = async (key: 'orderUpdates' | 'reminders') => {
+  const next = !retentionPrefs.value[key];
+  retentionPrefs.value[key] = next;
+  savingRetention.value = true;
+  try {
+    await retention_api.updatePreferences({ [key]: next });
+    showToast({ title: 'Preference Updated', message: `${key === 'orderUpdates' ? 'Order updates' : 'Reminders'} ${next ? 'enabled' : 'disabled'}.`, toastType: 'success' });
+  } catch {
+    retentionPrefs.value[key] = !next;
+    showToast({ title: 'Update Failed', message: 'Could not save that preference.', toastType: 'error' });
+  } finally {
+    savingRetention.value = false;
+  }
+};
+
+onMounted(loadRetentionPrefs);
 const showDeleteAccountModal = ref(false);
 
 const showConfirmModal = ref(false);

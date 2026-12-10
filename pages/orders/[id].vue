@@ -107,13 +107,21 @@
        </p>
      </div>
    </div>
-   <button
-     type="button"
-     class="shrink-0 rounded-xl bg-[#FF5C1A] hover:bg-[#e6511a] px-4 py-2.5 text-xs font-extrabold text-white transition-all active:scale-95 shadow-sm"
-     @click="showPostDeliveryModal = true"
-   >
-     {{ postDeliveryCtaLabel }}
-   </button>
+   <div class="flex shrink-0 items-center gap-2">
+     <NuxtLink
+       :to="`/support?order=${order._id}`"
+       class="rounded-xl border border-white/20 px-3 py-2.5 text-xs font-extrabold text-white/90 transition-all hover:bg-white/10"
+     >
+       Report a problem
+     </NuxtLink>
+     <button
+       type="button"
+       class="rounded-xl bg-[#FF5C1A] hover:bg-[#e6511a] px-4 py-2.5 text-xs font-extrabold text-white transition-all active:scale-95 shadow-sm"
+       @click="showPostDeliveryModal = true"
+     >
+       {{ postDeliveryCtaLabel }}
+     </button>
+   </div>
  </div>
 
  <!-- PROMINENT SECURITY DELIVERY PIN (Always visible at top of active orders) -->
