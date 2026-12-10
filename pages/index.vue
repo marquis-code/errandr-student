@@ -16,25 +16,17 @@
             to="/black-friday"
             class="bf-hero-banner"
             aria-label="Black Friday coupons — see the coupons"
-            @mouseenter="bfPaused = true"
-            @mouseleave="bfPaused = false"
-            @focus="bfPaused = true"
-            @blur="bfPaused = false"
           >
             <span class="bf-hero-banner-tag">
               <span class="bf-hero-banner-dot" aria-hidden="true" />
               Black Friday
             </span>
-            <span class="bf-carousel" aria-live="off">
-              <span
-                v-for="(slide, index) in bfSlides"
-                :key="index"
-                class="bf-slide"
-                :class="{ 'is-active': bfSlide === index }"
-                :aria-hidden="bfSlide !== index"
-              >
-                <strong>{{ slide.title }}</strong>
-                <span>{{ slide.sub }}</span>
+            <span class="bf-ticker" aria-hidden="true">
+              <span class="bf-ticker-track">
+                <span v-for="(item, index) in bfTickerLoop" :key="index" class="bf-ticker-item">
+                  {{ item }}
+                  <span class="bf-ticker-sep">·</span>
+                </span>
               </span>
             </span>
             <span class="bf-hero-banner-cta">
@@ -929,25 +921,16 @@ const blackFridayWindow = () => {
 // Client-rendered app: computing at setup keeps the hero from jumping when the banner appears.
 const showBlackFriday = ref(typeof window !== 'undefined' ? blackFridayWindow() : false);
 
-const bfSlides = [
-  { title: '15 coupons drop 11–13 December', sub: 'Free delivery and up to ₦2,000 off — pick your favourite.' },
-  { title: 'Free delivery on normal errands', sub: '100% off delivery, up to ₦300. Ten vouchers a day.' },
-  { title: '₦1,000 off orders from ₦3,000', sub: 'Five vouchers a day, 11–13 December.' },
-  { title: '₦2,000 off orders from ₦4,000', sub: 'One voucher a day. Set your alarm.' },
-  { title: '₦500 off orders from ₦1,500', sub: 'Three vouchers a day — no minimum stress.' },
+const bfTicker = [
+  '15 coupons · 11–13 December',
+  'Free delivery up to ₦300',
+  '₦1,000 off orders ₦3,000+',
+  '₦2,000 off orders ₦4,000+',
+  '₦500 off orders ₦1,500+',
+  'One code per order',
 ];
-const bfSlide = ref(0);
-const bfPaused = ref(false);
-let bfTimer: ReturnType<typeof setInterval> | null = null;
-
-const startBfCarousel = () => {
-  if (typeof window === 'undefined' || !showBlackFriday.value) return;
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
-  if (bfTimer) clearInterval(bfTimer);
-  bfTimer = setInterval(() => {
-    if (!bfPaused.value) bfSlide.value = (bfSlide.value + 1) % bfSlides.length;
-  }, 3800);
-};
+// Two identical runs make the -50% marquee loop seamless.
+const bfTickerLoop = [...bfTicker, ...bfTicker];
 const daysToChristmas = computed(() => {
   const now = new Date();
   const christmas = new Date(now.getFullYear(), 11, 25);
@@ -1190,7 +1173,6 @@ watch([pausedByPointer, pausedByFocus], ([pointer, focus]) => {
 onBeforeUnmount(() => {
   clearTimer();
   if (phraseTimer) clearInterval(phraseTimer);
-  if (bfTimer) clearInterval(bfTimer);
 });
 
 onMounted(() => {
@@ -1199,7 +1181,6 @@ onMounted(() => {
   running.value = false;
   fetchHomeData();
   showBlackFriday.value = blackFridayWindow();
-  startBfCarousel();
 });
 
 useHead({
@@ -1503,13 +1484,13 @@ useHead({
 }
 
 .xmas-btn-gold {
-  background: #ff5c1a;
+  background: #f26a2e;
   color: #fff;
-  box-shadow: 0 12px 26px rgba(255, 92, 26, 0.26);
+  box-shadow: 0 12px 26px rgba(242, 106, 46, 0.26);
 }
 
 .xmas-btn-gold:hover {
-  background: #ff7a33;
+  background: #f57c45;
   transform: translateY(-1px);
 }
 
@@ -1520,8 +1501,8 @@ useHead({
 }
 
 .xmas-btn-ghost:hover {
-  border-color: rgba(255, 92, 26, 0.65);
-  background: rgba(255, 92, 26, 0.1);
+  border-color: rgba(242, 106, 46, 0.65);
+  background: rgba(242, 106, 46, 0.1);
   color: #fff;
 }
 
@@ -1542,8 +1523,8 @@ useHead({
 }
 
 .xmas-search:focus-within {
-  border-color: #ff5c1a;
-  box-shadow: 0 0 0 3px rgba(255, 92, 26, 0.22);
+  border-color: #f26a2e;
+  box-shadow: 0 0 0 3px rgba(242, 106, 46, 0.22);
 }
 
 .xmas-search-icon {
@@ -1582,7 +1563,7 @@ useHead({
   padding: 9px 13px;
   border: 0;
   border-radius: 8px;
-  background: #ff5c1a;
+  background: #f26a2e;
   color: #fff;
   font-size: 11px;
   font-weight: 800;
@@ -1591,7 +1572,7 @@ useHead({
 }
 
 .xmas-search button:hover {
-  background: #ff7a33;
+  background: #f57c45;
 }
 
 .xmas-quick {
@@ -1639,7 +1620,7 @@ useHead({
 }
 
 .xmas-quick-icon.is-autopilot {
-  background: rgba(255, 92, 26, 0.22);
+  background: rgba(242, 106, 46, 0.22);
   color: #ffb293;
 }
 
@@ -2459,7 +2440,7 @@ useHead({
   margin-bottom: 0;
   padding: 12px 16px;
   border-radius: 14px;
-  background: linear-gradient(100deg, #ff7a1f 0%, #ff5c1a 54%, #ec4400 100%);
+  background: #f26a2e;
   color: #1a0d03;
   text-decoration: none;
   box-shadow:
@@ -2509,55 +2490,51 @@ useHead({
   width: 6px;
   height: 6px;
   border-radius: 999px;
-  background: #ff5c1a;
+  background: #f26a2e;
   box-shadow: 0 0 0 3px rgba(26, 13, 3, 0.16);
 }
 
-/* Vertical carousel: one offer at a time, sliding up on a loop. */
-.bf-carousel {
-  position: relative;
-  display: block;
+/* Continuous ticker: the offers never stop moving; the tag and CTA stay put. */
+.bf-ticker {
   flex: 1;
   min-width: 0;
-  height: 33px;
   overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
 }
 
-.bf-slide {
-  position: absolute;
-  inset: 0;
+.bf-ticker-track {
   display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-  line-height: 1.25;
-  opacity: 0;
-  transform: translateY(115%);
-  transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.22, 0.8, 0.28, 1);
-  pointer-events: none;
+  width: max-content;
+  animation: bf-ticker-scroll 40s linear infinite;
+  will-change: transform;
 }
 
-.bf-slide.is-active {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.bf-slide strong {
-  font-size: 13.5px;
-  font-weight: 900;
-  letter-spacing: -0.015em;
+.bf-ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  padding-right: 38px;
+  color: #1a0d03;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-.bf-slide span {
-  font-size: 10.5px;
-  font-weight: 600;
-  color: rgba(26, 13, 3, 0.72);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.bf-ticker-sep {
+  color: rgba(26, 13, 3, 0.42);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+@keyframes bf-ticker-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 .bf-hero-banner-cta {
@@ -2589,26 +2566,31 @@ useHead({
 @media (max-width: 720px) {
   .bf-hero-banner {
     display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 8px;
+    grid-template-columns: 1fr;
+    gap: 10px;
     padding: 12px;
     margin-bottom: 10px;
   }
 
-  .bf-carousel {
-    height: 17px;
+  .bf-hero-banner-tag {
+    justify-self: start;
   }
 
-  .bf-slide strong {
+  .bf-ticker {
+    width: 100%;
+  }
+
+  .bf-ticker-item {
+    padding-right: 26px;
     font-size: 12px;
   }
 
-  .bf-slide span {
-    display: none;
+  .bf-ticker-item .bf-ticker-sep {
+    font-size: 14px;
   }
 
   .bf-hero-banner-cta {
-    grid-column: 1 / -1;
+    grid-column: 1;
     width: 100%;
     padding: 8px 10px;
   }
@@ -2618,6 +2600,10 @@ useHead({
   .bf-hero-banner::after {
     animation: none;
     display: none;
+  }
+
+  .bf-ticker-track {
+    animation: none;
   }
 }
 
@@ -3385,7 +3371,7 @@ useHead({
 .sug-logo-fallback {
   font-size: 13px;
   font-weight: 800;
-  color: #ff5c1a;
+  color: #f26a2e;
   text-transform: uppercase;
 }
 

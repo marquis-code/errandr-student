@@ -634,7 +634,7 @@ onUnmounted(() => {
   --line-dark: #2a2520;
   --muted: #6c655c;
   --muted-dark: #a49c92;
-  --orange: #ff5c1a;
+  --orange: #f26a2e;
   min-height: 100vh;
   background: var(--paper);
   color: var(--ink);
@@ -650,7 +650,7 @@ onUnmounted(() => {
 /* ── Hero ─────────────────────────────────────────────────────────── */
 .bf-hero {
   background:
-    radial-gradient(ellipse at 88% 0%, rgba(255, 92, 26, 0.12), transparent 42%),
+    radial-gradient(ellipse at 88% 0%, rgba(242, 106, 46, 0.12), transparent 42%),
     #0f0d0b;
   color: #f8f5f0;
   padding: 148px 0 76px;
@@ -680,7 +680,7 @@ onUnmounted(() => {
   height: 6px;
   border-radius: 999px;
   background: var(--orange);
-  box-shadow: 0 0 0 3px rgba(255, 92, 26, 0.16);
+  box-shadow: 0 0 0 3px rgba(242, 106, 46, 0.16);
 }
 
 .bf-hero h1 {
@@ -745,7 +745,7 @@ onUnmounted(() => {
 }
 
 .bf-btn-primary:hover {
-  background: #ff7433;
+  background: #f57c45;
 }
 
 .bf-btn-secondary {
@@ -871,13 +871,13 @@ onUnmounted(() => {
 }
 
 .bf-status.is-live {
-  border-color: rgba(255, 92, 26, 0.45);
+  border-color: rgba(242, 106, 46, 0.45);
   color: #ffb89c;
 }
 
 .bf-status.is-live .bf-status-dot {
   background: var(--orange);
-  box-shadow: 0 0 0 3px rgba(255, 92, 26, 0.14);
+  box-shadow: 0 0 0 3px rgba(242, 106, 46, 0.14);
 }
 
 .bf-stats {
