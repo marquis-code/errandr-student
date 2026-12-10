@@ -30,6 +30,11 @@
         before the user had even chosen a campus.
       -->
       <CorePushNotificationPrompt v-if="!showCampusPicker && !isChristmasRoute && !isCampaignLanding" />
+      <ClientOnly>
+        <CorePartnerFeedbackModal
+          v-if="!isAuthRoute && !showCampusPicker && !onVendorSubdomain"
+        />
+      </ClientOnly>
       <CoreCallOverlay />
       <RequirePhoneModal />
       <GenderSetupModal />
