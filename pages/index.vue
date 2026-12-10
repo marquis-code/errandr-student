@@ -11,14 +11,31 @@
         <CoreChristmasConfetti />
 
         <div class="xmas-landing-inner">
-          <NuxtLink v-if="showBlackFriday" to="/black-friday" class="bf-hero-banner">
+          <NuxtLink
+            v-if="showBlackFriday"
+            to="/black-friday"
+            class="bf-hero-banner"
+            aria-label="Black Friday coupons — see the coupons"
+            @mouseenter="bfPaused = true"
+            @mouseleave="bfPaused = false"
+            @focus="bfPaused = true"
+            @blur="bfPaused = false"
+          >
             <span class="bf-hero-banner-tag">
               <span class="bf-hero-banner-dot" aria-hidden="true" />
               Black Friday
             </span>
-            <span class="bf-hero-banner-copy">
-              <strong>15 coupons drop 11–13 December</strong>
-              <span>Free delivery and up to ₦2,000 off — pick your favourite.</span>
+            <span class="bf-carousel" aria-live="off">
+              <span
+                v-for="(slide, index) in bfSlides"
+                :key="index"
+                class="bf-slide"
+                :class="{ 'is-active': bfSlide === index }"
+                :aria-hidden="bfSlide !== index"
+              >
+                <strong>{{ slide.title }}</strong>
+                <span>{{ slide.sub }}</span>
+              </span>
             </span>
             <span class="bf-hero-banner-cta">
               See the coupons
@@ -27,6 +44,7 @@
           </NuxtLink>
 
           <div class="xmas-landing-copy">
+            <!-- Christmas Edition marker hidden while Black Friday owns the hero.
             <NuxtLink to="/christmas" class="xmas-edition">
               <span class="xmas-edition-icon" aria-hidden="true">🎅</span>
               <span>Christmas Edition</span>
@@ -34,6 +52,7 @@
               <span>25 December</span>
               <ArrowRight class="w-3 h-3" aria-hidden="true" />
             </NuxtLink>
+            -->
 
             <p :key="'xmas-eyebrow-' + phrase" class="xmas-landing-eyebrow swap">
               {{ phraseText.eyebrow }}
@@ -909,6 +928,26 @@ const blackFridayWindow = () => {
 };
 // Client-rendered app: computing at setup keeps the hero from jumping when the banner appears.
 const showBlackFriday = ref(typeof window !== 'undefined' ? blackFridayWindow() : false);
+
+const bfSlides = [
+  { title: '15 coupons drop 11–13 December', sub: 'Free delivery and up to ₦2,000 off — pick your favourite.' },
+  { title: 'Free delivery on normal errands', sub: '100% off delivery, up to ₦300. Ten vouchers a day.' },
+  { title: '₦1,000 off orders from ₦3,000', sub: 'Five vouchers a day, 11–13 December.' },
+  { title: '₦2,000 off orders from ₦4,000', sub: 'One voucher a day. Set your alarm.' },
+  { title: '₦500 off orders from ₦1,500', sub: 'Three vouchers a day — no minimum stress.' },
+];
+const bfSlide = ref(0);
+const bfPaused = ref(false);
+let bfTimer: ReturnType<typeof setInterval> | null = null;
+
+const startBfCarousel = () => {
+  if (typeof window === 'undefined' || !showBlackFriday.value) return;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
+  if (bfTimer) clearInterval(bfTimer);
+  bfTimer = setInterval(() => {
+    if (!bfPaused.value) bfSlide.value = (bfSlide.value + 1) % bfSlides.length;
+  }, 3800);
+};
 const daysToChristmas = computed(() => {
   const now = new Date();
   const christmas = new Date(now.getFullYear(), 11, 25);
@@ -1151,6 +1190,7 @@ watch([pausedByPointer, pausedByFocus], ([pointer, focus]) => {
 onBeforeUnmount(() => {
   clearTimer();
   if (phraseTimer) clearInterval(phraseTimer);
+  if (bfTimer) clearInterval(bfTimer);
 });
 
 onMounted(() => {
@@ -1159,6 +1199,7 @@ onMounted(() => {
   running.value = false;
   fetchHomeData();
   showBlackFriday.value = blackFridayWindow();
+  startBfCarousel();
 });
 
 useHead({
@@ -1462,12 +1503,13 @@ useHead({
 }
 
 .xmas-btn-gold {
-  background: #f5d48a;
-  color: #08251b;
+  background: #ff5c1a;
+  color: #fff;
+  box-shadow: 0 12px 26px rgba(255, 92, 26, 0.26);
 }
 
 .xmas-btn-gold:hover {
-  background: #ffe5ab;
+  background: #ff7a33;
   transform: translateY(-1px);
 }
 
@@ -1478,8 +1520,9 @@ useHead({
 }
 
 .xmas-btn-ghost:hover {
-  border-color: rgba(245, 212, 138, 0.55);
-  color: #f5d48a;
+  border-color: rgba(255, 92, 26, 0.65);
+  background: rgba(255, 92, 26, 0.1);
+  color: #fff;
 }
 
 .xmas-search {
@@ -1492,15 +1535,15 @@ useHead({
   max-width: 440px;
   margin-top: 18px;
   padding: 4px;
-  border: 1px solid rgba(245, 212, 138, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.08);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .xmas-search:focus-within {
-  border-color: #f5d48a;
-  box-shadow: 0 0 0 3px rgba(245, 212, 138, 0.22);
+  border-color: #ff5c1a;
+  box-shadow: 0 0 0 3px rgba(255, 92, 26, 0.22);
 }
 
 .xmas-search-icon {
@@ -1508,7 +1551,7 @@ useHead({
   height: 16px;
   margin-left: 8px;
   flex: none;
-  color: rgba(245, 212, 138, 0.75);
+  color: rgba(255, 255, 255, 0.65);
 }
 
 .xmas-search input,
@@ -1539,15 +1582,16 @@ useHead({
   padding: 9px 13px;
   border: 0;
   border-radius: 8px;
-  background: #f5d48a;
-  color: #08251b;
+  background: #ff5c1a;
+  color: #fff;
   font-size: 11px;
   font-weight: 800;
   cursor: pointer;
+  transition: background 0.15s ease;
 }
 
 .xmas-search button:hover {
-  background: #ffe5ab;
+  background: #ff7a33;
 }
 
 .xmas-quick {
@@ -2412,15 +2456,15 @@ useHead({
   align-items: center;
   gap: 14px;
   overflow: hidden;
-  margin-bottom: -14px;
+  margin-bottom: 0;
   padding: 12px 16px;
   border-radius: 14px;
-  background: linear-gradient(100deg, #ffc03a 0%, #ff8a00 52%, #ff5c1a 100%);
+  background: linear-gradient(100deg, #ff7a1f 0%, #ff5c1a 54%, #ec4400 100%);
   color: #1a0d03;
   text-decoration: none;
   box-shadow:
     0 20px 44px rgba(0, 0, 0, 0.3),
-    inset 0 0 0 1px rgba(255, 232, 180, 0.45);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.24);
   transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
@@ -2442,7 +2486,7 @@ useHead({
   transform: translateY(-2px);
   box-shadow:
     0 24px 52px rgba(0, 0, 0, 0.34),
-    inset 0 0 0 1px rgba(255, 232, 180, 0.6);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.34);
 }
 
 .bf-hero-banner-tag {
@@ -2453,7 +2497,7 @@ useHead({
   padding: 6px 10px;
   border-radius: 999px;
   background: #1a0d03;
-  color: #ffcf7a;
+  color: #fff;
   font-size: 9.5px;
   font-weight: 900;
   letter-spacing: 0.13em;
@@ -2465,29 +2509,55 @@ useHead({
   width: 6px;
   height: 6px;
   border-radius: 999px;
-  background: #ffcf7a;
-  box-shadow: 0 0 0 3px rgba(255, 207, 122, 0.18);
+  background: #ff5c1a;
+  box-shadow: 0 0 0 3px rgba(26, 13, 3, 0.16);
 }
 
-.bf-hero-banner-copy {
+/* Vertical carousel: one offer at a time, sliding up on a loop. */
+.bf-carousel {
+  position: relative;
+  display: block;
+  flex: 1;
+  min-width: 0;
+  height: 33px;
+  overflow: hidden;
+}
+
+.bf-slide {
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
   gap: 1px;
-  flex: 1;
   min-width: 0;
   line-height: 1.25;
+  opacity: 0;
+  transform: translateY(115%);
+  transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.22, 0.8, 0.28, 1);
+  pointer-events: none;
 }
 
-.bf-hero-banner-copy strong {
+.bf-slide.is-active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.bf-slide strong {
   font-size: 13.5px;
   font-weight: 900;
   letter-spacing: -0.015em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.bf-hero-banner-copy span {
+.bf-slide span {
   font-size: 10.5px;
   font-weight: 600;
-  color: rgba(26, 13, 3, 0.7);
+  color: rgba(26, 13, 3, 0.72);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .bf-hero-banner-cta {
@@ -2499,7 +2569,7 @@ useHead({
   padding: 9px 12px;
   border-radius: 9px;
   background: #1a0d03;
-  color: #ffcf7a;
+  color: #fff;
   font-size: 10.5px;
   font-weight: 900;
   white-space: nowrap;
@@ -2522,14 +2592,18 @@ useHead({
     grid-template-columns: auto 1fr;
     gap: 8px;
     padding: 12px;
-    margin-bottom: -6px;
+    margin-bottom: 10px;
   }
 
-  .bf-hero-banner-copy strong {
+  .bf-carousel {
+    height: 17px;
+  }
+
+  .bf-slide strong {
     font-size: 12px;
   }
 
-  .bf-hero-banner-copy span {
+  .bf-slide span {
     display: none;
   }
 
