@@ -6,22 +6,7 @@
       <!-- Hero -->
       <section class="hero">
         <div class="hero-pattern" aria-hidden="true" />
-        <CoreChristmasConfetti />
 
-        <div class="snow" aria-hidden="true">
-          <span
-            v-for="(flake, index) in flakes"
-            :key="index"
-            :style="{
-              left: flake.left + '%',
-              width: flake.size + 'px',
-              height: flake.size + 'px',
-              opacity: flake.opacity,
-              animationDelay: flake.delay + 's',
-              animationDuration: flake.duration + 's',
-            }"
-          />
-        </div>
 
         <div class="hero-inner">
           <div class="hero-copy">

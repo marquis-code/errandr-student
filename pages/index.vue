@@ -8,7 +8,6 @@
       <!-- December landing hero: the same story as /christmas, reduced to one clear action. -->
       <section v-if="isChristmasSeason" class="xmas-landing">
         <div class="xmas-landing-pattern" aria-hidden="true" />
-        <CoreChristmasConfetti />
 
         <div class="xmas-landing-inner">
           <NuxtLink
@@ -940,7 +939,7 @@ const christmasConfetti = Array.from({ length: 14 }, (_, i) => ({
   left: (i * 37 + 9) % 100,
   top: (i * 53 + 7) % 100,
   size: 3 + (i % 3) * 2,
-  color: ['#d8a94e', '#2f6b4f', '#c64b3c'][i % 3],
+  color: ['#f26a2e', '#2f6b4f', '#c64b3c'][i % 3],
   delay: (i * 0.7) % 5,
 }));
 
@@ -1392,7 +1391,7 @@ useHead({
   overflow-x: clip;
   overflow-y: visible;
   background:
-    radial-gradient(circle at 82% 10%, rgba(245, 212, 138, 0.18), transparent 34%),
+    radial-gradient(circle at 82% 10%, rgba(242, 106, 46, 0.18), transparent 34%),
     radial-gradient(circle at 4% 100%, rgba(242, 106, 46, 0.15), transparent 38%),
     linear-gradient(130deg, #061f18 0%, #0e3b2a 50%, #061f18 100%);
   color: #fff;
@@ -1403,7 +1402,7 @@ useHead({
   inset: 0;
   overflow: hidden;
   opacity: 0.2;
-  background-image: radial-gradient(rgba(245, 212, 138, 0.55) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(242, 106, 46, 0.55) 1px, transparent 1px);
   background-size: 27px 27px;
   mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), transparent 88%);
   pointer-events: none;
@@ -1436,7 +1435,7 @@ useHead({
   font-size: 11px;
   font-weight: 700;
   line-height: 1.35;
-  color: #f5d48a;
+  color: #f26a2e;
 }
 
 .xmas-landing-headline {
@@ -1593,7 +1592,7 @@ useHead({
   min-width: 0;
   padding: 9px 10px;
   border-radius: 12px;
-  border: 1px solid rgba(245, 212, 138, 0.16);
+  border: 1px solid rgba(242, 106, 46, 0.16);
   background: rgba(255, 255, 255, 0.05);
   color: #fff;
   text-decoration: none;
@@ -1604,7 +1603,7 @@ useHead({
 
 .xmas-quick-card:hover {
   background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(245, 212, 138, 0.45);
+  border-color: rgba(242, 106, 46, 0.45);
   transform: translateY(-1px);
 }
 
@@ -1612,8 +1611,8 @@ useHead({
   width: 30px;
   height: 30px;
   border-radius: 9px;
-  background: rgba(245, 212, 138, 0.14);
-  color: #f5d48a;
+  background: rgba(242, 106, 46, 0.14);
+  color: #f26a2e;
   display: grid;
   place-items: center;
   flex: none;
@@ -1656,7 +1655,7 @@ useHead({
   width: 14px;
   height: 14px;
   flex: none;
-  color: rgba(245, 212, 138, 0.65);
+  color: rgba(242, 106, 46, 0.65);
 }
 
 .xmas-landing-meta {
@@ -1675,9 +1674,9 @@ useHead({
   align-items: baseline;
   gap: 5px;
   padding: 5px 8px;
-  border: 1px solid rgba(245, 212, 138, 0.24);
+  border: 1px solid rgba(242, 106, 46, 0.24);
   border-radius: 999px;
-  color: #f5d48a;
+  color: #f26a2e;
   font-weight: 800;
 }
 
@@ -1699,13 +1698,13 @@ useHead({
   width: 320px;
   height: 320px;
   border-radius: 999px;
-  background: radial-gradient(circle, rgba(245, 212, 138, 0.19), transparent 68%);
+  background: radial-gradient(circle, rgba(242, 106, 46, 0.19), transparent 68%);
   filter: blur(8px);
 }
 
 .xmas-art-spark {
   position: absolute;
-  color: #f5d48a;
+  color: #f26a2e;
   opacity: 0.7;
   animation: xmas-twinkle 4.6s ease-in-out infinite;
 }
@@ -1828,7 +1827,7 @@ useHead({
 
 .stream-a {
   top: -55px;
-  stroke: #d8a94e;
+  stroke: #f26a2e;
   stroke-width: 3.5;
   opacity: 0.3;
   animation: ribbon-drift 13s ease-in-out infinite;
@@ -1871,7 +1870,7 @@ useHead({
   top: -110px;
   left: -120px;
   width: 440px;
-  stroke: #d8a94e;
+  stroke: #f26a2e;
   stroke-width: 2;
   transform: rotate(-14deg);
 }
@@ -1921,8 +1920,8 @@ useHead({
 }
 
 .xmas-link:hover {
-  color: #b3862f;
-  border-color: #b3862f;
+  color: #f26a2e;
+  border-color: #f26a2e;
 }
 
 .ticket-seal {
@@ -1936,7 +1935,7 @@ useHead({
   height: 62px;
   border: 1px solid rgba(255, 249, 235, 0.65);
   border-radius: 999px;
-  background: linear-gradient(145deg, #f8dfa4, #d8a94e);
+  background: linear-gradient(145deg, #ffb192, #f26a2e);
   color: #13251d;
   text-align: center;
   line-height: 1;
@@ -2425,7 +2424,7 @@ useHead({
 }
 
 .xmas-edition:hover {
-  border-color: #b3862f;
+  border-color: #f26a2e;
   transform: translateY(-1px);
 }
 
@@ -2447,20 +2446,6 @@ useHead({
     0 20px 44px rgba(0, 0, 0, 0.3),
     inset 0 0 0 1px rgba(255, 255, 255, 0.24);
   transition: transform 0.18s ease, box-shadow 0.18s ease;
-}
-
-/* A slow sheen, like light moving across the coupon foil. */
-.bf-hero-banner::after {
-  content: '';
-  position: absolute;
-  top: -60%;
-  left: -30%;
-  width: 26%;
-  height: 220%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
-  transform: rotate(18deg);
-  animation: bf-banner-sheen 5.5s ease-in-out infinite;
-  pointer-events: none;
 }
 
 .bf-hero-banner:hover {
@@ -2552,17 +2537,6 @@ useHead({
   white-space: nowrap;
 }
 
-@keyframes bf-banner-sheen {
-  0%,
-  55% {
-    left: -35%;
-  }
-  80%,
-  100% {
-    left: 115%;
-  }
-}
-
 @media (max-width: 720px) {
   .bf-hero-banner {
     display: grid;
@@ -2597,11 +2571,6 @@ useHead({
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bf-hero-banner::after {
-    animation: none;
-    display: none;
-  }
-
   .bf-ticker-track {
     animation: none;
   }
@@ -2613,7 +2582,7 @@ useHead({
 }
 
 .xmas-edition-sep {
-  color: #b3862f;
+  color: #f26a2e;
 }
 
 .xmas-kicker {
@@ -2625,7 +2594,7 @@ useHead({
   font-weight: 800;
   letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: #b3862f;
+  color: #f26a2e;
 }
 
 .xmas-kicker::before {
@@ -2633,7 +2602,7 @@ useHead({
   width: 20px;
   height: 1px;
   flex: none;
-  background: linear-gradient(90deg, transparent, #d8a94e, #2f6b4f, transparent);
+  background: linear-gradient(90deg, transparent, #f26a2e, #f26a2e, transparent);
   background-size: 200% 100%;
   animation: ribbon-shimmer 5s linear infinite;
 }
@@ -2668,7 +2637,7 @@ useHead({
   height: 2px;
   margin-top: 8px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #d8a94e, #2f6b4f);
+  background: linear-gradient(90deg, #f26a2e, #f26a2e);
 }
 
 .is-christmas .closer h2::after {
@@ -2689,7 +2658,7 @@ useHead({
   width: 44px;
   height: 4px;
   border-radius: 0 0 4px 4px;
-  background: linear-gradient(90deg, #d8a94e, #2f6b4f);
+  background: linear-gradient(90deg, #f26a2e, #f26a2e);
   opacity: 0.8;
   pointer-events: none;
 }

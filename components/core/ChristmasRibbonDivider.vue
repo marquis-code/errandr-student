@@ -41,14 +41,14 @@ const isChristmasSeason = computed(() => new Date().getMonth() === 11);
 }
 
 .ribbon-gold {
-  stroke: #d8a94e;
+  stroke: #f26a2e;
   stroke-width: 1.8;
   opacity: 0.6;
   animation: divider-glow 7s ease-in-out infinite;
 }
 
 .ribbon-green {
-  stroke: #2f6b4f;
+  stroke: #f26a2e;
   stroke-width: 1.1;
   opacity: 0.32;
   animation: divider-glow 9s ease-in-out infinite reverse;
@@ -87,9 +87,9 @@ const isChristmasSeason = computed(() => new Date().getMonth() === 11);
   top: 5px;
   width: 15px;
   height: 11px;
-  border: 1.6px solid #d8a94e;
+  border: 1.6px solid #f26a2e;
   border-radius: 60% 45% 55% 50%;
-  background: rgba(216, 169, 78, 0.12);
+  background: rgba(242, 106, 46, 0.12);
 }
 
 .bow-left {
@@ -108,14 +108,14 @@ const isChristmasSeason = computed(() => new Date().getMonth() === 11);
   width: 6px;
   height: 6px;
   border-radius: 999px;
-  background: #d8a94e;
+  background: #f26a2e;
 }
 
 .bow-tail {
   top: 17px;
   width: 1.4px;
   height: 9px;
-  background: #d8a94e;
+  background: #f26a2e;
   opacity: 0.7;
 }
 
