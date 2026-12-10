@@ -171,29 +171,26 @@
                   <button
                     type="button"
                     class="bf-code"
-                    :disabled="!canCopy(promo)"
-                    :aria-label="`Copy coupon code ${promo.code}`"
-                    @click="copyCode(promo)"
+                    :aria-label="`View coupon code ${promo.code}`"
+                    aria-haspopup="dialog"
+                    @click="openCoupon(promo)"
                   >
                     <span>{{ promo.code }}</span>
-                    <Check v-if="copiedCode === promo.code" class="h-3.5 w-3.5" aria-hidden="true" />
-                    <Copy v-else class="h-3.5 w-3.5" aria-hidden="true" />
+                    <Eye class="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                   <span class="bf-code-state">{{ codeState(promo) }}</span>
                 </div>
 
                 <div class="bf-cell bf-cell-action">
-                  <NuxtLink
-                    v-if="canShop(promo)"
-                    to="/vendors"
+                  <button
+                    type="button"
                     class="bf-row-btn"
+                    aria-haspopup="dialog"
+                    @click="openCoupon(promo)"
                   >
-                    Shop
+                    {{ actionLabel(promo) }}
                     <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" />
-                  </NuxtLink>
-                  <span v-else class="bf-row-muted">
-                    {{ slotsLeft(promo) === 0 ? 'Claimed' : dayStatus(activeDayObj).state === 'ended' ? 'Ended' : '—' }}
-                  </span>
+                  </button>
                 </div>
               </article>
             </div>
@@ -288,12 +285,84 @@
         <p class="bf-footer-copy">© 2026 Erranders Company Limited</p>
       </div>
     </footer>
+
+    <Teleport to="body">
+      <Transition name="bf-modal">
+        <div v-if="selectedPromo" class="bf-modal-backdrop" @click.self="closeCoupon">
+          <div
+            ref="modalPanel"
+            class="bf-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="bf-coupon-title"
+            @keydown="onModalKeydown"
+          >
+            <button ref="modalClose" type="button" class="bf-modal-close" aria-label="Close coupon" @click="closeCoupon">
+              <X class="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            <header class="bf-modal-head">
+              <p class="bf-modal-kicker">Black Friday coupon</p>
+              <h2 id="bf-coupon-title">{{ offerView(selectedPromo).title }}</h2>
+              <p class="bf-modal-rule">{{ offerView(selectedPromo).rule }}</p>
+              <div class="bf-modal-head-meta">
+                <span class="bf-modal-pill">{{ codeState(selectedPromo) }}</span>
+                <span>{{ slotsLeft(selectedPromo) }} of {{ selectedPromo.maxUsageCount }} left</span>
+              </div>
+            </header>
+
+            <div class="bf-modal-body">
+              <div class="bf-code-stub">
+                <span class="bf-code-stub-label">Coupon code</span>
+                <strong>{{ selectedPromo.code }}</strong>
+              </div>
+
+              <button
+                type="button"
+                class="bf-btn bf-btn-primary bf-modal-copy"
+                :disabled="!canCopy(selectedPromo)"
+                @click="copyCode(selectedPromo)"
+              >
+                <Check v-if="copiedCode === selectedPromo.code" class="h-4 w-4" aria-hidden="true" />
+                <Copy v-else class="h-4 w-4" aria-hidden="true" />
+                {{
+                  !canCopy(selectedPromo)
+                    ? codeState(selectedPromo)
+                    : copiedCode === selectedPromo.code
+                      ? 'Copied'
+                      : 'Copy code'
+                }}
+              </button>
+
+              <div class="bf-modal-meta">
+                <span>{{ offerView(selectedPromo).target }} · {{ offerView(selectedPromo).condition }}</span>
+                <span>Valid {{ activeDayObj.dateLabel }}, 12:00 AM–11:59 PM WAT</span>
+              </div>
+
+              <div class="bf-modal-actions">
+                <NuxtLink v-if="canShop(selectedPromo)" to="/vendors" class="bf-btn bf-btn-secondary">
+                  Browse stores
+                </NuxtLink>
+                <button v-else type="button" class="bf-btn bf-btn-secondary" @click="closeCoupon">
+                  Back to coupons
+                </button>
+              </div>
+
+              <p class="bf-modal-note">
+                One coupon per order. One use per customer, per code. Cannot be combined
+                with other codes.
+              </p>
+            </div>
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
-import { ArrowRight, Check, Copy } from 'lucide-vue-next';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import { ArrowRight, Check, Copy, Eye, X } from 'lucide-vue-next';
 import LandingNavbar from '@/components/LandingNavbar.vue';
 import { GATEWAY_ENDPOINT } from '@/api_factory/axios.config';
 import { useCustomToast } from '@/composables/core/useCustomToast';
@@ -358,6 +427,10 @@ const loading = ref(true);
 const loadError = ref(false);
 const activeDay = ref('');
 const copiedCode = ref('');
+const selectedPromo = ref<CampaignPromo | null>(null);
+const modalPanel = ref<HTMLElement | null>(null);
+const modalClose = ref<HTMLButtonElement | null>(null);
+let lastFocused: HTMLElement | null = null;
 
 const lagosDateKey = (value: string | number | Date) =>
   new Intl.DateTimeFormat('en-CA', {
@@ -509,6 +582,55 @@ const canCopy = (promo: CampaignPromo) =>
 const canShop = (promo: CampaignPromo) =>
   slotsLeft(promo) > 0 && dayStatus(activeDayObj.value).state === 'live';
 
+const actionLabel = (promo: CampaignPromo) => {
+  if (dayStatus(activeDayObj.value).state === 'ended' || slotsLeft(promo) === 0) return 'Details';
+  return dayStatus(activeDayObj.value).state === 'live' ? 'Get coupon' : 'Preview';
+};
+
+const openCoupon = (promo: CampaignPromo) => {
+  lastFocused = document.activeElement as HTMLElement | null;
+  copiedCode.value = '';
+  selectedPromo.value = promo;
+};
+
+const closeCoupon = () => {
+  selectedPromo.value = null;
+};
+
+const onModalKeydown = (event: KeyboardEvent) => {
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    closeCoupon();
+    return;
+  }
+  if (event.key !== 'Tab') return;
+  const nodes = modalPanel.value?.querySelectorAll<HTMLElement>(
+    'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+  );
+  if (!nodes?.length) return;
+  const first = nodes[0];
+  const last = nodes[nodes.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+};
+
+watch(selectedPromo, async (promo) => {
+  if (typeof document === 'undefined') return;
+  if (promo) {
+    document.body.style.overflow = 'hidden';
+    await nextTick();
+    modalClose.value?.focus();
+  } else {
+    document.body.style.overflow = '';
+    lastFocused?.focus?.();
+  }
+});
+
 const codeState = (promo: CampaignPromo) => {
   const status = dayStatus(activeDayObj.value);
   if (status.state === 'ended') return 'Expired';
@@ -620,6 +742,7 @@ onMounted(() => {
 onUnmounted(() => {
   if (tick) clearInterval(tick);
   if (refresh) clearInterval(refresh);
+  if (typeof document !== 'undefined') document.body.style.overflow = '';
 });
 </script>
 
@@ -1219,10 +1342,12 @@ onUnmounted(() => {
   border-radius: 7px;
   background: transparent;
   color: var(--ink);
+  font-family: inherit;
   font-size: 10.5px;
   font-weight: 800;
   text-decoration: none;
   white-space: nowrap;
+  cursor: pointer;
   transition: border-color 0.16s ease, background 0.16s ease;
 }
 
@@ -1369,6 +1494,206 @@ onUnmounted(() => {
 
 .bf-share:hover {
   color: var(--ink);
+}
+
+/* ── Coupon reveal modal ─────────────────────────────────────────── */
+.bf-modal-backdrop {
+  /* Teleported to <body>, so the page-level custom properties do not inherit. */
+  --ink: #14110e;
+  --surface: #ffffff;
+  --line: #e3ddd4;
+  --muted: #6c655c;
+  --orange: #f26a2e;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 13, 11, 0.66);
+  backdrop-filter: blur(2px);
+}
+
+.bf-modal {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+}
+
+.bf-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8f5f0;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.bf-modal-close:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.bf-modal-head {
+  position: relative;
+  overflow: hidden;
+  padding: 26px;
+  background: #0f0d0b;
+  color: #f8f5f0;
+}
+
+.bf-modal-head::after {
+  content: '';
+  position: absolute;
+  top: -80px;
+  right: -60px;
+  width: 220px;
+  height: 220px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(242, 106, 46, 0.24), transparent 68%);
+  pointer-events: none;
+}
+
+.bf-modal-kicker {
+  position: relative;
+  margin: 0;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #ffb89c;
+}
+
+.bf-modal-head h2 {
+  position: relative;
+  margin: 9px 0 0;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  color: #fbf9f6;
+}
+
+.bf-modal-rule {
+  position: relative;
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: #a8a096;
+}
+
+.bf-modal-head-meta {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+  font-size: 10px;
+  color: #a8a096;
+}
+
+.bf-modal-pill {
+  padding: 4px 8px;
+  border: 1px solid rgba(242, 106, 46, 0.42);
+  border-radius: 999px;
+  color: #ffb89c;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.bf-modal-body {
+  padding: 22px 26px 24px;
+}
+
+.bf-code-stub {
+  padding: 15px;
+  border: 1px dashed #d6cec2;
+  border-radius: 12px;
+  background: #faf8f4;
+  text-align: center;
+}
+
+.bf-code-stub-label {
+  display: block;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8a8278;
+}
+
+.bf-code-stub strong {
+  display: block;
+  margin-top: 6px;
+  font-family: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--ink);
+}
+
+.bf-modal-copy {
+  width: 100%;
+  margin-top: 14px;
+}
+
+.bf-modal-copy:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.bf-modal-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 14px;
+  font-size: 10px;
+  color: #8a8278;
+}
+
+.bf-modal-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.bf-modal-actions .bf-btn {
+  flex: 1;
+}
+
+.bf-modal-note {
+  margin: 16px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 9.5px;
+  line-height: 1.55;
+  color: #8a8278;
+}
+
+.bf-modal-enter-active,
+.bf-modal-leave-active {
+  transition: opacity 0.18s ease;
+}
+
+.bf-modal-enter-from,
+.bf-modal-leave-to {
+  opacity: 0;
 }
 
 /* ── Footer ───────────────────────────────────────────────────────── */
@@ -1582,6 +1907,30 @@ onUnmounted(() => {
 
   .bf-support {
     padding: 20px;
+  }
+
+  .bf-modal-backdrop {
+    padding: 12px;
+  }
+
+  .bf-modal-head {
+    padding: 22px;
+  }
+
+  .bf-modal-head h2 {
+    font-size: 26px;
+  }
+
+  .bf-modal-body {
+    padding: 20px;
+  }
+
+  .bf-modal-actions {
+    flex-direction: column;
+  }
+
+  .bf-modal-actions .bf-btn {
+    width: 100%;
   }
 
   .bf-footer-grid {
