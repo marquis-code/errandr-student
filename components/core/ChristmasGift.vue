@@ -144,7 +144,7 @@ onBeforeUnmount(() => {
   width: 138px;
   height: 110px;
   border-radius: 999px;
-  background: radial-gradient(circle, rgba(255, 226, 148, 0.9), rgba(255, 176, 32, 0.18) 52%, transparent 72%);
+  background: radial-gradient(circle, rgba(255, 214, 190, 0.92), rgba(242, 106, 46, 0.2) 52%, transparent 72%);
   filter: blur(10px);
   opacity: 0;
   transform: scale(0.5);
@@ -163,7 +163,7 @@ onBeforeUnmount(() => {
   left: 103px;
   width: 24px;
   height: 166px;
-  background: linear-gradient(180deg, #ffe8b2, #e3b262);
+  background: linear-gradient(180deg, #fff6ea, #ffe1ca);
 }
 
 .gift-ribbon-h {
@@ -173,7 +173,7 @@ onBeforeUnmount(() => {
   left: 32px;
   width: 166px;
   height: 22px;
-  background: linear-gradient(90deg, #f7d795, #fff0c8, #e9bd6c);
+  background: linear-gradient(90deg, #fff6ea, #ffffff, #ffe1ca);
 }
 
 /* Lid and bow are one rigid piece so the lid reads as physically lifting off. */
@@ -200,7 +200,7 @@ onBeforeUnmount(() => {
   bottom: 172px;
   width: 56px;
   height: 46px;
-  border: 11px solid #f5d48a;
+  border: 11px solid #fff1e6;
   background: transparent;
 }
 
@@ -226,8 +226,8 @@ onBeforeUnmount(() => {
   width: 58px;
   height: 58px;
   border-radius: 16px;
-  background: #f5d48a;
-  color: #08251b;
+  background: #f26a2e;
+  color: #fff;
   font-size: 21px;
   font-weight: 900;
   transform: rotate(7deg);
