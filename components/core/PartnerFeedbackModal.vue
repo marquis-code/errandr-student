@@ -12,11 +12,11 @@
           role="dialog"
           aria-modal="true"
           aria-labelledby="partner-feedback-title"
-          class="flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[28px] shadow-2xl transition-colors sm:max-w-lg sm:rounded-[28px]"
+          class="flex h-[100dvh] max-h-none w-full flex-col overflow-hidden rounded-none shadow-2xl transition-colors sm:h-auto sm:max-h-[92dvh] sm:max-w-lg sm:rounded-[28px]"
           :class="submitted ? 'bg-[#FFF8F2]' : 'bg-white'"
           @keydown="onKeydown"
         >
-          <div class="flex-1 overflow-y-auto p-5 sm:p-7">
+          <div class="flex-1 overflow-y-auto p-5 pt-[max(20px,env(safe-area-inset-top))] sm:p-7">
           <template v-if="!submitted">
             <div class="flex items-start justify-between gap-4">
               <div class="flex items-center gap-2.5">
@@ -141,7 +141,7 @@
           </template>
           </div>
 
-          <div v-if="!submitted" class="shrink-0 border-t border-[#F0E8E0] bg-white px-5 py-3 sm:px-7">
+          <div v-if="!submitted" class="shrink-0 border-t border-[#F0E8E0] bg-white px-5 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 sm:px-7">
             <button type="button" :disabled="!rating || submitting" class="w-full rounded-xl bg-[#F26A2E] px-4 py-3.5 text-[13px] font-extrabold text-white shadow-[0_8px_20px_-8px_rgba(242,106,46,0.6)] transition-all hover:bg-[#d95a26] disabled:opacity-40" @click="submit">
               {{ submitting ? 'Sending your feedback…' : 'Send my feedback' }}
             </button>
