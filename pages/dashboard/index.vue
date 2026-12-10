@@ -28,6 +28,21 @@
       </div>
     </header>
 
+    <!-- Year-end recap: one seasonal doorway, not a permanent tile. -->
+    <NuxtLink
+      v-if="isWrappedSeason"
+      to="/wrapped"
+      class="group flex items-center gap-3 rounded-2xl bg-[#14110e] p-4 text-white transition-transform hover:-translate-y-0.5"
+    >
+      <div class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#F26A2E] text-lg">✦</div>
+      <div class="min-w-0 flex-1">
+        <p class="text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#ffb192]">Erranders Wrapped · {{ new Date().getFullYear() }}</p>
+        <p class="mt-0.5 text-sm font-extrabold">Your year, wrapped.</p>
+        <p class="mt-0.5 truncate text-[11px] text-white/55">Orders, cravings and campus moments — made to be seen.</p>
+      </div>
+      <ArrowRight class="h-4 w-4 shrink-0 text-[#F26A2E]" aria-hidden="true" />
+    </NuxtLink>
+
     <!-- Live order: the one dark surface that means act now. -->
     <section v-if="activeOrder" class="hero">
       <article class="live">
@@ -522,6 +537,7 @@ const statusLabel = (status?: string) => {
 };
 
 const rank = computed(() => ((user.value?.points || 0) > 1000 ? 1 : 42));
+const isWrappedSeason = new Date().getMonth() === 11;
 
 const ringOffset = computed(() => {
   const circumference = 2 * Math.PI * 18;

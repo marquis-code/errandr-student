@@ -21,18 +21,18 @@
       </ClientOnly>
 
       <CoreGlobalAdModal />
-      <ChatWidget v-if="!isChristmasRoute && !isDecemberLanding && !isCampaignLanding" />
-      <CoreWhatsAppWidget v-if="!isChristmasRoute && !isDecemberLanding && !isCampaignLanding" />
+      <ChatWidget v-if="!isChristmasRoute && !isDecemberLanding && !isCampaignLanding && !isWrappedRoute" />
+      <CoreWhatsAppWidget v-if="!isChristmasRoute && !isDecemberLanding && !isCampaignLanding && !isWrappedRoute" />
 
       <!--
         Suppressed while the campus picker is open: on a first visit the push
         prompt was rendering on top of the picker, asking for notifications
         before the user had even chosen a campus.
       -->
-      <CorePushNotificationPrompt v-if="!showCampusPicker && !isChristmasRoute && !isCampaignLanding" />
+      <CorePushNotificationPrompt v-if="!showCampusPicker && !isChristmasRoute && !isCampaignLanding && !isWrappedRoute" />
       <ClientOnly>
         <CorePartnerFeedbackModal
-          v-if="!isAuthRoute && !showCampusPicker && !onVendorSubdomain"
+          v-if="!isAuthRoute && !showCampusPicker && !onVendorSubdomain && !isWrappedRoute"
         />
       </ClientOnly>
       <CoreCallOverlay />
@@ -107,6 +107,10 @@ const isChristmasRoute = computed(
 
 const isCampaignLanding = computed(
   () => route.path === '/black-friday' || route.path.startsWith('/black-friday/'),
+)
+
+const isWrappedRoute = computed(
+  () => route.path === '/wrapped' || route.path.startsWith('/wrapped/'),
 )
 
 // The December landing hero is a full-bleed composition; floating support buttons sat on
