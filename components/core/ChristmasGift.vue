@@ -331,6 +331,14 @@ onBeforeUnmount(() => {
   }
 }
 
+/* On phones the copy sits directly above the box; a full burst would fly through the
+   text. Keep the lid-and-glow moment and skip the goodies on small screens. */
+@media (max-width: 860px) {
+  .gift-goodie {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .christmas-gift.is-open .gift-top,
   .christmas-gift.is-open .gift-box,
