@@ -3526,4 +3526,28 @@ useHead({
 .sec-head {
   margin-bottom: 10px;
 }
+
+@media (max-width: 639px) {
+  .sec-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .sec-tools {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .sec-tools .sec-link {
+    margin-left: auto;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .xmas-kicker {
+    font-size: 9px;
+    letter-spacing: 0.11em;
+  }
+}
 </style>

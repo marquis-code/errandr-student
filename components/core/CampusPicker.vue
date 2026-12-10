@@ -51,7 +51,7 @@
               type="search"
               autocomplete="off"
               class="h-12 w-full rounded-xl border border-[#E7E2DA] bg-white pl-11 pr-4 text-[14px] font-medium text-[#171310] placeholder:text-[#9C968E] focus:border-[#F26A2E]/60 focus:outline-none focus:ring-2 focus:ring-[#F26A2E]/20"
-              placeholder="Search by campus, city, or state (e.g. Lagos, Ibadan, UNILAG)"
+              placeholder="Search campus, city or state"
               aria-label="Search campuses"
             />
           </div>
