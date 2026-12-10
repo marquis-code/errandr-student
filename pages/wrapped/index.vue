@@ -272,6 +272,7 @@
               <div class="wrapped-socials">
                 <a :href="whatsappShareUrl" target="_blank" rel="noopener" class="wrapped-social">WhatsApp</a>
                 <a :href="xShareUrl" target="_blank" rel="noopener" class="wrapped-social">Share on X</a>
+                <button type="button" class="wrapped-social" @click="copyShareLink">Copy link</button>
               </div>
               <p class="wrapped-hint">You understood the assignment. erranders.org/wrapped</p>
             </template>
@@ -325,6 +326,8 @@ const touchStartX = ref(0);
 const touchEndX = ref(0);
 const vendorLogoError = ref(false);
 const runnerAvatarError = ref(false);
+const publicShareUrl = ref('');
+const sharing = ref(false);
 
 const slideCount = computed(() => (data.value?.hasData ? 10 : 1));
 const firstName = computed(() => {
@@ -346,7 +349,7 @@ const runnerInitials = computed(() => {
   const name = String(r?.name || 'EN').trim();
   return name.split(/\s+/).slice(0, 2).map((p: string) => p[0]).join('').toUpperCase();
 });
-const shareText = computed(() => `My ${data.value?.year || 2026} on Erranders: ${data.value?.stats?.orders || 0} orders, ${data.value?.topItem?.name || 'good food'}, and ${data.value?.personality?.title || 'main character energy'}. See yours at erranders.org/wrapped`);
+const shareText = computed(() => `My ${data.value?.year || 2026} on Erranders: ${data.value?.stats?.orders || 0} orders, ${data.value?.topItem?.name || 'good food'}, and ${data.value?.personality?.title || 'main character energy'}. See it at ${publicShareUrl.value || 'erranders.org/wrapped'}`);
 const whatsappShareUrl = computed(() => `https://wa.me/?text=${encodeURIComponent(shareText.value)}`);
 const xShareUrl = computed(() => `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText.value)}`);
 const formatNumber = (value: number) => Number(value || 0).toLocaleString('en-NG');
@@ -368,23 +371,53 @@ const onTouchEnd = (event: TouchEvent) => {
   else prev();
 };
 
+watch(current, async (index) => {
+  if (index === 9) await ensureShareUrl();
+});
+
 const onKeydown = (event: KeyboardEvent) => {
   if (event.key === 'ArrowRight') next();
   if (event.key === 'ArrowLeft') prev();
   if (event.key === 'Escape') navigateTo(isLoggedIn.value ? '/dashboard' : '/');
 };
 
+const ensureShareUrl = async (): Promise<string> => {
+  if (publicShareUrl.value) return publicShareUrl.value;
+  try {
+    const res: any = await wrapped_api.createShare();
+    const payload = res?.data?.data ?? res?.data;
+    publicShareUrl.value = payload?.url || '';
+  } catch {
+    publicShareUrl.value = '';
+  }
+  return publicShareUrl.value || 'https://www.erranders.org/wrapped';
+};
+
+const copyShareLink = async () => {
+  const url = await ensureShareUrl();
+  try {
+    await navigator.clipboard.writeText(url);
+    showToast({ title: 'Link copied', message: 'Your public Wrapped link is ready to share.', toastType: 'success' });
+  } catch {
+    showToast({ title: 'Could not copy', message: url, toastType: 'info' });
+  }
+};
+
 const shareWrapped = async () => {
+  sharing.value = true;
+  const url = await ensureShareUrl();
   const text = shareText.value;
   try {
     if (navigator.share) {
-      await navigator.share({ title: `My Erranders Wrapped ${data.value.year}`, text, url: 'https://www.erranders.org/wrapped' });
+      await navigator.share({ title: `My Erranders Wrapped ${data.value.year}`, text, url });
       return;
     }
-    await navigator.clipboard.writeText(`${text}\nhttps://www.erranders.org/wrapped`);
+    await navigator.clipboard.writeText(`${text}\n${url}`);
     showToast({ title: 'Link copied', message: 'Your Wrapped link is ready to share.', toastType: 'success' });
   } catch {
     // Cancelled share is not an error.
+  } finally {
+    sharing.value = false;
   }
 };
 
@@ -622,6 +655,11 @@ const downloadCard = async (kind: 'post' | 'story' = 'post') => {
 
 onMounted(async () => {
   document.addEventListener('keydown', onKeydown);
+  const shareToken = String(route.query.share || '');
+  if (shareToken) {
+    await navigateTo(`/wrapped/share/${shareToken}`, { replace: true });
+    return;
+  }
   try {
     const res: any = await wrapped_api.getMine();
     data.value = res?.data?.data ?? res?.data;
@@ -645,11 +683,20 @@ onUnmounted(() => {
 });
 
 useHead({
-  title: 'Erranders Wrapped 2026',
+  title: 'Erranders Wrapped 2026 — Your year on campus',
   meta: [
-    { name: 'description', content: 'Your year on Erranders, wrapped.' },
-    { name: 'robots', content: 'noindex' },
+    { name: 'description', content: 'See your year on Erranders: orders, cravings, favourite vendors, your Errand Ninja and your campus personality — wrapped.' },
+    { property: 'og:title', content: 'Erranders Wrapped 2026 — Your year on campus' },
+    { property: 'og:description', content: 'Orders, cravings, favourite vendors and the Ninja who knows your hostel. Your year on Erranders, wrapped.' },
+    { property: 'og:image', content: 'https://www.erranders.org/og/wrapped.png' },
+    { property: 'og:url', content: 'https://www.erranders.org/wrapped' },
+    { property: 'og:type', content: 'website' },
+    { name: 'twitter:card', content: 'summary_large_image' },
+    { name: 'twitter:title', content: 'Erranders Wrapped 2026' },
+    { name: 'twitter:description', content: 'Your year on Erranders — orders, cravings, vendors and your Errand Ninja.' },
+    { name: 'twitter:image', content: 'https://www.erranders.org/og/wrapped.png' },
   ],
+  link: [{ rel: 'canonical', href: 'https://www.erranders.org/wrapped' }],
 });
 </script>
 
