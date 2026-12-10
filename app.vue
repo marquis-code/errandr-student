@@ -20,7 +20,7 @@
         <CoreCampusPicker v-if="showCampusPicker" @close="closePicker" />
       </ClientOnly>
 
-      <CoreGlobalAdModal />
+      <CoreGlobalAdModal v-if="!isWrappedRoute" />
       <ChatWidget v-if="!isChristmasRoute && !isDecemberLanding && !isCampaignLanding && !isWrappedRoute" />
       <CoreWhatsAppWidget v-if="!isChristmasRoute && !isDecemberLanding && !isCampaignLanding && !isWrappedRoute" />
 
