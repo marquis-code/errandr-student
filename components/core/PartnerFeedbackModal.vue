@@ -3,7 +3,8 @@
     <Transition name="partner-feedback">
       <div
         v-if="visible"
-        class="fixed inset-0 z-[2000000] flex items-end justify-center bg-[#14110e]/55 p-0 backdrop-blur-sm sm:items-center sm:p-5"
+        class="fixed inset-0 flex items-end justify-center bg-[#14110e]/55 p-0 backdrop-blur-sm sm:items-center sm:p-5"
+        style="z-index: 2147483000"
         @click.self="dismissForNow"
       >
         <div
@@ -11,15 +12,17 @@
           role="dialog"
           aria-modal="true"
           aria-labelledby="partner-feedback-title"
-          class="max-h-[92dvh] w-full overflow-y-auto rounded-t-[28px] bg-white p-5 shadow-2xl sm:max-w-lg sm:rounded-[28px] sm:p-7"
+          class="flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[28px] shadow-2xl transition-colors sm:max-w-lg sm:rounded-[28px]"
+          :class="submitted ? 'bg-[#FFF8F2]' : 'bg-white'"
           @keydown="onKeydown"
         >
+          <div class="flex-1 overflow-y-auto p-5 sm:p-7">
           <template v-if="!submitted">
             <div class="flex items-start justify-between gap-4">
               <div class="flex items-center gap-2.5">
                 <span class="grid h-10 w-10 place-items-center rounded-2xl bg-[#FFF1E8] text-lg text-[#F26A2E]">✦</span>
                 <div>
-                  <p class="text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#B84416]">A tiny favour before the year ends</p>
+                  <p class="text-[11px] font-bold text-[#B84416]">A tiny favour before the year ends</p>
                   <p class="mt-0.5 text-[11px] font-semibold text-gray-400">Takes about 60 seconds</p>
                 </div>
               </div>
@@ -37,80 +40,122 @@
             </p>
 
             <div class="mt-5">
-              <p class="text-[11px] font-extrabold uppercase tracking-[0.12em] text-gray-400">How has Erranders been for you?</p>
+              <p class="text-[12px] font-bold text-gray-500">How has Erranders been for you?</p>
               <div class="mt-2 flex items-start justify-between gap-1">
                 <button
                   v-for="star in 5"
                   :key="star"
                   type="button"
                   class="flex flex-1 flex-col items-center gap-1 rounded-xl border px-1 py-2 transition-all"
-                  :class="rating >= star ? 'border-[#F26A2E] bg-[#FFF3EC] text-[#F26A2E]' : 'border-gray-200 text-gray-300 hover:border-[#F26A2E]/40'"
+                  :class="rating >= star ? 'border-[#F26A2E] bg-[#FFF3EC] text-[#F26A2E]' : 'border-transparent bg-[#F7F4EF] text-gray-400 hover:border-[#F26A2E]/40'"
                   :aria-label="`${star} out of 5 — ${ratingLabels[star - 1]}`"
                   @click="rating = star"
                 >
-                  <Star class="h-5 w-5" :fill="rating >= star ? 'currentColor' : 'none'" />
+                  <Star class="h-5 w-5" :style="{ color: rating >= star ? '#F26A2E' : '#9CA3AF', fill: rating >= star ? 'currentColor' : 'none' }" />
                   <span class="text-[8.5px] font-bold leading-none" :class="rating >= star ? 'text-[#B84416]' : 'text-gray-400'">{{ ratingLabels[star - 1] }}</span>
                 </button>
               </div>
             </div>
 
             <label class="mt-4 block">
-              <span class="text-[11px] font-extrabold uppercase tracking-[0.12em] text-gray-400">Which store or service should we bring to your campus next?</span>
-              <input v-model="vendorWish" type="text" maxlength="160" placeholder="e.g. a late-night suya spot, laundry, printing..." class="mt-1.5 w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-3 text-[13px] font-semibold outline-none focus:border-[#F26A2E] focus:bg-white" />
+              <span class="text-[12px] font-bold text-gray-500">Which store or service should we bring to your campus next?</span>
+              <input v-model="vendorWish" type="text" maxlength="160" placeholder="e.g. a late-night suya spot, laundry, printing..." class="mt-1.5 w-full rounded-xl border-0 bg-[#F5F1EA] px-3.5 py-3 text-[13px] font-semibold text-[#14110e] outline-none transition-colors placeholder:text-gray-400 focus:bg-white focus:ring-1 focus:ring-[#F26A2E]/45" />
             </label>
 
             <label class="mt-3 block">
-              <span class="text-[11px] font-extrabold uppercase tracking-[0.12em] text-gray-400">What should we fix or do better? Be honest — we can take it.</span>
-              <textarea v-model="improvement" rows="3" maxlength="600" placeholder="Tell us the one thing that would make Erranders better for you..." class="mt-1.5 w-full resize-none rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-3 text-[13px] font-semibold outline-none focus:border-[#F26A2E] focus:bg-white" />
+              <span class="text-[12px] font-bold text-gray-500">What should we fix or do better? Be honest — we can take it.</span>
+              <textarea v-model="improvement" rows="3" maxlength="600" placeholder="Tell us the one thing that would make Erranders better for you..." class="mt-1.5 w-full resize-none rounded-xl border-0 bg-[#F5F1EA] px-3.5 py-3 text-[13px] font-semibold text-[#14110e] outline-none transition-colors placeholder:text-gray-400 focus:bg-white focus:ring-1 focus:ring-[#F26A2E]/45" />
             </label>
 
             <div class="mt-3 grid gap-2 sm:grid-cols-2">
-              <label class="block">
-                <span class="text-[11px] font-extrabold uppercase tracking-[0.12em] text-gray-400">How should we follow up?</span>
-                <select v-model="improvementMethod" class="mt-1.5 w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-[12px] font-semibold outline-none focus:border-[#F26A2E] focus:bg-white">
-                  <option value="">No follow-up needed</option>
-                  <option value="whatsapp">WhatsApp</option>
-                  <option value="email">Email</option>
-                  <option value="in-app">In-app message</option>
-                </select>
-              </label>
+              <div>
+                <span class="text-[12px] font-bold text-gray-500">How should we follow up?</span>
+                <div ref="methodRef" class="relative mt-1.5">
+                  <button
+                    type="button"
+                    class="flex w-full items-center justify-between gap-2 rounded-xl border-0 bg-[#F5F1EA] px-3.5 py-2.5 text-left text-[12px] font-semibold text-[#14110e] outline-none transition-colors focus:bg-white focus:ring-1 focus:ring-[#F26A2E]/45"
+                    aria-haspopup="listbox"
+                    :aria-expanded="methodOpen"
+                    @click="methodOpen = !methodOpen"
+                  >
+                    {{ selectedMethodLabel }}
+                    <ChevronDown class="h-3.5 w-3.5 shrink-0 text-gray-400 transition-transform" :class="{ 'rotate-180': methodOpen }" />
+                  </button>
+                  <Transition name="feedback-dropdown">
+                    <div v-if="methodOpen" class="absolute bottom-full left-0 right-0 z-30 mb-1 overflow-hidden rounded-xl border border-[#ECE7DF] bg-white p-1 shadow-xl" role="listbox">
+                      <button
+                        v-for="option in methodOptions"
+                        :key="option.value"
+                        type="button"
+                        class="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left text-[12px] font-semibold transition-colors hover:bg-[#FFF7F2]"
+                        :class="improvementMethod === option.value ? 'text-[#B84416]' : 'text-gray-700'"
+                        role="option"
+                        :aria-selected="improvementMethod === option.value"
+                        @click="selectMethod(option.value)"
+                      >
+                        {{ option.label }}
+                        <Check v-if="improvementMethod === option.value" class="h-3.5 w-3.5 text-[#F26A2E]" />
+                      </button>
+                    </div>
+                  </Transition>
+                </div>
+              </div>
               <label v-if="improvementMethod" class="block">
-                <span class="text-[11px] font-extrabold uppercase tracking-[0.12em] text-gray-400">Best contact (optional)</span>
-                <input v-model="contact" type="text" maxlength="120" :placeholder="improvementMethod === 'email' ? 'you@example.com' : 'Phone or handle'" class="mt-1.5 w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-[12px] font-semibold outline-none focus:border-[#F26A2E] focus:bg-white" />
+                <span class="text-[12px] font-bold text-gray-500">Best contact (optional)</span>
+                <input v-model="contact" type="text" maxlength="120" :placeholder="improvementMethod === 'email' ? 'you@example.com' : 'Phone or handle'" class="mt-1.5 w-full rounded-xl border-0 bg-[#F5F1EA] px-3.5 py-2.5 text-[12px] font-semibold text-[#14110e] outline-none transition-colors placeholder:text-gray-400 focus:bg-white focus:ring-1 focus:ring-[#F26A2E]/45" />
               </label>
             </div>
 
             <p v-if="error" class="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-[11px] font-bold text-rose-600">{{ error }}</p>
 
-            <div class="sticky bottom-0 -mx-5 mt-4 border-t border-gray-100 bg-white px-5 pb-1 pt-3 sm:-mx-7 sm:px-7">
-              <button type="button" :disabled="!rating || submitting" class="w-full rounded-xl bg-[#F26A2E] px-4 py-3.5 text-[13px] font-extrabold text-white shadow-[0_8px_20px_-8px_rgba(242,106,46,0.6)] transition-all hover:bg-[#d95a26] disabled:opacity-40" @click="submit">
-                {{ submitting ? 'Sending your feedback…' : 'Send my feedback' }}
-              </button>
-
-              <div class="mt-2.5 flex flex-col items-center gap-1.5">
-                <button type="button" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#B84416] hover:underline" :disabled="snoozing" @click="remindLater">
-                  <CalendarClock class="h-3.5 w-3.5" />
-                  {{ snoozing ? 'Saving…' : 'Remind me in 3 days' }}
-                </button>
-                <button type="button" class="text-[10px] font-semibold text-gray-400 hover:text-gray-600" @click="dismissForNow">
-                  I'll fill this later
-                </button>
-              </div>
-            </div>
           </template>
 
           <template v-else>
-            <div class="py-8 text-center">
-              <div class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#FFF1E8] text-3xl">✦</div>
-              <h2 class="mt-4 text-[25px] font-extrabold tracking-[-0.03em] text-[#14110e]">You just made Erranders better.</h2>
-              <p class="mx-auto mt-2 max-w-xs text-[13px] leading-relaxed text-gray-600">
-                Thank you for being part of this. We read every note, and we’ll use yours to make the next semester smoother.
-              </p>
-              <button type="button" class="mt-6 rounded-xl bg-[#14110e] px-6 py-3 text-[12px] font-extrabold text-white" @click="visible = false">
-                Back to Erranders
-              </button>
+            <div class="relative overflow-hidden rounded-[22px] px-2 py-2 text-center">
+              <div class="pointer-events-none absolute inset-0 opacity-60" style="background-image: radial-gradient(#f3d6c6 1px, transparent 1px); background-size: 18px 18px;" />
+              <div class="relative">
+                <div class="thanks-mark mx-auto grid h-20 w-20 place-items-center rounded-full bg-white shadow-[0_16px_36px_-16px_rgba(242,106,46,0.55)]">
+                  <span class="grid h-12 w-12 place-items-center rounded-full bg-[#F26A2E] text-white">
+                    <Check class="h-6 w-6" stroke-width="3" />
+                  </span>
+                </div>
+                <p class="mt-5 text-[12px] font-bold text-[#B84416]">You’re a gem.</p>
+                <h2 class="mt-1 text-[27px] font-extrabold leading-[1.05] tracking-[-0.04em] text-[#14110e]">
+                  Thank you{{ user?.firstName ? `, ${user.firstName}` : '' }}.
+                </h2>
+                <p class="mx-auto mt-2.5 max-w-[290px] text-[13px] leading-relaxed text-gray-600">
+                  Your note is on its way to the team. We read every single one — and we’ll use yours to make the next semester smoother.
+                </p>
+
+                <div class="mx-auto mt-5 flex w-fit items-center gap-1 rounded-full border border-[#F2DED1] bg-white px-3.5 py-2">
+                  <Star v-for="n in 5" :key="n" class="h-3.5 w-3.5" :style="{ color: n <= rating ? '#F26A2E' : '#E5E7EB', fill: n <= rating ? 'currentColor' : 'none' }" />
+                  <span class="ml-1 text-[10px] font-bold text-gray-500">{{ rating }}/5</span>
+                </div>
+
+                <button type="button" class="mt-6 w-full rounded-xl bg-[#14110e] px-6 py-3.5 text-[12px] font-extrabold text-white transition-transform hover:-translate-y-0.5" @click="visible = false">
+                  Back to Erranders
+                </button>
+                <p class="mt-4 text-[10px] font-semibold text-gray-400">With love, from the Erranders team ✦</p>
+              </div>
             </div>
           </template>
+          </div>
+
+          <div v-if="!submitted" class="shrink-0 border-t border-[#F0E8E0] bg-white px-5 py-3 sm:px-7">
+            <button type="button" :disabled="!rating || submitting" class="w-full rounded-xl bg-[#F26A2E] px-4 py-3.5 text-[13px] font-extrabold text-white shadow-[0_8px_20px_-8px_rgba(242,106,46,0.6)] transition-all hover:bg-[#d95a26] disabled:opacity-40" @click="submit">
+              {{ submitting ? 'Sending your feedback…' : 'Send my feedback' }}
+            </button>
+
+            <div class="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+              <button type="button" class="inline-flex items-center gap-1.5 text-[10.5px] font-bold text-[#B84416] hover:underline" :disabled="snoozing" @click="remindLater">
+                <CalendarClock class="h-3.5 w-3.5" />
+                {{ snoozing ? 'Saving…' : 'Remind me in 3 days' }}
+              </button>
+              <button type="button" class="text-[10.5px] font-semibold text-gray-400 hover:text-gray-600" @click="dismissForNow">
+                I'll fill this later
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </Transition>
@@ -118,8 +163,8 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
-import { CalendarClock, Star, X } from 'lucide-vue-next';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import { CalendarClock, Check, ChevronDown, Star, X } from 'lucide-vue-next';
 import { useRoute } from 'vue-router';
 import { feedback_api } from '@/api_factory/modules/feedback';
 import { useUser } from '@/composables/modules/auth/user';
@@ -144,6 +189,28 @@ const rating = ref(0);
 const vendorWish = ref('');
 const improvement = ref('');
 const improvementMethod = ref('');
+const methodOpen = ref(false);
+const methodRef = ref<HTMLElement | null>(null);
+const methodOptions = [
+  { value: '', label: 'No follow-up needed' },
+  { value: 'whatsapp', label: 'WhatsApp' },
+  { value: 'email', label: 'Email' },
+  { value: 'in-app', label: 'In-app message' },
+];
+const selectedMethodLabel = computed(
+  () => methodOptions.find((o) => o.value === improvementMethod.value)?.label || 'No follow-up needed',
+);
+
+const selectMethod = (value: string) => {
+  improvementMethod.value = value;
+  methodOpen.value = false;
+};
+
+const onDocumentClick = (event: MouseEvent) => {
+  if (methodOpen.value && methodRef.value && !methodRef.value.contains(event.target as Node)) {
+    methodOpen.value = false;
+  }
+};
 const contact = ref('');
 const error = ref('');
 const panel = ref<HTMLElement | null>(null);
@@ -170,7 +237,12 @@ const dismissForNow = () => {
 };
 
 const onKeydown = (event: KeyboardEvent) => {
-  if (event.key === 'Escape') visible.value = false;
+  if (event.key !== 'Escape') return;
+  if (methodOpen.value) {
+    methodOpen.value = false;
+    return;
+  }
+  visible.value = false;
 };
 
 watch(visible, async (open) => {
@@ -246,10 +318,12 @@ onMounted(async () => {
   contact.value = user.value?.email || user.value?.phone || '';
   visible.value = true;
   document.addEventListener('keydown', onKeydown);
+  document.addEventListener('click', onDocumentClick);
 });
 
 onUnmounted(() => {
   document.removeEventListener('keydown', onKeydown);
+  document.removeEventListener('click', onDocumentClick);
   if (typeof document !== 'undefined') document.body.style.overflow = '';
 });
 </script>
@@ -270,5 +344,25 @@ onUnmounted(() => {
 .partner-feedback-enter-from > div > div,
 .partner-feedback-leave-to > div > div {
   transform: translateY(12px);
+}
+@keyframes thanks-pop {
+  0% { transform: scale(0.82); opacity: 0; }
+  60% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.thanks-mark {
+  animation: thanks-pop 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.feedback-dropdown-enter-active,
+.feedback-dropdown-leave-active {
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.feedback-dropdown-enter-from,
+.feedback-dropdown-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
 }
 </style>
