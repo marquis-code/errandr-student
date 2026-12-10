@@ -273,7 +273,21 @@
       </section>
     </main>
 
-    <LandingFooter />
+    <footer class="bf-footer">
+      <div class="bf-shell bf-footer-grid">
+        <div class="bf-footer-brand">
+          <p>Erranders</p>
+          <span>Black Friday 2026 · 11–13 December</span>
+        </div>
+        <nav class="bf-footer-links" aria-label="Black Friday footer">
+          <NuxtLink to="/vendors">Stores</NuxtLink>
+          <NuxtLink to="/black-friday">Coupons</NuxtLink>
+          <NuxtLink to="/contact">Support</NuxtLink>
+          <NuxtLink to="/terms">Terms</NuxtLink>
+        </nav>
+        <p class="bf-footer-copy">© 2026 Erranders Company Limited</p>
+      </div>
+    </footer>
   </div>
 </template>
 
@@ -281,7 +295,6 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { ArrowRight, Check, Copy } from 'lucide-vue-next';
 import LandingNavbar from '@/components/LandingNavbar.vue';
-import LandingFooter from '@/components/LandingFooter.vue';
 import { GATEWAY_ENDPOINT } from '@/api_factory/axios.config';
 import { useCustomToast } from '@/composables/core/useCustomToast';
 
@@ -1358,6 +1371,61 @@ onUnmounted(() => {
   color: var(--ink);
 }
 
+/* ── Footer ───────────────────────────────────────────────────────── */
+.bf-footer {
+  background: #0f0d0b;
+  border-top: 1px solid #2a2520;
+  padding: 34px 0 38px;
+}
+
+.bf-footer-grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: 20px 32px;
+}
+
+.bf-footer-brand p {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #f8f5f0;
+}
+
+.bf-footer-brand span {
+  display: block;
+  margin-top: 3px;
+  font-size: 10.5px;
+  color: #8e867b;
+}
+
+.bf-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.bf-footer-links a {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #b5aca1;
+  text-decoration: none;
+}
+
+.bf-footer-links a:hover {
+  color: var(--orange);
+}
+
+.bf-footer-copy {
+  grid-column: 1 / -1;
+  margin: 12px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid #221e1a;
+  font-size: 9.5px;
+  color: #6f675d;
+}
+
 /* ── Responsive ───────────────────────────────────────────────────── */
 @media (max-width: 960px) {
   .bf-hero-grid {
@@ -1514,6 +1582,19 @@ onUnmounted(() => {
 
   .bf-support {
     padding: 20px;
+  }
+
+  .bf-footer-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .bf-footer-links {
+    gap: 14px;
+  }
+
+  .bf-footer-copy {
+    margin-top: 6px;
   }
 
   .bf-how {
