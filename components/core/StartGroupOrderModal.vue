@@ -10,14 +10,14 @@
         role="dialog"
         aria-modal="true"
         aria-labelledby="start-group-title"
-        class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden animate-slide-up max-h-[92dvh] flex flex-col text-gray-900"
+        class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden animate-slide-up max-h-[92dvh] min-h-[600px] sm:min-h-0 flex flex-col text-gray-900"
       >
         <!-- Header -->
         <div class="px-5 pt-4 pb-3.5 border-b border-gray-100 flex items-center justify-between gap-3 shrink-0">
           <div class="flex items-center gap-2.5 min-w-0">
             <div
               class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border"
-              :class="createdGroup ? 'bg-emerald-50 border-emerald-200 text-emerald-600' : 'bg-[#FFF4EE] border-orange-200/70 text-[#FF5C1A]'"
+              :class="createdGroup ? 'bg-emerald-50 border-emerald-200 text-emerald-600' : 'bg-[#FFF4EE] border-orange-200/70 text-[#F26A2E]'"
             >
               <CheckCircle2 v-if="createdGroup" class="w-4 h-4" aria-hidden="true" />
               <Users v-else class="w-4 h-4" aria-hidden="true" />
@@ -43,7 +43,7 @@
         </div>
 
         <!-- Step 1: Name & Create -->
-        <div v-if="!createdGroup" class="p-5 space-y-4 overflow-y-auto flex-1">
+        <div v-if="!createdGroup" class="p-6 space-y-5 overflow-y-auto flex-1">
           <!-- Existing active group warning -->
           <div
             v-if="groupOrder && groupOrder.status === 'open'"
@@ -53,7 +53,7 @@
               <span class="text-xs font-bold text-gray-900">
                 Active Pool: {{ groupOrder.name || 'Group Order' }}
               </span>
-              <span class="px-2 py-0.5 rounded-md bg-white border border-orange-200 text-[10px] font-extrabold text-[#FF5C1A]">
+              <span class="px-2 py-0.5 rounded-md bg-white border border-orange-200 text-[10px] font-extrabold text-[#F26A2E]">
                 #{{ groupOrder.inviteCode }}
               </span>
             </div>
@@ -63,7 +63,7 @@
             <button
               type="button"
               @click="goToGroupCart(groupOrder.inviteCode)"
-              class="text-xs font-bold text-[#FF5C1A] hover:underline inline-flex items-center gap-1 cursor-pointer"
+              class="text-xs font-bold text-[#F26A2E] hover:underline inline-flex items-center gap-1 cursor-pointer"
             >
               <span>Open current pool cart</span>
               <ArrowRight class="w-3.5 h-3.5" aria-hidden="true" />
@@ -72,16 +72,21 @@
 
           <div>
             <label for="pool-name-input" class="block text-xs font-bold text-gray-700 mb-1.5">
-              Group Name <span class="text-gray-400 font-medium">(Optional)</span>
+              Group Name <span class="text-[#F26A2E]" aria-hidden="true">*</span>
             </label>
             <input
               id="pool-name-input"
               v-model="groupName"
               type="text"
+              required
+              aria-required="true"
               placeholder="e.g. Block 4 Lunch Pool"
               @keydown.enter="handleCreate"
-              class="w-full bg-white text-gray-900 placeholder:text-gray-400 border border-gray-200 focus:border-[#FF5C1A] focus:ring-2 focus:ring-[#FF5C1A]/15 rounded-xl px-3.5 py-2.5 text-sm font-semibold outline-none transition-all"
+              class="w-full bg-white text-gray-900 placeholder:text-gray-400 border border-gray-200 focus:border-[#F26A2E] focus:ring-2 focus:ring-[#F26A2E]/15 rounded-xl px-3.5 py-2.5 text-sm font-semibold outline-none transition-all"
             />
+            <p class="mt-1.5 text-[10.5px] font-medium text-gray-400">
+              Required. This is the name friends will see.
+            </p>
             <div class="flex flex-wrap gap-1.5 mt-2">
               <button
                 v-for="preset in namePresets"
@@ -89,7 +94,7 @@
                 type="button"
                 @click="groupName = preset"
                 class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer"
-                :class="groupName === preset ? 'bg-[#FFF4EE] border-[#FF5C1A] text-[#FF5C1A]' : 'bg-[#FAFAFA] border-gray-200/80 text-gray-600 hover:border-gray-300'"
+                :class="groupName === preset ? 'bg-[#FFF4EE] border-[#F26A2E] text-[#F26A2E]' : 'bg-[#FAFAFA] border-gray-200/80 text-gray-600 hover:border-gray-300'"
               >
                 {{ preset }}
               </button>
@@ -140,7 +145,7 @@
                 type="button"
                 @click="copyInviteLink"
                 class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors shrink-0 inline-flex items-center gap-1 cursor-pointer"
-                :class="copied ? 'bg-emerald-600 text-white' : 'bg-[#FFF4EE] text-[#FF5C1A] hover:bg-orange-100'"
+                :class="copied ? 'bg-emerald-600 text-white' : 'bg-[#FFF4EE] text-[#F26A2E] hover:bg-orange-100'"
               >
                 <Check v-if="copied" class="w-3.5 h-3.5" aria-hidden="true" />
                 <Copy v-else class="w-3.5 h-3.5" aria-hidden="true" />
@@ -165,8 +170,8 @@
             <button
               type="button"
               @click="handleCreate"
-              :disabled="creating"
-              class="w-full py-3.5 rounded-xl bg-[#FF5C1A] hover:bg-[#e54e12] text-white text-sm font-bold shadow-[0_6px_18px_-4px_rgba(255,92,26,0.45)] flex items-center justify-center gap-2 transition-all disabled:opacity-60 cursor-pointer"
+              :disabled="creating || !groupName.trim()"
+              class="w-full py-3.5 rounded-xl bg-[#F26A2E] hover:bg-[#d95a26] text-white text-sm font-bold shadow-[0_6px_18px_-4px_rgba(242,106,46,0.45)] flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               <Loader2 v-if="creating" class="w-4 h-4 animate-spin" aria-hidden="true" />
               <template v-else>
@@ -178,7 +183,7 @@
               <NuxtLink
                 to="/dashboard/group-orders"
                 @click="close"
-                class="text-xs font-bold text-gray-500 hover:text-[#FF5C1A] transition-colors"
+                class="text-xs font-bold text-gray-500 hover:text-[#F26A2E] transition-colors"
               >
                 View past group orders
               </NuxtLink>
@@ -196,7 +201,7 @@
               <button
                 type="button"
                 @click="browseStores"
-                class="py-3 rounded-xl bg-[#FF5C1A] hover:bg-[#e54e12] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shadow-sm transition-colors cursor-pointer"
+                class="py-3 rounded-xl bg-[#F26A2E] hover:bg-[#d95a26] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shadow-sm transition-colors cursor-pointer"
               >
                 <span>Add Items Now</span>
                 <ArrowRight class="w-4 h-4" aria-hidden="true" />
@@ -256,11 +261,11 @@ const close = () => {
 }
 
 const handleCreate = async () => {
-  if (creating.value) return
+  const name = groupName.value.trim()
+  if (creating.value || !name) return
   creating.value = true
   try {
-    const finalName = groupName.value.trim() || 'Campus Group Order'
-    const group = await createGroupOrder(undefined, finalName)
+    const group = await createGroupOrder(undefined, name)
     if (cartStore.itemCount.value > 0) {
       syncWithCart()
     }
