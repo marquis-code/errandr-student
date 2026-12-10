@@ -5,130 +5,90 @@
     <main>
       <!-- ── Hero ─────────────────────────────────────────────────────── -->
       <section class="bf-hero">
-        <div class="bf-hero-glow bf-hero-glow-a" aria-hidden="true" />
-        <div class="bf-hero-glow bf-hero-glow-b" aria-hidden="true" />
-        <div class="bf-hero-lines" aria-hidden="true" />
+        <div class="bf-shell bf-hero-grid">
+          <div class="bf-hero-copy">
+            <p class="bf-eyebrow">
+              <span class="bf-eyebrow-dot" aria-hidden="true" />
+              Black Friday · 11–13 December 2026
+            </p>
 
-        <div class="bf-hero-inner">
-          <p class="bf-eyebrow">
-            <Sparkles class="h-3.5 w-3.5" aria-hidden="true" />
-            Erranders Black Weekend · 11–13 December 2026
-          </p>
+            <h1>A better<br /><span>Black Friday.</span></h1>
 
-          <!-- Banner's “2 DAYS TO GO”, but counted from the clock rather than hardcoded. -->
-          <div class="bf-count" aria-live="polite">
-            <span class="bf-count-number">{{ countdownHeadline.number }}</span>
-            <span class="bf-count-label">
-              <span>{{ countdownHeadline.top }}</span>
-              <span>{{ countdownHeadline.bottom }}</span>
-            </span>
-          </div>
+            <p class="bf-lede">
+              Fifteen coupon codes for free delivery and cart discounts, released at
+              midnight from 11 to 13 December. One code per order, while vouchers last.
+            </p>
 
-          <div class="bf-ticket">
-            <p class="bf-ticket-kicker">Erranders presents</p>
-            <h1>Black<br />Friday</h1>
-            <p class="bf-ticket-sub">{{ ticketSub }}</p>
-          </div>
-
-          <p class="bf-hero-sub">
-            Three days. Fifteen coupon codes. Instead of the usual discount, we are dropping
-            free delivery and cart discounts on the site — pick your favourite and apply it at
-            checkout.
-          </p>
-
-          <div class="bf-hero-actions">
-            <a href="#coupons" class="bf-btn bf-btn-primary">
-              Pick your coupon
-              <ArrowDown class="h-4 w-4" aria-hidden="true" />
-            </a>
-            <a href="#how" class="bf-btn bf-btn-ghost">How it works</a>
-          </div>
-
-          <!-- Precise clock is client-only so SSR and hydration never disagree on the second. -->
-          <ClientOnly>
-            <div class="bf-clock" role="timer" aria-label="Time until the next Black Friday change">
-              <div v-for="part in clockParts" :key="part.label" class="bf-clock-part">
-                <strong>{{ part.value }}</strong>
-                <span>{{ part.label }}</span>
-              </div>
+            <div class="bf-hero-actions">
+              <a href="#board" class="bf-btn bf-btn-primary">
+                Browse the board
+                <ArrowRight class="h-4 w-4" aria-hidden="true" />
+              </a>
+              <a href="#how" class="bf-link">How it works</a>
             </div>
-            <template #fallback>
-              <div class="bf-clock bf-clock-fallback" aria-hidden="true">
-                <div v-for="label in ['days', 'hrs', 'min', 'sec']" :key="label" class="bf-clock-part">
-                  <strong>--</strong>
-                  <span>{{ label }}</span>
+
+            <div class="bf-countdown">
+              <p class="bf-countdown-label">{{ countdownLabel }}</p>
+              <div class="bf-clock" role="timer" :aria-label="countdownLabel">
+                <div v-for="part in clockParts" :key="part.label" class="bf-clock-part">
+                  <strong>{{ part.value }}</strong>
+                  <span>{{ part.label }}</span>
                 </div>
               </div>
-            </template>
-          </ClientOnly>
+            </div>
+          </div>
 
-          <p class="bf-hero-note">
-            <Clock class="h-3.5 w-3.5" aria-hidden="true" />
-            Coupons drop at 12:00 am each day and expire at 11:59 pm.
-          </p>
-        </div>
-      </section>
+          <aside class="bf-overview" aria-label="Campaign overview">
+            <div class="bf-overview-head">
+              <span class="bf-overview-title">Campaign overview</span>
+              <span class="bf-status" :class="`is-${phase}`">
+                <span class="bf-status-dot" aria-hidden="true" />
+                {{ statusLabel }}
+              </span>
+            </div>
 
-      <!-- ── Marquee ──────────────────────────────────────────────────── -->
-      <div class="bf-marquee" aria-hidden="true">
-        <div class="bf-marquee-track">
-          <span v-for="(item, i) in [...marquee, ...marquee]" :key="i">
-            {{ item }}
-            <span class="bf-marquee-dot">✦</span>
-          </span>
-        </div>
-      </div>
+            <dl class="bf-stats">
+              <div>
+                <dt>Coupon codes</dt>
+                <dd>{{ promos.length || '—' }}</dd>
+              </div>
+              <div>
+                <dt>Total vouchers</dt>
+                <dd>{{ totalVouchers || '—' }}</dd>
+              </div>
+              <div>
+                <dt>Vouchers left</dt>
+                <dd>{{ totalVouchersLeft }}</dd>
+              </div>
+            </dl>
 
-      <!-- ── Important information ────────────────────────────────────── -->
-      <section class="bf-info">
-        <div class="bf-info-inner">
-          <header class="bf-section-head">
-            <p class="bf-kicker">Important information</p>
-            <h2>Same Black Friday energy. <em>A whole new way to shop it.</em></h2>
-          </header>
-
-          <ol class="bf-info-list">
-            <li>
-              <span class="bf-info-num">1</span>
-              <p>
-                It's almost time! Our Black Friday kicks off this Friday, <strong>11 December
-                2026</strong>. You didn't think we'd choose any other day, did you? 😉
-              </p>
-            </li>
-            <li>
-              <span class="bf-info-num">2</span>
-              <p>
-                Only this time, we are doing things a little differently. The event runs for
-                three consecutive days — <strong>11th to 13th December 2026</strong>. 😋
-              </p>
-            </li>
-            <li>
-              <span class="bf-info-num">3</span>
-              <p>
-                Here's the fun part: instead of the usual discount, we are dropping exciting
-                coupons right here on the website, and you get to pick your favourite. 🎟️
-              </p>
-            </li>
-          </ol>
+            <div class="bf-overview-note">
+              <p>One code per order. One use per customer, per code.</p>
+              <p>All times West Africa Time (GMT+1).</p>
+            </div>
+          </aside>
         </div>
       </section>
 
       <!-- ── Coupon board ─────────────────────────────────────────────── -->
-      <section id="coupons" class="bf-board">
-        <div class="bf-board-inner">
-          <header class="bf-board-head">
+      <section id="board" class="bf-board">
+        <div class="bf-shell">
+          <header class="bf-section-head">
             <div>
-              <p class="bf-kicker bf-kicker-light">The coupon board</p>
-              <h2>Pick one. Copy the code. <em>Use it at checkout.</em></h2>
+              <p class="bf-kicker">Coupon board</p>
+              <h2>Choose a day. Copy a code.</h2>
             </div>
-            <p v-if="totalVouchersLeft > 0" class="bf-board-live">
-              <span class="bf-live-dot" aria-hidden="true" />
-              {{ totalVouchersLeft }} vouchers left across all three days
+            <p v-if="phase !== 'ended'" class="bf-board-count">
+              {{ totalVouchersLeft }} vouchers left
             </p>
           </header>
 
-          <!-- Day tabs -->
-          <div class="bf-tabs" role="tablist" aria-label="Black Friday days">
+          <p class="bf-section-sub">
+            Each code works only on its day, from 12:00 AM to 11:59 PM WAT. Available
+            quantities update as orders are placed.
+          </p>
+
+          <div class="bf-tabs" role="tablist" aria-label="Coupon days">
             <button
               v-for="day in days"
               :key="day.key"
@@ -137,78 +97,81 @@
               class="bf-tab"
               :class="{ 'is-active': activeDay === day.key }"
               :aria-selected="activeDay === day.key"
-              :aria-controls="`day-${day.key}`"
+              :aria-controls="`coupons-${day.key}`"
               @click="activeDay = day.key"
             >
-              <span class="bf-tab-day">{{ day.weekday }}</span>
+              <span class="bf-tab-week">{{ day.weekday }}</span>
               <span class="bf-tab-date">{{ day.dateLabel }}</span>
-              <span class="bf-tab-status" :class="`is-${dayStatus(day).state}`">
+              <span class="bf-tab-state" :class="`is-${dayStatus(day).state}`">
                 {{ dayStatus(day).label }}
               </span>
             </button>
           </div>
 
           <div
-            v-for="day in days"
-            v-show="activeDay === day.key"
-            :id="`day-${day.key}`"
-            :key="day.key"
+            :id="`coupons-${activeDay}`"
             role="tabpanel"
-            class="bf-day-panel"
+            :aria-label="`${activeDayObj.weekday} ${activeDayObj.dateLabel} coupons`"
           >
-            <div v-if="loading" class="bf-grid" aria-hidden="true">
-              <div v-for="i in 5" :key="i" class="bf-card bf-card-skeleton">
-                <div class="bf-skel bf-skel-sm" />
-                <div class="bf-skel bf-skel-lg" />
-                <div class="bf-skel bf-skel-md" />
-                <div class="bf-skel bf-skel-code" />
-              </div>
+            <div v-if="loading" class="bf-state">
+              <span class="bf-state-dot" aria-hidden="true" />
+              Loading coupons…
             </div>
 
-            <div v-else-if="loadError" class="bf-empty">
-              <p>We couldn't load the coupons just now.</p>
-              <button type="button" class="bf-btn bf-btn-primary" @click="loadCampaign">
+            <div v-else-if="loadError" class="bf-state">
+              <p>We couldn't load the coupon board.</p>
+              <button type="button" class="bf-btn bf-btn-secondary" @click="loadCampaign">
                 Try again
               </button>
             </div>
 
-            <div v-else-if="!promosForDay(day.key).length" class="bf-empty">
-              <p>No coupons are listed for this day yet. Check back shortly.</p>
+            <div v-else-if="!promosForDay(activeDay).length" class="bf-state">
+              No coupons are listed for this day yet.
             </div>
 
-            <div v-else class="bf-grid">
+            <div v-else class="bf-table">
+              <div class="bf-table-head" aria-hidden="true">
+                <span>Offer</span>
+                <span>Applies to</span>
+                <span>Availability</span>
+                <span>Code</span>
+                <span />
+              </div>
+
               <article
-                v-for="promo in promosForDay(day.key)"
+                v-for="promo in promosForDay(activeDay)"
                 :key="promo.code"
-                class="bf-card"
+                class="bf-row"
                 :class="{
-                  'is-spent': slotsLeft(promo) === 0,
-                  'is-ended': dayStatus(day).state === 'ended',
+                  'is-soldout': slotsLeft(promo) === 0,
+                  'is-ended': dayStatus(activeDayObj).state === 'ended',
                 }"
               >
-                <header class="bf-card-top">
-                  <span class="bf-chip">{{ offerView(promo).badge }}</span>
-                  <span class="bf-slots" :class="{ 'is-low': slotsLeft(promo) <= 2 }">
-                    <template v-if="dayStatus(day).state === 'ended'">Ended</template>
-                    <template v-else-if="slotsLeft(promo) === 0">Fully claimed</template>
-                    <template v-else>{{ slotsLeft(promo) }} of {{ promo.maxUsageCount }} left</template>
-                  </span>
-                </header>
-
-                <h3 class="bf-offer">{{ offerView(promo).title }}</h3>
-                <p class="bf-rule">{{ offerView(promo).rule }}</p>
-
-                <div class="bf-slots-bar" aria-hidden="true">
-                  <span :style="{ width: slotsPercent(promo) + '%' }" />
+                <div class="bf-cell bf-cell-offer">
+                  <h3>{{ offerView(promo).title }}</h3>
+                  <p>{{ offerView(promo).rule }}</p>
                 </div>
 
-                <div class="bf-perf" aria-hidden="true" />
+                <div class="bf-cell bf-cell-applies">
+                  <strong>{{ offerView(promo).target }}</strong>
+                  <span>{{ offerView(promo).condition }}</span>
+                </div>
 
-                <footer class="bf-card-bottom">
+                <div class="bf-cell bf-cell-availability">
+                  <div class="bf-avail-line">
+                    <strong>{{ slotsLeft(promo) }}</strong>
+                    <span>of {{ promo.maxUsageCount }} left</span>
+                  </div>
+                  <div class="bf-avail-bar" aria-hidden="true">
+                    <span :style="{ width: slotsPercent(promo) + '%' }" />
+                  </div>
+                </div>
+
+                <div class="bf-cell bf-cell-code">
                   <button
                     type="button"
                     class="bf-code"
-                    :disabled="slotsLeft(promo) === 0 || dayStatus(day).state === 'ended'"
+                    :disabled="!canCopy(promo)"
                     :aria-label="`Copy coupon code ${promo.code}`"
                     @click="copyCode(promo)"
                   >
@@ -216,128 +179,109 @@
                     <Check v-if="copiedCode === promo.code" class="h-3.5 w-3.5" aria-hidden="true" />
                     <Copy v-else class="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
+                  <span class="bf-code-state">{{ codeState(promo) }}</span>
+                </div>
 
-                  <span v-if="slotsLeft(promo) === 0" class="bf-locked">
-                    All claimed
-                  </span>
+                <div class="bf-cell bf-cell-action">
                   <NuxtLink
-                    v-else-if="dayStatus(day).state === 'live'"
+                    v-if="canShop(promo)"
                     to="/vendors"
-                    class="bf-shop"
+                    class="bf-row-btn"
                   >
-                    Shop now
+                    Shop
                     <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" />
                   </NuxtLink>
-                  <span v-else-if="dayStatus(day).state === 'upcoming'" class="bf-locked">
-                    <Lock class="h-3.5 w-3.5" aria-hidden="true" />
-                    Use from {{ day.dateLabel }}
+                  <span v-else class="bf-row-muted">
+                    {{ slotsLeft(promo) === 0 ? 'Claimed' : dayStatus(activeDayObj).state === 'ended' ? 'Ended' : '—' }}
                   </span>
-                  <span v-else class="bf-locked">Ended</span>
-                </footer>
+                </div>
               </article>
             </div>
           </div>
+
+          <p class="bf-board-foot">
+            Vouchers are shared across customers. A code stops working the moment its
+            allowance is used or its day ends.
+          </p>
         </div>
       </section>
 
       <!-- ── How it works ─────────────────────────────────────────────── -->
       <section id="how" class="bf-how">
-        <div class="bf-how-inner">
-          <header class="bf-section-head bf-section-head-center">
-            <p class="bf-kicker">Three little steps</p>
-            <h2>From “nice one” to <em>delivered.</em></h2>
-          </header>
+        <div class="bf-shell">
+          <p class="bf-kicker">How it works</p>
+          <h2>From code to checkout.</h2>
 
           <div class="bf-steps">
-            <div class="bf-step">
-              <span class="bf-step-icon"><Ticket class="h-5 w-5" aria-hidden="true" /></span>
+            <article class="bf-step">
               <span class="bf-step-num">01</span>
-              <h3>Pick your favourite</h3>
-              <p>Tap the day, read the offer and choose the coupon that fits the errand you have in mind.</p>
-            </div>
-            <div class="bf-step">
-              <span class="bf-step-icon"><Copy class="h-5 w-5" aria-hidden="true" /></span>
+              <h3>Pick a day</h3>
+              <p>
+                Each day has its own five codes. The board shows exactly what is live
+                today and how many vouchers are left.
+              </p>
+            </article>
+            <article class="bf-step">
               <span class="bf-step-num">02</span>
               <h3>Copy the code</h3>
-              <p>Codes look like <code>BF11-FREEDEL</code>. Copy one now, or come back when it goes live.</p>
-            </div>
-            <div class="bf-step">
-              <span class="bf-step-icon"><ShoppingBag class="h-5 w-5" aria-hidden="true" /></span>
+              <p>
+                Copy any available code. Codes for later days can be saved now and used
+                from 12:00 AM on their day.
+              </p>
+            </article>
+            <article class="bf-step">
               <span class="bf-step-num">03</span>
-              <h3>Apply it at checkout</h3>
-              <p>Add your items, paste the code in the promo box on the cart and watch the total drop.</p>
-            </div>
+              <h3>Apply at checkout</h3>
+              <p>
+                Paste the code into the promo field on your cart. The discount is applied
+                before payment, and the final total is shown before you pay.
+              </p>
+            </article>
           </div>
         </div>
       </section>
 
-      <!-- ── Fine print + share ───────────────────────────────────────── -->
-      <section class="bf-fine">
-        <div class="bf-fine-inner">
-          <div class="bf-fine-copy">
-            <p class="bf-kicker bf-kicker-light">The small print</p>
-            <h2>Good to know <em>before you pick.</em></h2>
+      <!-- ── Terms + support ──────────────────────────────────────────── -->
+      <section class="bf-details">
+        <div class="bf-shell bf-details-grid">
+          <div class="bf-terms">
+            <p class="bf-kicker">Campaign terms</p>
+            <h2>The details.</h2>
             <ul>
-              <li>One coupon per order — codes cannot be combined or stacked.</li>
-              <li>Each code can be used once per customer, while slots last.</li>
-              <li>Delivery coupons cover the delivery fee only, up to ₦300 (free) or ₦150 (half-price).</li>
-              <li>Valid on standard on-demand errands; custom errands and scheduled/pre-orders are excluded.</li>
-              <li>Each day's coupons expire at 11:59 pm that day. When they're gone, they're gone.</li>
-              <li>No cash value, no extensions, and no refunds on an unused coupon.</li>
+              <li>One coupon per order. Codes cannot be combined or stacked.</li>
+              <li>Each code can be used once per customer, while vouchers last.</li>
+              <li>Delivery coupons cover the delivery fee only, up to ₦300 for free delivery and ₦150 for half-price delivery.</li>
+              <li>Valid on standard on-demand errands. Custom errands and scheduled or pre-orders are excluded.</li>
+              <li>Each day's codes expire at 11:59 PM WAT. There are no extensions or restocks.</li>
+              <li>Coupons have no cash value and cannot be refunded once used.</li>
             </ul>
           </div>
 
-          <div class="bf-share">
-            <p class="bf-share-title">Send it to the group chat</p>
-            <p class="bf-share-copy">
-              The delivery fee is cheaper when you split it. Share the coupon board so nobody
-              misses the drop.
+          <aside class="bf-support">
+            <h3>Need a hand?</h3>
+            <p>
+              If a code won't apply, check the minimum order and that your cart is a
+              standard on-demand errand. Our team can look at the order with you.
             </p>
-            <button type="button" class="bf-btn bf-btn-whatsapp" @click="shareWhatsApp">
-              <MessageCircle class="h-4 w-4" aria-hidden="true" />
-              Share on WhatsApp
+            <NuxtLink to="/contact" class="bf-btn bf-btn-secondary">Contact support</NuxtLink>
+            <button type="button" class="bf-share" @click="shareNative">
+              Share this page
+              <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" />
             </button>
-            <button type="button" class="bf-btn bf-btn-ghost" @click="shareNative">
-              <Share2 class="h-4 w-4" aria-hidden="true" />
-              Share link
-            </button>
-            <p class="bf-share-note">erranders.org/black-friday</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- ── Closing ──────────────────────────────────────────────────── -->
-      <section class="bf-closing">
-        <p class="bf-kicker">Erranders · campus errands, delivered</p>
-        <h2>One less errand.<br /><em>One more Black Friday.</em></h2>
-        <div class="bf-hero-actions">
-          <a href="#coupons" class="bf-btn bf-btn-primary">
-            See the coupons
-            <ArrowRight class="h-4 w-4" aria-hidden="true" />
-          </a>
-          <NuxtLink to="/errands/custom" class="bf-btn bf-btn-ghost">Send an errand</NuxtLink>
+          </aside>
         </div>
       </section>
     </main>
+
+    <LandingFooter />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
-import {
-  ArrowDown,
-  ArrowRight,
-  Check,
-  Clock,
-  Copy,
-  Lock,
-  MessageCircle,
-  Share2,
-  ShoppingBag,
-  Sparkles,
-  Ticket,
-} from 'lucide-vue-next';
+import { ArrowRight, Check, Copy } from 'lucide-vue-next';
 import LandingNavbar from '@/components/LandingNavbar.vue';
+import LandingFooter from '@/components/LandingFooter.vue';
 import { GATEWAY_ENDPOINT } from '@/api_factory/axios.config';
 import { useCustomToast } from '@/composables/core/useCustomToast';
 
@@ -348,25 +292,25 @@ const CAMPAIGN_START = new Date('2026-12-11T00:00:00+01:00').getTime();
 const CAMPAIGN_END = new Date('2026-12-14T00:00:00+01:00').getTime();
 
 useHead({
-  title: 'Black Friday on Erranders — coupons, 11–13 December 2026',
+  title: 'Black Friday 2026 — Erranders coupons, 11–13 December',
   meta: [
     {
       name: 'description',
       content:
-        'Erranders Black Friday runs 11–13 December 2026. Free delivery and cart coupons drop daily on the site — pick your favourite, copy the code and apply it at checkout.',
+        'Fifteen Erranders coupon codes for free delivery and cart discounts, 11–13 December 2026. Choose a day, copy a code and apply it at checkout.',
     },
-    { property: 'og:title', content: 'Black Friday on Erranders — 11–13 December 2026' },
+    { property: 'og:title', content: 'Black Friday 2026 — Erranders' },
     {
       property: 'og:description',
-      content: 'Three days. Fifteen coupon codes. Free delivery and up to ₦2,000 off — pick your favourite.',
+      content: 'Fifteen coupon codes across three days. Free delivery and up to ₦2,000 off.',
     },
     { property: 'og:type', content: 'website' },
     { property: 'og:url', content: 'https://www.erranders.org/black-friday' },
     { name: 'twitter:card', content: 'summary_large_image' },
-    { name: 'twitter:title', content: 'Black Friday on Erranders' },
+    { name: 'twitter:title', content: 'Black Friday 2026 — Erranders' },
     {
       name: 'twitter:description',
-      content: 'Coupons drop 11–13 December 2026 — free delivery and up to ₦2,000 off.',
+      content: 'Fifteen coupon codes across three days. Free delivery and up to ₦2,000 off.',
     },
   ],
 });
@@ -402,7 +346,6 @@ const loadError = ref(false);
 const activeDay = ref('');
 const copiedCode = ref('');
 
-/* ── Campaign days, keyed by the Lagos calendar date of each code's start. ── */
 const lagosDateKey = (value: string | number | Date) =>
   new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Africa/Lagos',
@@ -414,7 +357,7 @@ const lagosDateKey = (value: string | number | Date) =>
 const days: CampaignDay[] = [0, 1, 2].map((offset) => {
   const start = CAMPAIGN_START + offset * 86_400_000;
   const end = start + 86_400_000;
-  const date = new Date(start + 3_600_000); // midday Lagos, avoids UTC date drift
+  const date = new Date(start + 3_600_000);
   return {
     key: lagosDateKey(date),
     weekday: new Intl.DateTimeFormat('en-NG', { timeZone: 'Africa/Lagos', weekday: 'long' }).format(date),
@@ -434,61 +377,64 @@ const phase = computed(() => {
   return 'ended';
 });
 
-const countdownHeadline = computed(() => {
-  if (phase.value === 'ended') {
-    return { number: '0', top: 'days', bottom: 'left' };
-  }
+const dayNumber = computed(() =>
+  Math.min(3, Math.max(1, Math.floor((now.value - CAMPAIGN_START) / 86_400_000) + 1)),
+);
+
+const nextDropTarget = computed(() => {
+  if (phase.value === 'upcoming') return CAMPAIGN_START;
   if (phase.value === 'live') {
-    const dayNumber = Math.min(3, Math.floor((now.value - CAMPAIGN_START) / 86_400_000) + 1);
-    return { number: String(dayNumber), top: 'of', bottom: '3 days' };
+    const next = days.find((day) => day.start > now.value);
+    return next ? next.start : CAMPAIGN_END;
   }
-  const daysLeft = Math.max(1, Math.ceil((CAMPAIGN_START - now.value) / 86_400_000));
-  return {
-    number: String(daysLeft),
-    top: daysLeft === 1 ? 'day' : 'days',
-    bottom: 'to go',
-  };
+  return now.value;
 });
 
-const ticketSub = computed(() => {
-  if (phase.value === 'live') return 'is here';
-  if (phase.value === 'ended') return 'has ended';
-  return 'is almost here';
+const isFinalDay = computed(() => phase.value === 'live' && now.value >= days[2].start);
+
+const countdownLabel = computed(() => {
+  if (phase.value === 'ended') return 'The campaign has ended';
+  if (phase.value === 'live') {
+    return isFinalDay.value
+      ? `Day 3 of 3 · ends in`
+      : `Day ${dayNumber.value} of 3 · next drop in`;
+  }
+  return 'The first drop starts in';
 });
 
 const clockParts = computed(() => {
-  const target = phase.value === 'upcoming' ? CAMPAIGN_START : CAMPAIGN_END;
-  const diff = Math.max(0, target - now.value);
+  const diff = Math.max(0, nextDropTarget.value - now.value);
   const totalSeconds = Math.floor(diff / 1000);
-  const days = Math.floor(totalSeconds / 86_400);
-  const hours = Math.floor((totalSeconds % 86_400) / 3_600);
-  const minutes = Math.floor((totalSeconds % 3_600) / 60);
-  const seconds = totalSeconds % 60;
   const pad = (n: number) => String(n).padStart(2, '0');
   return [
-    { value: pad(days), label: 'days' },
-    { value: pad(hours), label: 'hrs' },
-    { value: pad(minutes), label: 'min' },
-    { value: pad(seconds), label: 'sec' },
+    { value: pad(Math.floor(totalSeconds / 86_400)), label: 'Days' },
+    { value: pad(Math.floor((totalSeconds % 86_400) / 3_600)), label: 'Hours' },
+    { value: pad(Math.floor((totalSeconds % 3_600) / 60)), label: 'Minutes' },
+    { value: pad(totalSeconds % 60), label: 'Seconds' },
   ];
+});
+
+const statusLabel = computed(() => {
+  if (phase.value === 'upcoming') return 'Scheduled';
+  if (phase.value === 'live') return `Live · Day ${dayNumber.value}`;
+  return 'Ended';
 });
 
 const dayStatus = (day: CampaignDay) => {
   if (now.value < day.start) {
     const hours = Math.max(1, Math.ceil((day.start - now.value) / 3_600_000));
     const startsTomorrow = lagosDateKey(day.start) === lagosDateKey(now.value + 86_400_000);
-    const label =
-      hours <= 12 ? `Starts in ${hours}h` : startsTomorrow ? 'Starts tomorrow' : `Starts ${day.weekday}`;
-    return { state: 'upcoming' as const, label };
+    return {
+      state: 'upcoming' as const,
+      label: hours <= 12 ? `Starts in ${hours}h` : startsTomorrow ? 'Starts tomorrow' : `Starts ${day.weekday}`,
+    };
   }
   if (now.value >= day.end) return { state: 'ended' as const, label: 'Ended' };
   return { state: 'live' as const, label: 'Live now' };
 };
 
-/**
- * Lead with free delivery, then follow the published plan's order. The API sorts by
- * value, which would bury the ₦300 delivery coupon under the bigger cart discounts.
- */
+const activeDayObj = computed(() => days.find((day) => day.key === activeDay.value) || days[0]);
+
 const offerRank = (promo: CampaignPromo) => {
   if (promo.appliesToDeliveryFeeOnly && promo.value >= 100) return 0;
   if (!promo.appliesToDeliveryFeeOnly && promo.value === 1000) return 1;
@@ -511,9 +457,12 @@ const slotsPercent = (promo: CampaignPromo) => {
   return Math.round((slotsLeft(promo) / promo.maxUsageCount) * 100);
 };
 
+const totalVouchers = computed(() =>
+  promos.value.reduce((sum, promo) => sum + (promo.maxUsageCount ?? 0), 0),
+);
+
 const totalVouchersLeft = computed(() => {
   if (phase.value === 'ended') return 0;
-  // Slots on a day that has already closed are gone, not “left”.
   return promos.value
     .filter((promo) => new Date(promo.expiresAt).getTime() > now.value)
     .reduce((sum, promo) => sum + slotsLeft(promo), 0);
@@ -525,30 +474,35 @@ const offerView = (promo: CampaignPromo) => {
   if (promo.appliesToDeliveryFeeOnly) {
     const isFree = promo.value >= 100;
     return {
-      badge: 'Delivery',
-      title: isFree ? 'Free delivery' : `${promo.value}% off delivery`,
+      title: isFree ? 'Free delivery' : 'Half-price delivery',
       rule: isFree
-        ? `Up to ${money(promo.maxDiscountAmount)} covered · normal errands`
-        : `Half the delivery fee, up to ${money(promo.maxDiscountAmount)} · normal errands`,
+        ? `Up to ${money(promo.maxDiscountAmount)} covered`
+        : `Half the delivery fee, up to ${money(promo.maxDiscountAmount)}`,
+      target: 'Delivery fee',
+      condition: 'Normal errands',
     };
   }
   return {
-    badge: 'Cart',
     title: `${money(promo.value)} off`,
-    rule: promo.minOrderAmount
-      ? `On orders of ${money(promo.minOrderAmount)} and above`
-      : 'No minimum order',
+    rule: promo.minOrderAmount ? `Minimum order ${money(promo.minOrderAmount)}` : 'No minimum order',
+    target: 'Order total',
+    condition: 'Standard errands',
   };
 };
 
-const marquee = [
-  'Free delivery',
-  '₦1,000 off',
-  'Half-price delivery',
-  '₦2,000 off',
-  '₦500 off',
-  '11–13 December',
-];
+const canCopy = (promo: CampaignPromo) =>
+  slotsLeft(promo) > 0 && dayStatus(activeDayObj.value).state !== 'ended';
+
+const canShop = (promo: CampaignPromo) =>
+  slotsLeft(promo) > 0 && dayStatus(activeDayObj.value).state === 'live';
+
+const codeState = (promo: CampaignPromo) => {
+  const status = dayStatus(activeDayObj.value);
+  if (status.state === 'ended') return 'Expired';
+  if (slotsLeft(promo) === 0) return 'Fully claimed';
+  if (status.state === 'live') return 'Active today';
+  return `Starts ${activeDayObj.value.dateLabel}`;
+};
 
 const loadCampaign = async () => {
   loading.value = true;
@@ -566,14 +520,13 @@ const loadCampaign = async () => {
 };
 
 const copyCode = async (promo: CampaignPromo) => {
-  const text = promo.code;
+  if (!canCopy(promo)) return;
   try {
     if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(promo.code);
     } else {
-      // Older mobile browsers on http(s) inversion still need a fallback.
       const area = document.createElement('textarea');
-      area.value = text;
+      area.value = promo.code;
       area.setAttribute('readonly', '');
       area.style.position = 'fixed';
       area.style.opacity = '0';
@@ -582,41 +535,43 @@ const copyCode = async (promo: CampaignPromo) => {
       document.execCommand('copy');
       document.body.removeChild(area);
     }
-    copiedCode.value = text;
-    const day = days.find((d) => lagosDateKey(promo.startsAt) === d.key);
-    const when = day && now.value < day.start ? `Use it from ${day.dateLabel}.` : 'Paste it in the promo box at checkout.';
-    showToast({ title: `${text} copied`, message: when, toastType: 'success' });
+    copiedCode.value = promo.code;
+    const state = dayStatus(activeDayObj.value).state;
+    showToast({
+      title: 'Code copied',
+      message:
+        state === 'live'
+          ? 'Paste it into the promo field on your cart.'
+          : `Keep it safe — it works from ${activeDayObj.value.dateLabel}.`,
+      toastType: 'success',
+    });
     setTimeout(() => {
-      if (copiedCode.value === text) copiedCode.value = '';
+      if (copiedCode.value === promo.code) copiedCode.value = '';
     }, 2000);
   } catch {
     showToast({
       title: 'Could not copy',
-      message: `Select the code and copy it manually: ${text}`,
+      message: `Select the code and copy it manually: ${promo.code}`,
       toastType: 'error',
     });
   }
 };
 
 const shareText = () =>
-  `Erranders Black Friday 🎟️ 11–13 December — free delivery and up to ₦2,000 off. Pick your coupon: https://www.erranders.org/black-friday`;
-
-const shareWhatsApp = () => {
-  window.open(`https://wa.me/?text=${encodeURIComponent(shareText())}`, '_blank', 'noopener,noreferrer');
-};
+  `Erranders Black Friday: 15 coupon codes from 11–13 December. ${typeof window !== 'undefined' ? window.location.origin : 'https://www.erranders.org'}/black-friday`;
 
 const shareNative = async () => {
   try {
     if (navigator.share) {
       await navigator.share({
-        title: 'Black Friday on Erranders',
-        text: 'Coupons drop 11–13 December — pick your favourite.',
-        url: 'https://www.erranders.org/black-friday',
+        title: 'Black Friday 2026 — Erranders',
+        text: 'Fifteen coupon codes across three days. Free delivery and up to ₦2,000 off.',
+        url: `${window.location.origin}/black-friday`,
       });
       return;
     }
     await navigator.clipboard.writeText(shareText());
-    showToast({ title: 'Link copied', message: 'Send it to the group chat.', toastType: 'success' });
+    showToast({ title: 'Link copied', message: 'Share it with your campus.', toastType: 'success' });
   } catch {
     /* cancelled */
   }
@@ -628,10 +583,9 @@ let refresh: ReturnType<typeof setInterval> | null = null;
 const pickDefaultDay = () => {
   const todayKey = lagosDateKey(Date.now());
   const today = days.find((day) => day.key === todayKey);
-  activeDay.value = today?.key || days[0].key;
+  activeDay.value = today?.key || (Date.now() >= CAMPAIGN_END ? days[2].key : days[0].key);
 };
 
-/* If the page is left open past midnight, follow the drop onto the new day. */
 watch(
   () => lagosDateKey(now.value),
   (key) => {
@@ -657,220 +611,93 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-/* ──────────────────────────────────────────────────────────────────────
-   BLACK FRIDAY — print-ticket language: heavy condensed type, amber
-   tickets with punched edges, hot orange against near-black.
-   ────────────────────────────────────────────────────────────────────── */
 .bf-page {
-  --bf-ink: #120b05;
-  --bf-ink-soft: #1d130b;
-  --bf-cream: #fff7ea;
-  --bf-orange: #ff5c1a;
-  --bf-amber: #ffb020;
-  --bf-yellow: #ffd166;
-  --bf-line: rgba(255, 192, 92, 0.22);
+  --ink: #14110e;
+  scroll-behavior: smooth;
+  --ink-soft: #1a1714;
+  --paper: #f6f3ee;
+  --surface: #ffffff;
+  --line: #e3ddd4;
+  --line-dark: #2a2520;
+  --muted: #6c655c;
+  --muted-dark: #a49c92;
+  --orange: #ff5c1a;
   min-height: 100vh;
-  background: var(--bf-ink);
-  color: var(--bf-cream);
+  background: var(--paper);
+  color: var(--ink);
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
-.bf-page em {
-  font-style: italic;
-  color: var(--bf-amber);
+.bf-shell {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px;
 }
 
 /* ── Hero ─────────────────────────────────────────────────────────── */
 .bf-hero {
-  position: relative;
-  overflow: hidden;
-  padding: 128px 24px 74px;
   background:
-    radial-gradient(ellipse at 50% -18%, rgba(255, 138, 0, 0.5), transparent 54%),
-    radial-gradient(ellipse at 12% 112%, rgba(255, 60, 0, 0.28), transparent 46%),
-    linear-gradient(180deg, #1a0d03 0%, #0f0803 46%, #120b05 100%);
-  text-align: center;
+    radial-gradient(ellipse at 88% 0%, rgba(255, 92, 26, 0.12), transparent 42%),
+    #0f0d0b;
+  color: #f8f5f0;
+  padding: 148px 0 76px;
 }
 
-.bf-hero-glow {
-  position: absolute;
-  border-radius: 999px;
-  filter: blur(70px);
-  opacity: 0.55;
-  pointer-events: none;
-}
-
-.bf-hero-glow-a {
-  width: 460px;
-  height: 460px;
-  top: -160px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(255, 140, 0, 0.5);
-}
-
-.bf-hero-glow-b {
-  width: 300px;
-  height: 300px;
-  bottom: -140px;
-  right: -60px;
-  background: rgba(255, 60, 0, 0.32);
-}
-
-.bf-hero-lines {
-  position: absolute;
-  inset: 0;
-  opacity: 0.16;
-  background: repeating-linear-gradient(
-    115deg,
-    rgba(255, 200, 120, 0.22) 0 1px,
-    transparent 1px 26px
-  );
-  mask-image: radial-gradient(ellipse at 50% 20%, #000 0%, transparent 72%);
-  pointer-events: none;
-}
-
-.bf-hero-inner {
-  position: relative;
-  z-index: 1;
-  max-width: 820px;
-  margin: 0 auto;
+.bf-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(300px, 0.82fr);
+  gap: 56px;
+  align-items: center;
 }
 
 .bf-eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  margin: 0 0 18px;
-  padding: 6px 12px;
-  border: 1px solid var(--bf-line);
-  border-radius: 999px;
-  font-size: 9.5px;
+  gap: 8px;
+  margin: 0 0 20px;
+  font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--bf-yellow);
-  background: rgba(255, 170, 40, 0.08);
+  color: #ffb89c;
 }
 
-/* “2 DAYS TO GO” — the banner's biggest idea. */
-.bf-count {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 10px;
-  margin: 6px 0 4px;
-  color: var(--bf-orange);
-  line-height: 0.82;
-  text-transform: uppercase;
+.bf-eyebrow-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--orange);
+  box-shadow: 0 0 0 3px rgba(255, 92, 26, 0.16);
 }
 
-.bf-count-number {
-  font-size: clamp(92px, 17vw, 168px);
-  font-weight: 900;
-  letter-spacing: -0.06em;
-  background: linear-gradient(180deg, #ff7a29 0%, #e83800 88%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 10px 28px rgba(255, 70, 0, 0.32));
-}
-
-.bf-count-label {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  padding-bottom: 12px;
-  font-size: clamp(30px, 5.4vw, 52px);
-  font-weight: 900;
-  letter-spacing: -0.035em;
-  color: #ff5c1a;
-  text-align: left;
-}
-
-/* Ticket. Punched edges are drawn over the gradient with hero-coloured dots. */
-.bf-ticket {
-  position: relative;
-  width: min(100%, 620px);
-  margin: 12px auto 0;
-  padding: 26px 30px 24px;
-  background:
-    radial-gradient(circle at 50% 0%, rgba(255, 247, 220, 0.55), transparent 62%),
-    linear-gradient(160deg, #ffc63c 0%, #ffab12 48%, #ff8a00 100%);
-  color: #241100;
-  border-radius: 8px;
-  box-shadow:
-    0 26px 60px rgba(255, 92, 26, 0.24),
-    inset 0 0 0 2px rgba(70, 28, 0, 0.16);
-  transform: rotate(-0.6deg);
-}
-
-.bf-ticket::before,
-.bf-ticket::after {
-  content: '';
-  position: absolute;
-  left: 4px;
-  right: 4px;
-  height: 10px;
-  background-image: radial-gradient(circle at 5px 5px, #140b04 4.6px, transparent 5px);
-  background-size: 12px 10px;
-  background-repeat: repeat-x;
-  pointer-events: none;
-}
-
-.bf-ticket::before {
-  top: -5px;
-}
-
-.bf-ticket::after {
-  bottom: -5px;
-}
-
-.bf-ticket-kicker {
-  margin: 0 0 2px;
-  font-size: 9px;
-  font-weight: 900;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: rgba(50, 18, 0, 0.62);
-}
-
-.bf-ticket h1 {
+.bf-hero h1 {
   margin: 0;
-  font-size: clamp(46px, 9vw, 84px);
-  font-weight: 900;
-  font-style: italic;
-  line-height: 0.86;
-  letter-spacing: -0.045em;
-  text-transform: uppercase;
-  color: #2a1200;
-  text-shadow: 0 2px 0 rgba(255, 247, 220, 0.38);
+  text-wrap: balance;
+  font-size: clamp(46px, 6.2vw, 74px);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+  color: #fbf9f6;
 }
 
-.bf-ticket-sub {
-  margin: 8px 0 0;
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: #7a2c00;
+.bf-hero h1 span {
+  color: var(--orange);
 }
 
-.bf-hero-sub {
-  max-width: 56ch;
-  margin: 24px auto 0;
-  font-size: 14px;
+.bf-lede {
+  max-width: 52ch;
+  margin: 22px 0 0;
+  font-size: 14.5px;
   line-height: 1.7;
-  color: rgba(255, 247, 234, 0.72);
+  color: #aba39a;
 }
 
 .bf-hero-actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 24px;
+  align-items: center;
+  gap: 20px;
+  margin-top: 30px;
 }
 
 .bf-btn {
@@ -879,81 +706,100 @@ onUnmounted(() => {
   justify-content: center;
   gap: 8px;
   min-height: 44px;
-  padding: 0 20px;
+  padding: 0 18px;
+  border: 0;
   border-radius: 10px;
-  border: 1px solid transparent;
   font-size: 12.5px;
   font-weight: 800;
-  letter-spacing: 0.01em;
   text-decoration: none;
   cursor: pointer;
-  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 
-.bf-btn:focus-visible {
-  outline: 2px solid var(--bf-yellow);
+.bf-btn:focus-visible,
+.bf-link:focus-visible,
+.bf-code:focus-visible,
+.bf-tab:focus-visible,
+.bf-row-btn:focus-visible,
+.bf-share:focus-visible {
+  outline: 2px solid var(--orange);
   outline-offset: 3px;
 }
 
 .bf-btn-primary {
-  background: linear-gradient(160deg, #ff7a1f, #f23c00);
+  background: var(--orange);
   color: #fff;
-  box-shadow: 0 14px 30px rgba(255, 70, 0, 0.28);
 }
 
 .bf-btn-primary:hover {
-  transform: translateY(-2px);
+  background: #ff7433;
 }
 
-.bf-btn-ghost {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(255, 200, 120, 0.26);
-  color: var(--bf-cream);
+.bf-btn-secondary {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
 }
 
-.bf-btn-ghost:hover {
-  border-color: rgba(255, 200, 120, 0.56);
-  color: var(--bf-yellow);
+.bf-btn-secondary:hover {
+  border-color: var(--ink);
 }
 
-.bf-btn-whatsapp {
-  background: #1faa53;
-  color: #04120a;
+.bf-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #d8d1c7;
+  text-decoration: none;
+  border-bottom: 1px solid #3a342d;
+  padding-bottom: 3px;
 }
 
-.bf-btn-whatsapp:hover {
-  background: #25c761;
-  transform: translateY(-2px);
+.bf-link:hover {
+  color: #fff;
+  border-color: #8c8378;
+}
+
+.bf-countdown {
+  margin-top: 44px;
+}
+
+.bf-countdown-label {
+  margin: 0 0 10px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8f877c;
 }
 
 .bf-clock {
-  display: inline-flex;
-  gap: 8px;
-  margin-top: 26px;
-  padding: 10px;
-  border: 1px solid var(--bf-line);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.035);
-  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: stretch;
 }
 
 .bf-clock-part {
-  min-width: 58px;
-  padding: 6px 8px;
-  border-radius: 8px;
-  background: rgba(0, 0, 0, 0.28);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 2px;
+  gap: 4px;
+  padding: 0 22px;
+  border-left: 1px solid #2b2621;
+}
+
+.bf-clock-part:first-child {
+  padding-left: 0;
+  border-left: 0;
 }
 
 .bf-clock-part strong {
-  font-size: 22px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
+  font-size: 27px;
+  font-weight: 700;
   line-height: 1;
-  color: var(--bf-yellow);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: #fbf9f6;
 }
 
 .bf-clock-part span {
@@ -961,781 +807,729 @@ onUnmounted(() => {
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(255, 247, 234, 0.5);
+  color: #7f776d;
 }
 
-.bf-clock-fallback strong {
-  color: rgba(255, 247, 234, 0.28);
+/* Overview panel */
+.bf-overview {
+  border: 1px solid var(--line-dark);
+  border-radius: 16px;
+  background: #151210;
+  padding: 22px;
 }
 
-.bf-hero-note {
+.bf-overview-head {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: fit-content;
-  margin: 16px auto 0;
-  font-size: 10.5px;
-  font-weight: 600;
-  color: rgba(255, 247, 234, 0.5);
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line-dark);
 }
 
-/* ── Marquee ──────────────────────────────────────────────────────── */
-.bf-marquee {
-  overflow: hidden;
-  border-top: 1px solid rgba(255, 120, 0, 0.32);
-  border-bottom: 1px solid rgba(255, 120, 0, 0.32);
-  background: #ff5c1a;
-  color: #1a0a00;
-}
-
-.bf-marquee-track {
-  display: inline-flex;
-  width: max-content;
-  align-items: center;
-  gap: 26px;
-  padding: 11px 0;
-  white-space: nowrap;
+.bf-overview-title {
   font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 0.18em;
+  font-weight: 800;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  animation: bf-marquee 28s linear infinite;
+  color: #9a9186;
 }
 
-.bf-marquee-dot {
-  margin-left: 26px;
-  opacity: 0.6;
-}
-
-@keyframes bf-marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-/* ── Shared section furniture ─────────────────────────────────────── */
-.bf-kicker {
-  margin: 0 0 8px;
-  font-size: 9.5px;
-  font-weight: 900;
-  letter-spacing: 0.2em;
+.bf-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid #332d26;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #a35a12;
+  color: #c9c1b6;
+  white-space: nowrap;
 }
 
-.bf-kicker-light {
-  color: var(--bf-amber);
+.bf-status-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #8a8176;
+}
+
+.bf-status.is-live {
+  border-color: rgba(255, 92, 26, 0.45);
+  color: #ffb89c;
+}
+
+.bf-status.is-live .bf-status-dot {
+  background: var(--orange);
+  box-shadow: 0 0 0 3px rgba(255, 92, 26, 0.14);
+}
+
+.bf-stats {
+  margin: 0;
+  padding: 4px 0;
+}
+
+.bf-stats div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 0;
+  border-bottom: 1px solid #221e1a;
+}
+
+.bf-stats div:last-child {
+  border-bottom: 0;
+}
+
+.bf-stats dt {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #8f877c;
+}
+
+.bf-stats dd {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: #f8f5f0;
+}
+
+.bf-overview-note {
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-dark);
+}
+
+.bf-overview-note p {
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: #8f877c;
+}
+
+.bf-overview-note p + p {
+  margin-top: 2px;
+}
+
+#board,
+#how {
+  scroll-margin-top: 96px;
+}
+
+/* ── Board ────────────────────────────────────────────────────────── */
+.bf-board {
+  padding: 80px 0 72px;
+  background: var(--paper);
 }
 
 .bf-section-head {
-  max-width: 640px;
-}
-
-.bf-section-head h2,
-.bf-board-head h2,
-.bf-fine-copy h2,
-.bf-closing h2 {
-  margin: 0;
-  font-size: clamp(28px, 4.3vw, 44px);
-  font-weight: 900;
-  letter-spacing: -0.035em;
-  line-height: 1.05;
-}
-
-.bf-section-head-center {
-  margin: 0 auto;
-  text-align: center;
-}
-
-/* Amber is a highlight on dark, unreadable on cream — darken it there. */
-.bf-info em,
-.bf-how em {
-  color: #b83f00;
-}
-
-/* ── Important information ────────────────────────────────────────── */
-.bf-info {
-  background: var(--bf-cream);
-  color: var(--bf-ink);
-}
-
-.bf-info-inner {
-  max-width: 980px;
-  margin: 0 auto;
-  padding: 72px 24px;
-}
-
-.bf-info-list {
-  display: grid;
-  gap: 12px;
-  margin: 30px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.bf-info-list li {
   display: flex;
-  gap: 16px;
-  padding: 20px 22px;
-  border: 1px solid #ecdcbf;
-  border-radius: 14px;
-  background: #fffdf8;
-}
-
-.bf-info-num {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 999px;
-  background: var(--bf-orange);
-  color: #fff;
-  font-size: 13px;
-  font-weight: 900;
-}
-
-.bf-info-list p {
-  margin: 2px 0 0;
-  font-size: 13.5px;
-  line-height: 1.65;
-  color: #4c3a28;
-}
-
-.bf-info-list strong {
-  color: #241100;
-}
-
-/* ── Coupon board ─────────────────────────────────────────────────── */
-.bf-board {
-  position: relative;
-  background:
-    radial-gradient(ellipse at 50% -10%, rgba(255, 120, 0, 0.14), transparent 55%),
-    #120b05;
-  padding: 72px 24px 80px;
-}
-
-.bf-board-inner {
-  max-width: 1080px;
-  margin: 0 auto;
-}
-
-.bf-board-head {
-  display: flex;
-  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 18px;
-  margin-bottom: 26px;
+  gap: 24px;
 }
 
-.bf-board-head h2 {
-  color: var(--bf-cream);
-  max-width: 640px;
-}
-
-.bf-board-live {
+.bf-kicker {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin: 0 0 6px;
-  font-size: 10.5px;
+  margin: 0 0 10px;
+  font-size: 9.5px;
   font-weight: 800;
-  letter-spacing: 0.04em;
-  color: rgba(255, 247, 234, 0.62);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #8a8277;
 }
 
-.bf-live-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: #34d16b;
-  box-shadow: 0 0 0 4px rgba(52, 209, 107, 0.16);
-  animation: bf-pulse 2s ease-in-out infinite;
+.bf-kicker::before {
+  content: '';
+  width: 18px;
+  height: 1px;
+  background: var(--orange);
 }
 
-@keyframes bf-pulse {
-  50% {
-    box-shadow: 0 0 0 7px rgba(52, 209, 107, 0.08);
-  }
+.bf-section-head h2,
+.bf-how h2,
+.bf-terms h2 {
+  margin: 0;
+  text-wrap: balance;
+  font-size: clamp(28px, 3.6vw, 38px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  color: var(--ink);
 }
 
-/* Tabs */
+.bf-board-count {
+  margin: 0 0 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.bf-section-sub {
+  max-width: 62ch;
+  margin: 14px 0 0;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
 .bf-tabs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  padding: 6px;
-  border: 1px solid var(--bf-line);
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.03);
+  display: flex;
+  gap: 34px;
+  margin-top: 34px;
+  border-bottom: 1px solid var(--line);
 }
 
 .bf-tab {
   display: flex;
   flex-direction: column;
-  gap: 1px;
-  padding: 12px 14px;
-  border: 1px solid transparent;
-  border-radius: 11px;
-  background: transparent;
-  color: rgba(255, 247, 234, 0.62);
+  gap: 2px;
+  padding: 0 0 14px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
   text-align: left;
   cursor: pointer;
-  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  margin-bottom: -1px;
+  transition: border-color 0.16s ease;
 }
 
-.bf-tab:hover {
-  color: var(--bf-cream);
+.bf-tab:hover .bf-tab-date {
+  color: var(--ink);
 }
 
 .bf-tab.is-active {
-  background: linear-gradient(160deg, #ffb020, #ff7a00);
-  border-color: rgba(255, 210, 120, 0.7);
-  color: #241100;
+  border-bottom-color: var(--orange);
 }
 
-.bf-tab:focus-visible {
-  outline: 2px solid var(--bf-yellow);
-  outline-offset: 2px;
-}
-
-.bf-tab-day {
-  font-size: 12.5px;
-  font-weight: 900;
-  letter-spacing: -0.01em;
+.bf-tab-week {
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #948b80;
 }
 
 .bf-tab-date {
-  font-size: 10px;
-  font-weight: 700;
-  opacity: 0.72;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #837b70;
+  transition: color 0.16s ease;
 }
 
-.bf-tab-status {
-  margin-top: 5px;
+.bf-tab.is-active .bf-tab-date {
+  color: var(--ink);
+}
+
+.bf-tab-state {
+  margin-top: 3px;
   font-size: 8.5px;
-  font-weight: 900;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #9a9186;
+}
+
+.bf-tab-state.is-live {
+  color: var(--orange);
+}
+
+.bf-tab-state.is-upcoming {
+  color: #a49a8d;
+}
+
+.bf-tab-state.is-ended {
+  color: #aaa198;
+}
+
+/* Table */
+.bf-table {
+  margin-top: 2px;
+}
+
+.bf-table-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) 0.75fr 0.8fr minmax(0, 1.1fr) 64px;
+  gap: 24px;
+  padding: 14px 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.bf-table-head span {
+  font-size: 8.5px;
+  font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+  color: #989085;
 }
 
-.bf-tab-status.is-live {
-  color: #0f7a36;
-}
-
-.bf-tab.is-active .bf-tab-status.is-live {
-  color: #084d21;
-}
-
-.bf-tab-status.is-upcoming {
-  color: #ffcf7a;
-}
-
-.bf-tab.is-active .bf-tab-status.is-upcoming {
-  color: #7a3c00;
-}
-
-.bf-tab-status.is-ended {
-  color: rgba(255, 247, 234, 0.36);
-}
-
-.bf-tab.is-active .bf-tab-status.is-ended {
-  color: rgba(36, 17, 0, 0.55);
-}
-
-/* Cards */
-.bf-grid {
+.bf-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 14px;
-  margin-top: 18px;
+  grid-template-columns: minmax(0, 1.5fr) 0.75fr 0.8fr minmax(0, 1.1fr) 64px;
+  gap: 24px;
+  align-items: center;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
+  transition: opacity 0.16s ease;
 }
 
-.bf-card {
-  position: relative;
+.bf-row.is-soldout,
+.bf-row.is-ended {
+  opacity: 0.52;
+}
+
+.bf-cell {
+  min-width: 0;
+}
+
+.bf-cell-offer h3 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+.bf-cell-offer p {
+  margin: 4px 0 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.bf-cell-applies {
   display: flex;
   flex-direction: column;
-  padding: 18px 18px 16px;
-  border-radius: 14px;
-  background: linear-gradient(168deg, #fffdf7 0%, #fff3df 100%);
-  color: var(--bf-ink);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
-  min-height: 236px;
+  gap: 2px;
 }
 
-.bf-card.is-spent,
-.bf-card.is-ended {
-  opacity: 0.58;
-  filter: saturate(0.5);
-}
-
-.bf-card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.bf-chip {
-  padding: 4px 8px;
-  border-radius: 999px;
-  background: #2a1200;
-  color: var(--bf-yellow);
-  font-size: 8.5px;
-  font-weight: 900;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.bf-slots {
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  color: #6a5238;
-  text-transform: uppercase;
-}
-
-.bf-slots.is-low {
-  color: #c23a00;
-}
-
-.bf-offer {
-  margin: 14px 0 0;
-  font-size: clamp(24px, 3.4vw, 31px);
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  text-transform: uppercase;
-  color: #231000;
-}
-
-.bf-rule {
-  margin: 8px 0 0;
+.bf-cell-applies strong {
   font-size: 11.5px;
-  line-height: 1.5;
-  color: #6f573d;
+  font-weight: 700;
+  color: #3f3a34;
 }
 
-.bf-slots-bar {
+.bf-cell-applies span {
+  font-size: 10px;
+  color: #8b8379;
+}
+
+.bf-avail-line {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.bf-avail-line strong {
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.bf-avail-line span {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.bf-avail-bar {
   height: 4px;
-  margin-top: 14px;
+  margin-top: 8px;
   border-radius: 999px;
-  background: #ecdbc0;
+  background: #e6dfd5;
   overflow: hidden;
 }
 
-.bf-slots-bar span {
+.bf-avail-bar span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #ff8a00, #ff5c1a);
-}
-
-.bf-perf {
-  position: relative;
-  height: 1px;
-  margin: 16px -18px 14px;
-  background-image: linear-gradient(90deg, #d9c3a1 52%, transparent 0);
-  background-size: 9px 1px;
-  background-repeat: repeat-x;
-}
-
-.bf-card-bottom {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: auto;
+  background: var(--orange);
 }
 
 .bf-code {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   max-width: 100%;
   padding: 8px 10px;
-  border: 1px dashed #c8ab80;
-  border-radius: 8px;
-  background: #fff8ec;
-  color: #2a1400;
+  border: 1px solid #d8d0c4;
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
   font-family: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   white-space: nowrap;
   cursor: pointer;
   transition: border-color 0.16s ease, background 0.16s ease;
 }
 
 .bf-code:hover:not(:disabled) {
-  border-color: #ff5c1a;
-  background: #fff;
-}
-
-.bf-code:focus-visible {
-  outline: 2px solid #ff5c1a;
-  outline-offset: 2px;
+  border-color: var(--ink);
+  background: #fdfbf8;
 }
 
 .bf-code:disabled {
   cursor: not-allowed;
-  opacity: 0.5;
+  color: #a49b8f;
 }
 
-.bf-shop {
+.bf-code-state {
+  display: block;
+  margin-top: 6px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #8d857a;
+}
+
+.bf-cell-action {
+  justify-self: end;
+}
+
+.bf-row-btn {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
+  padding: 8px 11px;
+  border: 1px solid #d8d0c4;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink);
   font-size: 10.5px;
-  font-weight: 900;
-  color: #c23a00;
+  font-weight: 800;
   text-decoration: none;
   white-space: nowrap;
+  transition: border-color 0.16s ease, background 0.16s ease;
 }
 
-.bf-shop:hover {
-  color: #7a2400;
+.bf-row-btn:hover {
+  border-color: var(--orange);
+  color: var(--orange);
 }
 
-.bf-locked {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+.bf-row-muted {
   font-size: 9.5px;
-  font-weight: 800;
-  color: #6f573d;
+  font-weight: 700;
+  color: #9a9186;
   white-space: nowrap;
 }
 
-/* Loading + empty states */
-.bf-card-skeleton {
+.bf-board-foot {
+  margin: 18px 0 0;
+  font-size: 10.5px;
+  color: #938b80;
+}
+
+.bf-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 12px;
-  min-height: 236px;
+  padding: 48px 0;
+  font-size: 12.5px;
+  color: var(--muted);
 }
 
-.bf-skel {
-  border-radius: 6px;
-  background: linear-gradient(90deg, #f1e3cb, #fbf1df, #f1e3cb);
-  background-size: 200% 100%;
-  animation: bf-shimmer 1.4s linear infinite;
+.bf-state p {
+  margin: 0;
 }
 
-.bf-skel-sm {
-  width: 34%;
-  height: 10px;
-}
-
-.bf-skel-lg {
-  width: 78%;
-  height: 30px;
-  margin-top: 14px;
-}
-
-.bf-skel-md {
-  width: 62%;
-  height: 12px;
-}
-
-.bf-skel-code {
-  width: 52%;
-  height: 34px;
-  margin-top: auto;
-}
-
-@keyframes bf-shimmer {
-  to {
-    background-position: -200% 0;
-  }
-}
-
-.bf-empty {
-  margin-top: 18px;
-  padding: 40px 20px;
-  border: 1px dashed var(--bf-line);
-  border-radius: 14px;
-  text-align: center;
-  color: rgba(255, 247, 234, 0.66);
-}
-
-.bf-empty p {
-  margin: 0 0 14px;
-  font-size: 13px;
+.bf-state-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--orange);
 }
 
 /* ── How it works ─────────────────────────────────────────────────── */
 .bf-how {
-  background: var(--bf-cream);
-  color: var(--bf-ink);
-}
-
-.bf-how-inner {
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 72px 24px;
+  padding: 76px 0 82px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
 .bf-steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 34px;
+  gap: 40px;
+  margin-top: 42px;
 }
 
 .bf-step {
-  position: relative;
-  padding: 24px 22px;
-  border: 1px solid #ecdcbf;
-  border-radius: 16px;
-  background: #fffdf8;
-}
-
-.bf-step-icon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: #2a1200;
-  color: var(--bf-yellow);
+  padding-top: 18px;
+  border-top: 1px solid var(--ink);
 }
 
 .bf-step-num {
-  position: absolute;
-  top: 22px;
-  right: 22px;
-  font-size: 26px;
-  font-weight: 900;
-  letter-spacing: -0.05em;
-  color: #eddcc1;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--orange);
 }
 
 .bf-step h3 {
-  margin: 16px 0 0;
+  margin: 14px 0 0;
   font-size: 15px;
-  font-weight: 900;
-  letter-spacing: -0.01em;
+  font-weight: 800;
+  letter-spacing: -0.015em;
 }
 
 .bf-step p {
   margin: 7px 0 0;
   font-size: 12px;
-  line-height: 1.6;
-  color: #6a5640;
+  line-height: 1.65;
+  color: var(--muted);
 }
 
-.bf-step code {
-  padding: 1px 4px;
-  border-radius: 4px;
-  background: #f5e7cf;
-  font-family: 'DM Mono', ui-monospace, monospace;
-  font-size: 10.5px;
-  color: #7a2c00;
+/* ── Details ──────────────────────────────────────────────────────── */
+.bf-details {
+  padding: 76px 0 92px;
 }
 
-/* ── Fine print + share ───────────────────────────────────────────── */
-.bf-fine {
-  background:
-    radial-gradient(ellipse at 85% 0%, rgba(255, 120, 0, 0.18), transparent 46%),
-    #170d05;
-}
-
-.bf-fine-inner {
+.bf-details-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr);
-  gap: 44px;
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: 72px 24px;
+  grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr);
+  gap: 72px;
+  align-items: start;
 }
 
-.bf-fine-copy h2 {
-  color: var(--bf-cream);
-}
-
-.bf-fine-copy ul {
-  margin: 24px 0 0;
+.bf-terms ul {
+  margin: 26px 0 0;
   padding: 0;
   list-style: none;
-  display: grid;
-  gap: 9px;
 }
 
-.bf-fine-copy li {
-  position: relative;
-  padding-left: 18px;
+.bf-terms li {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
   font-size: 12px;
   line-height: 1.6;
-  color: rgba(255, 247, 234, 0.64);
+  color: var(--muted);
 }
 
-.bf-fine-copy li::before {
-  content: '';
-  position: absolute;
-  top: 8px;
-  left: 0;
-  width: 6px;
-  height: 6px;
-  border-radius: 2px;
-  background: var(--bf-orange);
-}
-
-.bf-share {
-  align-self: start;
+.bf-support {
   padding: 24px;
-  border: 1px solid var(--bf-line);
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
 }
 
-.bf-share-title {
+.bf-support h3 {
   margin: 0;
-  font-size: 16px;
-  font-weight: 900;
+  font-size: 17px;
+  font-weight: 800;
   letter-spacing: -0.02em;
 }
 
-.bf-share-copy {
+.bf-support p {
   margin: 8px 0 18px;
   font-size: 12px;
-  line-height: 1.6;
-  color: rgba(255, 247, 234, 0.6);
+  line-height: 1.65;
+  color: var(--muted);
 }
 
-.bf-share .bf-btn {
-  width: 100%;
-  margin-bottom: 8px;
+.bf-share {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--muted);
+  cursor: pointer;
 }
 
-.bf-share-note {
-  margin: 10px 0 0;
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(255, 247, 234, 0.36);
-}
-
-/* ── Closing ──────────────────────────────────────────────────────── */
-.bf-closing {
-  padding: 78px 24px 90px;
-  text-align: center;
-  background:
-    radial-gradient(ellipse at 50% 120%, rgba(255, 92, 26, 0.26), transparent 58%),
-    #120b05;
-}
-
-.bf-closing h2 {
-  color: var(--bf-cream);
-}
-
-.bf-closing .bf-hero-actions {
-  margin-top: 26px;
+.bf-share:hover {
+  color: var(--ink);
 }
 
 /* ── Responsive ───────────────────────────────────────────────────── */
-@media (max-width: 900px) {
-  .bf-fine-inner {
+@media (max-width: 960px) {
+  .bf-hero-grid {
     grid-template-columns: 1fr;
-    gap: 28px;
+    gap: 36px;
+  }
+
+  .bf-overview {
+    max-width: 520px;
+  }
+
+  .bf-table-head {
+    display: none;
+  }
+
+  .bf-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 14px 24px;
+    padding: 22px 0;
+  }
+
+  .bf-cell-offer {
+    grid-column: 1 / -1;
+  }
+
+  .bf-cell-applies {
+    grid-column: 1;
+  }
+
+  .bf-cell-availability {
+    grid-column: 2;
+    min-width: 128px;
+  }
+
+  .bf-cell-code {
+    grid-column: 1;
+  }
+
+  .bf-cell-action {
+    grid-column: 2;
+    align-self: end;
+  }
+
+  .bf-code {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .bf-details-grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
   }
 
   .bf-steps {
     grid-template-columns: 1fr;
+    gap: 26px;
   }
 }
 
 @media (max-width: 639px) {
+  .bf-shell {
+    padding: 0 18px;
+  }
+
   .bf-hero {
-    padding: 112px 16px 56px;
+    padding: 118px 0 52px;
   }
 
-  .bf-count {
-    gap: 4px;
+  .bf-hero h1 {
+    font-size: clamp(40px, 13vw, 54px);
   }
 
-  .bf-count-label {
-    padding-bottom: 8px;
-  }
-
-  .bf-ticket {
-    padding: 22px 18px 20px;
-    width: 100%;
-  }
-
-  .bf-hero-sub {
+  .bf-lede {
     font-size: 13px;
   }
 
   .bf-clock-part {
-    min-width: 48px;
-    padding: 6px 4px;
+    padding: 0 14px;
   }
 
   .bf-clock-part strong {
-    font-size: 18px;
+    font-size: 22px;
   }
 
-  .bf-info-inner,
-  .bf-board,
-  .bf-how-inner,
-  .bf-fine-inner {
-    padding-left: 16px;
-    padding-right: 16px;
-  }
-
-  .bf-info-inner,
-  .bf-how-inner {
-    padding-top: 56px;
-    padding-bottom: 56px;
+  .bf-overview {
+    padding: 18px;
   }
 
   .bf-board {
-    padding-top: 56px;
-    padding-bottom: 60px;
+    padding: 56px 0 52px;
+  }
+
+  .bf-section-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .bf-board-count {
+    margin: 0;
   }
 
   .bf-tabs {
-    grid-template-columns: 1fr;
+    gap: 20px;
+    margin-top: 26px;
   }
 
-  .bf-tab {
+  .bf-tab-date {
+    font-size: 13.5px;
+  }
+
+  .bf-tab-state {
+    font-size: 8px;
+  }
+
+  .bf-row {
+    gap: 12px 18px;
+  }
+
+  .bf-cell-offer h3 {
+    font-size: 18px;
+  }
+
+  .bf-cell-applies {
+    grid-column: 1 / -1;
     flex-direction: row;
     align-items: baseline;
-    gap: 8px;
+    gap: 6px;
   }
 
-  .bf-tab-status {
-    margin-top: 0;
-    margin-left: auto;
+  .bf-cell-availability {
+    grid-column: 1 / -1;
+    min-width: 0;
   }
 
-  .bf-grid {
-    grid-template-columns: 1fr;
+  .bf-cell-code {
+    grid-column: 1 / -1;
   }
 
-  .bf-card {
-    min-height: 0;
+  .bf-cell-action {
+    grid-column: 1 / -1;
+    justify-self: stretch;
   }
 
-  .bf-card-bottom {
-    flex-wrap: wrap;
+  .bf-row-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 11px 12px;
+  }
+
+  .bf-row-muted {
+    display: none;
+  }
+
+  .bf-support {
+    padding: 20px;
+  }
+
+  .bf-how {
+    padding: 56px 0 60px;
+  }
+
+  .bf-details {
+    padding: 56px 0 64px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bf-marquee-track,
-  .bf-live-dot {
-    animation: none;
-  }
-
   .bf-btn,
-  .bf-tab {
+  .bf-tab,
+  .bf-code,
+  .bf-row-btn {
     transition: none;
   }
 }
