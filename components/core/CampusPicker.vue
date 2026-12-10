@@ -11,8 +11,8 @@
     >
       <!-- Decorative brand wash -->
       <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-        <div class="absolute -right-24 -top-32 h-[28rem] w-[28rem] rounded-full bg-[#FF5C1A]/10 blur-3xl"></div>
-        <div class="absolute -bottom-40 -left-24 h-[30rem] w-[30rem] rounded-full bg-[#FF5C1A]/5 blur-3xl"></div>
+        <div class="absolute -right-24 -top-32 h-[28rem] w-[28rem] rounded-full bg-[#F26A2E]/10 blur-3xl"></div>
+        <div class="absolute -bottom-40 -left-24 h-[30rem] w-[30rem] rounded-full bg-[#F26A2E]/5 blur-3xl"></div>
       </div>
 
       <!-- Brand row -->
@@ -50,7 +50,7 @@
               v-model="query"
               type="search"
               autocomplete="off"
-              class="h-12 w-full rounded-xl border border-[#E7E2DA] bg-white pl-11 pr-4 text-[14px] font-medium text-[#171310] placeholder:text-[#9C968E] focus:border-[#FF5C1A]/60 focus:outline-none focus:ring-2 focus:ring-[#FF5C1A]/20"
+              class="h-12 w-full rounded-xl border border-[#E7E2DA] bg-white pl-11 pr-4 text-[14px] font-medium text-[#171310] placeholder:text-[#9C968E] focus:border-[#F26A2E]/60 focus:outline-none focus:ring-2 focus:ring-[#F26A2E]/20"
               placeholder="Search by campus, city, or state (e.g. Lagos, Ibadan, UNILAG)"
               aria-label="Search campuses"
             />
@@ -75,13 +75,13 @@
           <!-- Campus count pill -->
           <div class="mt-4 flex items-center justify-between text-[12px] text-[#9C968E]">
             <span>Showing {{ filtered.length }} {{ filtered.length === 1 ? 'campus' : 'campuses' }}</span>
-            <span v-if="selected" class="font-bold text-[#FF5C1A]">Selected: {{ selected.shortName || selected.name }}</span>
+            <span v-if="selected" class="font-bold text-[#F26A2E]">Selected: {{ selected.shortName || selected.name }}</span>
           </div>
 
           <!-- Campus list -->
           <div
             v-if="filtered.length"
-            class="mt-4 grid gap-3 sm:grid-cols-2"
+            class="mt-4 grid gap-2 sm:grid-cols-2"
             role="radiogroup"
             aria-labelledby="campus-picker-title"
           >
@@ -91,47 +91,40 @@
               type="button"
               role="radio"
               :aria-checked="isSelected(campus)"
-              class="group relative w-full rounded-2xl border bg-white p-4 text-left transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5C1A]/40 sm:p-5"
+              class="group flex w-full min-w-0 items-center gap-3 overflow-hidden rounded-xl border bg-white px-3.5 py-3 text-left transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F26A2E]/40"
               :class="isSelected(campus)
-                ? 'border-[#FF5C1A] shadow-[0_14px_34px_-16px_rgba(255,92,26,0.55)]'
-                : 'border-[#E7E2DA] hover:border-[#171310]/25 hover:shadow-[0_14px_34px_-22px_rgba(23,19,16,0.45)]'"
+                ? 'border-[#F26A2E] bg-[#FFF7F1]'
+                : 'border-[#E7E2DA] hover:border-[#171310]/25 hover:bg-[#FBFAF8]'"
               @click="select(campus)"
             >
               <span
-                class="absolute right-3.5 top-3.5 flex h-5 w-5 items-center justify-center rounded-full border transition-all"
+                class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg px-1 text-[9.5px] font-bold uppercase tracking-wide text-white transition-colors"
+                :class="isSelected(campus) ? 'bg-[#F26A2E]' : 'bg-[#171310]'"
+              >
+                {{ campus.shortName || campus.slug }}
+              </span>
+
+              <span class="min-w-0 flex-1">
+                <span class="block truncate text-[13.5px] font-bold leading-snug text-[#171310]">
+                  {{ campus.name }}
+                </span>
+                <span
+                  v-if="locationLine(campus) || statsText(campus)"
+                  class="mt-0.5 block truncate text-[11px] leading-4 text-[#9C968E]"
+                >
+                  {{ [locationLine(campus), statsText(campus)].filter(Boolean).join(' · ') }}
+                </span>
+              </span>
+
+              <span
+                class="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border transition-colors"
                 :class="isSelected(campus)
-                  ? 'border-[#FF5C1A] bg-[#FF5C1A] text-white'
+                  ? 'border-[#F26A2E] bg-[#F26A2E] text-white'
                   : 'border-[#E7E2DA] text-transparent group-hover:border-[#171310]/25'"
                 aria-hidden="true"
               >
-                <Check class="h-3 w-3" />
+                <Check class="h-2.5 w-2.5" />
               </span>
-
-              <div class="flex items-start gap-3">
-                <span
-                  class="flex h-10 min-w-[2.5rem] shrink-0 items-center justify-center rounded-lg px-2 text-[11px] font-bold uppercase tracking-wide text-white transition-colors"
-                  :class="isSelected(campus) ? 'bg-[#FF5C1A]' : 'bg-[#171310]'"
-                >
-                  {{ campus.shortName || campus.slug }}
-                </span>
-
-                <div class="min-w-0 flex-1 pr-6">
-                  <p class="text-[14px] font-bold leading-snug text-[#171310]">{{ campus.name }}</p>
-                  <p v-if="locationLine(campus)" class="mt-1 truncate text-[12px] text-[#9C968E]">
-                    {{ locationLine(campus) }}
-                  </p>
-
-                  <!-- Stats arrive progressively and may never arrive at all -->
-                  <p class="mt-2.5 min-h-[16px] text-[11px] leading-4 text-[#9C968E]">
-                    <template v-if="statsText(campus)">{{ statsText(campus) }}</template>
-                    <span
-                      v-else-if="statsPending(campus)"
-                      class="inline-block h-2.5 w-24 animate-pulse rounded-full bg-[#EFEAE3] align-middle"
-                    ></span>
-                    <template v-else>{{ statsFallback(campus) }}</template>
-                  </p>
-                </div>
-              </div>
             </button>
           </div>
 
@@ -178,7 +171,7 @@
             </button>
             <button
               type="button"
-              class="h-12 flex-1 rounded-xl bg-[#FF5C1A] px-6 text-[14px] font-bold text-white shadow-[0_12px_28px_-14px_rgba(255,92,26,0.8)] transition-all hover:bg-[#F05214] active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[#EFEAE3] disabled:text-[#9C968E] disabled:shadow-none sm:flex-none"
+              class="h-12 flex-1 rounded-xl bg-[#F26A2E] px-6 text-[14px] font-bold text-white shadow-[0_12px_28px_-14px_rgba(242,106,46,0.8)] transition-all hover:bg-[#F05214] active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[#EFEAE3] disabled:text-[#9C968E] disabled:shadow-none sm:flex-none"
               :disabled="!selected || isSwitching"
               @click="onContinue"
             >

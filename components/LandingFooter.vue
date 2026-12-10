@@ -24,7 +24,7 @@
       <div class="footer-grid">
         <div class="footer-brand">
           <NuxtLink to="/" aria-label="Erranders home">
-            <img :src="logoWhite" alt="Erranders" class="footer-logo" />
+            <img :src="logoLight" alt="Erranders" class="footer-logo" />
           </NuxtLink>
           <p class="footer-brand-line">
             Food, errands, meal plans and a place to sell what you no longer need.
@@ -98,7 +98,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { ArrowRight, Instagram } from 'lucide-vue-next';
-import logoWhite from '@/assets/img/logo-light-white.png';
+import logoLight from '@/assets/img/logo-light.png';
 
 const year = new Date().getFullYear();
 const isChristmasSeason = computed(() => new Date().getMonth() === 11);
@@ -109,28 +109,18 @@ const isChristmasSeason = computed(() => new Date().getMonth() === 11);
   position: relative;
   overflow: hidden;
   margin-top: 48px;
-  background:
-    radial-gradient(circle at 78% 0%, rgba(242, 106, 46, 0.12), transparent 32%),
-    radial-gradient(circle at 2% 100%, rgba(242, 106, 46, 0.12), transparent 36%),
-    linear-gradient(135deg, #061f18 0%, #0b2d22 58%, #061f18 100%);
-  color: #fff;
+  border-top: 1px solid #e7e2da;
+  background: #fbfaf8;
+  color: #14110e;
 }
 
 .footer-ribbon {
-  height: 3px;
-  background: linear-gradient(90deg, #f26a2e, rgba(242, 106, 46, 0.38) 45%, #f26a2e);
-  opacity: 0.9;
+  height: 2px;
+  background: #f26a2e;
 }
 
 .footer-glow {
-  position: absolute;
-  right: -120px;
-  top: -150px;
-  width: 420px;
-  height: 420px;
-  border-radius: 999px;
-  background: radial-gradient(circle, rgba(242, 106, 46, 0.10), transparent 68%);
-  pointer-events: none;
+  display: none;
 }
 
 .footer-inner {
@@ -147,7 +137,7 @@ const isChristmasSeason = computed(() => new Date().getMonth() === 11);
   justify-content: space-between;
   gap: 32px;
   padding-bottom: 38px;
-  border-bottom: 1px solid rgba(242, 106, 46, 0.18);
+  border-bottom: 1px solid #e7e2da;
 }
 
 .footer-kicker {
@@ -159,7 +149,7 @@ const isChristmasSeason = computed(() => new Date().getMonth() === 11);
   font-weight: 800;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: #f26a2e;
+  color: #b84416;
 }
 
 .footer-cta h2 {
@@ -169,7 +159,7 @@ const isChristmasSeason = computed(() => new Date().getMonth() === 11);
   font-weight: 500;
   letter-spacing: -0.035em;
   line-height: 1.04;
-  color: #fff;
+  color: #14110e;
 }
 
 .footer-cta h2 span {
@@ -202,18 +192,19 @@ const isChristmasSeason = computed(() => new Date().getMonth() === 11);
 }
 
 .footer-btn.is-gold:hover {
-  background: #f57c45;
+  background: #d95a26;
   transform: translateY(-1px);
 }
 
 .footer-btn.is-ghost {
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  color: #fff;
+  border: 1px solid #d8d2c8;
+  color: #14110e;
 }
 
 .footer-btn.is-ghost:hover {
   border-color: rgba(242, 106, 46, 0.55);
-  color: #f26a2e;
+  background: #fff7f2;
+  color: #b84416;
 }
 
 .footer-grid {
@@ -238,7 +229,7 @@ const isChristmasSeason = computed(() => new Date().getMonth() === 11);
   margin: 15px 0 0;
   font-size: 12.5px;
   line-height: 1.65;
-  color: rgba(255, 255, 255, 0.55);
+  color: #6c655c;
 }
 
 .footer-social {
@@ -247,9 +238,9 @@ const isChristmasSeason = computed(() => new Date().getMonth() === 11);
   gap: 7px;
   margin-top: 18px;
   padding: 7px 10px;
-  border: 1px solid rgba(242, 106, 46, 0.24);
+  border: 1px solid #e7e2da;
   border-radius: 999px;
-  color: rgba(255, 255, 255, 0.7);
+  color: #5f5952;
   font-size: 10px;
   font-weight: 700;
   text-decoration: none;
@@ -258,7 +249,8 @@ const isChristmasSeason = computed(() => new Date().getMonth() === 11);
 
 .footer-social:hover {
   border-color: rgba(242, 106, 46, 0.55);
-  color: #f26a2e;
+  background: #fff7f2;
+  color: #b84416;
 }
 
 .footer-heading {
@@ -267,14 +259,14 @@ const isChristmasSeason = computed(() => new Date().getMonth() === 11);
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #f26a2e;
+  color: #b84416;
 }
 
 .footer-link {
   display: block;
   width: fit-content;
   margin-bottom: 9px;
-  color: rgba(255, 255, 255, 0.62);
+  color: #5f5952;
   font-size: 12px;
   font-weight: 600;
   text-decoration: none;
@@ -282,7 +274,7 @@ const isChristmasSeason = computed(() => new Date().getMonth() === 11);
 }
 
 .footer-link:hover {
-  color: #f26a2e;
+  color: #b84416;
   transform: translateX(2px);
 }
 
@@ -309,7 +301,7 @@ const isChristmasSeason = computed(() => new Date().getMonth() === 11);
   font-weight: 800;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(242, 106, 46, 0.72);
+  color: #8a8278;
 }
 
 .footer-company-name {
@@ -318,7 +310,7 @@ const isChristmasSeason = computed(() => new Date().getMonth() === 11);
   font-size: clamp(18px, 2.4vw, 25px);
   font-weight: 500;
   letter-spacing: 0.03em;
-  color: #f26a2e;
+  color: #b84416;
 }
 
 .footer-company-note {
@@ -326,7 +318,7 @@ const isChristmasSeason = computed(() => new Date().getMonth() === 11);
   margin: 0;
   font-size: 10px;
   line-height: 1.5;
-  color: rgba(255, 255, 255, 0.38);
+  color: #8a8278;
   text-align: right;
 }
 
@@ -337,7 +329,7 @@ const isChristmasSeason = computed(() => new Date().getMonth() === 11);
   justify-content: space-between;
   gap: 10px 20px;
   padding-top: 20px;
-  color: rgba(255, 255, 255, 0.34);
+  color: #8a8278;
   font-size: 9.5px;
 }
 
@@ -353,13 +345,13 @@ const isChristmasSeason = computed(() => new Date().getMonth() === 11);
 }
 
 .footer-legal a {
-  color: rgba(255, 255, 255, 0.5);
+  color: #5f5952;
   font-weight: 700;
   text-decoration: none;
 }
 
 .footer-legal a:hover {
-  color: #f26a2e;
+  color: #b84416;
 }
 
 @media (max-width: 900px) {

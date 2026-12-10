@@ -845,62 +845,62 @@ const slides: Slide[] = [
 type HeroMessage = { eyebrow: string; headlinePrefix: string; headlineHighlight: string; subtext: string };
 
 const heroMessages: HeroMessage[] = [
-  // 1. Pidgin (Campus Heat / Chill)
-  {
-    eyebrow: 'The sun is outside fighting everybody? 😭☀️ Omo, rest!',
-    headlinePrefix: 'Sun dey bake everybody outside?',
-    headlineHighlight: 'Omo, Rest & Just Errand It! 🛵💨',
-    subtext: 'You stay cool in your hostel, we run the trek — hot food, cold drinks & packages delivered to your room! 🧡',
-  },
-  // 2. Campus Slang (Downstairs Trek / Urgent Items)
-  {
-    eyebrow: 'Why bother trekking downstairs to pick up anything? 📦🚪',
-    headlinePrefix: 'Trek downstairs under this sun?',
-    headlineHighlight: 'Just Errand It to Your Door! 🏃🏽‍♂️✨',
-    subtext: 'Some errands can wait, but that urgent package or warm meal? Errand Ninjas deliver straight to your floor.',
-  },
-  // 3. Yorùbá (Comfort & Doorstep Service)
-  {
-    eyebrow: 'Oòrùn ń jó gbogbo èèyàn níta campus? ☀️',
-    headlinePrefix: 'Kí ló dé tí wàá fi fìyà jẹ ara ẹ?',
-    headlineHighlight: 'Jókòó, Kàn Errand It! 🛵💨',
-    subtext: 'Má ṣe yọ ara ẹ lẹ́nu rárá. Ìwọ fọkàn balẹ̀ sínú hostel, àwọn Ninjas wa yóò gbé oúnjẹ dídùn dé bá ẹ!',
-  },
-  // 4. Campus Slang (8am Lecture Hunger / Meal Schedule)
-  {
-    eyebrow: 'Entering 8am class on an empty stomach? Never again! ⏰🍱',
-    headlinePrefix: 'Hungry for 8am lecture?',
-    headlineHighlight: 'Auto-pilot with Meal Schedule! ⚡😋',
-    subtext: 'Schedule breakfast and lunch ahead of time. Hot meals arrive right on cue before your first lecture starts.',
-  },
-  // 5. Igbo (Rest & Rapid Errands)
-  {
-    eyebrow: 'Anwụ na-eti mmadụ niile na campus taa? ☀️',
-    headlinePrefix: 'Gịnị mere ị ga-eji gbaa ọsọ n\'anwụ?',
-    headlineHighlight: 'Nọrọ Hostel, Just Errand It! 🛵✨',
-    subtext: 'Nwanne, zuru ike na hostel! Anyị ga-agbara gị ọsọ weta nri ụtọ na ngwugwu ọbụla bịarute gị aka.',
-  },
-  // 6. Pidgin (Roommates / Group Orders)
-  {
-    eyebrow: 'Delivery fee dey choke you and your roommates? 😩',
-    headlinePrefix: 'Why pay solo delivery fee?',
-    headlineHighlight: 'Split Am With Group Orders! 👥🍕',
-    subtext: 'Team up with your roomies or course mates, order together from your favorite vendors, and divide the cost sharp-sharp!',
-  },
-  // 7. Hausa (Peace of Mind & Hot Meals)
-  {
-    eyebrow: 'Rana tana kona mutane a harabar makaranta? ☀️',
-    headlinePrefix: 'Kada ka wahalar da kanka a waje,',
-    headlineHighlight: 'Kawai Errand It! 🛵💨',
-    subtext: 'Huta a daki lafiya! Ninjas zasu kawo maka abinci mai dumi da dukkan kayan bukata har kofar dakinka.',
-  },
-  // 8. Campus Relatable (The Classic Erranders Promise)
-  {
-    eyebrow: 'Why trek from New Hall to Gate under scorching sun? 🏃🏽‍♂️🔥',
-    headlinePrefix: 'Why stress yourself on campus?',
-    headlineHighlight: 'Just Errand It! 🛵💨',
-    subtext: 'From cafeteria meals to boutique items, pharmacy runs, and market pickups — consider it handled with speed.',
-  },
+ // 1. Pidgin (Campus Heat / Chill)
+ {
+ eyebrow: 'The sun is outside fighting everybody? Omo, rest!',
+ headlinePrefix: 'Sun dey bake everybody outside?',
+ headlineHighlight: 'Omo, Rest & Just Errand It! ',
+ subtext: 'You stay cool in your hostel, we run the trek — hot food, cold drinks & packages delivered to your room! ',
+ },
+ // 2. Campus Slang (Downstairs Trek / Urgent Items)
+ {
+ eyebrow: 'Why bother trekking downstairs to pick up anything? ',
+ headlinePrefix: 'Trek downstairs under this sun?',
+ headlineHighlight: 'Just Errand It to Your Door! ',
+ subtext: 'Some errands can wait, but that urgent package or warm meal? Errand Ninjas deliver straight to your floor.',
+ },
+ // 3. Yorùbá (Comfort & Doorstep Service)
+ {
+ eyebrow: 'Oòrùn ń jó gbogbo èèyàn níta campus? ',
+ headlinePrefix: 'Kí ló dé tí wàá fi fìyà jẹ ara ẹ?',
+ headlineHighlight: 'Jókòó, Kàn Errand It! ',
+ subtext: 'Má ṣe yọ ara ẹ lẹ́nu rárá. Ìwọ fọkàn balẹ̀ sínú hostel, àwọn Ninjas wa yóò gbé oúnjẹ dídùn dé bá ẹ!',
+ },
+ // 4. Campus Slang (8am Lecture Hunger / Meal Schedule)
+ {
+ eyebrow: 'Entering 8am class on an empty stomach? Never again! ⏰',
+ headlinePrefix: 'Hungry for 8am lecture?',
+ headlineHighlight: 'Auto-pilot with Meal Schedule! ',
+ subtext: 'Schedule breakfast and lunch ahead of time. Hot meals arrive right on cue before your first lecture starts.',
+ },
+ // 5. Igbo (Rest & Rapid Errands)
+ {
+ eyebrow: 'Anwụ na-eti mmadụ niile na campus taa? ',
+ headlinePrefix: 'Gịnị mere ị ga-eji gbaa ọsọ n\'anwụ?',
+ headlineHighlight: 'Nọrọ Hostel, Just Errand It! ',
+ subtext: 'Nwanne, zuru ike na hostel! Anyị ga-agbara gị ọsọ weta nri ụtọ na ngwugwu ọbụla bịarute gị aka.',
+ },
+ // 6. Pidgin (Roommates / Group Orders)
+ {
+ eyebrow: 'Delivery fee dey choke you and your roommates? ',
+ headlinePrefix: 'Why pay solo delivery fee?',
+ headlineHighlight: 'Split Am With Group Orders! ',
+ subtext: 'Team up with your roomies or course mates, order together from your favorite vendors, and divide the cost sharp-sharp!',
+ },
+ // 7. Hausa (Peace of Mind & Hot Meals)
+ {
+ eyebrow: 'Rana tana kona mutane a harabar makaranta? ',
+ headlinePrefix: 'Kada ka wahalar da kanka a waje,',
+ headlineHighlight: 'Kawai Errand It! ',
+ subtext: 'Huta a daki lafiya! Ninjas zasu kawo maka abinci mai dumi da dukkan kayan bukata har kofar dakinka.',
+ },
+ // 8. Campus Relatable (The Classic Erranders Promise)
+ {
+ eyebrow: 'Why trek from New Hall to Gate under scorching sun? ',
+ headlinePrefix: 'Why stress yourself on campus?',
+ headlineHighlight: 'Just Errand It! ',
+ subtext: 'From cafeteria meals to boutique items, pharmacy runs, and market pickups — consider it handled with speed.',
+ },
 ];
 
 const phrase = ref(0);
@@ -1390,22 +1390,15 @@ useHead({
   z-index: 20;
   overflow-x: clip;
   overflow-y: visible;
-  background:
-    radial-gradient(circle at 82% 10%, rgba(242, 106, 46, 0.18), transparent 34%),
-    radial-gradient(circle at 4% 100%, rgba(242, 106, 46, 0.15), transparent 38%),
-    linear-gradient(130deg, #061f18 0%, #0e3b2a 50%, #061f18 100%);
-  color: #fff;
+  background-color: #ffffff;
+  background-image: radial-gradient(rgba(20, 17, 14, 0.09) 1px, transparent 1px);
+  background-size: 22px 22px;
+  border-bottom: 1px solid #ece7df;
+  color: #14110e;
 }
 
 .xmas-landing-pattern {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  opacity: 0.2;
-  background-image: radial-gradient(rgba(242, 106, 46, 0.55) 1px, transparent 1px);
-  background-size: 27px 27px;
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), transparent 88%);
-  pointer-events: none;
+  display: none;
 }
 
 .xmas-landing-inner {
@@ -1435,7 +1428,7 @@ useHead({
   font-size: 11px;
   font-weight: 700;
   line-height: 1.35;
-  color: #f26a2e;
+  color: #b84416;
 }
 
 .xmas-landing-headline {
@@ -1448,7 +1441,7 @@ useHead({
   font-weight: 500;
   letter-spacing: -0.035em;
   line-height: 1.02;
-  color: #fff;
+  color: #14110e;
   text-wrap: balance;
 }
 
@@ -1457,7 +1450,7 @@ useHead({
   margin: 16px 0 0;
   font-size: 14px;
   line-height: 1.65;
-  color: rgba(255, 255, 255, 0.68);
+  color: #6c655c;
 }
 
 .xmas-landing-actions {
@@ -1494,15 +1487,15 @@ useHead({
 }
 
 .xmas-btn-ghost {
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.04);
-  color: #fff;
+  border: 1px solid #d8d2c8;
+  background: #fff;
+  color: #14110e;
 }
 
 .xmas-btn-ghost:hover {
   border-color: rgba(242, 106, 46, 0.65);
-  background: rgba(242, 106, 46, 0.1);
-  color: #fff;
+  background: #fff7f2;
+  color: #b84416;
 }
 
 .xmas-search {
@@ -1515,9 +1508,10 @@ useHead({
   max-width: 440px;
   margin-top: 18px;
   padding: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid #e3ddd4;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.08);
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(20, 17, 14, 0.03);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -1531,7 +1525,7 @@ useHead({
   height: 16px;
   margin-left: 8px;
   flex: none;
-  color: rgba(255, 255, 255, 0.65);
+  color: #8a8278;
 }
 
 .xmas-search input,
@@ -1544,17 +1538,16 @@ useHead({
   outline: none !important;
   box-shadow: none !important;
   background: transparent;
-  color: #fff;
+  color: #14110e;
   font-size: 13px;
 }
 
 .xmas-search input::placeholder {
-  color: rgba(255, 255, 255, 0.45);
+  color: #9c968e;
 }
 
 .xmas-search input::-webkit-search-cancel-button {
-  filter: invert(1);
-  opacity: 0.5;
+  opacity: 0.45;
 }
 
 .xmas-search button {
@@ -1592,9 +1585,9 @@ useHead({
   min-width: 0;
   padding: 9px 10px;
   border-radius: 12px;
-  border: 1px solid rgba(242, 106, 46, 0.16);
-  background: rgba(255, 255, 255, 0.05);
-  color: #fff;
+  border: 1px solid #e7e2da;
+  background: #fff;
+  color: #14110e;
   text-decoration: none;
   text-align: left;
   cursor: pointer;
@@ -1602,7 +1595,7 @@ useHead({
 }
 
 .xmas-quick-card:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: #fff7f2;
   border-color: rgba(242, 106, 46, 0.45);
   transform: translateY(-1px);
 }
@@ -1619,8 +1612,8 @@ useHead({
 }
 
 .xmas-quick-icon.is-autopilot {
-  background: rgba(242, 106, 46, 0.22);
-  color: #ffb293;
+  background: rgba(242, 106, 46, 0.14);
+  color: #b84416;
 }
 
 .xmas-quick-text {
@@ -1634,7 +1627,7 @@ useHead({
   font-size: 12px;
   font-weight: 800;
   line-height: 1.15;
-  color: #fff;
+  color: #14110e;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1644,7 +1637,7 @@ useHead({
   font-size: 10.5px;
   font-weight: 600;
   line-height: 1.2;
-  color: rgba(255, 255, 255, 0.62);
+  color: #6c655c;
   margin-top: 2px;
   white-space: nowrap;
   overflow: hidden;
@@ -1655,7 +1648,7 @@ useHead({
   width: 14px;
   height: 14px;
   flex: none;
-  color: rgba(242, 106, 46, 0.65);
+  color: #b84416;
 }
 
 .xmas-landing-meta {
@@ -1666,7 +1659,7 @@ useHead({
   margin-top: 16px;
   font-size: 9.5px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.46);
+  color: #7a736a;
 }
 
 .xmas-count {
@@ -1674,9 +1667,9 @@ useHead({
   align-items: baseline;
   gap: 5px;
   padding: 5px 8px;
-  border: 1px solid rgba(242, 106, 46, 0.24);
+  border: 1px solid rgba(242, 106, 46, 0.3);
   border-radius: 999px;
-  color: #f26a2e;
+  color: #b84416;
   font-weight: 800;
 }
 
@@ -1694,6 +1687,7 @@ useHead({
 }
 
 .xmas-art-glow {
+  display: none;
   position: absolute;
   width: 320px;
   height: 320px;
@@ -1703,6 +1697,7 @@ useHead({
 }
 
 .xmas-art-spark {
+  display: none;
   position: absolute;
   color: #f26a2e;
   opacity: 0.7;

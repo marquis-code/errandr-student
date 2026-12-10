@@ -203,9 +203,8 @@
           <NuxtLink
             v-if="isChristmasSeason"
             to="/christmas"
-            class="hidden md:inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-gradient-to-r from-emerald-900 to-emerald-700 px-3.5 py-2 text-xs font-bold text-[#f5d48a] shadow-sm transition-transform hover:-translate-y-0.5 ml-2"
+            class="hidden md:inline-flex items-center gap-1.5 rounded-full border border-[#E7E2DA] bg-white px-3.5 py-2 text-xs font-bold text-[#171310] shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#F26A2E]/50 hover:text-[#B84416] ml-2"
           >
-            <span aria-hidden="true">🎄</span>
             Christmas
           </NuxtLink>
 
@@ -442,16 +441,16 @@
               v-if="isChristmasSeason"
               to="/christmas"
               @click="closeMobileMenu"
-              class="relative flex items-center justify-between overflow-hidden rounded-2xl border border-amber-200/70 bg-gradient-to-br from-emerald-900 via-emerald-800 to-emerald-900 p-4 text-white shadow-sm"
+              class="relative flex items-center justify-between overflow-hidden rounded-2xl border border-[#E7E2DA] bg-[#FFF7F2] p-4 text-[#171310] shadow-sm"
             >
               <div class="flex items-center gap-3">
-                <span class="grid h-10 w-10 place-items-center rounded-xl bg-white/10 text-lg" aria-hidden="true">🎄</span>
+                <span class="grid h-10 w-10 place-items-center rounded-xl bg-white text-lg text-[#F26A2E]" aria-hidden="true">✦</span>
                 <div>
-                  <p class="text-[9px] font-bold uppercase tracking-[0.14em] text-[#f5d48a]">December on Erranders</p>
+                  <p class="text-[9px] font-bold uppercase tracking-[0.14em] text-[#B84416]">December on Erranders</p>
                   <p class="mt-0.5 text-sm font-extrabold">Christmas, handled.</p>
                 </div>
               </div>
-              <ChevronRight class="h-4 w-4 text-[#f5d48a]" aria-hidden="true" />
+              <ChevronRight class="h-4 w-4 text-[#F26A2E]" aria-hidden="true" />
             </NuxtLink>
 
             <!-- User Profile / ID Badge (When Logged In) -->
@@ -774,13 +773,10 @@ const $route = useRoute()
 // The Christmas landing opens on an evergreen hero: use the white wordmark and light links
 // while the bar is transparent, then fall back to the normal logo once it turns white.
 const showWhiteLogo = computed(() => {
-  const onChristmasPage =
-    $route.path === '/christmas' || $route.path.startsWith('/christmas/');
-  // /black-friday also opens on a near-black hero.
+  // /black-friday is the only route that opens on a dark hero.
   const onBlackFridayPage =
     $route.path === '/black-friday' || $route.path.startsWith('/black-friday/');
-  const onDecemberLanding = $route.path === '/' && new Date().getMonth() === 11;
-  return (onChristmasPage || onBlackFridayPage || onDecemberLanding) && !scrolled.value;
+  return onBlackFridayPage && !scrolled.value;
 })
 const { user, logOut } = useUser()
 

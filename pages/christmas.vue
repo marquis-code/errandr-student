@@ -156,7 +156,7 @@
           <div class="invite-card">
             <div class="invite-top">
               <span class="invite-tag">Your Christmas invite</span>
-              <Gift class="h-4 w-4 text-[#f5d48a]" aria-hidden="true" />
+              <Gift class="h-4 w-4 text-[#f26a2e]" aria-hidden="true" />
             </div>
             <p class="invite-code">{{ referralCode || 'ERR-……' }}</p>
             <p class="invite-hint">
@@ -351,7 +351,7 @@ onMounted(() => {
   overflow: hidden;
   padding: 128px 24px 82px;
   background:
-    radial-gradient(circle at 82% 12%, rgba(245, 212, 138, 0.18), transparent 34%),
+    radial-gradient(circle at 82% 12%, rgba(242, 106, 46, 0.18), transparent 34%),
     radial-gradient(circle at 4% 100%, rgba(242, 106, 46, 0.16), transparent 38%),
     linear-gradient(130deg, #061f18 0%, #0e3b2a 48%, #061f18 100%);
   color: #fff;
@@ -361,7 +361,7 @@ onMounted(() => {
   position: absolute;
   inset: 0;
   opacity: 0.22;
-  background-image: radial-gradient(rgba(245, 212, 138, 0.55) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(242, 106, 46, 0.55) 1px, transparent 1px);
   background-size: 26px 26px;
   mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), transparent 88%);
 }
@@ -409,7 +409,7 @@ onMounted(() => {
   font-weight: 800;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #f5d48a;
+  color: #f26a2e;
 }
 
 .hero h1 {
@@ -423,7 +423,7 @@ onMounted(() => {
 }
 
 .hero h1 span {
-  color: #f5d48a;
+  color: #f26a2e;
   font-style: italic;
 }
 
@@ -459,13 +459,13 @@ onMounted(() => {
 }
 
 .btn-gold {
-  background: #f5d48a;
+  background: #f26a2e;
   color: #08251b;
-  box-shadow: 0 10px 28px rgba(245, 212, 138, 0.16);
+  box-shadow: 0 10px 28px rgba(242, 106, 46, 0.16);
 }
 
 .btn-gold:hover {
-  background: #ffe5ab;
+  background: #f57c45;
   transform: translateY(-1px);
 }
 
@@ -476,8 +476,8 @@ onMounted(() => {
 }
 
 .btn-ghost:hover {
-  border-color: rgba(245, 212, 138, 0.55);
-  color: #f5d48a;
+  border-color: rgba(242, 106, 46, 0.55);
+  color: #f26a2e;
 }
 
 .countdown {
@@ -487,7 +487,7 @@ onMounted(() => {
   margin-top: 30px;
   padding: 12px 14px;
   max-width: 400px;
-  border: 1px solid rgba(245, 212, 138, 0.22);
+  border: 1px solid rgba(242, 106, 46, 0.22);
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.05);
   backdrop-filter: blur(8px);
@@ -498,7 +498,7 @@ onMounted(() => {
   font-size: 34px;
   font-weight: 800;
   line-height: 1;
-  color: #f5d48a;
+  color: #f26a2e;
   font-variant-numeric: tabular-nums;
 }
 
@@ -540,7 +540,7 @@ onMounted(() => {
   width: 3px;
   height: 3px;
   border-radius: 999px;
-  background: rgba(245, 212, 138, 0.7);
+  background: rgba(242, 106, 46, 0.7);
 }
 
 /* ─── Gift art ─── */
@@ -553,7 +553,7 @@ onMounted(() => {
 
 .sparkle {
   position: absolute;
-  color: #f5d48a;
+  color: #f26a2e;
   font-size: 22px;
   opacity: 0.6;
   animation: twinkle 3.6s ease-in-out infinite;
@@ -631,7 +631,7 @@ onMounted(() => {
   bottom: 172px;
   width: 56px;
   height: 46px;
-  border: 11px solid #f5d48a;
+  border: 11px solid #f26a2e;
   background: transparent;
 }
 
@@ -656,7 +656,7 @@ onMounted(() => {
   width: 58px;
   height: 58px;
   border-radius: 16px;
-  background: #f5d48a;
+  background: #f26a2e;
   color: #08251b;
   font-size: 21px;
   font-weight: 900;
@@ -672,10 +672,10 @@ onMounted(() => {
   align-items: center;
   gap: 7px;
   padding: 8px 12px;
-  border: 1px solid rgba(245, 212, 138, 0.3);
+  border: 1px solid rgba(242, 106, 46, 0.3);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.06);
-  color: #f5d48a;
+  color: #f26a2e;
   font-size: 10px;
   font-weight: 700;
   backdrop-filter: blur(6px);
@@ -696,11 +696,11 @@ onMounted(() => {
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #b3862f;
+  color: #b84416;
 }
 
 .section-kicker.light {
-  color: #f5d48a;
+  color: #f26a2e;
 }
 
 .section-head {
@@ -785,14 +785,14 @@ onMounted(() => {
   margin-top: 6px;
   font-size: 11px;
   font-weight: 800;
-  color: #b3862f;
+  color: #b84416;
 }
 
 /* ─── Referral ─── */
 .refer {
   background:
-    radial-gradient(circle at 88% 8%, rgba(245, 212, 138, 0.15), transparent 32%),
-    linear-gradient(130deg, #071f18 0%, #0f3d2b 55%, #071f18 100%);
+    radial-gradient(circle at 88% 8%, rgba(242, 106, 46, 0.14), transparent 34%),
+    #14110e;
   color: #fff;
 }
 
@@ -817,7 +817,7 @@ onMounted(() => {
 }
 
 .refer-copy h2 span {
-  color: #f5d48a;
+  color: #f26a2e;
   font-style: italic;
 }
 
@@ -835,20 +835,20 @@ onMounted(() => {
   gap: 7px;
   margin: 10px 0 0 !important;
   padding: 5px 9px;
-  border: 1px solid rgba(245, 212, 138, 0.24);
+  border: 1px solid rgba(242, 106, 46, 0.24);
   border-radius: 999px;
   font-size: 9.5px !important;
   font-weight: 800;
   letter-spacing: 0.04em;
-  color: #f5d48a !important;
+  color: #f26a2e !important;
 }
 
 .window-dot {
   width: 5px;
   height: 5px;
   border-radius: 999px;
-  background: #f5d48a;
-  box-shadow: 0 0 0 3px rgba(245, 212, 138, 0.12);
+  background: #f26a2e;
+  box-shadow: 0 0 0 3px rgba(242, 106, 46, 0.12);
 }
 
 .refer-rewards {
@@ -869,7 +869,7 @@ onMounted(() => {
   font-size: 26px;
   font-weight: 600;
   letter-spacing: -0.02em;
-  color: #f5d48a;
+  color: #f26a2e;
 }
 
 .refer-reward span {
@@ -883,7 +883,7 @@ onMounted(() => {
 .refer-reward-line {
   width: 1px;
   height: 32px;
-  background: rgba(245, 212, 138, 0.22);
+  background: rgba(242, 106, 46, 0.22);
 }
 
 .refer-cap {
@@ -901,7 +901,7 @@ onMounted(() => {
   width: 4px;
   height: 4px;
   border-radius: 999px;
-  background: #f5d48a;
+  background: #f26a2e;
 }
 
 .refer-share {
@@ -918,7 +918,7 @@ onMounted(() => {
 }
 
 .refer-note a {
-  color: #f5d48a;
+  color: #f26a2e;
   font-weight: 700;
 }
 
@@ -926,7 +926,7 @@ onMounted(() => {
   position: relative;
   overflow: hidden;
   padding: 20px;
-  border: 1px solid rgba(245, 212, 138, 0.35);
+  border: 1px solid rgba(242, 106, 46, 0.35);
   border-radius: 20px;
   background: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
   backdrop-filter: blur(10px);
@@ -940,7 +940,7 @@ onMounted(() => {
   width: 140px;
   height: 140px;
   border-radius: 999px;
-  background: radial-gradient(circle, rgba(245, 212, 138, 0.18), transparent 68%);
+  background: radial-gradient(circle, rgba(242, 106, 46, 0.18), transparent 68%);
 }
 
 .invite-top {
@@ -963,7 +963,7 @@ onMounted(() => {
   font-size: 28px;
   font-weight: 700;
   letter-spacing: 0.06em;
-  color: #f5d48a;
+  color: #f26a2e;
 }
 
 .invite-hint {
@@ -978,10 +978,10 @@ onMounted(() => {
   gap: 6px;
   margin-top: 16px;
   padding: 8px 11px;
-  border: 1px solid rgba(245, 212, 138, 0.35);
+  border: 1px solid rgba(242, 106, 46, 0.35);
   border-radius: 9px;
   background: transparent;
-  color: #f5d48a;
+  color: #f26a2e;
   font-size: 10.5px;
   font-weight: 800;
   cursor: pointer;
@@ -995,7 +995,7 @@ onMounted(() => {
 .invite-stamp {
   margin-top: 22px;
   padding-top: 12px;
-  border-top: 1px dashed rgba(245, 212, 138, 0.25);
+  border-top: 1px dashed rgba(242, 106, 46, 0.25);
   font-family: Georgia, serif;
   font-size: 10px;
   font-style: italic;
@@ -1071,8 +1071,8 @@ onMounted(() => {
 }
 
 .closing .btn-ghost:hover {
-  border-color: #b3862f;
-  color: #b3862f;
+  border-color: #b84416;
+  color: #b84416;
 }
 
 .closing-note {
@@ -1151,5 +1151,114 @@ onMounted(() => {
   .sparkle {
     display: none;
   }
+}
+
+/* ─── Light editorial hero (matches the December landing) ─────────── */
+.xmas-page .hero {
+  background-color: #fff;
+  background-image: radial-gradient(rgba(20, 17, 14, 0.09) 1px, transparent 1px);
+  background-size: 22px 22px;
+  border-bottom: 1px solid #ece7df;
+  color: #14110e;
+}
+
+.xmas-page .hero-pattern {
+  display: none;
+}
+
+.xmas-page .hero .eyebrow {
+  color: #b84416;
+}
+
+.xmas-page .hero h1 {
+  color: #14110e;
+}
+
+.xmas-page .hero h1 span {
+  color: #f26a2e;
+}
+
+.xmas-page .hero-sub {
+  color: #6c655c;
+}
+
+.xmas-page .btn-gold {
+  background: #f26a2e;
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(242, 106, 46, 0.22);
+}
+
+.xmas-page .btn-gold:hover {
+  background: #d95a26;
+}
+
+.xmas-page .btn-ghost {
+  border-color: #d8d2c8;
+  background: #fff;
+  color: #14110e;
+}
+
+.xmas-page .btn-ghost:hover {
+  border-color: rgba(242, 106, 46, 0.55);
+  background: #fff7f2;
+  color: #b84416;
+}
+
+.xmas-page .countdown {
+  border-color: #e7e2da;
+  background: #fff;
+  backdrop-filter: none;
+}
+
+.xmas-page .countdown-number {
+  color: #f26a2e;
+}
+
+.xmas-page .countdown-copy strong {
+  color: #14110e;
+}
+
+.xmas-page .countdown-copy span {
+  color: #6c655c;
+}
+
+.xmas-page .trust {
+  color: #6c655c;
+}
+
+.xmas-page .trust .dot {
+  background: #f26a2e;
+}
+
+.xmas-page .sparkle {
+  display: none;
+}
+
+.xmas-page .gift-ribbon-v {
+  background: linear-gradient(180deg, #fff6ea, #ffe1ca);
+}
+
+.xmas-page .gift-ribbon-h {
+  background: linear-gradient(90deg, #fff6ea, #ffffff, #ffe1ca);
+}
+
+.xmas-page .gift-bow {
+  border-color: #fff1e6;
+}
+
+.xmas-page .gift-tag {
+  background: #f26a2e;
+  color: #fff;
+}
+
+.xmas-page .gift-shadow {
+  background: rgba(20, 17, 14, 0.12);
+}
+
+.xmas-page .hero-badge {
+  border-color: #e7e2da;
+  background: #fff;
+  color: #b84416;
+  backdrop-filter: none;
 }
 </style>
