@@ -110,7 +110,7 @@
         </section>
 
         <!-- Regular Empty Basket Hero (when no group order is active) -->
-        <section v-else class="empty-hero bg-white rounded-2xl border border-gray-100 p-6 sm:p-8 shadow-2xs">
+        <section v-else class="empty-hero bg-white rounded-2xl p-6 sm:p-8">
           <div class="empty-art" aria-hidden="true">
             <span class="ring ring-a" />
             <span class="ring ring-b" />
