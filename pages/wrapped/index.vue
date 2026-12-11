@@ -35,8 +35,10 @@
       <main class="wrapped-stage wrapped-simple">
         <p class="wrapped-kicker">Erranders Wrapped · {{ data?.year || 2026 }}</p>
         <h1>Your Wrapped is<br /><em>still being written.</em></h1>
+        <p v-if="data?.profile?.firstName" class="wrapped-account">Signed in as {{ firstName }}</p>
         <p class="wrapped-lede">You haven’t placed a completed order this year yet. Your first Erranders moment is one tap away.</p>
         <NuxtLink to="/vendors" class="wrapped-primary">Explore your campus</NuxtLink>
+        <NuxtLink to="/auth/login?redirect=/wrapped" class="wrapped-secondary">Sign in with another account</NuxtLink>
       </main>
     </template>
 
@@ -682,6 +684,11 @@ onMounted(async () => {
     await navigateTo(`/wrapped/share/${shareToken}`, { replace: true });
     return;
   }
+  if (!isLoggedIn.value) {
+    needsLogin.value = true;
+    loading.value = false;
+    return;
+  }
   try {
     const res: any = await wrapped_api.getMine();
     const payload = res?.data?.data ?? res?.data;
@@ -839,6 +846,8 @@ useHead({
 .wrapped-secondary:hover { border-color:var(--accent); color:var(--accent); }
 .wrapped-secondary:disabled { opacity:.5; cursor:wait; }
 .wrapped-hint { margin-top:16px; font-size:10px; font-weight:700; letter-spacing:.08em; color:var(--muted); }
+.wrapped-account { margin-top:14px; font-size:11px; font-weight:800; color:var(--accent); }
+.wrapped-simple > .wrapped-secondary { margin-top:9px; }
 
 .wrapped-controls { position:relative; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:14px; width:100%; max-width:780px; margin:0 auto; padding:12px 26px max(18px, env(safe-area-inset-bottom)); }
 .wrapped-nav { display:grid; place-items:center; width:38px; height:38px; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--fg); cursor:pointer; }
