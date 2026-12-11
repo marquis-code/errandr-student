@@ -187,8 +187,12 @@ instanceArray.forEach((instance) => {
         }
 
         const publicPaths = ['/dashboard', '/vendors', '/search', '/', '/auth/login', '/auth/register', '/cart', '/errands/custom'];
+        // Wrapped has a signed-out state and a public share view. A 401 there is
+        // expected, not an expired session to bounce the visitor off the page.
+        const isWrappedPath = typeof window !== 'undefined' &&
+          (window.location.pathname === '/wrapped' || window.location.pathname.startsWith('/wrapped/'));
         const isPublicPath = typeof window !== 'undefined' && 
-          (publicPaths.includes(window.location.pathname) || window.location.pathname.startsWith('/vendors/'));
+          (publicPaths.includes(window.location.pathname) || window.location.pathname.startsWith('/vendors/') || isWrappedPath);
         
         // NEVER log the user out if they are on a public page or viewing public resources
         if (!isPublicPath) {

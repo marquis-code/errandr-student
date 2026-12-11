@@ -662,17 +662,21 @@ onMounted(async () => {
   }
   try {
     const res: any = await wrapped_api.getMine();
-    data.value = res?.data?.data ?? res?.data;
+    const payload = res?.data?.data ?? res?.data;
+    if (payload?.statusCode === 401 || payload?.message === 'Unauthorized') {
+      data.value = null;
+      needsLogin.value = true;
+      return;
+    }
+    data.value = payload;
     vendorLogoError.value = false;
     runnerAvatarError.value = false;
     if (data.value.topVendor?.logo) new Image().src = data.value.topVendor.logo;
     if (data.value.topRunner?.avatar) new Image().src = data.value.topRunner.avatar;
     if (!data.value) throw new Error('No wrapped data');
   } catch (e: any) {
-    if (e?.response?.status === 401) needsLogin.value = true;
-    else {
-      needsLogin.value = !isLoggedIn.value;
-    }
+    const unauthorised = e?.response?.status === 401 || e?.status === 401 || !isLoggedIn.value;
+    needsLogin.value = unauthorised;
   } finally {
     loading.value = false;
   }
