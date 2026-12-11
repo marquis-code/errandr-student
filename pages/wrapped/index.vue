@@ -400,17 +400,32 @@ const copyShareLink = async () => {
 
 const shareWrapped = async () => {
   sharing.value = true;
-  const url = await ensureShareUrl();
   const text = shareText.value;
   try {
+    // On iOS/Android the share sheet must open from the tap itself. The public
+    // link is prepared on the last slide, so it is normally already available.
+    if (publicShareUrl.value && navigator.share) {
+      await navigator.share({
+        title: `My Erranders Wrapped ${data.value.year}`,
+        text,
+        url: publicShareUrl.value,
+      });
+      return;
+    }
+    const url = await ensureShareUrl();
     if (navigator.share) {
-      await navigator.share({ title: `My Erranders Wrapped ${data.value.year}`, text, url });
+      await navigator.share({
+        title: `My Erranders Wrapped ${data.value.year}`,
+        text,
+        url,
+      });
       return;
     }
     await navigator.clipboard.writeText(`${text}\n${url}`);
     showToast({ title: 'Link copied', message: 'Your Wrapped link is ready to share.', toastType: 'success' });
   } catch {
-    // Cancelled share is not an error.
+    // Cancelled share is not an error. If the browser rejected the share sheet,
+    // the explicit Copy link / WhatsApp / X buttons remain available.
   } finally {
     sharing.value = false;
   }
@@ -647,6 +662,8 @@ const downloadCard = async (kind: 'post' | 'story' = 'post') => {
     const a = document.createElement('a');
     a.href = url;
     a.download = `erranders-wrapped-${data.value.year}-${kind}.png`;
+    a.target = '_blank';
+    a.rel = 'noopener';
     document.body.appendChild(a);
     a.click();
     a.remove();
