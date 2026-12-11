@@ -90,13 +90,19 @@ export default defineEventHandler(async (event) => {
       .then((res) => res.text());
   } catch {
     return new Response(`<!doctype html><html><head>${tags}</head><body></body></html>`, {
-      headers: { 'content-type': 'text/html; charset=utf-8' },
+      headers: {
+        'content-type': 'text/html; charset=utf-8',
+        'x-robots-tag': token ? 'noindex, follow' : 'index, follow',
+      },
     });
   }
 
   if (!shell || !shell.includes('</head>')) {
     return new Response(`<!doctype html><html><head>${tags}</head><body></body></html>`, {
-      headers: { 'content-type': 'text/html; charset=utf-8' },
+      headers: {
+        'content-type': 'text/html; charset=utf-8',
+        'x-robots-tag': token ? 'noindex, follow' : 'index, follow',
+      },
     });
   }
 
@@ -109,5 +115,10 @@ export default defineEventHandler(async (event) => {
     .replace(/<link[^>]+rel="canonical"[^>]*>/gi, '')
     .replace(/<\/head>/i, `${tags}\n</head>`);
 
-  return new Response(cleaned, { headers: { 'content-type': 'text/html; charset=utf-8' } });
+  return new Response(cleaned, {
+    headers: {
+      'content-type': 'text/html; charset=utf-8',
+      'x-robots-tag': token ? 'noindex, follow' : 'index, follow',
+    },
+  });
 });

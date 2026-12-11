@@ -208,6 +208,15 @@
             Christmas
           </NuxtLink>
 
+          <NuxtLink
+            v-if="isWrappedSeason"
+            to="/wrapped"
+            class="hidden md:inline-flex items-center gap-1.5 rounded-full bg-[#14110e] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#2a241f] ml-2"
+          >
+            <Sparkles class="h-3.5 w-3.5 text-[#F26A2E]" aria-hidden="true" />
+            Wrapped
+          </NuxtLink>
+
           <!-- Cart Icon -->
           <NuxtLink to="/cart" class="relative p-2.5 rounded-full bg-white border border-gray-25 hover:shadow-sm hover:border-gray-300 transition-all flex items-center justify-center ml-2">
             <ShoppingCart class="w-5 h-5 text-gray-900" />
@@ -451,6 +460,26 @@
                 </div>
               </div>
               <ChevronRight class="h-4 w-4 text-[#F26A2E]" aria-hidden="true" />
+            </NuxtLink>
+
+            <!-- Erranders Wrapped (December only) -->
+            <NuxtLink
+              v-if="isWrappedSeason"
+              to="/wrapped"
+              @click="closeMobileMenu"
+              class="relative flex items-center justify-between overflow-hidden rounded-2xl border border-[#14110e] bg-[#14110e] p-4 text-white shadow-sm"
+            >
+              <div class="flex items-center gap-3">
+                <span class="grid h-10 w-10 place-items-center rounded-xl bg-[#F26A2E]/15 text-lg text-[#F26A2E]" aria-hidden="true">✦</span>
+                <div>
+                  <p class="text-[9px] font-bold uppercase tracking-[0.14em] text-[#F26A2E]">Your year, wrapped</p>
+                  <p class="mt-0.5 text-sm font-extrabold">Erranders Wrapped 2026</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 text-[#F26A2E]">
+                <span class="text-[9px] font-black uppercase tracking-wider">Open</span>
+                <ArrowRight class="h-4 w-4" aria-hidden="true" />
+              </div>
             </NuxtLink>
 
             <!-- User Profile / ID Badge (When Logged In) -->
@@ -784,6 +813,7 @@ const { itemCount: cartItemCount } = useCart()
 const { globalFilter, setFilter, globalFiltersList, fetchCategories } = useGlobalFilter()
 
 const isChristmasSeason = computed(() => new Date().getMonth() === 11)
+const isWrappedSeason = computed(() => new Date().getMonth() === 11)
 
 const activeFilterLabel = computed(() => {
   const list = globalFiltersList.value || globalFiltersList

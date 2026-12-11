@@ -48,6 +48,12 @@
         Thanks for your patience!
       </p>
 
+      <NuxtLink to="/wrapped" class="wrapped-cta">
+        <span class="wrapped-cta-dot" aria-hidden="true">✦</span>
+        See your 2026 Wrapped
+        <span aria-hidden="true">→</span>
+      </NuxtLink>
+
       <!-- Footer -->
       <div class="footer-text">
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -252,6 +258,27 @@
 }
 
 /* Footer */
+.wrapped-cta {
+  position: relative;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 11px 17px;
+  border: 1px solid #E7E2DA;
+  border-radius: 999px;
+  background: #fff;
+  color: #14110e;
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 8px 24px -18px rgba(20, 17, 14, .5);
+  transition: border-color .2s ease, transform .2s ease;
+}
+.wrapped-cta:hover { border-color: #F26A2E; transform: translateY(-1px); }
+.wrapped-cta-dot { color: #F26A2E; }
+
 .footer-text {
   display: flex;
   align-items: center;

@@ -2,10 +2,10 @@
   <div>
     <!-- Platform Closed Overlay -->
     <ClientOnly>
-      <CorePlatformClosed v-if="isPlatformClosed" />
+      <CorePlatformClosed v-if="isPlatformClosed && !isWrappedRoute" />
     </ClientOnly>
 
-    <template v-if="!isPlatformClosed">
+    <template v-if="!isPlatformClosed || isWrappedRoute">
       <VitePwaManifest />
       <UiToast />
       <CoreGlobalConfirmModal />
@@ -36,8 +36,8 @@
         />
       </ClientOnly>
       <CoreCallOverlay />
-      <RequirePhoneModal />
-      <GenderSetupModal />
+      <RequirePhoneModal v-if="!isWrappedRoute" />
+      <GenderSetupModal v-if="!isWrappedRoute" />
 
       <!-- Sits above every other overlay: it owns the screen while switching -->
       <ClientOnly>
@@ -131,6 +131,7 @@ const showCampusPicker = computed(() =>
   !isAuthRoute.value &&
   !isChristmasRoute.value &&
   !isCampaignLanding.value &&
+  !isWrappedRoute.value &&
   !onVendorSubdomain.value
 )
 

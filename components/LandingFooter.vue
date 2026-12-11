@@ -55,6 +55,7 @@
           <NuxtLink to="/contact" class="footer-link">Contact</NuxtLink>
           <NuxtLink to="/faq" class="footer-link">FAQ</NuxtLink>
           <NuxtLink to="/christmas" class="footer-link">Christmas</NuxtLink>
+          <NuxtLink to="/wrapped" class="footer-link">Erranders Wrapped</NuxtLink>
         </div>
 
         <div class="footer-col">

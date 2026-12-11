@@ -424,6 +424,35 @@
         </div>
       </section>
 
+            <!-- Erranders Wrapped seasonal entry -->
+      <section v-if="isWrappedSeason" class="mx-auto max-w-6xl px-4 pb-10 pt-4 sm:px-6 lg:px-10">
+        <div class="relative overflow-hidden rounded-[26px] bg-[#14110e] px-6 py-7 text-white shadow-[0_24px_60px_-30px_rgba(20,17,14,0.7)] sm:px-9 sm:py-8">
+          <div class="pointer-events-none absolute -right-8 -top-12 h-48 w-48 rounded-full bg-[#F26A2E]/20 blur-3xl" aria-hidden="true" />
+          <div class="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+            <div class="max-w-xl">
+              <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#F26A2E]">New · Erranders Wrapped {{ wrappedYear }}</p>
+              <h2 class="mt-2 font-serif text-3xl leading-[0.95] tracking-[-0.04em] sm:text-4xl">
+                Your year on campus,<br /><span class="italic text-[#F26A2E]">wrapped.</span>
+              </h2>
+              <p class="mt-3 max-w-md text-sm leading-6 text-white/65">
+                Your orders, your favourite vendor, and the Errand Ninja who knows your hostel better than Google Maps.
+              </p>
+            </div>
+            <div class="flex shrink-0 flex-col items-start gap-3 sm:items-end">
+              <div class="flex items-center gap-2" aria-hidden="true">
+                <span class="grid h-10 w-10 place-items-center rounded-xl bg-white text-xl">🍗</span>
+                <span class="grid h-10 w-10 place-items-center rounded-xl bg-white text-xl">🛵</span>
+                <span class="grid h-10 w-10 place-items-center rounded-xl bg-white text-lg text-[#F26A2E]">✦</span>
+              </div>
+              <NuxtLink to="/wrapped" class="inline-flex items-center gap-2 rounded-xl bg-[#F26A2E] px-5 py-3 text-sm font-extrabold text-white transition-transform hover:-translate-y-0.5">
+                Open my Wrapped
+                <ArrowRight class="h-4 w-4" aria-hidden="true" />
+              </NuxtLink>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <CoreChristmasRibbonDivider />
 
       <!-- Open right now -->
@@ -908,6 +937,8 @@ let phraseTimer: ReturnType<typeof setInterval> | null = null;
 const phraseText = computed(() => heroMessages[phrase.value % heroMessages.length]);
 
 const isChristmasSeason = computed(() => new Date().getMonth() === 11);
+const isWrappedSeason = computed(() => new Date().getMonth() === 11);
+const wrappedYear = new Date().getFullYear();
 
 /* Date-gated banner: visible from the day before the drop until the final midnight. */
 const blackFridayWindow = () => {
