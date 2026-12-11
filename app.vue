@@ -2,10 +2,10 @@
   <div>
     <!-- Platform Closed Overlay -->
     <ClientOnly>
-      <CorePlatformClosed v-if="isPlatformClosed && !isWrappedRoute" />
+      <CorePlatformClosed v-if="isPlatformClosed && !isWrappedRoute && !isAuthRoute" />
     </ClientOnly>
 
-    <template v-if="!isPlatformClosed || isWrappedRoute">
+    <template v-if="!isPlatformClosed || isWrappedRoute || isAuthRoute">
       <VitePwaManifest />
       <UiToast />
       <CoreGlobalConfirmModal />
