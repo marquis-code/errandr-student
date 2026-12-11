@@ -28,6 +28,15 @@
                 </span>
               </span>
             </span>
+            <span v-if="bfCountdown" class="bf-hero-countdown">
+              <span class="bf-countdown-label">{{ bfCountdown.label }}</span>
+              <span class="bf-countdown-clock">
+                <b>{{ bfCountdown.parts[0] }}</b><i>d</i>
+                <b>{{ bfCountdown.parts[1] }}</b><i>h</i>
+                <b>{{ bfCountdown.parts[2] }}</b><i>m</i>
+                <b>{{ bfCountdown.parts[3] }}</b><i>s</i>
+              </span>
+            </span>
             <span class="bf-hero-banner-cta">
               See the coupons
               <ArrowRight class="w-3.5 h-3.5" aria-hidden="true" />
@@ -684,6 +693,7 @@ import LandingNavbar from '@/components/LandingNavbar.vue';
 import { useLandingPage } from '@/composables/modules/landing';
 import { useUser } from '@/composables/modules/auth/user';
 import { vendors_api } from '@/api_factory/modules/vendors';
+import { GATEWAY_ENDPOINT } from '@/api_factory/axios.config';
 
 definePageMeta({ layout: false });
 
@@ -961,6 +971,65 @@ const bfTicker = [
 ];
 // Two identical runs make the -50% marquee loop seamless.
 const bfTickerLoop = [...bfTicker, ...bfTicker];
+
+/* Live countdown in the landing banner, driven by the same coupon records as the board. */
+const bfPromos = ref<any[]>([]);
+const bfNow = ref(Date.now());
+let bfClockTimer: ReturnType<typeof setInterval> | null = null;
+
+const bfCountdown = computed(() => {
+  const starts = bfPromos.value
+    .map((promo) => new Date(promo.startsAt).getTime())
+    .filter((time) => Number.isFinite(time))
+    .sort((a, b) => a - b);
+  const ends = bfPromos.value
+    .map((promo) => new Date(promo.expiresAt).getTime())
+    .filter((time) => Number.isFinite(time))
+    .sort((a, b) => a - b);
+  if (!starts.length || !ends.length) return null;
+
+  const firstStart = starts[0];
+  const lastEnd = ends[ends.length - 1];
+  const future = starts.filter((time) => time > bfNow.value);
+  const target = future.length ? future[0] : lastEnd;
+  if (bfNow.value >= lastEnd) return null;
+
+  const label = bfNow.value < firstStart
+    ? 'First drop in'
+    : future.length
+      ? 'Next drop in'
+      : 'Ends in';
+  const diff = Math.max(0, target - bfNow.value);
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return {
+    label,
+    parts: [
+      pad(Math.floor(diff / 86_400_000)),
+      pad(Math.floor((diff % 86_400_000) / 3_600_000)),
+      pad(Math.floor((diff % 3_600_000) / 60_000)),
+      pad(Math.floor((diff % 60_000) / 1000)),
+    ],
+  };
+});
+
+const startBlackFridayClock = () => {
+  if (bfClockTimer) clearInterval(bfClockTimer);
+  bfNow.value = Date.now();
+  bfClockTimer = setInterval(() => {
+    bfNow.value = Date.now();
+  }, 1000);
+};
+
+const loadBlackFridayCountdown = async () => {
+  if (!showBlackFriday.value) return;
+  try {
+    const res = await GATEWAY_ENDPOINT.get('/promo-codes/campaigns/black-friday-2026');
+    const data = res?.data;
+    bfPromos.value = Array.isArray(data) ? data : [];
+  } catch {
+    bfPromos.value = [];
+  }
+};
 const daysToChristmas = computed(() => {
   const now = new Date();
   const christmas = new Date(now.getFullYear(), 11, 25);
@@ -1203,6 +1272,7 @@ watch([pausedByPointer, pausedByFocus], ([pointer, focus]) => {
 onBeforeUnmount(() => {
   clearTimer();
   if (phraseTimer) clearInterval(phraseTimer);
+  if (bfClockTimer) clearInterval(bfClockTimer);
 });
 
 onMounted(() => {
@@ -1211,6 +1281,10 @@ onMounted(() => {
   running.value = false;
   fetchHomeData();
   showBlackFriday.value = blackFridayWindow();
+  if (showBlackFriday.value) {
+    startBlackFridayClock();
+    loadBlackFridayCountdown();
+  }
 });
 
 useHead({
@@ -2563,6 +2637,46 @@ useHead({
   white-space: nowrap;
 }
 
+.bf-hero-countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  padding: 6px 9px;
+  border-radius: 9px;
+  border: 1px solid rgba(26, 13, 3, 0.18);
+  background: rgba(255, 247, 242, 0.34);
+  color: #1a0d03;
+  white-space: nowrap;
+}
+
+.bf-countdown-label {
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+
+.bf-countdown-clock {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 1px;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.bf-countdown-clock b { font-size: 13px; }
+.bf-countdown-clock i {
+  margin-right: 3px;
+  font-size: 7px;
+  font-style: normal;
+  font-weight: 800;
+  opacity: 0.6;
+}
+
 @media (max-width: 720px) {
   .bf-hero-banner {
     display: grid;
@@ -2578,6 +2692,10 @@ useHead({
 
   .bf-ticker {
     width: 100%;
+  }
+
+  .bf-hero-countdown {
+    justify-self: start;
   }
 
   .bf-ticker-item {
