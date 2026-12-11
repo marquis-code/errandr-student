@@ -698,12 +698,12 @@
                 <!-- Proof of Items Photo -->
                 <div v-if="order.type === 'custom_errand' && order.itemsPhoto" class="p-5 rounded-2xl border border-gray-50 flex flex-col items-center">
                    <h4 class="text-[11px] font-bold text-gray-400 mb-4  uppercase flex items-center gap-1.5 w-full">
-                     <Camera class="w-3.5 h-3.5" /> Proof of Purchased Items
+                     <Camera class="w-3.5 h-3.5" /> What was purchased
                    </h4>
                    <div class="w-full h-48 rounded-xl overflow-hidden bg-gray-50 border border-gray-50 mb-3 cursor-pointer" @click="openPhoto(order.itemsPhoto)">
                      <img :src="order.itemsPhoto" class="w-full h-full object-cover hover:scale-105 transition-transform" />
                    </div>
-                   <p class="text-sm text-gray-500 text-center">Your rider has uploaded a photo of the items purchased from the vendor.</p>
+                   <p class="text-sm text-gray-500 text-center">Your Ninja photographed the items before pickup. Compare this with what you requested above.</p>
                 </div>
 
                 <!-- Support -->
