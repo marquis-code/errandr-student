@@ -32,13 +32,69 @@
     </template>
 
     <template v-else-if="!data?.hasData">
-      <main class="wrapped-stage wrapped-simple">
-        <p class="wrapped-kicker">Erranders Wrapped · {{ data?.year || 2026 }}</p>
-        <h1>Your Wrapped is<br /><em>still being written.</em></h1>
-        <p v-if="data?.profile?.firstName" class="wrapped-account">Signed in as {{ firstName }}</p>
-        <p class="wrapped-lede">You haven’t placed a completed order this year yet. Your first Erranders moment is one tap away.</p>
-        <NuxtLink to="/vendors" class="wrapped-primary">Explore your campus</NuxtLink>
-        <NuxtLink to="/auth/login?redirect=/wrapped" class="wrapped-secondary">Sign in with another account</NuxtLink>
+      <main class="wrapped-stage wrapped-empty">
+        <div class="empty-grid">
+          <section class="empty-copy">
+            <p class="wrapped-kicker">Erranders Wrapped · {{ data?.year || 2026 }}</p>
+            <h1 class="empty-title">Your Wrapped<br /><em>needs a plot twist.</em></h1>
+            <p class="wrapped-lede">
+              No completed orders on this account yet, so there’s no story to unwrap.
+              One delivery is all it takes to start filling this page with your year.
+            </p>
+
+            <div v-if="data?.profile?.firstName" class="empty-account">
+              <span class="empty-avatar">{{ firstName.charAt(0) }}</span>
+              <span>Signed in as <strong>{{ firstName }}</strong></span>
+            </div>
+
+            <div class="empty-actions">
+              <NuxtLink to="/vendors" class="wrapped-primary">
+                Find something on campus
+                <ArrowRight class="h-4 w-4" />
+              </NuxtLink>
+              <NuxtLink to="/auth/login?redirect=/wrapped" class="wrapped-secondary">
+                Use another account
+              </NuxtLink>
+            </div>
+          </section>
+
+          <aside class="empty-art" aria-hidden="true">
+            <div class="empty-card">
+              <div class="empty-card-top">
+                <span>ERRANDERS WRAPPED</span>
+                <span>{{ data?.year || 2026 }}</span>
+              </div>
+              <div class="empty-card-rule" />
+              <p class="empty-card-question">?</p>
+              <p class="empty-card-label">YOUR YEAR<br />GOES HERE</p>
+              <div class="empty-card-lines">
+                <span /><span /><span />
+              </div>
+              <span class="empty-sticker empty-sticker-one">🍗</span>
+              <span class="empty-sticker empty-sticker-two">🛵</span>
+              <span class="empty-sticker empty-sticker-three">✨</span>
+              <span class="empty-stamp">ONE ORDER AWAY</span>
+            </div>
+          </aside>
+        </div>
+
+        <div class="empty-steps">
+          <div>
+            <span>01</span>
+            <strong>Order</strong>
+            <p>Food, errands or a campus run.</p>
+          </div>
+          <div>
+            <span>02</span>
+            <strong>Receive</strong>
+            <p>A Ninja brings it to your door.</p>
+          </div>
+          <div>
+            <span>03</span>
+            <strong>Unwrap</strong>
+            <p>Your Wrapped fills with the year.</p>
+          </div>
+        </div>
       </main>
     </template>
 
@@ -916,6 +972,52 @@ useHead({
 .wrapped-socials { display:flex; flex-wrap:wrap; gap:7px; margin-top:12px; }
 .wrapped-social { border:1px solid var(--line); border-radius:999px; padding:7px 11px; font-size:9px; font-weight:800; color:var(--fg); text-decoration:none; }
 .wrapped-social:hover { border-color:var(--accent); color:var(--accent); }
+
+
+/* ── No-orders state ─────────────────────────────────────────────── */
+.wrapped-empty { max-width:1000px; align-items:stretch; justify-content:center; overflow-y:auto; }
+.empty-grid { display:grid; gap:32px; width:100%; align-items:center; }
+.empty-copy { min-width:0; }
+.empty-title { margin:0; font-family:Georgia,serif; font-size:clamp(44px,8vw,76px); font-weight:500; line-height:.95; letter-spacing:-.05em; }
+.empty-title em { color:var(--accent); font-style:italic; }
+.empty-copy .wrapped-lede { max-width:470px; margin-top:20px; }
+.empty-account { display:inline-flex; align-items:center; gap:8px; margin-top:18px; padding:6px 10px 6px 6px; border:1px solid var(--line); border-radius:999px; font-size:10px; font-weight:700; color:var(--muted); }
+.empty-account strong { color:var(--fg); }
+.empty-avatar { width:24px; height:24px; display:grid; place-items:center; border-radius:50%; background:var(--fg); color:var(--bg); font-size:10px; font-weight:900; }
+.empty-actions { display:flex; flex-wrap:wrap; align-items:center; gap:9px; margin-top:24px; }
+.empty-actions .wrapped-secondary { text-decoration:none; }
+.empty-art { display:flex; justify-content:center; align-items:center; }
+.empty-card { position:relative; width:min(100%,300px); min-height:350px; padding:20px; border-radius:22px; background:#fff; border:1px solid var(--line); box-shadow:0 28px 55px -32px rgba(20,17,14,.35); transform:rotate(2.5deg); overflow:hidden; }
+.empty-card::before { content:''; position:absolute; top:-12px; left:50%; width:82px; height:24px; transform:translateX(-50%) rotate(-3deg); background:rgba(242,106,46,.16); border-radius:2px; }
+.empty-card-top { display:flex; justify-content:space-between; gap:8px; font-size:8px; font-weight:900; letter-spacing:.15em; color:var(--muted); }
+.empty-card-rule { margin:15px 0 20px; border-top:1px dashed var(--line); }
+.empty-card-question { margin:0; font-family:Georgia,serif; font-size:108px; line-height:.75; font-weight:500; color:var(--accent); letter-spacing:-.08em; }
+.empty-card-label { margin:14px 0 0; font-size:15px; line-height:1.05; font-weight:900; letter-spacing:.04em; color:var(--fg); }
+.empty-card-lines { display:grid; gap:7px; margin-top:22px; }
+.empty-card-lines span { display:block; height:6px; border-radius:99px; background:var(--line); }
+.empty-card-lines span:nth-child(1) { width:92%; }
+.empty-card-lines span:nth-child(2) { width:64%; }
+.empty-card-lines span:nth-child(3) { width:78%; }
+.empty-sticker { position:absolute; display:grid; place-items:center; width:44px; height:44px; border-radius:13px; background:#fff; box-shadow:0 9px 20px -12px rgba(20,17,14,.45); font-size:22px; }
+.empty-sticker-one { right:18px; top:92px; transform:rotate(8deg); }
+.empty-sticker-two { right:74px; bottom:70px; transform:rotate(-7deg); }
+.empty-sticker-three { right:22px; bottom:26px; width:35px; height:35px; font-size:17px; transform:rotate(5deg); background:#fff1e8; }
+.empty-stamp { position:absolute; left:20px; bottom:24px; padding:6px 9px; border:1px solid var(--accent); border-radius:5px; color:var(--accent); font-size:7px; font-weight:900; letter-spacing:.15em; transform:rotate(-4deg); }
+.empty-steps { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; width:100%; margin-top:34px; padding-top:18px; border-top:1px solid var(--line); }
+.empty-steps > div { min-width:0; }
+.empty-steps span { display:block; margin-bottom:7px; font-size:9px; font-weight:900; letter-spacing:.1em; color:var(--accent); }
+.empty-steps strong { display:block; font-size:12px; font-weight:900; }
+.empty-steps p { margin:3px 0 0; font-size:10px; line-height:1.4; color:var(--muted); }
+
+@media (min-width: 700px) {
+  .empty-grid { grid-template-columns:1.1fr .9fr; gap:56px; }
+  .empty-card { width:310px; min-height:390px; padding:24px; }
+}
+
+@media (max-width: 380px) {
+  .empty-steps { grid-template-columns:1fr; gap:12px; }
+  .empty-art { margin-top:4px; }
+}
 
 @media (min-width: 700px) {
   .wrapped-stage { padding:44px 40px 30px; }
