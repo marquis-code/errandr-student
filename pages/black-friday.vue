@@ -440,7 +440,12 @@ const lagosDateKey = (value: string | number | Date) =>
     day: '2-digit',
   }).format(new Date(value));
 
-const days: CampaignDay[] = [0, 1, 2].map((offset) => {
+/**
+ * The calendar days stay fixed (11–13 December), but each day's actual opening
+ * and closing times come from the coupon records. This is what makes an admin
+ * "Start Date & Time" change show up in the public countdown immediately.
+ */
+const baseDays: CampaignDay[] = [0, 1, 2].map((offset) => {
   const start = CAMPAIGN_START + offset * 86_400_000;
   const end = start + 86_400_000;
   const date = new Date(start + 3_600_000);
@@ -457,26 +462,44 @@ const days: CampaignDay[] = [0, 1, 2].map((offset) => {
   };
 });
 
+const days = computed<CampaignDay[]>(() =>
+  baseDays.map((day) => {
+    const dayPromos = promos.value.filter((promo) => lagosDateKey(promo.startsAt) === day.key);
+    if (!dayPromos.length) return day;
+    return {
+      ...day,
+      start: Math.min(...dayPromos.map((promo) => new Date(promo.startsAt).getTime())),
+      end: Math.max(...dayPromos.map((promo) => new Date(promo.expiresAt).getTime())),
+    };
+  }),
+);
+
+const campaignStart = computed(() => Math.min(...days.value.map((day) => day.start)));
+const campaignEnd = computed(() => Math.max(...days.value.map((day) => day.end)));
+
 const phase = computed(() => {
-  if (now.value < CAMPAIGN_START) return 'upcoming';
-  if (now.value < CAMPAIGN_END) return 'live';
+  if (now.value < campaignStart.value) return 'upcoming';
+  if (now.value < campaignEnd.value) return 'live';
   return 'ended';
 });
 
-const dayNumber = computed(() =>
-  Math.min(3, Math.max(1, Math.floor((now.value - CAMPAIGN_START) / 86_400_000) + 1)),
-);
+const dayNumber = computed(() => {
+  const index = days.value.findIndex((day) => now.value >= day.start && now.value < day.end);
+  if (index >= 0) return index + 1;
+  if (now.value < days.value[0].start) return 1;
+  return 3;
+});
 
 const nextDropTarget = computed(() => {
-  if (phase.value === 'upcoming') return CAMPAIGN_START;
+  if (phase.value === 'upcoming') return campaignStart.value;
   if (phase.value === 'live') {
-    const next = days.find((day) => day.start > now.value);
-    return next ? next.start : CAMPAIGN_END;
+    const next = days.value.find((day) => day.start > now.value);
+    return next ? next.start : campaignEnd.value;
   }
   return now.value;
 });
 
-const isFinalDay = computed(() => phase.value === 'live' && now.value >= days[2].start);
+const isFinalDay = computed(() => phase.value === 'live' && now.value >= days.value[2].start);
 
 const countdownLabel = computed(() => {
   if (phase.value === 'ended') return 'The campaign has ended';
@@ -519,7 +542,7 @@ const dayStatus = (day: CampaignDay) => {
   return { state: 'live' as const, label: 'Live now' };
 };
 
-const activeDayObj = computed(() => days.find((day) => day.key === activeDay.value) || days[0]);
+const activeDayObj = computed(() => days.value.find((day) => day.key === activeDay.value) || days.value[0]);
 
 const offerRank = (promo: CampaignPromo) => {
   if (promo.appliesToDeliveryFeeOnly && promo.value >= 100) return 0;
@@ -717,14 +740,14 @@ let refresh: ReturnType<typeof setInterval> | null = null;
 
 const pickDefaultDay = () => {
   const todayKey = lagosDateKey(Date.now());
-  const today = days.find((day) => day.key === todayKey);
-  activeDay.value = today?.key || (Date.now() >= CAMPAIGN_END ? days[2].key : days[0].key);
+  const today = days.value.find((day) => day.key === todayKey);
+  activeDay.value = today?.key || (Date.now() >= campaignEnd.value ? days.value[2].key : days.value[0].key);
 };
 
 watch(
   () => lagosDateKey(now.value),
   (key) => {
-    const today = days.find((day) => day.key === key);
+    const today = days.value.find((day) => day.key === key);
     if (today) activeDay.value = today.key;
   },
 );
