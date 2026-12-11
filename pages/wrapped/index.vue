@@ -70,11 +70,6 @@
                 Open my Wrapped
                 <ArrowRight class="h-4 w-4" />
               </button>
-              <div class="wrapped-stickers" aria-hidden="true">
-                <span class="sticker sticker-a">🍗</span>
-                <span class="sticker sticker-b">🛵</span>
-                <span class="sticker sticker-c">✨</span>
-              </div>
               <p class="wrapped-hint">Tap through · {{ slideCount }} moments</p>
             </template>
 
@@ -822,6 +817,7 @@ useHead({
 }
 .wrapped-primary { background:var(--accent); color:#fff; border:1px solid var(--accent); }
 .wrapped-primary:hover { transform:translateY(-1px); }
+.wrapped-slide > .wrapped-primary { margin-top:18px; }
 .wrapped-secondary { background:transparent; color:var(--fg); border:1px solid var(--line); }
 .wrapped-secondary:hover { border-color:var(--accent); color:var(--accent); }
 .wrapped-secondary:disabled { opacity:.5; cursor:wait; }
@@ -844,13 +840,6 @@ useHead({
 
 
 /* ── Fun visual layers ─────────────────────────────────────────── */
-.wrapped-stickers { position:absolute; inset:0; pointer-events:none; z-index:0; }
-.sticker { position:absolute; display:grid; place-items:center; width:54px; height:54px; border-radius:16px; background:#fff; box-shadow:0 10px 24px -14px rgba(0,0,0,.35); font-size:26px; transform:rotate(-9deg); animation:sticker-bob 3.8s ease-in-out infinite; }
-.sticker-a { right:8%; top:14%; }
-.sticker-b { right:18%; bottom:20%; transform:rotate(8deg); animation-delay:.8s; }
-.sticker-c { left:8%; bottom:12%; width:40px; height:40px; font-size:19px; transform:rotate(11deg); animation-delay:1.4s; }
-@keyframes sticker-bob { 0%,100% { translate:0 0; } 50% { translate:0 -8px; } }
-
 .wrapped-emoji-row { display:flex; align-items:center; gap:10px; margin-top:18px; font-size:26px; line-height:1; }
 .wrapped-emoji-row span { font-size:20px; opacity:.8; }
 .wrapped-emoji-row.small { font-size:18px; margin-top:14px; }
