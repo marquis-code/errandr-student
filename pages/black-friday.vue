@@ -438,7 +438,7 @@ const lagosDateKey = (value: string | number | Date) =>
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
-  }).format(new Date(value));
+  }).format(new Date(value)).replace(/\b(am|pm)\b/gi, (part) => part.toUpperCase());
 
 /**
  * The calendar days stay fixed (11–13 December), but each day's actual opening
@@ -483,7 +483,7 @@ const timeOnly = (value: number | Date) =>
     hour: 'numeric',
     minute: '2-digit',
     hour12: true,
-  }).format(new Date(value));
+  }).format(new Date(value)).replace(/\b(am|pm)\b/gi, (part) => part.toUpperCase());
 
 const dropTimeLabel = computed(() => timeOnly(campaignStart.value));
 const activeWindowLabel = computed(() => `${timeOnly(activeDayObj.value.start)} – ${timeOnly(activeDayObj.value.end)}`);
