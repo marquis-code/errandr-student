@@ -441,6 +441,7 @@ const drawCard = async (kind: 'post' | 'story' = 'post'): Promise<Blob | null> =
   const W = canvas.width;
   const vendorImg = await loadImage(d.topVendor?.logo);
   const runnerImg = await loadImage(d.topRunner?.avatar);
+  const brandLogo = await loadImage(logoDark);
 
   const drawCircleImage = (img: HTMLImageElement | null, x: number, y: number, size: number, initials: string) => {
     ctx.save();
@@ -479,20 +480,29 @@ const drawCard = async (kind: 'post' | 'story' = 'post'): Promise<Blob | null> =
   }
 
   const orange = '#f26a2e';
-  ctx.fillStyle = orange;
-  ctx.fillRect(64, 76, 54, 54);
-  ctx.fillStyle = '#fff';
-  ctx.font = '800 30px Arial';
-  ctx.fillText('E', 82, 113);
+  let brandTextX = 140;
+  if (brandLogo) {
+    const logoH = 58;
+    const logoW = (brandLogo.width / brandLogo.height) * logoH;
+    ctx.drawImage(brandLogo, 64, 68, logoW, logoH);
+    brandTextX = Math.round(64 + logoW + 24);
+  } else {
+    // Fallback only if the logo asset cannot be loaded.
+    ctx.fillStyle = orange;
+    ctx.fillRect(64, 76, 54, 54);
+    ctx.fillStyle = '#fff';
+    ctx.font = '800 30px Arial';
+    ctx.fillText('E', 82, 113);
+  }
 
   ctx.fillStyle = '#14110e';
   ctx.font = '800 20px Arial';
   ctx.letterSpacing = '4px';
-  ctx.fillText('ERRANDERS WRAPPED', 140, 110);
+  ctx.fillText('ERRANDERS WRAPPED', brandTextX, 110);
 
   ctx.fillStyle = '#8a8278';
   ctx.font = '600 18px Arial';
-  ctx.fillText(String(d.year), 140, 138);
+  ctx.fillText(String(d.year), brandTextX, 138);
 
   const roundedRect = (x: number, y: number, w: number, h: number, r: number) => {
     ctx.beginPath();
