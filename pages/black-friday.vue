@@ -16,7 +16,7 @@
 
             <p class="bf-lede">
               Fifteen coupon codes for free delivery and cart discounts, released at
-              midnight from 11 to 13 December. One code per order, while vouchers last.
+              {{ dropTimeLabel }} WAT from 11 to 13 December. One code per order, while vouchers last.
             </p>
 
             <div class="bf-hero-actions">
@@ -84,7 +84,7 @@
           </header>
 
           <p class="bf-section-sub">
-            Each code works only on its day, from 12:00 AM to 11:59 PM WAT. Available
+            Each code works only on its day, from {{ activeWindowLabel }} WAT. Available
             quantities update as orders are placed.
           </p>
 
@@ -477,6 +477,17 @@ const days = computed<CampaignDay[]>(() =>
 const campaignStart = computed(() => Math.min(...days.value.map((day) => day.start)));
 const campaignEnd = computed(() => Math.max(...days.value.map((day) => day.end)));
 
+const timeOnly = (value: number | Date) =>
+  new Intl.DateTimeFormat('en-NG', {
+    timeZone: 'Africa/Lagos',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  }).format(new Date(value));
+
+const dropTimeLabel = computed(() => timeOnly(campaignStart.value));
+const activeWindowLabel = computed(() => `${timeOnly(activeDayObj.value.start)} – ${timeOnly(activeDayObj.value.end)}`);
+
 const phase = computed(() => {
   if (now.value < campaignStart.value) return 'upcoming';
   if (now.value < campaignEnd.value) return 'live';
@@ -602,12 +613,16 @@ const offerView = (promo: CampaignPromo) => {
 const canCopy = (promo: CampaignPromo) =>
   slotsLeft(promo) > 0 && dayStatus(activeDayObj.value).state !== 'ended';
 
+const isPromoLive = (promo: CampaignPromo) =>
+  now.value >= new Date(promo.startsAt).getTime() &&
+  now.value < new Date(promo.expiresAt).getTime();
+
 const canShop = (promo: CampaignPromo) =>
-  slotsLeft(promo) > 0 && dayStatus(activeDayObj.value).state === 'live';
+  slotsLeft(promo) > 0 && dayStatus(activeDayObj.value).state === 'live' && isPromoLive(promo);
 
 const actionLabel = (promo: CampaignPromo) => {
   if (dayStatus(activeDayObj.value).state === 'ended' || slotsLeft(promo) === 0) return 'Details';
-  return dayStatus(activeDayObj.value).state === 'live' ? 'Get coupon' : 'Preview';
+  return canShop(promo) ? 'Get coupon' : 'Preview';
 };
 
 const openCoupon = (promo: CampaignPromo) => {
@@ -656,10 +671,10 @@ watch(selectedPromo, async (promo) => {
 
 const codeState = (promo: CampaignPromo) => {
   const status = dayStatus(activeDayObj.value);
-  if (status.state === 'ended') return 'Expired';
+  if (status.state === 'ended' || now.value >= new Date(promo.expiresAt).getTime()) return 'Expired';
   if (slotsLeft(promo) === 0) return 'Fully claimed';
-  if (status.state === 'live') return 'Active today';
-  return `Starts ${activeDayObj.value.dateLabel}`;
+  if (now.value < new Date(promo.startsAt).getTime()) return `Starts ${timeOnly(promo.startsAt)}`;
+  return 'Active today';
 };
 
 const loadCampaign = async () => {
