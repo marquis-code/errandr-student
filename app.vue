@@ -2,10 +2,10 @@
   <div>
     <!-- Platform Closed Overlay -->
     <ClientOnly>
-      <CorePlatformClosed v-if="isPlatformClosed && !isWrappedRoute && !isAuthRoute && !isCareersRoute" />
+      <CorePlatformClosed v-if="isPlatformClosed && !isWrappedRoute && !isAuthRoute && !isCareersRoute && !isOnboardingRoute" />
     </ClientOnly>
 
-    <template v-if="!isPlatformClosed || isWrappedRoute || isAuthRoute || isCareersRoute">
+    <template v-if="!isPlatformClosed || isWrappedRoute || isAuthRoute || isCareersRoute || isOnboardingRoute">
       <VitePwaManifest />
       <UiToast />
       <CoreGlobalConfirmModal />
@@ -20,24 +20,24 @@
         <CoreCampusPicker v-if="showCampusPicker" @close="closePicker" />
       </ClientOnly>
 
-      <CoreGlobalAdModal v-if="!isWrappedRoute && !isCareersRoute" />
-      <ChatWidget v-if="!isChristmasRoute && !isDecemberLanding && !isCampaignLanding && !isWrappedRoute && !isCareersRoute" />
-      <CoreWhatsAppWidget v-if="!isChristmasRoute && !isDecemberLanding && !isCampaignLanding && !isWrappedRoute && !isCareersRoute" />
+      <CoreGlobalAdModal v-if="!isWrappedRoute && !isCareersRoute && !isOnboardingRoute" />
+      <ChatWidget v-if="!isChristmasRoute && !isDecemberLanding && !isCampaignLanding && !isWrappedRoute && !isCareersRoute && !isOnboardingRoute" />
+      <CoreWhatsAppWidget v-if="!isChristmasRoute && !isDecemberLanding && !isCampaignLanding && !isWrappedRoute && !isCareersRoute && !isOnboardingRoute" />
 
       <!--
         Suppressed while the campus picker is open: on a first visit the push
         prompt was rendering on top of the picker, asking for notifications
         before the user had even chosen a campus.
       -->
-      <CorePushNotificationPrompt v-if="!showCampusPicker && !isChristmasRoute && !isCampaignLanding && !isWrappedRoute && !isCareersRoute" />
+      <CorePushNotificationPrompt v-if="!showCampusPicker && !isChristmasRoute && !isCampaignLanding && !isWrappedRoute && !isCareersRoute && !isOnboardingRoute" />
       <ClientOnly>
         <CorePartnerFeedbackModal
-          v-if="!isAuthRoute && !showCampusPicker && !onVendorSubdomain && !isWrappedRoute && !isCareersRoute"
+          v-if="!isAuthRoute && !showCampusPicker && !onVendorSubdomain && !isWrappedRoute && !isCareersRoute && !isOnboardingRoute"
         />
       </ClientOnly>
       <CoreCallOverlay />
-      <RequirePhoneModal v-if="!isWrappedRoute && !isCareersRoute" />
-      <GenderSetupModal v-if="!isWrappedRoute && !isCareersRoute" />
+      <RequirePhoneModal v-if="!isWrappedRoute && !isCareersRoute && !isOnboardingRoute" />
+      <GenderSetupModal v-if="!isWrappedRoute && !isCareersRoute && !isOnboardingRoute" />
 
       <!-- Sits above every other overlay: it owns the screen while switching -->
       <ClientOnly>
@@ -117,6 +117,10 @@ const isCareersRoute = computed(
   () => route.path === '/careers' || route.path.startsWith('/careers/'),
 )
 
+const isOnboardingRoute = computed(
+  () => route.path.startsWith('/onboarding/'),
+)
+
 // The December landing hero is a full-bleed composition; floating support buttons sat on
 // top of the gift. Keep the hero clean and leave support one tap away in the dashboard.
 const isDecemberLanding = computed(
@@ -137,6 +141,7 @@ const showCampusPicker = computed(() =>
   !isCampaignLanding.value &&
   !isWrappedRoute.value &&
   !isCareersRoute.value &&
+  !isOnboardingRoute.value &&
   !onVendorSubdomain.value
 )
 
