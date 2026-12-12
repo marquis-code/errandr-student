@@ -15,7 +15,7 @@
 
       <section class="onboard-card">
         <p class="onboard-label">Documents to sign</p>
-        <div class="onboard-docs"><div v-for="doc in documents" :key="doc._id" class="onboard-doc"><div><p>{{ doc.title }}</p><span v-if="doc.status === 'signed'">Signed{{ doc.signedName ? ' · ' + doc.signedName : '' }}</span><span v-else>Awaiting your signature</span></div><a v-if="doc.url" :href="doc.url" target="_blank" class="onboard-open">Open</a><button v-if="doc.status !== 'signed'" class="onboard-sign" @click="openSign(doc)">Sign</button><span v-else class="onboard-signed">✓</span></div><p v-if="!documents.length" class="onboard-muted">No documents to sign yet.</p></div>
+        <div class="onboard-docs"><div v-for="doc in documents" :key="doc._id" class="onboard-doc"><div><p>{{ doc.title }}</p><span v-if="doc.status === 'signed'">Signed{{ doc.signedName ? ' · ' + doc.signedName : '' }}</span><span v-else>Awaiting your signature</span></div><a v-if="doc.url" :href="doc.url" target="_blank" class="onboard-open">Open</a><button v-if="doc.status !== 'signed'" class="onboard-sign" @click="openSign(doc)">Sign</button><template v-else><a :href="certificateUrl(doc)" target="_blank" class="onboard-open">Certificate</a><span class="onboard-signed">✓</span></template></div><p v-if="!documents.length" class="onboard-muted">No documents to sign yet.</p></div>
       </section>
 
       <section class="onboard-card onboard-meta"><div><p class="onboard-label">Campus</p><p>{{ staff.campus?.name }}</p></div><div><p class="onboard-label">Shift</p><p>{{ staff.shiftStart || '09:00' }}–{{ staff.shiftEnd || '17:00' }}</p></div><div><p class="onboard-label">Start date</p><p>{{ staff.startDate ? new Date(staff.startDate).toLocaleDateString('en-NG', { day: 'numeric', month: 'long', year: 'numeric' }) : 'To be confirmed' }}</p></div></section>
@@ -45,6 +45,7 @@ const signing = ref(false);
 const tasks = computed(() => staff.value?.onboardingTasks || []);
 const doneCount = computed(() => tasks.value.filter((t: any) => t.done).length);
 const load = async () => { loading.value = true; try { const { data } = await GATEWAY_ENDPOINT.get(`/people/public/onboarding/${route.params.token}`); staff.value = data.staff; documents.value = data.documents || []; } catch { error.value = true; } finally { loading.value = false; } };
+const certificateUrl = (doc: any) => `${GATEWAY_ENDPOINT.defaults.baseURL}/people/public/onboarding/${route.params.token}/documents/${doc._id}/certificate`;
 const toggleTask = async (task: any) => { try { await GATEWAY_ENDPOINT.patch(`/people/public/onboarding/${route.params.token}/tasks/${task._id}`, { done: !task.done }); await load(); } catch { /* keep state */ } };
 const openSign = (doc: any) => { signDoc.value = doc; signName.value = ''; signError.value = ''; };
 const sign = async () => {
