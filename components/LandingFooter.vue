@@ -52,6 +52,7 @@
         <div class="footer-col">
           <p class="footer-heading">Company</p>
           <NuxtLink to="/about" class="footer-link">About us</NuxtLink>
+          <NuxtLink to="/careers" class="footer-link">Careers</NuxtLink>
           <NuxtLink to="/contact" class="footer-link">Contact</NuxtLink>
           <NuxtLink to="/faq" class="footer-link">FAQ</NuxtLink>
           <NuxtLink to="/christmas" class="footer-link">Christmas</NuxtLink>
