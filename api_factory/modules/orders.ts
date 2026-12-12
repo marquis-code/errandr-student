@@ -18,7 +18,7 @@ export const orders_api = {
   },
 
   createOrder: (payload: any) => {
-    return GATEWAY_ENDPOINT_WITH_AUTH.post('/orders', payload);
+    return GATEWAY_ENDPOINT_WITH_AUTH.post('/orders', payload, { timeout: 60000 });
   },
 
   /** Delivery points, service/platform fees and the live rain state for the campus. */

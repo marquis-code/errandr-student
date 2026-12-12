@@ -32,8 +32,16 @@ export const useStudentOrders = () => {
   const createOrder = async (payload: any) => {
     loading.value = true;
     try {
-      const res = await orders_api.createOrder(payload);
-      return res.data;
+      const res: any = await orders_api.createOrder(payload);
+      // The axios interceptor returns provider/API errors as data. Do not turn
+      // those into a silent empty order list — surface the real reason.
+      if (res?.type === 'ERROR' || Number(res?.statusCode || 0) >= 400 || Number(res?.status || 0) >= 400) {
+        const message = res?.data?.message || res?.message || 'The order could not be created.';
+        throw new Error(Array.isArray(message) ? message.join(', ') : message);
+      }
+      const order = res?.data ?? res;
+      if (!order?._id) throw new Error('The order was not created. Please try again.');
+      return order;
     } finally {
       loading.value = false;
     }
