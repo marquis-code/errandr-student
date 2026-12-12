@@ -377,11 +377,11 @@
                       />
                     </div>
                     <div v-if="!form.estimatedItemCost" class="mt-3 rounded-sm border border-dashed border-amber-300 bg-amber-50 p-3">
-                      <p class="text-[11px] font-bold text-amber-900">No item budget yet</p>
-                      <p class="mt-1 text-[11px] leading-relaxed text-amber-800">If the rider is buying something for you, add an estimate so they can pay the vendor. Only use pickup-only if the items are already paid for.</p>
+                      <p class="text-[11px] font-bold text-amber-900">No purchase budget</p>
+                      <p class="mt-1 text-[11px] leading-relaxed text-amber-800">That is fine for a pickup, delivery or errand that does not involve buying anything. If the rider needs to buy items, add an estimate so they can pay the vendor.</p>
                       <label class="mt-2 flex items-start gap-2 text-[11px] font-semibold text-amber-950">
                         <input v-model="noPurchaseNeeded" type="checkbox" class="mt-0.5 accent-[#FF5C1A]" />
-                        <span>This is a pickup-only errand — the items are already paid for.</span>
+                        <span>No purchase needed — this errand is only pickup/delivery, or the items are already paid for.</span>
                       </label>
                     </div>
                     <div v-if="safetyBuffer > 0" class="flex items-start gap-2 mt-2 px-3 py-2 bg-emerald-50 border border-dashed border-emerald-300 rounded-sm">
