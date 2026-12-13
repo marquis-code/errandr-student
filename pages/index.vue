@@ -481,143 +481,128 @@
               </NuxtLink>
             </div>
           </div>
+
         </div>
       </section>
 
       <CoreChristmasRibbonDivider />
 
-      <!-- Open right now -->
-      <section class="open">
-        <div class="sec-head">
-          <div class="sec-title-wrap">
-            <p v-if="isChristmasSeason" class="xmas-kicker">✦ Christmas picks · open now</p>
-            <h2>Open right now</h2>
+      <!-- Open right now + closed schedule -->
+      <section class="orec">
+        <div class="orec-head">
+          <div class="orec-head-copy">
+            <p class="orec-kicker"><span class="orec-live-dot" />{{ isChristmasSeason ? 'Christmas picks · open now' : 'Open now' }}</p>
+            <h2>Open <em>right now.</em></h2>
           </div>
-          <div class="sec-tools">
-            <button type="button" class="rail-btn" aria-label="Scroll left" @click="scrollRail(-1)">‹</button>
-            <button type="button" class="rail-btn" aria-label="Scroll right" @click="scrollRail(1)">›</button>
-            <NuxtLink to="/vendors" class="sec-link">All stores</NuxtLink>
+          <div class="orec-head-actions">
+            <p class="orec-count">{{ filteredOpenVendors.length }} stores open</p>
+            <NuxtLink to="/vendors" class="orec-all">All stores <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></NuxtLink>
           </div>
         </div>
 
-        <div v-if="loading" class="rail">
-          <div v-for="i in 3" :key="i" class="skel" />
+        <div class="orec-filters" role="tablist" aria-label="Store categories">
+          <button
+            v-for="category in vendorCategories"
+            :key="category"
+            type="button"
+            class="orec-filter"
+            :class="{ 'is-active': openCategory === category }"
+            role="tab"
+            :aria-selected="openCategory === category"
+            @click="openCategory = category"
+          >{{ category }}</button>
         </div>
 
-        <div v-else ref="rail" class="rail" role="list">
-          <NuxtLink
-            v-for="vendor in openVendors"
-            :key="vendor._id"
-            :to="`/vendors/${vendor._id}`"
-            class="store"
-            role="listitem"
-          >
-            <!-- A photo is cropped to fill; a logo is contained, so a wordmark is never cut in half. -->
-            <div class="store-media" :class="vendor.banner ? 'filled' : 'logo'">
-              <img
-                :src="vendor.banner || vendor.logo || '/placeholder-store.jpg'"
-                class="store-img"
-                :class="vendor.banner ? 'cover' : 'contain'"
-                alt=""
-                loading="lazy"
-              />
-              <span v-if="vendor.preOrderOnly" class="pill">Pre-order</span>
-            </div>
+        <div v-if="loading" class="orec-loading">
+          <div v-for="i in 3" :key="i" class="orec-skel" />
+        </div>
 
-            <div class="store-body">
-              <p class="store-name">{{ cleanName(vendor.storeName) }}</p>
-              <p class="store-meta">{{ vendor.category || 'Store' }}</p>
-              <div class="store-foot">
-                <span class="store-time">
-                  <Clock class="w-3.5 h-3.5" aria-hidden="true" />
-                  {{ vendor.preparationTime || 20 }} min
-                </span>
-                <span v-if="hasReviews(vendor)" class="rating">
-                  <Star class="w-3.5 h-3.5" aria-hidden="true" />
-                  {{ Number(vendor.rating).toFixed(1) }}
-                  <span class="rating-count">({{ reviewCount(vendor) }})</span>
-                </span>
-                <span v-else class="new">New</span>
-              </div>
+        <div v-else class="orec-grid">
+          <NuxtLink v-if="heroVendor" :to="`/vendors/${heroVendor._id}`" class="orec-hero">
+            <img v-if="vendorImage(heroVendor)" :src="vendorImage(heroVendor)" alt="" class="orec-hero-img" loading="lazy" />
+            <div v-else class="orec-photo-fallback is-dark">Store photo</div>
+            <div class="orec-hero-shade" />
+            <div class="orec-badges"><span class="orec-badge is-orange">New</span><span class="orec-badge">Fastest right now</span></div>
+            <div class="orec-hero-copy">
+              <p class="orec-name">{{ cleanName(heroVendor.storeName) }}</p>
+              <p class="orec-meta">{{ categoryLabel(heroVendor.category) }} <span>·</span> <Clock class="h-3 w-3" aria-hidden="true" /> {{ heroVendor.preparationTime || 20 }} min</p>
             </div>
+            <span class="orec-round-arrow"><ArrowUpRight class="h-4 w-4" aria-hidden="true" /></span>
           </NuxtLink>
-        </div>
+          <div v-else class="orec-hero is-empty"><div class="orec-photo-fallback is-dark">No open stores in this category</div></div>
 
-        <!-- New to Erranders: the shops that just joined. Hidden entirely when nothing is new. -->
-        <section v-if="newVendors.length" class="new-arrivals">
-          <div class="sec-head">
-            <div class="sec-title-wrap">
-              <p v-if="isChristmasSeason" class="xmas-kicker">✦ New this Christmas</p>
-              <h2>New to Erranders</h2>
-            </div>
-            <NuxtLink to="/vendors" class="sec-link">See all</NuxtLink>
-          </div>
-
-          <div class="rail">
-            <NuxtLink
-              v-for="vendor in newVendors"
-              :key="`new-${vendor._id}`"
-              :to="`/vendors/${vendor._id}`"
-              class="store"
-            >
-              <div class="store-media" :class="vendor.banner ? 'filled' : 'logo'">
-                <img
-                  :src="vendor.banner || vendor.logo || '/placeholder-store.jpg'"
-                  class="store-img"
-                  :class="vendor.banner ? 'cover' : 'contain'"
-                  alt=""
-                  loading="lazy"
-                />
-                <span class="pill">New</span>
+          <div class="orec-side">
+            <NuxtLink v-if="featuredVendor" :to="`/vendors/${featuredVendor._id}`" class="orec-feature">
+              <div class="orec-feature-media">
+                <img v-if="vendorImage(featuredVendor)" :src="vendorImage(featuredVendor)" alt="" loading="lazy" />
+                <div v-else class="orec-photo-fallback">Store photo</div>
               </div>
-
-              <div class="store-body">
-                <p class="store-name">{{ cleanName(vendor.storeName) }}</p>
-                <p class="store-meta">{{ vendor.category || 'Store' }}</p>
-                <div class="store-foot">
-                  <span class="store-time">
-                    <Clock class="w-3.5 h-3.5" aria-hidden="true" />
-                    {{ vendor.preparationTime || 20 }} min
-                  </span>
-                  <span class="new">Just joined</span>
-                </div>
+              <div class="orec-feature-copy">
+                <div class="orec-feature-top"><span class="orec-badge is-orange">New</span><span class="orec-time"><Clock class="h-3 w-3" aria-hidden="true" />{{ featuredVendor.preparationTime || 15 }} min</span></div>
+                <p class="orec-name">{{ cleanName(featuredVendor.storeName) }}</p>
+                <p class="orec-meta">{{ categoryLabel(featuredVendor.category) }}</p>
+                <span class="orec-order-now">Order now <ArrowRight class="h-3 w-3" aria-hidden="true" /></span>
               </div>
             </NuxtLink>
-          </div>
-        </section>
+            <div v-else class="orec-feature is-empty"><div class="orec-photo-fallback">Store photo</div><div class="orec-feature-copy"><p class="orec-name">More stores soon</p></div></div>
 
-        <div v-if="closedCount" class="closed-box">
-          <button v-if="!showClosed" type="button" class="closed-toggle" :aria-expanded="false" @click="showClosed = true">
-            {{ closedCount }} closed {{ closedCount === 1 ? 'store' : 'stores' }}. Show them
-          </button>
+            <div class="orec-side-bottom">
+              <NuxtLink v-if="thirdVendor" :to="`/vendors/${thirdVendor._id}`" class="orec-small">
+                <div class="orec-small-media">
+                  <img v-if="vendorImage(thirdVendor)" :src="vendorImage(thirdVendor)" alt="" loading="lazy" />
+                  <div v-else class="orec-photo-fallback">Store photo</div>
+                  <span class="orec-badge is-orange">New</span>
+                  <span class="orec-mini-time">{{ thirdVendor.preparationTime || 15 }} min</span>
+                </div>
+                <p class="orec-name">{{ cleanName(thirdVendor.storeName) }}</p>
+                <p class="orec-meta">{{ categoryLabel(thirdVendor.category) }}</p>
+              </NuxtLink>
+              <div v-else class="orec-small is-empty"><div class="orec-photo-fallback">Store photo</div><p class="orec-name">More stores soon</p></div>
 
-          <template v-else>
-            <div class="closed-head">
-              <p class="closed-title">Closed now</p>
-              <button type="button" class="closed-toggle quiet" :aria-expanded="true" @click="showClosed = false">Hide</button>
-            </div>
-            <div class="rail">
-              <NuxtLink v-for="vendor in closedVendors" :key="vendor._id" :to="`/vendors/${vendor._id}`" class="store closed-store">
-                <div class="store-media" :class="vendor.banner ? 'filled' : 'logo'">
-                  <img
-                    :src="vendor.banner || vendor.logo || '/placeholder-store.jpg'"
-                    class="store-img dim"
-                    :class="vendor.banner ? 'cover' : 'contain'"
-                    alt=""
-                    loading="lazy"
-                  />
-                  <span class="pill closed">{{ opensAt(vendor) }}</span>
-                </div>
-                <div class="store-body">
-                  <p class="store-name">{{ cleanName(vendor.storeName) }}</p>
-                  <p class="store-meta">{{ vendor.category || 'Store' }}</p>
-                  <div class="store-foot">
-                    <span class="store-time closed">Closed</span>
-                  </div>
-                </div>
+              <NuxtLink to="/vendors" class="orec-more">
+                <p>Hungry for<br /><em>more?</em></p>
+                <span>See every store <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></span>
               </NuxtLink>
             </div>
-          </template>
+          </div>
+        </div>
+
+        <div v-if="filteredClosedVendors.length" class="orec-closed">
+          <div class="orec-closed-head">
+            <div>
+              <h2>Closed <em>now.</em></h2>
+              <p>Back soon. {{ openCategory === 'All' ? 'Here is when each one opens.' : 'Earliest first.' }}</p>
+            </div>
+            <button type="button" class="orec-hide" @click="showClosed = !showClosed">{{ showClosed ? 'Hide' : 'Show' }}</button>
+          </div>
+
+          <div v-if="showClosed" class="orec-closed-groups">
+            <div v-for="group in closedGroups" :key="group.time" class="orec-closed-group">
+              <p class="orec-open-time">{{ group.time }}<span class="orec-time-dot" /></p>
+              <div class="orec-closed-list">
+                <NuxtLink v-for="vendor in group.vendors" :key="vendor._id" :to="`/vendors/${vendor._id}`" class="orec-closed-item">
+                  <div class="orec-closed-photo">
+                    <img v-if="vendorImage(vendor)" :src="vendorImage(vendor)" alt="" loading="lazy" />
+                    <span v-else>Photo</span>
+                    <b class="orec-mobile-open">Opens {{ group.time }}</b>
+                  </div>
+                  <div><p class="orec-name">{{ cleanName(vendor.storeName) }}</p><p class="orec-meta">{{ categoryLabel(vendor.category) }}</p></div>
+                </NuxtLink>
+              </div>
+            </div>
+          </div>
+
+          <div v-if="showClosed" class="orec-closed-mobile">
+            <NuxtLink v-for="vendor in filteredClosedVendors" :key="`m-${vendor._id}`" :to="`/vendors/${vendor._id}`" class="orec-mobile-item">
+              <div class="orec-mobile-photo">
+                <img v-if="vendorImage(vendor)" :src="vendorImage(vendor)" alt="" loading="lazy" />
+                <span v-else>Photo</span>
+                <b>Opens {{ openTime(vendor) }}</b>
+              </div>
+              <p class="orec-name">{{ cleanName(vendor.storeName) }}</p>
+              <p class="orec-meta">{{ categoryLabel(vendor.category) }}</p>
+            </NuxtLink>
+          </div>
         </div>
       </section>
 
@@ -1291,6 +1276,44 @@ const closedVendors = computed(() =>
 );
 const closedCount = computed(() => closedVendors.value.length);
 const showClosed = ref(true);
+const openCategory = ref('All');
+const categoryLabel = (category: any) => {
+  const value = String(category || 'Store').trim();
+  return value ? value.charAt(0).toUpperCase() + value.slice(1) : 'Store';
+};
+const vendorImage = (vendor: any) => vendor?.banner || vendor?.logo || '';
+const vendorCategories = computed(() => {
+  const counts = new Map<string, number>();
+  [...(openVendors.value || []), ...(closedVendors.value || [])].forEach((vendor: any) => {
+    const label = categoryLabel(vendor?.category);
+    if (label && label !== 'Store') counts.set(label, (counts.get(label) || 0) + 1);
+  });
+  const preferred = ['Restaurant', 'Food', 'Snacks', 'Eatery'];
+  const ordered = preferred.filter((label) => counts.has(label));
+  const extra = [...counts.keys()].filter((label) => !preferred.includes(label));
+  return ['All', ...ordered, ...extra].slice(0, 5);
+});
+const matchesCategory = (vendor: any) => openCategory.value === 'All' || categoryLabel(vendor?.category) === openCategory.value;
+const filteredOpenVendors = computed(() => (openVendors.value || []).filter(matchesCategory));
+const filteredClosedVendors = computed(() => (closedVendors.value || []).filter(matchesCategory));
+const heroVendor = computed(() => filteredOpenVendors.value[0]);
+const featuredVendor = computed(() => filteredOpenVendors.value[1]);
+const thirdVendor = computed(() => filteredOpenVendors.value[2]);
+const openTime = (vendor: any) => {
+  const raw = vendor?.openingTime || vendor?.opensAt || vendor?.businessHours?.open || vendor?.openTime || '';
+  const match = String(raw).match(/(\d{1,2}:\d{2})/);
+  return match ? match[1].padStart(5, '0') : 'Opens later';
+};
+const closedGroups = computed(() => {
+  const groups = new Map<string, any[]>();
+  filteredClosedVendors.value.forEach((vendor: any) => {
+    const time = openTime(vendor);
+    groups.set(time, [...(groups.get(time) || []), vendor]);
+  });
+  return [...groups.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([time, vendors]) => ({ time, vendors }));
+});
 
 /** Whatever the API calls it, show a time a student can act on. */
 const opensAt = (vendor: any) => {
@@ -3854,6 +3877,126 @@ useHead({
   .hiw-card { border-radius: 19px; padding: 21px 18px; }
   .hiw-card h3 { font-size: 33px; }
   .hiw-cta-bar { padding: 20px; border-radius: 13px; }
+}
+
+
+
+/* ===== Open right now / Closed now editorial grid ===== */
+.orec { max-width: 1120px; margin: 0 auto; padding: 56px 24px 0; background: #fbf8f3; }
+.orec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+.orec-head-actions { display: flex; align-items: center; gap: 12px; flex: none; }
+.orec-kicker { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 16px; border-radius: 999px; background: #14110e; color: #fff; padding: 7px 12px; font-size: 7.5px; font-weight: 900; letter-spacing: .13em; text-transform: uppercase; }
+.orec-live-dot { width: 6px; height: 6px; border-radius: 999px; background: #2fd174; box-shadow: 0 0 0 3px rgba(47,209,116,.12); }
+.orec-head h2 { margin: 0; color: #14110e; font-size: clamp(62px, 7.8vw, 94px); font-weight: 900; line-height: .83; letter-spacing: -.075em; }
+.orec-head h2 em { color: #f26a2e; font-family: Georgia, "Times New Roman", serif; font-weight: 500; font-style: italic; letter-spacing: -.075em; }
+.orec-count { display: none; color: #5f574e; font-size: 10px; font-weight: 700; }
+.orec-all { display: inline-flex; align-items: center; gap: 7px; flex: none; border-radius: 999px; background: #14110e; color: #fff; padding: 11px 16px; font-size: 10px; font-weight: 800; text-decoration: none; }
+.orec-all:hover { background: #2a241f; }
+.orec-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 17px; }
+.orec-filter { border: 1px solid #cfc7bb; border-radius: 999px; background: transparent; color: #14110e; padding: 7px 15px; font: inherit; font-size: 9.5px; font-weight: 800; cursor: pointer; }
+.orec-filter:hover { border-color: #14110e; }
+.orec-filter.is-active { background: #14110e; border-color: #14110e; color: #fff; }
+
+.orec-grid { display: grid; grid-template-columns: 1.38fr 1fr; gap: 12px; }
+.orec-hero { position: relative; display: block; min-height: 488px; overflow: hidden; border-radius: 22px; background: #14110e; color: #fff; text-decoration: none; }
+.orec-hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.orec-hero-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.08) 10%, rgba(0,0,0,.08) 38%, rgba(0,0,0,.82) 100%); }
+.orec-badges { position: absolute; top: 15px; left: 15px; display: flex; gap: 6px; }
+.orec-badge { display: inline-flex; align-items: center; border-radius: 999px; background: #fff; color: #14110e; padding: 5px 10px; font-size: 8px; font-weight: 800; line-height: 1; }
+.orec-badge.is-orange { background: #f26a2e; color: #fff; }
+.orec-hero-copy { position: absolute; left: 21px; right: 75px; bottom: 21px; }
+.orec-name { margin: 0; font-size: 21px; font-weight: 900; line-height: 1.02; letter-spacing: -.035em; }
+.orec-hero .orec-name { font-size: clamp(30px, 3.3vw, 40px); }
+.orec-meta { display: flex; align-items: center; gap: 3px; margin: 5px 0 0; color: #746b62; font-size: 9px; font-weight: 600; }
+.orec-hero .orec-meta { color: rgba(255,255,255,.75); font-size: 10px; }
+.orec-round-arrow { position: absolute; right: 19px; bottom: 19px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; background: #f26a2e; color: #14110e; }
+.orec-side { display: grid; grid-template-rows: 1fr 1fr; gap: 12px; }
+.orec-feature { display: grid; grid-template-columns: .95fr 1.05fr; overflow: hidden; min-height: 238px; border: 1px solid #e4dbd0; border-radius: 19px; background: #fffdf9; color: #14110e; text-decoration: none; }
+.orec-feature-media { min-height: 100%; background: #f1e8dd; }
+.orec-feature-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.orec-feature-copy { display: flex; flex-direction: column; padding: 19px 17px 15px; }
+.orec-feature-top { display: flex; align-items: center; gap: 8px; }
+.orec-time { display: inline-flex; align-items: center; gap: 3px; color: #5e564d; font-size: 8px; font-weight: 700; }
+.orec-feature .orec-name { margin-top: 22px; font-size: 25px; }
+.orec-feature .orec-meta { color: #8a7e73; }
+.orec-order-now { display: inline-flex; align-items: center; gap: 4px; margin-top: auto; color: #b34b18; font-size: 9px; font-weight: 800; }
+.orec-side-bottom { display: grid; grid-template-columns: .86fr 1.14fr; gap: 12px; }
+.orec-small { overflow: hidden; border: 1px solid #e4dbd0; border-radius: 19px; background: #fffdf9; padding: 9px 9px 12px; color: #14110e; text-decoration: none; }
+.orec-small-media { position: relative; height: 116px; overflow: hidden; border-radius: 12px; background: #f1e8dd; }
+.orec-small-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.orec-small-media .orec-badge { position: absolute; top: 7px; left: 7px; }
+.orec-mini-time { position: absolute; left: 7px; bottom: 7px; border-radius: 999px; background: #14110e; color: #fff; padding: 4px 7px; font-size: 7px; font-weight: 800; }
+.orec-small > .orec-name { padding: 0 3px; margin-top: 9px; font-size: 16px; }
+.orec-small > .orec-meta { padding: 0 3px; color: #8a7e73; }
+.orec-more { display: flex; flex-direction: column; justify-content: space-between; min-height: 100%; border-radius: 19px; background: #f26a2e; padding: 19px 17px; color: #14110e; text-decoration: none; }
+.orec-more p { margin: 0; font-size: clamp(24px, 2.7vw, 31px); font-weight: 900; line-height: .93; letter-spacing: -.05em; }
+.orec-more em { font-family: Georgia, "Times New Roman", serif; font-weight: 500; font-style: italic; color: #fff; }
+.orec-more span { display: inline-flex; align-items: center; gap: 4px; font-size: 9px; font-weight: 800; }
+.orec-photo-fallback { display: grid; place-items: center; width: 100%; height: 100%; min-height: 120px; color: #927f6d; background: #f1e8dd; font-size: 9px; font-weight: 600; }
+.orec-photo-fallback.is-dark { position: absolute; inset: 0; background: #2c2520; color: rgba(255,255,255,.35); }
+.orec-hero.is-empty { border: 1px solid #e4dbd0; }
+.orec-loading { display: grid; grid-template-columns: 1.38fr 1fr; gap: 12px; }
+.orec-skel { min-height: 300px; border-radius: 22px; background: #e9e0d5; animation: pulse 1.5s ease-in-out infinite; }
+.orec-skel:first-child { grid-row: span 2; min-height: 488px; }
+
+.orec-closed { margin-top: 16px; border-radius: 24px; background: #14110e; color: #fff; padding: 28px 30px 31px; }
+.orec-closed-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.orec-closed-head h2 { margin: 0; font-size: clamp(36px, 4.2vw, 49px); font-weight: 900; line-height: .9; letter-spacing: -.055em; }
+.orec-closed-head h2 em { color: #f26a2e; font-family: Georgia, "Times New Roman", serif; font-weight: 500; font-style: italic; }
+.orec-closed-head p { margin: 8px 0 0; color: rgba(255,255,255,.67); font-size: 9px; }
+.orec-hide { border: 0; background: transparent; color: #f26a2e; font: inherit; font-size: 10px; font-weight: 800; cursor: pointer; padding: 0; }
+.orec-closed-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0; margin-top: 26px; }
+.orec-closed-group { min-width: 0; }
+.orec-closed-group + .orec-closed-group { border-left: 1px solid rgba(255,255,255,.18); padding-left: 24px; }
+.orec-open-time { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; color: #f26a2e; font-family: Georgia, "Times New Roman", serif; font-size: 38px; font-weight: 500; font-style: italic; line-height: 1; }
+.orec-time-dot { width: 7px; height: 7px; border-radius: 999px; background: #f26a2e; }
+.orec-closed-list { display: grid; gap: 6px; }
+.orec-closed-item { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 9px; color: #fff; text-decoration: none; }
+.orec-closed-item .orec-name { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.orec-closed-item .orec-meta { color: rgba(255,255,255,.43); font-size: 8px; }
+.orec-closed-photo { position: relative; display: grid; place-items: center; width: 44px; height: 36px; overflow: hidden; border-radius: 7px; background: #2c2520; color: rgba(255,255,255,.3); font-size: 6px; }
+.orec-closed-photo img { width: 100%; height: 100%; object-fit: cover; }
+.orec-mobile-open { display: none; }
+
+/* The mobile closed state is a flat two-column grid, matching the phone reference. */
+.orec-closed-mobile { display: none; }
+
+@media (max-width: 850px) {
+  .orec { padding: 46px 16px 0; }
+  .orec-head h2 { font-size: 65px; }
+  .orec-grid { grid-template-columns: 1fr; }
+  .orec-hero { min-height: 390px; }
+  .orec-side { grid-template-rows: auto auto; }
+  .orec-feature { min-height: 170px; }
+  .orec-closed { padding: 24px 20px; }
+  .orec-closed-groups { display: none; }
+  .orec-closed-mobile { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px; margin-top: 22px; }
+}
+@media (max-width: 600px) {
+  .orec-head { display: block; }
+  .orec-head h2 { font-size: 41px; letter-spacing: -.07em; white-space: nowrap; }
+  .orec-head-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+  .orec-count { display: block; margin: 0; }
+  .orec-filters { flex-wrap: nowrap; overflow-x: auto; margin-right: -16px; padding-right: 16px; scrollbar-width: none; }
+  .orec-filters::-webkit-scrollbar { display: none; }
+  .orec-filter { flex: none; padding: 6px 12px; font-size: 8.5px; }
+  .orec-hero { min-height: 335px; border-radius: 17px; }
+  .orec-hero .orec-name { font-size: 29px; }
+  .orec-feature { border-radius: 16px; min-height: 158px; }
+  .orec-feature .orec-name { font-size: 21px; margin-top: 15px; }
+  .orec-small { border-radius: 16px; }
+  .orec-small-media { height: 95px; }
+  .orec-more { border-radius: 16px; }
+  .orec-side-bottom { grid-template-columns: 1fr 1fr; }
+  .orec-closed { margin-top: 12px; border-radius: 18px; }
+  .orec-closed-head h2 { font-size: 36px; }
+  .orec-mobile-item { min-width: 0; color: #fff; text-decoration: none; }
+  .orec-mobile-photo { position: relative; height: 91px; overflow: hidden; border-radius: 11px; background: #2c2520; }
+  .orec-mobile-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .orec-mobile-photo > span { display: grid; place-items: center; height: 100%; color: rgba(255,255,255,.3); font-size: 7px; }
+  .orec-mobile-photo b { position: absolute; left: 6px; bottom: 6px; border-radius: 999px; background: #fff; color: #14110e; padding: 4px 6px; font-size: 6.5px; font-weight: 800; }
+  .orec-mobile-item .orec-name { margin-top: 8px; font-size: 12px; }
+  .orec-mobile-item .orec-meta { color: rgba(255,255,255,.45); font-size: 8px; }
 }
 
 </style>
