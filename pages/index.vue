@@ -696,14 +696,6 @@
             </div>
           </NuxtLink>
         </div>
-
-        <div class="hiw-closer">
-          <p class="hiw-kicker">{{ isChristmasSeason ? '✦ One last Christmas errand' : '✦ One last errand' }}</p>
-          <div class="hiw-cta-bar">
-            <h2>Running late? Errand it.</h2>
-            <NuxtLink :to="isLoggedIn ? '/dashboard' : '/auth/signup'" class="hiw-cta-btn">Get started <ArrowRight class="h-4 w-4" aria-hidden="true" /></NuxtLink>
-          </div>
-        </div>
       </section>
 
     </main>
