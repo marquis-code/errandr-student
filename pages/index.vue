@@ -623,83 +623,104 @@
 
       <CoreChristmasRibbonDivider />
 
-      <!-- How it works: a real sequence, so numbers earn their place. -->
-      <section class="how">
-        <p v-if="isChristmasSeason" class="xmas-kicker">✦ Three little Christmas steps</p>
-        <h2>How it works</h2>
-        <ol class="steps">
-          <li class="step">
-            <span class="num">1</span>
-            <p class="step-title">Pick</p>
-            <p class="step-body">Food from a campus store, or describe the errand you need run.</p>
-          </li>
-          <li class="step">
-            <span class="num">2</span>
-            <p class="step-title">Pay</p>
-            <p class="step-body">Card or wallet. For errands, your price is held until a rider takes it.</p>
-          </li>
-          <li class="step">
-            <span class="num">3</span>
-            <p class="step-title">Get it</p>
-            <p class="step-body">A student rider brings it to your hostel and asks for your PIN.</p>
-          </li>
-        </ol>
-      </section>
-
-      <CoreChristmasRibbonDivider />
-
-      <!-- More than food: one bento, three ways in. -->
-      <p v-if="isChristmasSeason" class="xmas-kicker bento-kicker">✦ More than food · more ways to Christmas</p>
-      <section class="bento">
-        <NuxtLink to="/errands/custom" class="tile tile-errand">
-          <p class="tile-tag">Errands</p>
-          <h3 class="tile-title">Set your price. A student runs it.</h3>
-          <ul class="tile-list">
-            <li>Your fee is held until a rider takes the job</li>
-            <li>Chat with them while they are on the way</li>
-            <li>Laundry, documents, groceries, anything legal</li>
-          </ul>
-          <span class="tile-cta">Request an errand <ArrowUpRight class="w-4 h-4" aria-hidden="true" /></span>
-        </NuxtLink>
-
-        <NuxtLink to="/dashboard/recurring-orders" class="tile tile-meals">
-          <p class="tile-tag">Meal Autopilot</p>
-          <h3 class="tile-title">Lunch, every day, without asking twice.</h3>
-          <div class="sched">
-            <div class="sched-row">
-              <span class="sched-time">Tomorrow, 1:00 pm</span>
-              <span class="sched-check" aria-hidden="true">✓</span>
-            </div>
-            <div class="sched-item">
-              <p>Jollof rice and chicken</p>
-              <span>Waris Kitchen</span>
-            </div>
-            <div class="sched-item">
-              <p>Chilled zobo</p>
-              <span>Drinks</span>
-            </div>
+      <!-- How it works + more ways: editorial two-column layout. -->
+      <section class="hiw">
+        <div class="hiw-top">
+          <div class="hiw-intro">
+            <p class="hiw-kicker">{{ isChristmasSeason ? '✦ Three little Christmas steps' : '✦ Three little steps' }}</p>
+            <h2>How it<br /><em>works.</em></h2>
           </div>
-          <span class="tile-cta">Set it up <ArrowUpRight class="w-4 h-4" aria-hidden="true" /></span>
-        </NuxtLink>
 
-        <NuxtLink to="/market-pool" class="tile tile-swap">
-          <p class="tile-tag">Swap</p>
-          <h3 class="tile-title">Sell what you don't use</h3>
-          <p class="tile-body">Fans, textbooks, mattresses. Cash or swap, escrow protected.</p>
-          <span class="tile-cta">Explore swaps <ArrowUpRight class="w-4 h-4" aria-hidden="true" /></span>
-        </NuxtLink>
+          <ol class="hiw-steps">
+            <li class="hiw-step">
+              <span class="hiw-num">1</span>
+              <div class="hiw-step-body">
+                <h3>Pick</h3>
+                <p>Food from a campus store, or describe the errand you need run.</p>
+                <div class="hiw-chips">
+                  <NuxtLink to="/vendors" class="hiw-chip is-dark">Campus store</NuxtLink>
+                  <NuxtLink to="/errands/custom" class="hiw-chip is-line">Describe an errand</NuxtLink>
+                </div>
+              </div>
+            </li>
+            <li class="hiw-step">
+              <span class="hiw-num">2</span>
+              <div class="hiw-step-body">
+                <h3>Pay</h3>
+                <p>Card or wallet. For errands, your price is held until a rider takes it.</p>
+                <div class="hiw-chips">
+                  <span class="hiw-chip is-dark">Card</span>
+                  <span class="hiw-chip is-line">Wallet</span>
+                  <span class="hiw-chip is-warm">◉ Price held</span>
+                </div>
+              </div>
+            </li>
+            <li class="hiw-step">
+              <span class="hiw-num">3</span>
+              <div class="hiw-step-body">
+                <h3>Get it</h3>
+                <p>A student rider brings it to your hostel and asks for your PIN.</p>
+                <div class="hiw-pin" aria-label="Delivery PIN 4821"><span>4</span><span>8</span><span>2</span><span class="is-last">1</span></div>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <p class="hiw-kicker hiw-more-kicker">{{ isChristmasSeason ? '✦ More than food · more ways to Christmas' : '✦ More than food · more ways to Erranders' }}</p>
+
+        <div class="hiw-cards">
+          <NuxtLink to="/errands/custom" class="hiw-card hiw-errand">
+            <div class="hiw-card-copy">
+              <p class="hiw-tag">Errands</p>
+              <h3>Set your price.<br /><em>A student runs it.</em></h3>
+              <p class="hiw-copy">Laundry, documents, groceries, anything legal. Chat with your rider while they are on the way.</p>
+              <span class="hiw-card-btn is-salmon">Request an errand <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" /></span>
+            </div>
+            <div class="hiw-mock hiw-mock-errand">
+              <div class="hiw-mock-head"><span>Collect my laundry from Block B</span><span class="hiw-fee">FEE HELD</span></div>
+              <div class="hiw-price"><strong>₦1,200</strong><span>your price</span></div>
+              <div class="hiw-rider">Rider: On my way to your hostel</div>
+              <div class="hiw-chat">Great, I'm at the gate</div>
+            </div>
+          </NuxtLink>
+
+          <NuxtLink to="/dashboard/recurring-orders" class="hiw-card hiw-meals">
+            <div class="hiw-card-copy">
+              <p class="hiw-tag">Meal Autopilot</p>
+              <h3>Lunch, every day,<br /><em>without asking twice.</em></h3>
+              <span class="hiw-card-btn is-dark">Set it up <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" /></span>
+            </div>
+            <div class="hiw-mock hiw-mock-meal">
+              <div class="hiw-meal-head"><span>Tomorrow, 1:00 pm</span><span>✓ Scheduled</span></div>
+              <div class="hiw-meal-row"><strong>Jollof rice and chicken</strong><span>Waris Kitchen</span></div>
+              <div class="hiw-meal-row"><strong>Chilled zobo</strong><span>Drinks</span></div>
+            </div>
+          </NuxtLink>
+
+          <NuxtLink to="/market-pool" class="hiw-card hiw-swap">
+            <div class="hiw-card-copy">
+              <p class="hiw-tag">Swap</p>
+              <h3>Sell what you <em>don't</em><br /><em>use.</em></h3>
+              <p class="hiw-copy">Fans, textbooks, mattresses. Cash or swap, escrow protected.</p>
+              <span class="hiw-card-btn is-dark">Explore swaps <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" /></span>
+            </div>
+            <div class="hiw-mock hiw-mock-swap">
+              <div class="hiw-swap-row"><span>Standing fan</span><b class="is-cash">Cash</b></div>
+              <div class="hiw-swap-row"><span>Textbooks</span><b class="is-swap">Swap</b></div>
+              <div class="hiw-swap-row"><span>Mattress</span><b class="is-escrow">◌ Escrow protected</b></div>
+            </div>
+          </NuxtLink>
+        </div>
+
+        <div class="hiw-closer">
+          <p class="hiw-kicker">{{ isChristmasSeason ? '✦ One last Christmas errand' : '✦ One last errand' }}</p>
+          <div class="hiw-cta-bar">
+            <h2>Running late? Errand it.</h2>
+            <NuxtLink :to="isLoggedIn ? '/dashboard' : '/auth/signup'" class="hiw-cta-btn">Get started <ArrowRight class="h-4 w-4" aria-hidden="true" /></NuxtLink>
+          </div>
+        </div>
       </section>
 
-      <CoreChristmasRibbonDivider />
-
-      <!-- One closing banner, not two. -->
-      <p v-if="isChristmasSeason" class="xmas-kicker closer-kicker">✦ One last Christmas errand</p>
-      <section class="closer">
-        <h2>Running late? Errand it.</h2>
-        <NuxtLink :to="isLoggedIn ? '/dashboard' : '/auth/signup'" class="closer-btn">
-          Get started <ArrowRight class="w-4 h-4" aria-hidden="true" />
-        </NuxtLink>
-      </section>
     </main>
 
     <LandingFooter />
@@ -3737,4 +3758,102 @@ useHead({
 .campus-ribbon-switch { display: inline-flex; align-items: center; gap: 4px; border: 0; border-radius: 7px; background: #f26a2e; color: #fff; padding: 6px 9px; font-size: 9px; font-weight: 800; cursor: pointer; }
 .campus-ribbon-switch:hover { background: #df5a20; }
 @media (max-width: 640px) { .campus-ribbon { margin-top: 82px; padding: 8px 12px; } .campus-ribbon-name, .campus-ribbon-pill { display: none; } .campus-ribbon-inner { gap: 8px; } .campus-ribbon-right { gap: 4px; } .campus-ribbon-button { font-size: 11px; } }
+
+
+/* ===== Editorial How it works / More than food ===== */
+.hiw {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 72px 24px 0;
+  background: #fbf8f3;
+}
+.hiw-top { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 64px; align-items: start; }
+.hiw-kicker { margin: 0 0 18px; color: #8c3f18; font-size: 9px; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; }
+.hiw-intro h2 { margin: 0; color: #14110e; font-size: clamp(70px, 9vw, 118px); font-weight: 900; line-height: .82; letter-spacing: -.08em; }
+.hiw-intro em { display: block; color: #f26a2e; font-family: Georgia, "Times New Roman", serif; font-weight: 500; font-style: italic; letter-spacing: -.07em; }
+.hiw-steps { list-style: none; margin: 3px 0 0; padding: 0; border-top: 1px solid #14110e; }
+.hiw-step { display: grid; grid-template-columns: 46px 1fr; gap: 16px; padding: 14px 0 16px; border-bottom: 1px solid #c9c1b5; }
+.hiw-num { color: #f26a2e; font-family: Georgia, "Times New Roman", serif; font-size: 34px; font-weight: 500; line-height: 1; padding-top: 1px; }
+.hiw-step-body h3 { margin: 0; color: #14110e; font-size: 18px; font-weight: 900; letter-spacing: -.025em; }
+.hiw-step-body > p { max-width: 50ch; margin: 3px 0 9px; color: #6c655c; font-size: 11px; line-height: 1.45; }
+.hiw-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.hiw-chip { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 5px 10px; font-size: 8.5px; font-weight: 800; line-height: 1; text-decoration: none; }
+.hiw-chip.is-dark { background: #14110e; color: #fff; }
+.hiw-chip.is-line { border: 1px solid #14110e; color: #14110e; }
+.hiw-chip.is-warm { background: #fff0e5; color: #b34b18; font-size: 8px; }
+.hiw-pin { display: flex; gap: 4px; }
+.hiw-pin span { display: grid; place-items: center; width: 24px; height: 28px; border: 1px solid #14110e; border-radius: 6px; color: #14110e; font-size: 12px; font-weight: 800; background: #fffdf9; }
+.hiw-pin span.is-last { border-color: #f26a2e; background: #f26a2e; color: #fff; }
+.hiw-more-kicker { margin: 56px 0 18px; }
+.hiw-cards { display: grid; gap: 16px; }
+.hiw-card { display: grid; grid-template-columns: 1.02fr .98fr; align-items: center; gap: 28px; min-height: 252px; border-radius: 24px; padding: 30px 32px; text-decoration: none; overflow: hidden; transition: transform .18s ease, box-shadow .18s ease; }
+.hiw-card:hover { transform: translateY(-2px); box-shadow: 0 18px 38px rgba(20,17,14,.1); }
+.hiw-card-copy { min-width: 0; }
+.hiw-tag { margin: 0 0 14px; font-size: 8.5px; font-weight: 800; letter-spacing: .01em; }
+.hiw-card h3 { margin: 0; font-size: clamp(30px, 3.4vw, 45px); font-weight: 900; line-height: .94; letter-spacing: -.06em; }
+.hiw-card h3 em { font-family: Georgia, "Times New Roman", serif; font-weight: 500; font-style: italic; letter-spacing: -.06em; }
+.hiw-copy { max-width: 34ch; margin: 16px 0 19px; font-size: 10.5px; line-height: 1.55; }
+.hiw-card-btn { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 9px 13px; font-size: 9px; font-weight: 800; }
+.hiw-card-btn.is-salmon { background: #f69a73; color: #3e1b0d; }
+.hiw-card-btn.is-dark { background: #14110e; color: #fff; }
+.hiw-errand { background: #14110e; color: #fff; }
+.hiw-errand .hiw-tag { color: #bdafa0; }
+.hiw-errand h3 em { color: #f26a2e; }
+.hiw-errand .hiw-copy { color: #d3c7bb; }
+.hiw-mock { border-radius: 17px; padding: 16px; background: #231e19; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 14px 28px rgba(0,0,0,.16); }
+.hiw-mock-errand { color: #fff; }
+.hiw-mock-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 9px; font-weight: 700; }
+.hiw-fee { flex: none; border-radius: 999px; background: #f26a2e; color: #fff; padding: 5px 8px; font-size: 6.5px; letter-spacing: .04em; }
+.hiw-price { display: flex; align-items: baseline; gap: 5px; margin-top: 13px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,.16); }
+.hiw-price strong { font-size: 26px; font-weight: 900; letter-spacing: -.05em; }
+.hiw-price span { color: #cfc3b8; font-size: 8px; }
+.hiw-rider { margin-top: 11px; width: fit-content; max-width: 95%; border-radius: 8px; background: #4b3b30; color: #fff; padding: 7px 9px; font-size: 7.5px; }
+.hiw-chat { margin: 9px 0 0 auto; width: fit-content; border-radius: 8px; background: #f06f37; color: #fff; padding: 7px 9px; font-size: 7.5px; }
+.hiw-meals { background: #f26a2e; color: #14110e; }
+.hiw-meals .hiw-tag { color: #4e2110; }
+.hiw-meals h3 em { color: #fff; }
+.hiw-mock-meal { background: #fffdf9; border: 1px solid #f4b69e; color: #14110e; }
+.hiw-meal-head { display: flex; justify-content: space-between; gap: 8px; color: #6f655d; font-size: 8px; font-weight: 700; }
+.hiw-meal-head span:last-child { color: #18854b; }
+.hiw-meal-row { padding: 9px 0; border-bottom: 1px solid #eee5dc; }
+.hiw-meal-row:last-child { border: 0; padding-bottom: 2px; }
+.hiw-meal-row strong { display: block; font-size: 10px; font-weight: 800; }
+.hiw-meal-row span { display: block; margin-top: 2px; color: #6f655d; font-size: 8px; }
+.hiw-swap { background: #f8eee4; color: #14110e; }
+.hiw-swap .hiw-tag { color: #795d4a; }
+.hiw-swap h3 em { color: #f26a2e; }
+.hiw-swap .hiw-copy { color: #6f655d; }
+.hiw-mock-swap { background: transparent; border: 0; padding: 0; box-shadow: none; display: grid; gap: 8px; }
+.hiw-swap-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 34px; border: 1px solid #e8dcd0; border-radius: 9px; background: #fffdf9; padding: 7px 9px; color: #14110e; font-size: 10px; font-weight: 800; }
+.hiw-swap-row b { border-radius: 999px; padding: 5px 9px; font-size: 7px; font-weight: 800; }
+.hiw-swap-row b.is-cash { background: #14110e; color: #fff; }
+.hiw-swap-row b.is-swap { background: #f26a2e; color: #fff; }
+.hiw-swap-row b.is-escrow { color: #18854b; background: transparent; padding-right: 0; }
+.hiw-closer { margin: 50px 0 0; padding-bottom: 64px; }
+.hiw-closer .hiw-kicker { margin-bottom: 14px; }
+.hiw-cta-bar { display: flex; align-items: center; justify-content: space-between; gap: 20px; border-radius: 16px; background: #f26a2e; padding: 24px 28px; }
+.hiw-cta-bar h2 { margin: 0; color: #fff; font-size: clamp(26px, 3.7vw, 43px); font-weight: 900; line-height: 1; letter-spacing: -.055em; }
+.hiw-cta-btn { display: inline-flex; align-items: center; gap: 7px; flex: none; border-radius: 11px; background: #14110e; color: #fff; padding: 12px 16px; font-size: 11px; font-weight: 800; text-decoration: none; }
+.hiw-cta-btn:hover { background: #2a241f; }
+
+@media (max-width: 850px) {
+  .hiw { padding: 48px 16px 0; }
+  .hiw-top { grid-template-columns: 1fr; gap: 28px; }
+  .hiw-intro h2 { font-size: 78px; }
+  .hiw-card { grid-template-columns: 1fr; gap: 20px; padding: 24px; }
+  .hiw-card h3 { font-size: 37px; }
+  .hiw-mock { max-width: 100%; }
+  .hiw-more-kicker { margin-top: 42px; }
+  .hiw-cta-bar { align-items: flex-start; flex-direction: column; }
+  .hiw-closer { padding-bottom: 48px; }
+}
+@media (max-width: 520px) {
+  .hiw-intro h2 { font-size: 68px; }
+  .hiw-step { grid-template-columns: 36px 1fr; gap: 10px; }
+  .hiw-num { font-size: 29px; }
+  .hiw-card { border-radius: 19px; padding: 21px 18px; }
+  .hiw-card h3 { font-size: 33px; }
+  .hiw-cta-bar { padding: 20px; border-radius: 13px; }
+}
+
 </style>
