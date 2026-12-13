@@ -5,8 +5,8 @@ export default defineNuxtConfig({
 
   site: {
     url: 'https://erranders.org',
-    name: 'Errander',
-    description: 'Order food, groceries, and essentials from your favorite campus vendors. Delivered right to your hostel.',
+    name: 'Erranders',
+    description: 'Erranders makes campus life easier, one errand at a time. Order food, send errands, track deliveries and manage your student services.',
     defaultLocale: 'en',
   },
 
@@ -80,7 +80,7 @@ export default defineNuxtConfig({
   },
   app: {
     head: {
-      title: 'Errander',
+      title: 'Erranders — Making Campus Life Easier, One Errand at a Time',
       htmlAttrs: { lang: "en" },
       meta: [
         { charset: "utf-8" },
@@ -89,11 +89,11 @@ export default defineNuxtConfig({
         { "http-equiv": "Cache-Control", content: "no-cache, no-store, must-revalidate" },
         { "http-equiv": "Pragma", content: "no-cache" },
         { "http-equiv": "Expires", content: "0" },
-        { name: "description", content: 'Order food, groceries, and essentials from your favorite campus vendors. Delivered right to your hostel.' },
-        { name: "keywords", content: 'Student delivery, campus food delivery, Errander, food ordering, university delivery' },
-        { name: "author", content: "Errander" },
-        { property: "og:title", content: "Errander" },
-        { property: "og:description", content: "Order food, groceries, and essentials from your favorite campus vendors. Delivered right to your hostel." },
+        { name: "description", content: 'Erranders makes campus life easier, one errand at a time. Order food, send errands, track deliveries and manage your student services.' },
+        { name: "keywords", content: 'Erranders, making campus life easier, one errand at a time, campus delivery, student services, food ordering, university delivery' },
+        { name: "author", content: "Erranders" },
+        { property: "og:title", content: "Erranders — Making Campus Life Easier, One Errand at a Time" },
+        { property: "og:description", content: "Erranders makes campus life easier, one errand at a time. Order food, send errands, track deliveries and manage your student services." },
         { property: "og:type", content: "website" },
       ],
       link: [
