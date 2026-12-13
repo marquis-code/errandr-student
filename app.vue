@@ -187,7 +187,7 @@ watch(isLoggedIn, (newVal) => {
 })
 
 useHead({
-  title: 'Errander - Making Campus Life Easier, One Errand at a time',
+  title: 'Erranders — Making Campus Life Easier, One Errand at a Time',
   htmlAttrs: {
     lang: 'en'
   },
@@ -206,18 +206,18 @@ useHead({
 })
 
 useSeoMeta({
-  title: 'Errander - Making Campus Life Easier, One Errand at a time',
-  ogTitle: 'Errander - Making Campus Life Easier, One Errand at a time',
-  description: 'Official Errander Student Portal. Order food, track deliveries, and manage your student campus services.',
-  ogDescription: 'Official Errander Student Portal. Order food, track deliveries, and manage your student campus services.',
-  keywords: 'Errandr student, campus delivery, student services, order food, track orders',
+  title: 'Erranders — Making Campus Life Easier, One Errand at a Time',
+  ogTitle: 'Erranders — Making Campus Life Easier, One Errand at a Time',
+  description: 'Erranders — making campus life easier, one errand at a time. Order food, send errands, track deliveries and manage your student services.',
+  ogDescription: 'Erranders — making campus life easier, one errand at a time. Order food, send errands, track deliveries and manage your student services.',
+  keywords: 'Erranders, making campus life easier, one errand at a time, campus delivery, student services, order food, track orders',
   author: 'Errandr Team',
   ogType: 'website',
   ogUrl: 'https://errandr.com/student',
   ogImage: 'https://errandr.com/og-image.jpg',
   twitterCard: 'summary_large_image',
-  twitterTitle: 'Errander - Making Campus Life Easier, One Errand at a time',
-  twitterDescription: 'Official Errander Student Portal. Order food, track deliveries, and manage your student campus services.',
+  twitterTitle: 'Erranders — Making Campus Life Easier, One Errand at a Time',
+  twitterDescription: 'Erranders — making campus life easier, one errand at a time. Order food, send errands, track deliveries and manage your student services.',
   twitterImage: 'https://errandr.com/og-image.jpg'
 })
 </script>

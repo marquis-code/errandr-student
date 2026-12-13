@@ -4,7 +4,7 @@
       <section class="footer-cta">
         <div>
           <p class="footer-kicker"><span aria-hidden="true">✦</span>{{ isChristmasSeason ? 'Christmas on Erranders' : 'Erranders' }}</p>
-          <h2>One less errand.<br /><em>One more moment.</em></h2>
+          <h2>Making campus life easier,<br /><em>one errand at a time.</em></h2>
         </div>
         <div class="footer-cta-actions">
           <NuxtLink to="/vendors" class="footer-cta-primary">Order something <ArrowRight class="h-4 w-4" aria-hidden="true" /></NuxtLink>

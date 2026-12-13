@@ -1356,8 +1356,8 @@ onMounted(() => {
 });
 
 useHead({
-  title: 'Erranders - food, errands and swaps on campus',
-  meta: [{ name: 'description', content: 'Order food, send an errand, set up meal autopilot or swap what you do not use. Run by students on your campus.' }],
+  title: 'Erranders — Making Campus Life Easier, One Errand at a Time',
+  meta: [{ name: 'description', content: 'Erranders makes campus life easier, one errand at a time. Order food, send an errand, set up meal autopilot or swap what you do not use.' }],
 });
 </script>
 
