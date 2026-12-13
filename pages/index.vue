@@ -4,6 +4,28 @@
     <!-- Original landing navigation. -->
     <LandingNavbar />
 
+    <!-- Campus switch at the very top: the landing page is the first place a visitor
+         should understand which campus they are browsing. -->
+    <section class="campus-ribbon">
+      <div class="campus-ribbon-inner">
+        <div class="campus-ribbon-left">
+          <span class="campus-ribbon-icon"><MapPin class="h-4 w-4" /></span>
+          <div>
+            <p class="campus-ribbon-kicker">Delivering to</p>
+            <button type="button" class="campus-ribbon-button" @click="openPicker">
+              <span>{{ institution?.shortName || 'Choose your campus' }}</span>
+              <ChevronDown class="h-3.5 w-3.5" />
+            </button>
+          </div>
+          <span v-if="institution" class="campus-ribbon-name">{{ institution.name }}</span>
+        </div>
+        <div class="campus-ribbon-right">
+          <span class="campus-ribbon-pill">Switch campus</span>
+          <button type="button" class="campus-ribbon-switch" @click="openPicker">Change <ArrowRight class="h-3.5 w-3.5" /></button>
+        </div>
+      </div>
+    </section>
+
     <main>
       <!-- December landing hero: the same story as /christmas, reduced to one clear action. -->
       <section v-if="isChristmasSeason" class="xmas-landing">
@@ -688,10 +710,11 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { onClickOutside } from '@vueuse/core';
-import { ArrowRight, ArrowUpRight, Moon, PackageSearch, Repeat, Search, Star, Sun, Tag, Users, UtensilsCrossed } from 'lucide-vue-next';
+import { ArrowRight, ArrowUpRight, ChevronDown, MapPin, Moon, PackageSearch, Repeat, Search, Star, Sun, Tag, Users, UtensilsCrossed } from 'lucide-vue-next';
 import LandingNavbar from '@/components/LandingNavbar.vue';
 import { useLandingPage } from '@/composables/modules/landing';
 import { useUser } from '@/composables/modules/auth/user';
+import { useInstitution } from '@/composables/useInstitution';
 import { vendors_api } from '@/api_factory/modules/vendors';
 import { GATEWAY_ENDPOINT } from '@/api_factory/axios.config';
 
@@ -699,6 +722,7 @@ definePageMeta({ layout: false });
 
 const { loading, onlineVendors, fetchHomeData } = useLandingPage();
 const { isLoggedIn } = useUser();
+const { institution, openPicker } = useInstitution();
 const showStartGroupModal = ref(false);
 
 const AUTO_MS = 6500;
@@ -3699,4 +3723,18 @@ useHead({
     letter-spacing: 0.11em;
   }
 }
+
+.campus-ribbon { position: relative; z-index: 30; margin-top: 88px; background: #14110e; color: #fff; padding: 9px 16px; }
+.campus-ribbon-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.campus-ribbon-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.campus-ribbon-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: rgba(242,106,46,.18); color: #f6a17e; flex: none; }
+.campus-ribbon-kicker { margin: 0; font-size: 8px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.45); }
+.campus-ribbon-button { display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent; color: #fff; font-size: 12px; font-weight: 800; padding: 0; cursor: pointer; }
+.campus-ribbon-button:hover { color: #f6a17e; }
+.campus-ribbon-name { max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: rgba(255,255,255,.4); font-size: 10px; font-weight: 600; }
+.campus-ribbon-right { display: flex; align-items: center; gap: 9px; flex: none; }
+.campus-ribbon-pill { border: 1px solid rgba(255,255,255,.12); border-radius: 999px; padding: 4px 8px; font-size: 8px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.45); }
+.campus-ribbon-switch { display: inline-flex; align-items: center; gap: 4px; border: 0; border-radius: 7px; background: #f26a2e; color: #fff; padding: 6px 9px; font-size: 9px; font-weight: 800; cursor: pointer; }
+.campus-ribbon-switch:hover { background: #df5a20; }
+@media (max-width: 640px) { .campus-ribbon { margin-top: 82px; padding: 8px 12px; } .campus-ribbon-name, .campus-ribbon-pill { display: none; } .campus-ribbon-inner { gap: 8px; } .campus-ribbon-right { gap: 4px; } .campus-ribbon-button { font-size: 11px; } }
 </style>
