@@ -199,15 +199,6 @@
 
 
 
-          <!-- Christmas (December only) -->
-          <NuxtLink
-            v-if="isChristmasSeason"
-            to="/christmas"
-            class="hidden md:inline-flex items-center gap-1.5 rounded-full border border-[#E7E2DA] bg-white px-3.5 py-2 text-xs font-bold text-[#171310] shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#F26A2E]/50 hover:text-[#B84416] ml-2"
-          >
-            Christmas
-          </NuxtLink>
-
           <NuxtLink
             v-if="isWrappedSeason"
             to="/wrapped"
@@ -445,23 +436,6 @@
           <!-- Main Scrollable Navigation Area -->
           <div class="flex-1 overflow-y-auto px-5 py-5 space-y-6 overscroll-contain">
             
-            <!-- Christmas landing page (December only) -->
-            <NuxtLink
-              v-if="isChristmasSeason"
-              to="/christmas"
-              @click="closeMobileMenu"
-              class="relative flex items-center justify-between overflow-hidden rounded-2xl border border-[#E7E2DA] bg-[#FFF7F2] p-4 text-[#171310] shadow-sm"
-            >
-              <div class="flex items-center gap-3">
-                <span class="grid h-10 w-10 place-items-center rounded-xl bg-white text-lg text-[#F26A2E]" aria-hidden="true">✦</span>
-                <div>
-                  <p class="text-[9px] font-bold uppercase tracking-[0.14em] text-[#B84416]">December on Erranders</p>
-                  <p class="mt-0.5 text-sm font-extrabold">Christmas, handled.</p>
-                </div>
-              </div>
-              <ChevronRight class="h-4 w-4 text-[#F26A2E]" aria-hidden="true" />
-            </NuxtLink>
-
             <!-- Erranders Wrapped (December only) -->
             <NuxtLink
               v-if="isWrappedSeason"
@@ -812,7 +786,6 @@ const { user, logOut } = useUser()
 const { itemCount: cartItemCount } = useCart()
 const { globalFilter, setFilter, globalFiltersList, fetchCategories } = useGlobalFilter()
 
-const isChristmasSeason = computed(() => new Date().getMonth() === 11)
 const isWrappedSeason = computed(() => new Date().getMonth() === 11)
 
 const activeFilterLabel = computed(() => {
