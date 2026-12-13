@@ -3777,7 +3777,7 @@ useHead({
 
 /* ===== Editorial How it works / More than food ===== */
 .hiw {
-  max-width: 1120px;
+  max-width: 1240px;
   margin: 0 auto;
   padding: 72px 24px 0;
   background: #fbf8f3;
@@ -3787,12 +3787,12 @@ useHead({
 .hiw-intro h2 { margin: 0; color: #14110e; font-size: clamp(70px, 9vw, 118px); font-weight: 900; line-height: .82; letter-spacing: -.08em; }
 .hiw-intro em { display: block; color: #f26a2e; font-family: Georgia, "Times New Roman", serif; font-weight: 500; font-style: italic; letter-spacing: -.07em; }
 .hiw-steps { list-style: none; margin: 3px 0 0; padding: 0; border-top: 1px solid #14110e; }
-.hiw-step { display: grid; grid-template-columns: 46px 1fr; gap: 16px; padding: 14px 0 16px; border-bottom: 1px solid #c9c1b5; }
-.hiw-num { color: #f26a2e; font-family: Georgia, "Times New Roman", serif; font-size: 34px; font-weight: 500; line-height: 1; padding-top: 1px; }
-.hiw-step-body h3 { margin: 0; color: #14110e; font-size: 18px; font-weight: 900; letter-spacing: -.025em; }
-.hiw-step-body > p { max-width: 50ch; margin: 3px 0 9px; color: #6c655c; font-size: 11px; line-height: 1.45; }
+.hiw-step { display: grid; grid-template-columns: 50px 1fr; gap: 18px; padding: 17px 0 20px; border-bottom: 1px solid #c9c1b5; }
+.hiw-num { color: #f26a2e; font-family: Georgia, "Times New Roman", serif; font-size: 38px; font-weight: 500; line-height: 1; padding-top: 1px; }
+.hiw-step-body h3 { margin: 0; color: #14110e; font-size: 21px; font-weight: 900; letter-spacing: -.025em; }
+.hiw-step-body > p { max-width: 50ch; margin: 4px 0 11px; color: #6c655c; font-size: 13px; line-height: 1.5; }
 .hiw-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-.hiw-chip { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 5px 10px; font-size: 8.5px; font-weight: 800; line-height: 1; text-decoration: none; }
+.hiw-chip { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 6px 11px; font-size: 9.5px; font-weight: 800; line-height: 1; text-decoration: none; }
 .hiw-chip.is-dark { background: #14110e; color: #fff; }
 .hiw-chip.is-line { border: 1px solid #14110e; color: #14110e; }
 .hiw-chip.is-warm { background: #fff0e5; color: #b34b18; font-size: 8px; }
@@ -3801,46 +3801,51 @@ useHead({
 .hiw-pin span.is-last { border-color: #f26a2e; background: #f26a2e; color: #fff; }
 .hiw-more-kicker { margin: 56px 0 18px; }
 .hiw-cards { display: grid; gap: 16px; }
-.hiw-card { display: grid; grid-template-columns: 1.02fr .98fr; align-items: center; gap: 28px; min-height: 252px; border-radius: 24px; padding: 30px 32px; text-decoration: none; overflow: hidden; transition: transform .18s ease, box-shadow .18s ease; }
+.hiw-card { display: grid; grid-template-columns: 1.02fr .98fr; align-items: center; gap: 34px; min-height: 390px; border-radius: 24px; padding: 56px 60px; text-decoration: none; overflow: hidden; transition: transform .18s ease, box-shadow .18s ease; }
 .hiw-card:hover { transform: translateY(-2px); box-shadow: 0 18px 38px rgba(20,17,14,.1); }
 .hiw-card-copy { min-width: 0; }
-.hiw-tag { margin: 0 0 14px; font-size: 8.5px; font-weight: 800; letter-spacing: .01em; }
-.hiw-card h3 { margin: 0; font-size: clamp(30px, 3.4vw, 45px); font-weight: 900; line-height: .94; letter-spacing: -.06em; }
+.hiw-tag { margin: 0 0 20px; font-size: 11px; font-weight: 700; letter-spacing: .01em; }
+.hiw-card h3 { margin: 0; font-size: clamp(42px, 5.1vw, 64px); font-weight: 900; line-height: .92; letter-spacing: -.065em; }
 .hiw-card h3 em { font-family: Georgia, "Times New Roman", serif; font-weight: 500; font-style: italic; letter-spacing: -.06em; }
-.hiw-copy { max-width: 34ch; margin: 16px 0 19px; font-size: 10.5px; line-height: 1.55; }
-.hiw-card-btn { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 9px 13px; font-size: 9px; font-weight: 800; }
+.hiw-copy { max-width: 44ch; margin: 22px 0 24px; font-size: 16px; line-height: 1.55; }
+.hiw-card-btn { display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; padding: 14px 19px; font-size: 12px; font-weight: 800; }
 .hiw-card-btn.is-salmon { background: #f69a73; color: #3e1b0d; }
 .hiw-card-btn.is-dark { background: #14110e; color: #fff; }
 .hiw-errand { background: #14110e; color: #fff; }
 .hiw-errand .hiw-tag { color: #bdafa0; }
 .hiw-errand h3 em { color: #f26a2e; }
 .hiw-errand .hiw-copy { color: #d3c7bb; }
-.hiw-mock { border-radius: 17px; padding: 16px; background: #231e19; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 14px 28px rgba(0,0,0,.16); }
+.hiw-errand { min-height: 416px; grid-template-columns: 1.02fr .98fr; gap: 30px; }
+.hiw-errand .hiw-mock { margin-left: auto; }
+.hiw-meals { min-height: 386px; grid-template-columns: 1.08fr .92fr; gap: 28px; }
+.hiw-meals h3 { font-size: clamp(42px, 4.7vw, 57px); }
+.hiw-swap { min-height: 426px; grid-template-columns: 1.1fr .9fr; gap: 28px; }
+.hiw-mock { width: 100%; border-radius: 18px; padding: 26px; background: #231e19; border: 1px solid rgba(255,255,255,.16); box-shadow: 0 18px 34px rgba(0,0,0,.2); }
 .hiw-mock-errand { color: #fff; }
-.hiw-mock-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 9px; font-weight: 700; }
-.hiw-fee { flex: none; border-radius: 999px; background: #f26a2e; color: #fff; padding: 5px 8px; font-size: 6.5px; letter-spacing: .04em; }
-.hiw-price { display: flex; align-items: baseline; gap: 5px; margin-top: 13px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,.16); }
-.hiw-price strong { font-size: 26px; font-weight: 900; letter-spacing: -.05em; }
-.hiw-price span { color: #cfc3b8; font-size: 8px; }
-.hiw-rider { margin-top: 11px; width: fit-content; max-width: 95%; border-radius: 8px; background: #4b3b30; color: #fff; padding: 7px 9px; font-size: 7.5px; }
-.hiw-chat { margin: 9px 0 0 auto; width: fit-content; border-radius: 8px; background: #f06f37; color: #fff; padding: 7px 9px; font-size: 7.5px; }
+.hiw-mock-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; font-weight: 700; }
+.hiw-fee { flex: none; border-radius: 999px; background: #f26a2e; color: #fff; padding: 6px 10px; font-size: 8px; letter-spacing: .04em; }
+.hiw-price { display: flex; align-items: baseline; gap: 8px; margin-top: 20px; padding-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,.16); }
+.hiw-price strong { font-size: 42px; font-weight: 900; letter-spacing: -.055em; }
+.hiw-price span { color: #cfc3b8; font-size: 11px; }
+.hiw-rider { margin-top: 17px; width: fit-content; max-width: 95%; border-radius: 9px; background: #4b3b30; color: #fff; padding: 10px 12px; font-size: 11px; }
+.hiw-chat { margin: 28px 0 0 auto; width: fit-content; border-radius: 9px; background: #f06f37; color: #fff; padding: 11px 13px; font-size: 11px; }
 .hiw-meals { background: #f26a2e; color: #14110e; }
 .hiw-meals .hiw-tag { color: #4e2110; }
 .hiw-meals h3 em { color: #fff; }
-.hiw-mock-meal { background: #fffdf9; border: 1px solid #f4b69e; color: #14110e; }
-.hiw-meal-head { display: flex; justify-content: space-between; gap: 8px; color: #6f655d; font-size: 8px; font-weight: 700; }
+.hiw-mock-meal { background: #fffdf9; border: 1px solid #f4b69e; color: #14110e; padding: 0 24px; }
+.hiw-meal-head { display: flex; justify-content: space-between; gap: 8px; padding: 20px 0 15px; border-bottom: 1px solid #eee5dc; color: #6f655d; font-size: 12px; font-weight: 700; }
 .hiw-meal-head span:last-child { color: #18854b; }
-.hiw-meal-row { padding: 9px 0; border-bottom: 1px solid #eee5dc; }
+.hiw-meal-row { padding: 15px 0; border-bottom: 1px solid #eee5dc; }
 .hiw-meal-row:last-child { border: 0; padding-bottom: 2px; }
-.hiw-meal-row strong { display: block; font-size: 10px; font-weight: 800; }
-.hiw-meal-row span { display: block; margin-top: 2px; color: #6f655d; font-size: 8px; }
+.hiw-meal-row strong { display: block; font-size: 17px; font-weight: 800; }
+.hiw-meal-row span { display: block; margin-top: 3px; color: #6f655d; font-size: 10px; }
 .hiw-swap { background: #f8eee4; color: #14110e; }
 .hiw-swap .hiw-tag { color: #795d4a; }
 .hiw-swap h3 em { color: #f26a2e; }
 .hiw-swap .hiw-copy { color: #6f655d; }
-.hiw-mock-swap { background: transparent; border: 0; padding: 0; box-shadow: none; display: grid; gap: 8px; }
-.hiw-swap-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 34px; border: 1px solid #e8dcd0; border-radius: 9px; background: #fffdf9; padding: 7px 9px; color: #14110e; font-size: 10px; font-weight: 800; }
-.hiw-swap-row b { border-radius: 999px; padding: 5px 9px; font-size: 7px; font-weight: 800; }
+.hiw-mock-swap { background: transparent; border: 0; padding: 0; box-shadow: none; display: grid; gap: 15px; }
+.hiw-swap-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 61px; border: 1px solid #e8dcd0; border-radius: 13px; background: #fffdf9; padding: 14px 18px; color: #14110e; font-size: 18px; font-weight: 800; box-shadow: 0 5px 12px rgba(96,60,30,.04); }
+.hiw-swap-row b { display: inline-flex; align-items: center; border-radius: 999px; padding: 8px 13px; font-size: 10px; font-weight: 800; }
 .hiw-swap-row b.is-cash { background: #14110e; color: #fff; }
 .hiw-swap-row b.is-swap { background: #f26a2e; color: #fff; }
 .hiw-swap-row b.is-escrow { color: #18854b; background: transparent; padding-right: 0; }
@@ -3855,8 +3860,11 @@ useHead({
   .hiw { padding: 48px 16px 0; }
   .hiw-top { grid-template-columns: 1fr; gap: 28px; }
   .hiw-intro h2 { font-size: 78px; }
-  .hiw-card { grid-template-columns: 1fr; gap: 20px; padding: 24px; }
-  .hiw-card h3 { font-size: 37px; }
+  .hiw-card { grid-template-columns: 1fr; gap: 24px; padding: 30px 24px; min-height: 0; }
+  .hiw-card h3 { font-size: 42px; }
+  .hiw-copy { font-size: 13px; }
+  .hiw-mock { padding: 18px; }
+  .hiw-swap-row { min-height: 54px; padding: 12px 14px; font-size: 15px; }
   .hiw-mock { max-width: 100%; }
   .hiw-more-kicker { margin-top: 42px; }
   .hiw-cta-bar { align-items: flex-start; flex-direction: column; }
@@ -3866,8 +3874,10 @@ useHead({
   .hiw-intro h2 { font-size: 68px; }
   .hiw-step { grid-template-columns: 36px 1fr; gap: 10px; }
   .hiw-num { font-size: 29px; }
-  .hiw-card { border-radius: 19px; padding: 21px 18px; }
-  .hiw-card h3 { font-size: 33px; }
+  .hiw-card { border-radius: 19px; padding: 25px 20px; }
+  .hiw-card h3 { font-size: 36px; }
+  .hiw-price strong { font-size: 34px; }
+  .hiw-meal-row strong { font-size: 14px; }
   .hiw-cta-bar { padding: 20px; border-radius: 13px; }
 }
 
