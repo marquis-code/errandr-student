@@ -1,98 +1,65 @@
 <template>
-  <footer class="site-footer">
-    <div class="footer-ribbon" aria-hidden="true" />
-    <div class="footer-glow" aria-hidden="true" />
-
-    <div class="footer-inner">
-      <div class="footer-cta">
-        <div class="footer-cta-copy">
-          <p class="footer-kicker">
-            <span aria-hidden="true">✦</span>
-            {{ isChristmasSeason ? 'Christmas on Erranders' : 'Erranders' }}
-          </p>
-          <h2>One less errand.<br /><span>One more moment.</span></h2>
+  <footer class="landing-footer">
+    <div class="footer-shell">
+      <section class="footer-cta">
+        <div>
+          <p class="footer-kicker"><span aria-hidden="true">✦</span>{{ isChristmasSeason ? 'Christmas on Erranders' : 'Erranders' }}</p>
+          <h2>One less errand.<br /><em>One more moment.</em></h2>
         </div>
         <div class="footer-cta-actions">
-          <NuxtLink to="/vendors" class="footer-btn is-gold">
-            Order something
-            <ArrowRight class="h-4 w-4" aria-hidden="true" />
-          </NuxtLink>
-          <NuxtLink to="/errands/custom" class="footer-btn is-ghost">Send an errand</NuxtLink>
+          <NuxtLink to="/vendors" class="footer-cta-primary">Order something <ArrowRight class="h-4 w-4" aria-hidden="true" /></NuxtLink>
+          <NuxtLink to="/errands/custom" class="footer-cta-ghost">Send an errand</NuxtLink>
         </div>
-      </div>
+      </section>
 
       <div class="footer-grid">
         <div class="footer-brand">
-          <NuxtLink to="/" aria-label="Erranders home">
-            <img :src="logoLight" alt="Erranders" class="footer-logo" />
-          </NuxtLink>
-          <p class="footer-brand-line">
-            Food, errands, meal plans and a place to sell what you no longer need.
-          </p>
-          <a
-            href="https://www.instagram.com/erranders.official1/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="footer-social"
-            aria-label="Erranders on Instagram"
-          >
-            <Instagram class="h-4 w-4" aria-hidden="true" />
-            <span>@erranders.official1</span>
-          </a>
+          <NuxtLink to="/" aria-label="Erranders home"><img :src="logoWhite" alt="Erranders" class="footer-logo" /></NuxtLink>
+          <p>Food, errands, meal plans and a place to sell what you no longer need.</p>
+          <a href="https://www.instagram.com/erranders.official1/" target="_blank" rel="noopener noreferrer" class="footer-social"><Instagram class="h-4 w-4" aria-hidden="true" /><span>@erranders.official1</span></a>
         </div>
 
         <div class="footer-col">
           <p class="footer-heading">Platform</p>
-          <NuxtLink to="/vendors" class="footer-link">Food</NuxtLink>
-          <NuxtLink to="/errands/custom" class="footer-link">Errands</NuxtLink>
-          <NuxtLink to="/dashboard/recurring-orders" class="footer-link">Meal Autopilot</NuxtLink>
-          <NuxtLink to="/market-pool" class="footer-link">Declutter</NuxtLink>
+          <NuxtLink to="/vendors">Food</NuxtLink>
+          <NuxtLink to="/errands/custom">Errands</NuxtLink>
+          <NuxtLink to="/dashboard/recurring-orders">Meal Autopilot</NuxtLink>
+          <NuxtLink to="/market-pool">Declutter</NuxtLink>
+          <a href="https://decluttered.erranders.org" target="_blank" rel="noopener noreferrer">Student Barter</a>
         </div>
 
         <div class="footer-col">
           <p class="footer-heading">Company</p>
-          <NuxtLink to="/about" class="footer-link">About us</NuxtLink>
-          <NuxtLink to="/careers" class="footer-link">Careers</NuxtLink>
-          <NuxtLink to="/contact" class="footer-link">Contact</NuxtLink>
-          <NuxtLink to="/faq" class="footer-link">FAQ</NuxtLink>
-          <NuxtLink to="/christmas" class="footer-link">Christmas</NuxtLink>
-          <NuxtLink to="/wrapped" class="footer-link">Erranders Wrapped</NuxtLink>
+          <NuxtLink to="/about">About us</NuxtLink>
+          <NuxtLink to="/careers">Careers</NuxtLink>
+          <NuxtLink to="/contact">Contact</NuxtLink>
+          <NuxtLink to="/faq">FAQ</NuxtLink>
+          <NuxtLink to="/terms">Terms</NuxtLink>
         </div>
 
         <div class="footer-col">
           <p class="footer-heading">Partners</p>
-          <NuxtLink to="/vendor-signup" class="footer-link">Sell on Erranders</NuxtLink>
-          <NuxtLink to="/dispatch" class="footer-link">Ride with us</NuxtLink>
-          <a
-            href="https://decluttered.erranders.org"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="footer-link"
-          >
-            Student Barter
-          </a>
-          <NuxtLink to="/terms" class="footer-link">Terms</NuxtLink>
+          <NuxtLink to="/vendor-signup">Sell on Erranders</NuxtLink>
+          <NuxtLink to="/dispatch">Ride with us</NuxtLink>
         </div>
       </div>
 
-      <div class="footer-company">
-        <div class="footer-company-main">
-          <p class="footer-company-label">A product of</p>
-          <p class="footer-company-name">ERRANDERS COMPANY LIMITED</p>
-        </div>
-        <p class="footer-company-note">
-          Campus food, errands and student commerce — built for the way students actually live.
-        </p>
+      <div class="footer-features">
+        <NuxtLink to="/christmas" class="footer-feature">
+          <div><p class="footer-feature-kicker">Festive</p><h3>Christmas on Erranders</h3></div><ArrowRight class="h-4 w-4" aria-hidden="true" />
+        </NuxtLink>
+        <NuxtLink to="/wrapped" class="footer-feature">
+          <div><p class="footer-feature-kicker">Your year</p><h3>Erranders Wrapped</h3></div><ArrowRight class="h-4 w-4" aria-hidden="true" />
+        </NuxtLink>
       </div>
 
       <div class="footer-bottom">
         <p>© {{ year }} Erranders Company Limited. All rights reserved.</p>
-        <div class="footer-legal">
-          <NuxtLink to="/privacy">Privacy</NuxtLink>
-          <span aria-hidden="true">·</span>
-          <NuxtLink to="/refund">Refunds</NuxtLink>
-        </div>
+        <p class="footer-note">Campus food, errands and student commerce, built for the way students actually live.</p>
+        <div class="footer-legal"><NuxtLink to="/privacy">Privacy</NuxtLink><NuxtLink to="/refund">Refunds</NuxtLink></div>
       </div>
+
+      <div class="footer-watermark" aria-hidden="true">Erranders</div>
     </div>
   </footer>
 </template>
@@ -100,327 +67,65 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { ArrowRight, Instagram } from 'lucide-vue-next';
-import logoLight from '@/assets/img/logo-light.png';
+import logoWhite from '@/assets/img/logo-light-white.png';
 
 const year = new Date().getFullYear();
 const isChristmasSeason = computed(() => new Date().getMonth() === 11);
 </script>
 
 <style scoped>
-.site-footer {
-  position: relative;
-  overflow: hidden;
-  margin-top: 48px;
-  border-top: 1px solid #e7e2da;
-  background: #fbfaf8;
-  color: #14110e;
+.landing-footer { background: #14110e; color: #fbf8f3; padding: 18px 18px 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; overflow: hidden; }
+.footer-shell { max-width: 1320px; margin: 0 auto; }
+.footer-cta { display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; border-radius: 26px; background: #f26a2e; color: #14110e; padding: 42px 44px; }
+.footer-kicker { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 16px; font-size: 9px; font-weight: 900; letter-spacing: .17em; text-transform: uppercase; color: #14110e; }
+.footer-kicker span { font-size: 13px; }
+.footer-cta h2 { margin: 0; font-size: clamp(40px, 5vw, 68px); line-height: .96; letter-spacing: -.055em; font-weight: 900; }
+.footer-cta h2 em { display: block; font-family: Georgia, "Times New Roman", serif; font-weight: 500; font-style: italic; letter-spacing: -.05em; color: #fff; }
+.footer-cta-actions { display: flex; flex-wrap: wrap; gap: 8px; flex: none; padding-bottom: 5px; }
+.footer-cta-primary, .footer-cta-ghost { display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; padding: 12px 17px; font-size: 11px; font-weight: 800; text-decoration: none; }
+.footer-cta-primary { background: #14110e; color: #fff; }
+.footer-cta-primary:hover { background: #2a241f; }
+.footer-cta-ghost { border: 1px solid rgba(20,17,14,.45); color: #14110e; }
+.footer-cta-ghost:hover { background: rgba(20,17,14,.08); }
+
+.footer-grid { display: grid; grid-template-columns: 1.55fr repeat(3, .75fr); gap: 36px; padding: 48px 10px 34px; }
+.footer-brand { min-width: 0; }
+.footer-logo { width: 185px; height: auto; display: block; }
+.footer-brand > p { max-width: 290px; margin: 18px 0 0; font-size: 12px; line-height: 1.65; color: rgba(251,248,243,.55); }
+.footer-social { display: inline-flex; align-items: center; gap: 7px; margin-top: 20px; border: 1px solid rgba(251,248,243,.17); border-radius: 999px; padding: 8px 11px; color: rgba(251,248,243,.7); font-size: 10px; font-weight: 700; text-decoration: none; }
+.footer-social:hover { border-color: #f26a2e; color: #f26a2e; }
+.footer-col { display: flex; flex-direction: column; gap: 9px; }
+.footer-heading { margin: 2px 0 5px; color: #f26a2e; font-size: 8px; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; }
+.footer-col a { color: rgba(251,248,243,.82); font-size: 11px; font-weight: 600; text-decoration: none; }
+.footer-col a:hover { color: #f26a2e; }
+
+.footer-features { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 10px 38px; }
+.footer-feature { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 78px; border: 1px solid rgba(251,248,243,.13); border-radius: 14px; padding: 15px 18px; color: #fff; text-decoration: none; transition: border-color .15s, background .15s; }
+.footer-feature:hover { border-color: rgba(242,106,46,.65); background: rgba(242,106,46,.08); }
+.footer-feature svg { color: #f26a2e; flex: none; }
+.footer-feature-kicker { margin: 0 0 4px; color: #f26a2e; font-size: 8px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
+.footer-feature h3 { margin: 0; font-size: 13px; font-weight: 800; }
+.footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; border-top: 1px solid rgba(251,248,243,.13); padding: 20px 10px 24px; color: rgba(251,248,243,.45); font-size: 9px; }
+.footer-note { max-width: 340px; margin: 0; line-height: 1.5; }
+.footer-legal { display: flex; gap: 16px; }
+.footer-legal a { color: rgba(251,248,243,.65); text-decoration: none; }
+.footer-legal a:hover { color: #f26a2e; }
+.footer-watermark { overflow: hidden; height: .78em; color: rgba(251,248,243,.055); font-size: clamp(115px, 22vw, 330px); font-weight: 900; line-height: .82; letter-spacing: -.08em; white-space: nowrap; user-select: none; }
+
+@media (max-width: 850px) {
+  .footer-cta { align-items: flex-start; flex-direction: column; padding: 30px 24px; }
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 30px 22px; padding-top: 36px; }
+  .footer-brand { grid-column: 1 / -1; }
 }
-
-.footer-ribbon {
-  height: 2px;
-  background: #f26a2e;
-}
-
-.footer-glow {
-  display: none;
-}
-
-.footer-inner {
-  position: relative;
-  z-index: 1;
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 48px 24px 22px;
-}
-
-.footer-cta {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 32px;
-  padding-bottom: 38px;
-  border-bottom: 1px solid #e7e2da;
-}
-
-.footer-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  margin: 0 0 12px;
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: #b84416;
-}
-
-.footer-cta h2 {
-  margin: 0;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(34px, 4.4vw, 54px);
-  font-weight: 500;
-  letter-spacing: -0.035em;
-  line-height: 1.04;
-  color: #14110e;
-}
-
-.footer-cta h2 span {
-  color: #f26a2e;
-  font-style: italic;
-}
-
-.footer-cta-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 9px;
-  flex: none;
-}
-
-.footer-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 12px 17px;
-  border-radius: 10px;
-  font-size: 12px;
-  font-weight: 800;
-  text-decoration: none;
-  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
-}
-
-.footer-btn.is-gold {
-  background: #f26a2e;
-  color: #fff;
-}
-
-.footer-btn.is-gold:hover {
-  background: #d95a26;
-  transform: translateY(-1px);
-}
-
-.footer-btn.is-ghost {
-  border: 1px solid #d8d2c8;
-  color: #14110e;
-}
-
-.footer-btn.is-ghost:hover {
-  border-color: rgba(242, 106, 46, 0.55);
-  background: #fff7f2;
-  color: #b84416;
-}
-
-.footer-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 0.7fr));
-  gap: 36px;
-  padding: 38px 0;
-}
-
-.footer-brand {
-  min-width: 0;
-}
-
-.footer-logo {
-  height: 38px;
-  width: auto;
-  object-fit: contain;
-}
-
-.footer-brand-line {
-  max-width: 30ch;
-  margin: 15px 0 0;
-  font-size: 12.5px;
-  line-height: 1.65;
-  color: #6c655c;
-}
-
-.footer-social {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  margin-top: 18px;
-  padding: 7px 10px;
-  border: 1px solid #e7e2da;
-  border-radius: 999px;
-  color: #5f5952;
-  font-size: 10px;
-  font-weight: 700;
-  text-decoration: none;
-  transition: border-color 0.15s ease, color 0.15s ease;
-}
-
-.footer-social:hover {
-  border-color: rgba(242, 106, 46, 0.55);
-  background: #fff7f2;
-  color: #b84416;
-}
-
-.footer-heading {
-  margin: 0 0 13px;
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #b84416;
-}
-
-.footer-link {
-  display: block;
-  width: fit-content;
-  margin-bottom: 9px;
-  color: #5f5952;
-  font-size: 12px;
-  font-weight: 600;
-  text-decoration: none;
-  transition: color 0.15s ease, transform 0.15s ease;
-}
-
-.footer-link:hover {
-  color: #b84416;
-  transform: translateX(2px);
-}
-
-.footer-company {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 30px;
-  padding: 24px 0;
-  border-top: 1px solid rgba(242, 106, 46, 0.2);
-  border-bottom: 1px solid rgba(242, 106, 46, 0.10);
-}
-
-.footer-company-main {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-}
-
-.footer-company-label {
-  margin: 0;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #8a8278;
-}
-
-.footer-company-name {
-  margin: 0;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(18px, 2.4vw, 25px);
-  font-weight: 500;
-  letter-spacing: 0.03em;
-  color: #b84416;
-}
-
-.footer-company-note {
-  max-width: 34ch;
-  margin: 0;
-  font-size: 10px;
-  line-height: 1.5;
-  color: #8a8278;
-  text-align: right;
-}
-
-.footer-bottom {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 20px;
-  padding-top: 20px;
-  color: #8a8278;
-  font-size: 9.5px;
-}
-
-.footer-bottom p {
-  margin: 0;
-}
-
-.footer-legal {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 7px;
-}
-
-.footer-legal a {
-  color: #5f5952;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.footer-legal a:hover {
-  color: #b84416;
-}
-
-@media (max-width: 900px) {
-  .footer-inner {
-    padding: 38px 20px 20px;
-  }
-
-  .footer-cta {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 20px;
-    padding-bottom: 28px;
-  }
-
-  .footer-grid {
-    grid-template-columns: 1.3fr 1fr;
-    gap: 28px 20px;
-    padding: 30px 0;
-  }
-
-  .footer-brand {
-    grid-column: 1 / -1;
-  }
-
-  .footer-company {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 8px;
-    padding: 20px 0;
-  }
-
-  .footer-company-note {
-    max-width: 44ch;
-    text-align: left;
-  }
-}
-
-@media (max-width: 560px) {
-  .footer-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .footer-cta h2 {
-    font-size: clamp(32px, 9vw, 42px);
-  }
-
-  .footer-cta-actions {
-    width: 100%;
-  }
-
-  .footer-btn {
-    flex: 1;
-    justify-content: center;
-  }
-
-  .footer-company-name {
-    font-size: 17px;
-  }
-
-  .footer-legal {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .footer-legal > span[aria-hidden] {
-    display: none;
-  }
+@media (max-width: 540px) {
+  .landing-footer { padding: 12px 12px 0; }
+  .footer-cta { border-radius: 20px; padding: 25px 19px; }
+  .footer-cta h2 { font-size: 40px; }
+  .footer-cta-actions { width: 100%; }
+  .footer-cta-primary, .footer-cta-ghost { flex: 1; justify-content: center; }
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 26px 18px; padding-left: 6px; padding-right: 6px; }
+  .footer-features { grid-template-columns: 1fr; padding-left: 6px; padding-right: 6px; }
+  .footer-bottom { align-items: flex-start; flex-direction: column; padding-left: 6px; padding-right: 6px; }
+  .footer-watermark { font-size: 115px; }
 }
 </style>
