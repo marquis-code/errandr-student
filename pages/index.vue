@@ -1364,7 +1364,7 @@ useHead({
   --surface: var(--card);
   /* White page, not the warm cream the theme uses elsewhere: the landing page is the first thing a student sees and the tint read as a
      filter over the whole site. */
-  --page: #ffffff;
+  --page: #faf1e7;
   --dark: var(--ink);
   --soft-orange: var(--orsoft);
   --soft-green: var(--green-soft);
@@ -1555,7 +1555,7 @@ useHead({
   z-index: 20;
   overflow-x: clip;
   overflow-y: visible;
-  background-color: #ffffff;
+  background-color: #faf1e7;
   background-image: radial-gradient(rgba(20, 17, 14, 0.09) 1px, transparent 1px);
   background-size: 22px 22px;
   border-bottom: 1px solid #ece7df;
