@@ -1,24 +1,23 @@
 <template>
   <!-- Navbar Wrapper -->
   <nav 
-    class="fixed top-3 left-1/2 -translate-x-1/2 z-[60] w-[95%] transition-all duration-500 rounded-[2rem]"
-    :class="[
-      showWhiteLogo
-        ? 'bg-transparent py-3'
-        : 'bg-white border border-gray-50 shadow-[0_8px_30px_rgb(0,0,0,0.08)] py-2.5'
-    ]"
+    class="landing-nav fixed top-3 left-1/2 -translate-x-1/2 z-[60] w-[96%] max-w-[1540px] transition-all duration-500 rounded-full bg-[#14110e] border border-white/10 shadow-[0_12px_32px_rgba(20,17,14,.22)] py-2.5"
   >
     <div class="max-w-7xl mx-auto px-4 lg:px-10">
       <div class="flex justify-between items-center">
         <!-- Logo & Features Dropdown -->
         <div class="flex items-center gap-3 sm:gap-6">
           <NuxtLink to="/" class="flex items-center gap-3 group">
-            <img :src="showWhiteLogo ? logoLightWhite : logoLight" alt="Errander Logo" class="landing-logo h-8 lg:h-8 w-auto object-contain transition-transform duration-500 group-hover:scale-110 group-hover:rotate-3" />
+            <img :src="logoLightWhite" alt="Erranders" class="landing-logo h-8 lg:h-8 w-auto object-contain transition-transform duration-500 group-hover:scale-105" />
           </NuxtLink>
+          <button type="button" class="nav-location" @click="openPicker()">
+            <span class="nav-location-pin"><MapPin class="h-4 w-4" aria-hidden="true" /></span>
+            <span class="nav-location-copy"><small>DELIVERING TO</small><b>{{ institution?.shortName || 'Choose campus' }} <ChevronDown class="h-3 w-3" aria-hidden="true" /></b></span>
+          </button>
 
           <!-- Features Dropdown (Desktop) -->
           <Menu as="div" class="relative hidden md:block">
-            <MenuButton class="group flex cursor-pointer items-center gap-1.5 rounded-full border border-gray-200/80 bg-gray-50/90 px-3.5 py-1.5 text-xs font-bold text-gray-800 shadow-2xs transition-all hover:-translate-y-0.5 hover:border-orange-200 hover:bg-orange-50/80 hover:text-parentPrimary hover:shadow-sm focus:outline-none data-[headlessui-state=open]:border-orange-200 data-[headlessui-state=open]:bg-orange-50 data-[headlessui-state=open]:text-parentPrimary">
+            <MenuButton class="nav-features group flex cursor-pointer items-center gap-1.5 rounded-full border border-[#4a3628] bg-[#2a2019] px-3.5 py-2 text-xs font-bold text-[#f3c68f] transition-all hover:border-[#f26a2e]/60 hover:text-[#ffd6aa] focus:outline-none">
               <Sparkles class="h-3.5 w-3.5 text-parentPrimary" />
               <span>Features</span>
               <ChevronDown class="h-3.5 w-3.5 text-gray-400 transition-transform duration-200 group-data-[headlessui-state=open]:rotate-180" />
@@ -146,6 +145,8 @@
             </Transition>
           </Menu>
 
+          <NuxtLink to="/dashboard" class="nav-dashboard hidden md:inline-flex items-center px-3 py-2 text-[13px] font-semibold text-white/90 hover:text-[#f26a2e] transition-colors">Dashboard</NuxtLink>
+
           <!-- Campus Services pill removed at the founder's request; the tab still opens via /?tab=services. -->
         </div>
         
@@ -159,11 +160,11 @@
                 to="/dashboard/recurring-orders"
                 title="Meal Autopilot"
                 aria-label="Meal Autopilot"
-                class="group flex h-9 w-9 items-center justify-center rounded-full border border-orange-200 bg-orange-50 text-parentPrimary transition-all hover:-translate-y-0.5 hover:bg-orange-100 hover:shadow-sm"
+                class="hidden group h-9 w-9 items-center justify-center rounded-full border border-orange-200 bg-orange-50 text-parentPrimary transition-all hover:-translate-y-0.5 hover:bg-orange-100 hover:shadow-sm"
               >
                 <Repeat class="h-4 w-4 transition-transform group-hover:rotate-180" />
               </NuxtLink>
-              <div class="w-px h-4 bg-gray-300 mx-2"></div>
+              <div class="hidden"></div>
               <NuxtLink to="/auth/login" class="px-5 py-2 text-sm font-medium text-gray-900 hover:text-parentPrimary transition-colors rounded-full hover:bg-gray-50 whitespace-nowrap" :class="{ 'nav-on-dark-text': showWhiteLogo }">
                 Log In
               </NuxtLink>
@@ -176,11 +177,11 @@
                 to="/dashboard/recurring-orders"
                 title="Meal Autopilot"
                 aria-label="Meal Autopilot"
-                class="group flex h-9 w-9 items-center justify-center rounded-full border border-orange-200 bg-orange-50 text-parentPrimary transition-all hover:-translate-y-0.5 hover:bg-orange-100 hover:shadow-sm"
+                class="hidden group h-9 w-9 items-center justify-center rounded-full border border-orange-200 bg-orange-50 text-parentPrimary transition-all hover:-translate-y-0.5 hover:bg-orange-100 hover:shadow-sm"
               >
                 <Repeat class="h-4 w-4 transition-transform group-hover:rotate-180" />
               </NuxtLink>
-              <div class="w-px h-4 bg-gray-300 mx-2"></div>
+              <div class="hidden"></div>
               
               <!-- Streak Gamification UI -->
               <div v-if="user.currentStreak > 0" class="flex items-center gap-1.5 px-3 py-1.5 bg-orange-50 border border-orange-100 rounded-full cursor-help relative group" title="Your Errand Streak!">
@@ -191,9 +192,6 @@
                 </div>
               </div>
               
-              <NuxtLink to="/dashboard" class="px-5 py-2 text-sm font-medium text-gray-900 hover:text-parentPrimary transition-colors rounded-full hover:bg-gray-50 whitespace-nowrap" :class="{ 'nav-on-dark-text': showWhiteLogo }">
-                Dashboard
-              </NuxtLink>
             </template>
           </div>
 
@@ -202,25 +200,26 @@
           <NuxtLink
             v-if="isWrappedSeason"
             to="/wrapped"
-            class="hidden md:inline-flex items-center gap-1.5 rounded-full bg-[#14110e] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#2a241f] ml-2"
+            class="nav-wrapped hidden md:inline-flex items-center gap-1.5 rounded-full bg-[#f26a2e] px-4 py-2.5 text-xs font-bold text-[#14110e] shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#ff7f43] ml-2"
           >
             <Sparkles class="h-3.5 w-3.5 text-[#F26A2E]" aria-hidden="true" />
             Wrapped
           </NuxtLink>
 
           <!-- Cart Icon -->
-          <NuxtLink to="/cart" class="relative p-2.5 rounded-full bg-white border border-gray-25 hover:shadow-sm hover:border-gray-300 transition-all flex items-center justify-center ml-2">
-            <ShoppingCart class="w-5 h-5 text-gray-900" />
+          <NuxtLink to="/cart" class="nav-cart relative p-2.5 rounded-full bg-white/10 border border-white/20 hover:bg-white/20 transition-all flex items-center justify-center ml-2">
+            <ShoppingCart class="w-5 h-5 text-white" />
             <span v-if="cartItemCount > 0" class="absolute top-0 right-0 bg-parentPrimary text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center translate-x-1/4 -translate-y-1/4 shadow-sm">
               {{ cartItemCount }}
             </span>
           </NuxtLink>
 
+          <NuxtLink v-if="user" to="/dashboard" class="nav-avatar grid place-items-center w-10 h-10 rounded-full bg-[#f26a2e] text-[#14110e] text-sm font-black border-2 border-[#2a2019]">{{ (user.firstName?.[0] || user.email?.[0] || 'A').toUpperCase() }}</NuxtLink>
+
           <!-- Fresha-style Menu Dropdown (Desktop Only) -->
           <Menu as="div" class="relative hidden md:block">
-            <MenuButton class="flex items-center gap-2 rounded-full bg-white border border-gray-25 hover:shadow-sm border border-gray-50 hover:border-gray-300 transition-all px-4 py-2 focus:outline-none focus:ring-2 focus:ring-parentPrimary/20 ml-2">
-              <span class="text-sm font-medium text-gray-900 hidden sm:block">Menu</span>
-              <MenuIcon class="w-5 h-5 text-gray-900" />
+            <MenuButton class="nav-menu flex items-center justify-center rounded-full bg-[#f26a2e] text-[#14110e] transition-all hover:bg-[#ff7f43] w-10 h-10 focus:outline-none ml-1">
+              <MenuIcon class="w-5 h-5" />
             </MenuButton>
             <Transition
               enter-active-class="transition duration-200 ease-out"
@@ -377,10 +376,10 @@
           <button 
             type="button"
             @click="isMobileMenuOpen = true"
-            class="md:hidden flex items-center justify-center w-10 h-10 rounded-full bg-white border border-gray-200/90 hover:border-gray-300 shadow-xs active:scale-90 transition-transform text-gray-900 ml-1 focus:outline-none"
+            class="md:hidden flex items-center justify-center w-10 h-10 rounded-full bg-[#f26a2e] text-[#14110e] active:scale-90 transition-transform ml-1 focus:outline-none"
             aria-label="Open Mobile Menu"
           >
-            <MenuIcon class="w-5 h-5 text-gray-900" />
+            <MenuIcon class="w-5 h-5 text-[#14110e]" />
           </button>
 
         </div>
@@ -390,355 +389,60 @@
 
     <!-- Full-Screen Mobile Menu Drawer (Teleported to Body) -->
     <Teleport to="body">
-      <Transition
-        enter-active-class="transition-all duration-300 ease-out"
-        enter-from-class="opacity-0 -translate-y-2 scale-[0.99]"
-        enter-to-class="opacity-100 translate-y-0 scale-100"
-        leave-active-class="transition-all duration-200 ease-in"
-        leave-from-class="opacity-100 translate-y-0 scale-100"
-        leave-to-class="opacity-0 -translate-y-2 scale-[0.99]"
-      >
-        <div 
-          v-if="isMobileMenuOpen"
-          class="fixed inset-0 z-[120] bg-[#FAF8F5] flex flex-col h-[100dvh] w-screen overflow-hidden text-gray-900 selection:bg-[#FF5C1A]/15 selection:text-[#FF5C1A]"
-        >
-          <!-- Top Header Row -->
-          <div class="px-5 py-3.5 border-b border-[#E7E2DA]/90 bg-white/90 backdrop-blur-xl flex items-center justify-between shrink-0">
-            <NuxtLink to="/" @click="closeMobileMenu" class="flex items-center gap-2 group">
-              <img src="@/assets/img/logo-light.png" alt="Errander Logo" class="h-7 w-auto object-contain" />
-              <span class="text-[9.5px] font-bold text-[#FF5C1A] tracking-wider px-2 py-0.5 rounded-full bg-orange-50 border border-orange-200/70 uppercase">STUDENT</span>
-            </NuxtLink>
+      <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 translate-y-2" enter-to-class="opacity-100 translate-y-0" leave-active-class="transition duration-150 ease-in" leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 translate-y-2">
+        <div v-if="isMobileMenuOpen" class="mm-shell">
+          <header class="mm-header">
+            <NuxtLink to="/" class="mm-logo" @click="closeMobileMenu"><img src="@/assets/img/logo-light-white.png" alt="Erranders" /></NuxtLink>
+            <div class="mm-header-actions">
+              <NuxtLink to="/cart" class="mm-round" aria-label="Cart" @click="closeMobileMenu"><ShoppingCart class="h-4 w-4" /><span v-if="cartItemCount">{{ cartItemCount }}</span></NuxtLink>
+              <NuxtLink v-if="user" to="/dashboard" class="mm-avatar" @click="closeMobileMenu">{{ (user.firstName?.[0] || user.email?.[0] || 'A').toUpperCase() }}</NuxtLink>
+              <button type="button" class="mm-round mm-close" aria-label="Close menu" @click="closeMobileMenu"><X class="h-5 w-5" /></button>
+            </div>
+          </header>
 
-            <div class="flex items-center gap-2">
-              <NuxtLink 
-                to="/cart" 
-                @click="closeMobileMenu" 
-                class="relative w-10 h-10 rounded-full bg-white border border-[#E7E2DA] flex items-center justify-center text-gray-900 shadow-xs active:scale-95 transition-transform"
-                aria-label="View Cart"
-              >
-                <ShoppingCart class="w-4.5 h-4.5" />
-                <span v-if="cartItemCount > 0" class="absolute -top-1 -right-1 bg-parentPrimary text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
-                  {{ cartItemCount }}
-                </span>
-              </NuxtLink>
+          <button type="button" class="mm-location" @click="closeMobileMenu(); openPicker()">
+            <span class="mm-pin"><MapPin class="h-4 w-4" /></span>
+            <span><small>DELIVERING TO</small><b>{{ institution?.shortName || 'Choose campus' }} <ChevronDown class="h-3 w-3" /></b></span>
+            <em>Change <ArrowRight class="h-3.5 w-3.5" /></em>
+          </button>
 
-              <button 
-                type="button"
-                @click="closeMobileMenu" 
-                class="w-10 h-10 rounded-full bg-white border border-[#E7E2DA] flex items-center justify-center text-gray-800 shadow-xs hover:border-gray-400 active:scale-90 transition-all"
-                aria-label="Close Menu"
-              >
-                <X class="w-5 h-5 text-gray-800" />
-              </button>
+          <div class="mm-scroll">
+            <div v-if="user" class="mm-signed">
+              <span class="mm-signed-avatar">{{ (user.firstName?.[0] || 'A').toUpperCase() }}</span>
+              <div><small>SIGNED IN</small><b>{{ `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.email }}</b></div>
+            </div>
+
+            <NuxtLink v-if="isWrappedSeason" to="/wrapped" class="mm-wrapped" @click="closeMobileMenu"><Sparkles class="h-4 w-4" /> Erranders Wrapped <ArrowRight class="h-4 w-4" /></NuxtLink>
+
+            <p class="mm-label">SERVICES</p>
+            <div class="mm-services">
+              <NuxtLink to="/errands/custom" @click="closeMobileMenu"><span class="mm-icon is-amber"><Zap class="h-4 w-4" /></span><b>Custom Errands</b><small>Popular</small></NuxtLink>
+              <NuxtLink to="/dashboard/recurring-orders" @click="closeMobileMenu"><span class="mm-icon is-purple"><Repeat class="h-4 w-4" /></span><b>Meal Autopilot</b><small>Automated</small></NuxtLink>
+              <NuxtLink to="/vendors" @click="closeMobileMenu"><span class="mm-icon is-yellow"><Store class="h-4 w-4" /></span><b>Food &amp; Vendors</b></NuxtLink>
+              <button type="button" @click="openStartGroupFromMobile"><span class="mm-icon is-green"><Users class="h-4 w-4" /></span><b>Group Order</b><small>Split fee</small></button>
+              <NuxtLink to="/market-pool" @click="closeMobileMenu"><span class="mm-icon is-blue"><ShoppingBag class="h-4 w-4" /></span><b>Market Pool</b><small>Save 40%</small></NuxtLink>
+              <a href="https://decluttered.erranders.org/" target="_blank" rel="noopener noreferrer" @click="closeMobileMenu"><span class="mm-icon is-pink"><ArrowLeftRight class="h-4 w-4" /></span><b>Barter &amp; Declutter</b><small>New</small></a>
+            </div>
+
+            <p class="mm-label">YOUR ACTIVITY</p>
+            <div class="mm-activity">
+              <button type="button" @click="openBookingModalFromMobile"><Calendar class="h-4 w-4" /> Bookings</button>
+              <button type="button" @click="openOrderModalFromMobile"><Package class="h-4 w-4" /> Orders</button>
+            </div>
+
+            <p class="mm-label">PARTNER WITH US</p>
+            <div class="mm-partners">
+              <a href="https://vendor.erranders.org/auth/register"><Store class="h-4 w-4" /> Vendor</a>
+              <a href="https://dispatch.erranders.org/auth/register"><Bike class="h-4 w-4" /> Errand Ninja</a>
+            </div>
+
+            <div class="mm-footer">
+              <NuxtLink v-if="user" to="/dashboard" @click="closeMobileMenu"><LayoutDashboard class="h-4 w-4" /> Dashboard</NuxtLink>
+              <NuxtLink v-else to="/auth/login" @click="closeMobileMenu"><User class="h-4 w-4" /> Log in</NuxtLink>
+              <button v-if="user" type="button" @click="handleLogoutFromMobile"><LogOut class="h-4 w-4" /> Log out</button>
+              <NuxtLink v-else to="/auth/register" @click="closeMobileMenu">Sign up</NuxtLink>
             </div>
           </div>
-
-          <!-- Main Scrollable Navigation Area -->
-          <div class="flex-1 overflow-y-auto px-5 py-5 space-y-6 overscroll-contain">
-            
-            <!-- Erranders Wrapped (December only) -->
-            <NuxtLink
-              v-if="isWrappedSeason"
-              to="/wrapped"
-              @click="closeMobileMenu"
-              class="relative flex items-center justify-between overflow-hidden rounded-2xl border border-[#14110e] bg-[#14110e] p-4 text-white shadow-sm"
-            >
-              <div class="flex items-center gap-3">
-                <span class="grid h-10 w-10 place-items-center rounded-xl bg-[#F26A2E]/15 text-lg text-[#F26A2E]" aria-hidden="true">✦</span>
-                <div>
-                  <p class="text-[9px] font-bold uppercase tracking-[0.14em] text-[#F26A2E]">Your year, wrapped</p>
-                  <p class="mt-0.5 text-sm font-extrabold">Erranders Wrapped 2026</p>
-                </div>
-              </div>
-              <div class="flex items-center gap-1 text-[#F26A2E]">
-                <span class="text-[9px] font-black uppercase tracking-wider">Open</span>
-                <ArrowRight class="h-4 w-4" aria-hidden="true" />
-              </div>
-            </NuxtLink>
-
-            <!-- User Profile / ID Badge (When Logged In) -->
-            <div v-if="user" class="rounded-2xl bg-white border border-[#E7E2DA] p-4 shadow-xs">
-              <div class="flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                  <div class="w-11 h-11 rounded-xl bg-[#171310] text-white flex items-center justify-center font-bold text-base uppercase shrink-0 shadow-inner">
-                    {{ user.firstName?.[0] || user.email?.[0] }}
-                  </div>
-                  <div class="min-w-0">
-                    <p class="text-xs text-gray-500 font-semibold">Signed in as</p>
-                    <p class="text-sm font-bold text-gray-900 truncate">{{ user.firstName }} {{ user.lastName }}</p>
-                  </div>
-                </div>
-                <NuxtLink 
-                  to="/dashboard" 
-                  @click="closeMobileMenu"
-                  class="shrink-0 px-3 py-1.5 text-xs font-bold text-[#FF5C1A] hover:bg-orange-50 rounded-lg transition-colors flex items-center gap-1 border border-orange-200/50"
-                >
-                  Dashboard
-                  <ChevronRight class="w-3.5 h-3.5" />
-                </NuxtLink>
-              </div>
-
-              <!-- Streak & Rewards Badges -->
-              <div v-if="user.currentStreak > 0 || user.freeDeliveryTokens > 0" class="flex items-center gap-2 mt-3 pt-3 border-t border-dashed border-[#E7E2DA]">
-                <div v-if="user.currentStreak > 0" class="flex items-center gap-1.5 px-2.5 py-1 bg-orange-50 border border-orange-200/60 rounded-full text-xs font-bold text-orange-700">
-                  <span>🔥</span>
-                  <span>{{ user.currentStreak }} Wk Streak</span>
-                </div>
-                <div v-if="user.freeDeliveryTokens > 0" class="flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 border border-emerald-200/60 rounded-full text-xs font-bold text-emerald-700">
-                  <span>🎟</span>
-                  <span>{{ user.freeDeliveryTokens }} Delivery Tokens</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Guest Welcome Banner (When Not Logged In) -->
-            <div v-else class="rounded-2xl bg-gradient-to-br from-orange-500/10 via-amber-50 to-white border border-orange-200/70 p-4 shadow-xs relative overflow-hidden">
-              <div class="flex items-start justify-between gap-3">
-                <div>
-                  <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-orange-100 text-[10px] font-bold text-parentPrimary mb-2 border border-orange-200/50">
-                    <Sparkles class="w-3 h-3" />
-                    <span>CAMPUS LIFE SIMPLIFIED</span>
-                  </div>
-                  <h3 class="text-base font-extrabold text-gray-900 leading-snug">Everything you need, delivered on campus.</h3>
-                  <p class="text-xs text-gray-600 mt-1 leading-relaxed">Order food, request custom errands, or swap gear with students safely.</p>
-                </div>
-              </div>
-            </div>
-
-            <!-- Spotlight Creative Actions ("Simple but Creative") -->
-            <div class="space-y-2.5">
-              <div class="flex items-center justify-between px-1">
-                <span class="text-[11px] font-extrabold text-gray-400 uppercase tracking-wider">Spotlight Services</span>
-                <span class="text-[10px] font-bold text-[#FF5C1A]">Tap to launch</span>
-              </div>
-
-              <!-- 1. Request Custom Errand -->
-              <NuxtLink 
-                to="/errands/custom" 
-                @click="closeMobileMenu"
-                class="block p-4 rounded-2xl bg-[#171310] text-white shadow-sm active:scale-[0.98] transition-all relative overflow-hidden group"
-              >
-                <div class="absolute -right-6 -bottom-6 w-24 h-24 bg-parentPrimary/20 rounded-full blur-2xl pointer-events-none"></div>
-                <div class="flex items-start justify-between gap-3 relative z-10">
-                  <div class="flex items-start gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-parentPrimary text-white flex items-center justify-center shrink-0 shadow-md">
-                      <Zap class="w-5 h-5 text-white" />
-                    </div>
-                    <div>
-                      <div class="flex items-center gap-1.5">
-                        <span class="text-sm font-bold text-white">Request Custom Errand</span>
-                        <span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-white/20 text-white">Instant</span>
-                      </div>
-                      <p class="text-xs text-white/70 mt-0.5 leading-snug">Hostel drops, off-campus pickups, laundry & printing</p>
-                    </div>
-                  </div>
-                  <div class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-white shrink-0 group-hover:translate-x-0.5 transition-transform">
-                    <ArrowRight class="w-3.5 h-3.5" />
-                  </div>
-                </div>
-              </NuxtLink>
-
-              <!-- 2. Meal Autopilot -->
-              <NuxtLink 
-                to="/dashboard/recurring-orders" 
-                @click="closeMobileMenu"
-                class="block p-4 rounded-2xl bg-white border border-orange-200/80 shadow-xs active:scale-[0.98] transition-all relative overflow-hidden group hover:border-[#FF5C1A]/50"
-              >
-                <div class="flex items-start justify-between gap-3">
-                  <div class="flex items-start gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-orange-50 text-parentPrimary border border-orange-100 flex items-center justify-center shrink-0">
-                      <Repeat class="w-5 h-5" />
-                    </div>
-                    <div>
-                      <div class="flex items-center gap-1.5">
-                        <span class="text-sm font-bold text-gray-900">Meal Autopilot</span>
-                        <span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-orange-100 text-parentPrimary">Weekly</span>
-                      </div>
-                      <p class="text-xs text-gray-500 mt-0.5 leading-snug">Set your daily lunches and dinners on auto-schedule</p>
-                    </div>
-                  </div>
-                  <div class="w-7 h-7 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 shrink-0 group-hover:translate-x-0.5 transition-transform">
-                    <ArrowRight class="w-3.5 h-3.5" />
-                  </div>
-                </div>
-              </NuxtLink>
-
-              <!-- 3. Barter Campus Trade -->
-              <a 
-                href="https://decluttered.erranders.org/" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                @click="closeMobileMenu"
-                class="block p-4 rounded-2xl bg-gradient-to-br from-amber-50/70 to-orange-50/40 border border-orange-200/70 shadow-xs active:scale-[0.98] transition-all relative overflow-hidden group"
-              >
-                <div class="flex items-start justify-between gap-3">
-                  <div class="flex items-start gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-orange-100 text-[#FF5C1A] flex items-center justify-center shrink-0">
-                      <ArrowLeftRight class="w-5 h-5" />
-                    </div>
-                    <div>
-                      <div class="flex items-center gap-1.5">
-                        <span class="text-sm font-bold text-gray-900">Barter Campus Trade</span>
-                        <span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-[#FF5C1A] text-white">NEW</span>
-                      </div>
-                      <p class="text-xs text-gray-600 mt-0.5 leading-snug">Buy, sell & swap student gadgets, dorm gear & books</p>
-                    </div>
-                  </div>
-                  <div class="w-7 h-7 rounded-full bg-white/80 border border-orange-200/60 flex items-center justify-center text-orange-600 shrink-0 group-hover:translate-x-0.5 transition-transform">
-                    <ArrowRight class="w-3.5 h-3.5" />
-                  </div>
-                </div>
-              </a>
-            </div>
-
-            <!-- Core Activity Grid (2x2) -->
-            <div class="space-y-1.5">
-              <span class="text-[11px] font-extrabold text-gray-400 uppercase tracking-wider px-1 block">Campus Essentials</span>
-              <div class="grid grid-cols-2 gap-2">
-                
-                <!-- Track Orders -->
-                <button 
-                  type="button"
-                  @click="openOrderModalFromMobile" 
-                  class="p-2.5 rounded-xl bg-white border border-[#E7E2DA] hover:border-[#FF5C1A]/40 text-left transition-all active:scale-95 shadow-2xs flex items-center gap-2.5 group"
-                >
-                  <div class="w-7 h-7 rounded-lg bg-orange-50 border border-orange-100/80 flex items-center justify-center text-[#FF5C1A] shrink-0 group-hover:scale-105 transition-transform">
-                    <Package class="w-3.5 h-3.5" />
-                  </div>
-                  <div class="min-w-0 flex-1">
-                    <span class="block text-xs font-bold text-gray-900 truncate group-hover:text-[#FF5C1A] transition-colors">Track Orders</span>
-                    <span class="block text-[10px] text-gray-500 font-medium truncate">Live status</span>
-                  </div>
-                </button>
-
-                <!-- Bookings -->
-                <button 
-                  type="button"
-                  @click="openBookingModalFromMobile" 
-                  class="p-2.5 rounded-xl bg-white border border-[#E7E2DA] hover:border-[#FF5C1A]/40 text-left transition-all active:scale-95 shadow-2xs flex items-center gap-2.5 group"
-                >
-                  <div class="w-7 h-7 rounded-lg bg-purple-50 border border-purple-100/80 flex items-center justify-center text-purple-700 shrink-0 group-hover:scale-105 transition-transform">
-                    <Calendar class="w-3.5 h-3.5" />
-                  </div>
-                  <div class="min-w-0 flex-1">
-                    <span class="block text-xs font-bold text-gray-900 truncate group-hover:text-purple-700 transition-colors">Bookings</span>
-                    <span class="block text-[10px] text-gray-500 font-medium truncate">Services & slots</span>
-                  </div>
-                </button>
-
-                <!-- Group Orders -->
-                <button
-                  type="button"
-                  @click="openStartGroupFromMobile"
-                  class="p-2.5 rounded-xl bg-white border border-[#E7E2DA] hover:border-[#FF5C1A]/40 text-left transition-all active:scale-95 shadow-2xs flex items-center gap-2.5 group cursor-pointer"
-                >
-                  <div class="w-7 h-7 rounded-lg bg-blue-50 border border-blue-100/80 flex items-center justify-center text-blue-600 shrink-0 group-hover:scale-105 transition-transform">
-                    <Users class="w-3.5 h-3.5" />
-                  </div>
-                  <div class="min-w-0 flex-1">
-                    <span class="block text-xs font-bold text-gray-900 truncate group-hover:text-blue-600 transition-colors">Group Orders</span>
-                    <span class="block text-[10px] text-gray-500 font-medium truncate">Start or pool</span>
-                  </div>
-                </button>
-
-                <!-- Market Pool -->
-                <NuxtLink 
-                  to="/market-pool" 
-                  @click="closeMobileMenu"
-                  class="p-2.5 rounded-xl bg-white border border-[#E7E2DA] hover:border-[#FF5C1A]/40 text-left transition-all active:scale-95 shadow-2xs flex items-center gap-2.5 group"
-                >
-                  <div class="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-100/80 flex items-center justify-center text-emerald-600 shrink-0 group-hover:scale-105 transition-transform">
-                    <ShoppingBag class="w-3.5 h-3.5" />
-                  </div>
-                  <div class="min-w-0 flex-1">
-                    <span class="block text-xs font-bold text-gray-900 truncate group-hover:text-emerald-600 transition-colors">Market Pool</span>
-                    <span class="block text-[10px] text-gray-500 font-medium truncate">Bulk price drops</span>
-                  </div>
-                </NuxtLink>
-
-              </div>
-            </div>
-
-            <!-- Partner With Erranders -->
-            <div class="space-y-2.5">
-              <span class="text-[11px] font-extrabold text-gray-400 uppercase tracking-wider px-1 block">Partner With Erranders</span>
-              <div class="grid grid-cols-2 gap-2.5">
-                <a 
-                  href="https://vendor.erranders.org/auth/register" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  @click="closeMobileMenu"
-                  class="p-3 rounded-xl bg-white border border-[#E7E2DA] hover:border-gray-400 transition-all flex items-center gap-2.5 active:scale-95 shadow-xs"
-                >
-                  <div class="w-8 h-8 rounded-lg bg-gray-900 text-white flex items-center justify-center shrink-0">
-                    <Store class="w-4 h-4" />
-                  </div>
-                  <div class="min-w-0">
-                    <span class="block text-xs font-bold text-gray-900 truncate">Become Vendor</span>
-                    <span class="block text-[10px] text-gray-500">Sell to students</span>
-                  </div>
-                </a>
-
-                <a 
-                  href="https://dispatch.erranders.org/auth/register" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  @click="closeMobileMenu"
-                  class="p-3 rounded-xl bg-white border border-[#E7E2DA] hover:border-gray-400 transition-all flex items-center gap-2.5 active:scale-95 shadow-xs"
-                >
-                  <div class="w-8 h-8 rounded-lg bg-gray-900 text-white flex items-center justify-center shrink-0">
-                    <Bike class="w-4 h-4" />
-                  </div>
-                  <div class="min-w-0">
-                    <span class="block text-xs font-bold text-gray-900 truncate">Errand Ninja</span>
-                    <span class="block text-[10px] text-gray-500">Deliver & earn</span>
-                  </div>
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <!-- Bottom Sticky Auth Bar -->
-          <div class="p-4 bg-white/95 backdrop-blur-xl border-t border-[#E7E2DA] shrink-0">
-            <template v-if="!user">
-              <div class="grid grid-cols-2 gap-3">
-                <NuxtLink 
-                  to="/auth/login" 
-                  @click="closeMobileMenu"
-                  class="py-3 px-4 rounded-xl border border-gray-300 text-center text-sm font-bold text-gray-900 bg-white hover:bg-gray-50 active:scale-95 transition-all shadow-xs flex items-center justify-center"
-                >
-                  Log In
-                </NuxtLink>
-                <NuxtLink 
-                  to="/auth/register" 
-                  @click="closeMobileMenu"
-                  class="py-3 px-4 rounded-xl text-center text-sm font-bold text-white bg-parentPrimary hover:bg-orange-600 active:scale-95 transition-all shadow-sm flex items-center justify-center"
-                >
-                  Create Account
-                </NuxtLink>
-              </div>
-            </template>
-            <template v-else>
-              <div class="grid grid-cols-2 gap-3">
-                <NuxtLink 
-                  to="/dashboard" 
-                  @click="closeMobileMenu"
-                  class="py-3 px-4 rounded-xl text-center text-sm font-bold text-white bg-parentPrimary hover:bg-orange-600 active:scale-95 transition-all shadow-sm flex items-center justify-center gap-2"
-                >
-                  <LayoutDashboard class="w-4 h-4" />
-                  Dashboard
-                </NuxtLink>
-                <button 
-                  @click="handleLogoutFromMobile"
-                  class="py-3 px-4 rounded-xl border border-rose-200 text-center text-sm font-bold text-rose-600 bg-rose-50/50 hover:bg-rose-50 active:scale-95 transition-all flex items-center justify-center gap-2"
-                >
-                  <LogOut class="w-4 h-4" />
-                  Log Out
-                </button>
-              </div>
-            </template>
-          </div>
-
         </div>
       </Transition>
     </Teleport>
@@ -760,10 +464,11 @@ import { useCart } from "@/composables/modules/cart"
 import { 
   Home, User, LogOut, Menu as MenuIcon, Filter, ChevronDown, ShoppingCart, 
   Info, Zap, Package, Calendar, Store, Bike, LayoutDashboard, Repeat, Users, 
-  ShoppingBag, ArrowLeftRight, X, ChevronRight, ArrowRight, Sparkles, Sun, Moon
+  ShoppingBag, ArrowLeftRight, X, ChevronRight, ArrowRight, Sparkles, Sun, Moon, MapPin
 } from 'lucide-vue-next'
 import { useRoute } from 'vue-router'
 import { useGlobalFilter } from '@/composables/core/useGlobalFilter'
+import { useInstitution } from '@/composables/useInstitution'
 
 const isBookingModalOpen = ref(false)
 const isOrderModalOpen = ref(false)
@@ -784,6 +489,7 @@ const showWhiteLogo = computed(() => {
 const { user, logOut } = useUser()
 
 const { itemCount: cartItemCount } = useCart()
+const { institution, openPicker } = useInstitution()
 const { globalFilter, setFilter, globalFiltersList, fetchCategories } = useGlobalFilter()
 
 const isWrappedSeason = computed(() => new Date().getMonth() === 11)
@@ -943,4 +649,67 @@ html.dark .theme-switch .glyph-sun {
 .nav-on-dark-text:hover {
   color: #f5d48a !important;
 }
+
+
+/* ===== 2026 navigation shell ===== */
+.landing-nav :deep(a), .landing-nav :deep(button) { text-decoration: none; }
+.landing-nav :deep(.nav-dashboard) { color: rgba(255,255,255,.92); }
+.nav-location { display: inline-flex; align-items: center; gap: 8px; border: 1px solid rgba(242,106,46,.35); border-radius: 999px; background: #211810; padding: 5px 11px 5px 6px; color: #fff; }
+.nav-location:hover { border-color: #f26a2e; }
+.nav-location-pin { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 999px; background: #f26a2e; color: #14110e; }
+.nav-location-copy { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.1; }
+.nav-location-copy small { color: #f26a2e; font-size: 6.5px; font-weight: 900; letter-spacing: .13em; }
+.nav-location-copy b { display: flex; align-items: center; gap: 3px; margin-top: 2px; color: #fff; font-size: 10px; font-weight: 800; }
+@media (max-width: 767px) {
+  .landing-nav { top: 10px; width: calc(100% - 24px); padding: 7px 9px; }
+  .landing-nav .landing-logo { height: 25px; }
+  .nav-location { display: none; }
+  .nav-location-pin { width: 24px; height: 24px; }
+  .nav-location-copy small { font-size: 5.5px; }
+  .nav-location-copy b { font-size: 8.5px; }
+  .nav-cart { margin-left: 0; }
+  .nav-avatar { width: 35px !important; height: 35px !important; }
+}
+
+
+/* ===== Mobile navigation sheet ===== */
+.mm-shell { position: fixed; inset: 0; z-index: 120; display: flex; flex-direction: column; overflow: hidden; background: #fbf8f3; color: #14110e; }
+.mm-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 10px 0; border-radius: 999px; background: #14110e; padding: 9px 10px 9px 16px; }
+.mm-logo img { display: block; width: 102px; height: auto; }
+.mm-header-actions { display: flex; align-items: center; gap: 6px; }
+.mm-round { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; background: rgba(255,255,255,.06); color: #fff; }
+.mm-round > span { position: absolute; top: -4px; right: -4px; display: grid; place-items: center; width: 14px; height: 14px; border-radius: 999px; background: #f26a2e; color: #14110e; font-size: 7px; font-weight: 900; }
+.mm-close { border-color: #f26a2e; background: #f26a2e; color: #14110e; }
+.mm-avatar { display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid rgba(242,106,46,.5); border-radius: 999px; background: #f26a2e; color: #14110e; font-size: 11px; font-weight: 900; }
+.mm-location { display: flex; align-items: center; gap: 9px; width: calc(100% - 20px); margin: 6px 10px 0; border: 0; background: #211810; padding: 10px 12px; color: #fff; text-align: left; }
+.mm-location > span:nth-child(2) { display: flex; flex-direction: column; line-height: 1.15; }
+.mm-pin { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 999px; background: #f26a2e; color: #14110e; }
+.mm-location small { color: #f26a2e; font-size: 6px; font-weight: 900; letter-spacing: .13em; }
+.mm-location b { display: flex; align-items: center; gap: 3px; margin-top: 2px; font-size: 10px; font-weight: 800; }
+.mm-location em { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; border-radius: 999px; background: #f26a2e; padding: 7px 10px; color: #14110e; font-size: 8px; font-style: normal; font-weight: 900; }
+.mm-scroll { flex: 1; overflow-y: auto; padding: 18px 14px 28px; }
+.mm-signed { display: flex; align-items: center; gap: 10px; padding: 0 2px 14px; }
+.mm-signed-avatar { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 999px; background: #f26a2e; color: #14110e; font-size: 13px; font-weight: 900; }
+.mm-signed small { display: block; color: #8b8074; font-size: 7px; font-weight: 800; letter-spacing: .12em; }
+.mm-signed b { display: block; margin-top: 2px; font-size: 15px; font-weight: 900; }
+.mm-wrapped { display: flex; align-items: center; gap: 7px; margin-bottom: 18px; border-radius: 8px; background: #f26a2e; padding: 12px 14px; color: #14110e; font-size: 11px; font-weight: 900; text-decoration: none; }
+.mm-wrapped svg:last-child { margin-left: auto; }
+.mm-label { margin: 18px 0 8px; color: #8d8174; font-size: 7px; font-weight: 900; letter-spacing: .13em; }
+.mm-services { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.mm-services > a, .mm-services > button { display: flex; flex-direction: column; align-items: flex-start; min-height: 86px; border: 1px solid #e8ded2; border-radius: 9px; background: #fffdf9; padding: 10px; color: #14110e; text-decoration: none; text-align: left; }
+.mm-services b { margin-top: 8px; font-size: 10px; font-weight: 800; }
+.mm-services small { margin-top: 2px; border-radius: 999px; background: #fff0e5; padding: 2px 5px; color: #b34c21; font-size: 6px; font-weight: 800; }
+.mm-icon { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 7px; }
+.mm-icon.is-amber { background: #fff1df; color: #e7721c; }
+.mm-icon.is-purple { background: #f3eaff; color: #8b4bc4; }
+.mm-icon.is-yellow { background: #fff5d8; color: #b78518; }
+.mm-icon.is-green { background: #e8f7ec; color: #297a46; }
+.mm-icon.is-blue { background: #e8f1ff; color: #356fa7; }
+.mm-icon.is-pink { background: #ffe8ec; color: #c6475c; }
+.mm-activity, .mm-partners { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.mm-activity button, .mm-activity a, .mm-partners a { display: flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid #e5dbce; border-radius: 8px; background: #fffdf9; padding: 11px 8px; color: #14110e; font-size: 10px; font-weight: 800; text-decoration: none; }
+.mm-partners a { border-color: #14110e; background: #14110e; color: #fff; }
+.mm-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 20px; border-top: 1px solid #e5dbce; padding-top: 13px; }
+.mm-footer a, .mm-footer button { display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent; color: #14110e; font-size: 10px; font-weight: 800; text-decoration: none; }
+.mm-footer button { color: #d34e5c; }
 </style>

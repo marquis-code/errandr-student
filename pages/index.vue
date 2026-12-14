@@ -3760,7 +3760,7 @@ useHead({
   }
 }
 
-.campus-ribbon { position: relative; z-index: 30; margin-top: 88px; background: #14110e; color: #fff; padding: 9px 16px; }
+.campus-ribbon { display: none; }
 .campus-ribbon-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .campus-ribbon-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .campus-ribbon-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: rgba(242,106,46,.18); color: #f6a17e; flex: none; }
