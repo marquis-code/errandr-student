@@ -1,556 +1,196 @@
 <template>
-  <div class="min-h-screen flex bg-[#F7F4EC] font-sans selection:bg-[#FF5C1A]/15 selection:text-[#FF5C1A]">
+  <div class="ce-page">
+    <aside class="ce-rail">
+      <div class="ce-rail-glow" aria-hidden="true" />
+      <div class="ce-rail-pattern" aria-hidden="true" />
 
-    <!-- Left Section: The Noticeboard -->
-    <div class="hidden lg:flex w-2/5 fixed inset-y-0 left-0 flex-col justify-between overflow-hidden bg-[#0D0805]">
-      <!-- Black-to-brand glow, mixing ink and brand -->
-      <div class="absolute -top-[10%] -right-[10%] w-[70%] h-[70%] bg-[radial-gradient(circle,_#FF5C1A_0%,_transparent_70%)] opacity-[0.12] blur-2xl"></div>
-      <div class="absolute inset-0 opacity-[0.04] bg-[radial-gradient(#fff_1px,transparent_1px)] bg-[length:18px_18px]"></div>
-
-      <div class="relative z-10 p-10">
-        <NuxtLink to="/" class="inline-block">
-          <img src="@/assets/img/erranders.png" alt="Erranders" class="h-7" />
-        </NuxtLink>
+      <div class="ce-rail-top">
+        <NuxtLink to="/" class="ce-brand"><img src="@/assets/img/logo-light-white.png" alt="Erranders" /></NuxtLink>
+        <span class="ce-rail-label">CUSTOM ERRAND</span>
       </div>
 
-      <div class="relative z-10 px-10 max-w-md">
-        <div class="inline-flex items-center gap-2 border border-dashed border-[#FF5C1A] text-[#FF5C1A] rounded-full px-4 py-1.5 -rotate-[6deg] mb-8">
-          <Stamp class="w-3.5 h-3.5" />
-          <span class="font-sans text-sm font-bold  tracking-[0.15em]">You Set The Price</span>
+      <div class="ce-rail-copy">
+        <p class="ce-stamp"><Stamp class="h-3.5 w-3.5" aria-hidden="true" /> You set the price</p>
+        <h1>Write the job.<br /><span>Name your fee.</span><br />Broadcast it.</h1>
+        <p class="ce-rail-lead">A market run, a print job, a package picked up. Fill the slip and it goes out to every rider on your campus at once. First to accept, runs.</p>
+
+        <div class="ce-network" aria-hidden="true">
+          <svg viewBox="0 0 420 170" fill="none">
+            <path d="M48 124C94 58 154 152 210 88C265 24 318 118 374 54" stroke="#F26A2E" stroke-opacity=".35" stroke-width="1.2" stroke-dasharray="3 7" />
+            <path d="M62 38C132 88 190 18 246 72C302 126 348 42 390 92" stroke="#F26A2E" stroke-opacity=".2" stroke-width="1" stroke-dasharray="2 8" />
+            <g fill="#F26A2E"><circle cx="48" cy="124" r="3"/><circle cx="94" cy="74" r="2"/><circle cx="134" cy="106" r="4"/><circle cx="210" cy="88" r="3"/><circle cx="270" cy="58" r="2"/><circle cx="320" cy="112" r="3"/><circle cx="374" cy="54" r="4"/><circle cx="62" cy="38" r="2"/><circle cx="246" cy="72" r="2"/><circle cx="390" cy="92" r="2"/></g>
+            <circle cx="134" cy="106" r="10" stroke="#F26A2E" stroke-opacity=".35"/><circle cx="374" cy="54" r="13" stroke="#F26A2E" stroke-opacity=".3"/>
+          </svg>
         </div>
 
-        <h1 class="font-sans font-bold text-4xl leading-[1.15] tracking-tight text-[#F7F4EC] mb-5">
-          Write the job.<br />
-          <span class="text-[#FF5C1A]">Name your fee.</span><br />
-          Broadcast it.
-        </h1>
-        <p class="text-[15px] leading-relaxed text-[#F7F4EC]/55">
-          A market run, a print job, a package picked up — fill the slip below and it goes out to every rider on campus at once. First to accept, runs.
-        </p>
-
-        <!-- Decorative waybill stubs -->
-        <div class="mt-10 space-y-3">
-          <div class="rotate-[-2deg] rounded-sm px-4 py-3 shadow-sm border border-gray-50 bg-[#F7F4EC]">
-            <p class="font-sans text-sm  tracking-wider text-[#766A61]">Faculty of Medicine → Block hostel</p>
-            <p class="font-sans text-sm font-bold mt-0.5 text-[#170D08]">Print 40pg thesis draft — ₦800</p>
+        <div class="ce-slips">
+          <div class="ce-slip is-white">
+            <p>Faculty of Medicine <span>→</span> Block hostel</p>
+            <strong>Print 40pg thesis draft — ₦800</strong>
           </div>
-          <div class="rotate-[1.5deg] rounded-sm px-4 py-3 shadow-sm border border-gray-50 ml-6 bg-[#F3C9D2]">
-            <p class="font-sans text-sm  tracking-wider text-[#766A61]">Yaba Market → OPH hostel</p>
-            <p class="font-sans text-sm font-bold mt-0.5 text-[#170D08]">3 yards black velvet — ₦2,000</p>
+          <div class="ce-slip is-pink">
+            <p>Yaba Market <span>→</span> OPH hostel</p>
+            <strong>3 yards black velvet — ₦2,000</strong>
           </div>
         </div>
       </div>
 
-      <div class="relative z-10 p-10">
-        <div class="border border-dashed border-[#F7F4EC]/20 rounded-sm p-4 flex items-start gap-3">
-          <ShieldCheck class="w-5 h-5 shrink-0 mt-0.5 text-[#FF5C1A]" />
-          <div>
-            <p class="font-sans text-sm font-bold  tracking-wider text-[#F7F4EC]">Escrow held, not spent</p>
-            <p class="text-sm mt-1 leading-relaxed text-[#F7F4EC]/50">Your runner fee sits in escrow until you tap confirm. No confirm, no payout.</p>
-          </div>
-        </div>
+      <div class="ce-escrow">
+        <ShieldCheck class="h-4 w-4" aria-hidden="true" />
+        <div><strong>Escrow held, not spent</strong><p>Your runner fee sits in escrow until you tap confirm. No confirm, no payout.</p></div>
       </div>
+    </aside>
 
-      <!-- Perforation seam -->
-      <div class="absolute top-0 right-0 h-full w-px bg-[radial-gradient(circle,_rgba(247,244,236,0.25)_1.5px,transparent_2px)] bg-[length:100%_12px] bg-repeat-y"></div>
-    </div>
+    <main class="ce-main">
+      <button type="button" class="ce-close" aria-label="Go back" @click="$router.back()"><X class="h-4 w-4" /></button>
 
-    <!-- Right Section: The Waybill -->
-    <div class="w-full lg:w-3/5 lg:ml-[40%] relative flex flex-col min-h-screen">
-
-      <!-- Mobile Header -->
-      <div class="lg:hidden px-5 py-4 flex items-center justify-between sticky top-0 z-10 bg-[#F7F4EC] border-b border-dashed border-[#170D08]/15">
-        <NuxtLink to="/" class="inline-block">
-          <img src="@/assets/img/logo-light.png" alt="Erranders" class="h-8" />
-        </NuxtLink>
-        <button @click="$router.back()" class="w-9 h-9 rounded-sm flex items-center justify-center border border-[#170D08]/15 text-[#766A61] hover:border-[#FF5C1A] hover:text-[#FF5C1A] transition-colors">
-          <X class="w-4 h-4" />
-        </button>
-      </div>
-
-      <div class="hidden lg:flex absolute top-7 right-7 z-10">
-        <button @click="$router.back()" class="w-11 h-11 rounded-sm flex items-center justify-center border border-[#170D08]/15 text-[#766A61] transition-colors hover:text-[#FF5C1A] hover:border-[#FF5C1A]">
-          <X class="w-4 h-4" />
-        </button>
-      </div>
-
-      <div class="flex-1 overflow-y-auto pb-28 sm:px-5 sm:py-10 md:px-16 md:py-16 flex flex-col justify-center">
-        <div class="max-w-xl w-full mx-auto">
-
-          <!-- The waybill card, with duplicate/triplicate sheets peeking behind -->
-          <div class="relative">
-            <div class="hidden sm:block absolute inset-0 translate-x-2.5 translate-y-3.5 rotate-[2deg] rounded-sm shadow-sm border border-gray-50 bg-[#F6DE8C]"></div>
-            <div class="hidden sm:block absolute inset-0 translate-x-1 translate-y-1.5 rotate-[1deg] rounded-sm shadow-sm border border-gray-50 bg-[#F3C9D2]"></div>
-
-            <div class="relative sm:rounded-sm shadow-sm border border-gray-50 p-5 sm:p-10 bg-[#F7F4EC] sm:border border-[#170D08]/15">
-
-              <!-- Waybill header -->
-              <div class="flex justify-between items-start pb-5 border-b-2 border-dashed border-[#D8D2C4]">
-                <div>
-                  <p class="font-sans text-sm  tracking-[0.2em] text-[#766A61]">Erranders Dispatch</p>
-                  <h2 class="font-sans text-xl font-bold tracking-tight text-[#170D08]">Errand Waybill</h2>
-                </div>
-                <div class="text-right">
-                  <p class="font-sans text-sm  tracking-wider text-[#766A61]">Slip No.</p>
-                  <p class="font-sans text-sm font-bold text-[#FF5C1A]">{{ waybillNumber || '——————' }}</p>
-                </div>
-              </div>
-
-              <!-- Copy tabs (progress) -->
-              <div class="flex gap-2 mt-6">
-                <div
-                  v-for="n in 3" :key="n"
-                  class="flex-1 flex items-center justify-center gap-2 py-3 rounded-md font-sans transition-all"
-                  :class="step === n ? 'bg-[#170D08] text-[#F7F4EC] shadow-sm' : 'bg-[#170D08]/5 text-[#766A61]'"
-                >
-                  <span class="text-sm font-bold">{{ n }}/3</span>
-                  <span class="hidden sm:inline text-sm font-bold  tracking-wider">{{ n === 1 ? 'Details' : n === 2 ? 'Pricing' : 'Review' }}</span>
-                </div>
-              </div>
-
-              <!-- Step 1: Details -->
-              <div v-if="step === 1" class="animate-fade-in space-y-8 pt-8">
-                <p class="text-sm text-[#766A61]">Fill in exactly what you need done, and where.</p>
-
-                <!-- Errand type -->
-                <div class="flex gap-3">
-                  <button
-                    @click="errandType = 'custom'"
-                    class="flex-1 font-sans text-sm  tracking-wider py-3 rounded-sm border-[1.5px] transition-all"
-                    :class="errandType === 'custom' ? 'bg-[#170D08] text-[#F7F4EC] border-[#170D08]' : 'bg-transparent text-[#766A61] border-[#D8D2C4]'"
-                  >
-                    Any Work?
-                  </button>
-                  <button
-                    @click="errandType = 'market'"
-                    class="flex-1 font-sans text-sm  tracking-wider py-3 rounded-sm border-[1.5px] transition-all"
-                    :class="errandType === 'market' ? 'bg-[#170D08] text-[#F7F4EC] border-[#170D08]' : 'bg-transparent text-[#766A61] border-[#D8D2C4]'"
-                  >
-                    Market Run
-                  </button>
-                </div>
-
-                <template v-if="errandType === 'custom'">
-                  
-                  <!-- Open Errand Pools Section -->
-                  <div v-if="openPools.length > 0 && !fetchingPools" class="bg-[#FF5C1A]/10 border border-dashed border-[#FF5C1A] rounded-sm p-4 relative overflow-hidden">
-                    <div class="absolute -right-5 -top-5 opacity-10">
-                      <Layers class="w-20 h-20 text-[#FF5C1A]" />
-                    </div>
-                    <h3 class="font-sans font-bold text-[#170D08] mb-1 flex items-center gap-2">
-                      <Layers class="w-4 h-4 text-[#FF5C1A]" />
-                      Join an Errand Pool (Split Fee)
-                    </h3>
-                    <p class="text-sm text-[#766A61] mb-4">Someone in your area is already requesting an errand. Join their pool to split the delivery fee!</p>
-                    
-                    <div class="space-y-2 relative z-10">
-                      <div v-for="pool in openPools" :key="pool._id" 
-                           @click="selectPool(pool)"
-                           class="bg-white border cursor-pointer transition-all p-3 rounded-sm flex items-center justify-between"
-                           :class="selectedPoolId === pool._id ? 'border-[#FF5C1A] ring-1 ring-[#FF5C1A]' : 'border-[#170D08]/15 hover:border-[#170D08]/30'">
-                        <div>
-                          <p class="font-sans font-bold text-sm text-[#170D08]">{{ pool.title }}</p>
-                          <p class="text-sm text-[#766A61] mt-0.5">{{ pool.orders?.length || 1 }} of {{ pool.maxParticipants }} spots filled</p>
-                        </div>
-                        <div class="text-right">
-                          <p class="text-sm text-[#766A61] line-through">₦{{ pool.baseDeliveryFee }}</p>
-                          <p class="font-bold text-[#FF5C1A] text-sm">₦{{ Math.floor(pool.baseDeliveryFee / ((pool.orders?.length || 1) + 1)) }}</p>
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <button v-if="selectedPoolId" @click="selectedPoolId = null" class="mt-3 text-sm font-bold text-[#FF5C1A] hover:underline">
-                      Cancel Pool Selection
-                    </button>
-                  </div>
-                  <div class="flex flex-wrap gap-2">
-                    <button
-                      v-for="tmpl in (showAllTemplates ? errandTemplates : errandTemplates.slice(0, 4))" :key="tmpl" @click="applyTemplate(tmpl)"
-                      class="px-4 py-2 bg-white hover:bg-gray-50 border border-gray-25 text-gray-700 text-sm font-semibold rounded-full transition-colors flex items-center gap-2 shadow-sm"
-                    >
-                      <ListChecks class="w-4 h-4 text-gray-400" />
-                      {{ tmpl }}
-                    </button>
-                    
-                    <button
-                      v-if="!showAllTemplates && errandTemplates.length > 4"
-                      @click="showAllTemplates = true"
-                      class="px-4 py-2 bg-[#FF5C1A]/10 hover:bg-[#FF5C1A]/20 border border-transparent text-[#FF5C1A] text-sm font-semibold rounded-full transition-colors flex items-center gap-2 shadow-sm"
-                    >
-                      + {{ errandTemplates.length - 4 }} more ideas
-                    </button>
-                    
-                    <button
-                      v-if="showAllTemplates && errandTemplates.length > 4"
-                      @click="showAllTemplates = false"
-                      class="px-4 py-2 bg-gray-100 hover:bg-gray-200 border border-transparent text-gray-600 text-sm font-semibold rounded-full transition-colors flex items-center gap-2 shadow-sm"
-                    >
-                      Show less
-                    </button>
-                  </div>
-
-                  <div class="space-y-2.5">
-                    <label class="block font-sans text-sm tracking-[0.15em] text-[#766A61]">What do you need done?</label>
-                    <div class="space-y-2 mt-2">
-                      <TransitionGroup name="list" tag="div" class="space-y-2">
-                        <div v-for="(item, idx) in checklistItems" :key="idx" class="flex items-start gap-2 relative group">
-                          <div class="mt-2 shrink-0 flex items-center justify-center w-5 h-5 rounded-full bg-[#170D08]/5 border border-[#170D08]/15 text-[#766A61] text-[10px] font-bold">
-                            {{ idx + 1 }}
-                          </div>
-                          <div class="flex-1 relative">
-                            <input
-                              v-model="checklistItems[idx]"
-                              type="text"
-                              :placeholder="idx === checklistItems.length - 1 ? 'e.g. 2 portions of Jollof rice' : ''"
-                              class="checklist-input w-full bg-transparent outline-none py-2 text-base font-medium border-b-2 border-dashed border-[#D8D2C4] focus:border-b-[3px] focus:border-b-[#FF5C1A] focus:border-solid text-[#170D08] placeholder:font-normal placeholder:text-[#766A61]/80 transition-colors"
-                              @keydown="handleItemKeydown($event, idx)"
-                            />
-                          </div>
-                          <button
-                            v-if="checklistItems.length > 1"
-                            @click="removeItem(idx)"
-                            class="absolute right-0 top-2 opacity-0 group-hover:opacity-100 p-1 text-[#766A61] hover:text-[#FF5C1A] transition-all bg-white rounded-md border border-[#170D08]/15 shadow-sm"
-                            title="Remove item"
-                          >
-                            <X class="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </TransitionGroup>
-                    </div>
-
-                    <div v-if="attachedVoiceNoteBase64" class="rounded-sm pr-1 pl-2 py-1 flex items-center gap-2 w-full justify-between bg-[#170D08]/5">
-                      <audio :src="attachedVoiceNoteBase64" controls class="h-8 max-w-[220px]" />
-                      <button @click="removeVoiceNote" class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-white bg-[#FF5C1A] hover:bg-[#C7460F] transition-colors">
-                        <X class="w-3 h-3" />
-                      </button>
-                    </div>
-
-                    <div class="flex items-center gap-2 pt-1">
-                      <span v-if="isRecording" class="font-sans text-sm font-bold animate-pulse rounded-sm px-2 py-1 text-[#FF5C1A] bg-[#FF5C1A]/8">
-                        REC {{ Math.floor(recordingTime / 60) }}:{{ (recordingTime % 60).toString().padStart(2, '0') }} / 2:00
-                      </span>
-                      <button
-                        @click="toggleRecording"
-                        class="w-8 h-8 rounded-sm flex items-center justify-center transition-colors relative border"
-                        :class="isRecording ? 'bg-[#FF5C1A]/10 border-transparent text-[#FF5C1A]' : 'border-[#170D08]/15 text-[#766A61]'"
-                        title="Record Voice Note"
-                      >
-                        <span v-if="isRecording" class="absolute inset-0 rounded-sm animate-ping opacity-60 border border-[#FF5C1A]"></span>
-                        <Mic class="w-4 h-4 z-10" />
-                      </button>
-                      <label class="w-8 h-8 rounded-sm flex items-center justify-center cursor-pointer transition-colors border border-[#170D08]/15 text-[#766A61] hover:border-[#FF5C1A] hover:text-[#FF5C1A]" title="Attach Photo">
-                        <input type="file" accept="image/*" class="hidden" multiple @change="handleImageUpload" />
-                        <ImageIcon class="w-4 h-4" />
-                      </label>
-                      <span class="font-sans text-sm  tracking-wide text-[#766A61]">attach evidence (optional)</span>
-                    </div>
-
-                    <div v-if="attachedImagesBase64.length > 0" class="flex flex-wrap gap-2 mt-2">
-                      <div v-for="(img, idx) in attachedImagesBase64" :key="idx" class="relative inline-block">
-                        <img :src="img" class="h-16 w-16 object-cover rounded-sm border border-[#170D08]/15" />
-                        <button @click="removeImage(idx)" class="absolute -top-2 -right-2 w-5 h-5 rounded-full flex items-center justify-center text-white bg-[#FF5C1A] hover:bg-[#C7460F] transition-colors">
-                          <X class="w-3 h-3" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="space-y-2.5">
-                    <label class="block font-sans text-sm  tracking-[0.15em] text-[#766A61]">Task location (optional)</label>
-                    <div class="relative flex items-center gap-2">
-                      <MapPin class="w-4 h-4 shrink-0 text-[#766A61]" />
-                      <input
-                        v-model="form.pickupLocation"
-                        type="text"
-                        placeholder="e.g. College Library — leave blank if not applicable"
-                        class="w-full bg-transparent outline-none py-3 text-base font-medium border-b-2 border-dashed border-[#D8D2C4] focus:border-b-[3px] focus:border-b-[#FF5C1A] focus:border-solid text-[#170D08] placeholder:font-normal placeholder:text-[#766A61]/80 transition-colors"
-                      />
-                    </div>
-                  </div>
-                </template>
-
-                <template v-else>
-                  <div class="space-y-5 rounded-sm p-4 bg-[#170D08]/5">
-                    <div class="space-y-2.5">
-                      <label class="block font-sans text-sm  tracking-[0.15em] text-[#766A61]">Which market?</label>
-                      <div class="flex items-center gap-2">
-                        <MapPin class="w-4 h-4 shrink-0 text-[#766A61]" />
-                        <input
-                          v-model="marketForm.marketName"
-                          type="text"
-                          placeholder="e.g. Yaba Market, Tejuosho"
-                          class="w-full bg-transparent outline-none py-3 text-base font-medium border-b-2 border-dashed border-[#D8D2C4] focus:border-b-[3px] focus:border-b-[#FF5C1A] focus:border-solid text-[#170D08] placeholder:font-normal placeholder:text-[#766A61]/80 transition-colors"
-                        />
-                      </div>
-                    </div>
-                    <div class="space-y-2.5">
-                      <label class="block font-sans text-sm  tracking-[0.15em] text-[#766A61]">Shopping list</label>
-                      <div class="space-y-2 mt-2">
-                        <TransitionGroup name="list" tag="div" class="space-y-2">
-                          <div v-for="(item, idx) in marketChecklistItems" :key="idx" class="flex items-start gap-2 relative group">
-                            <div class="mt-2 shrink-0 flex items-center justify-center w-5 h-5 rounded-full bg-[#170D08]/5 border border-[#170D08]/15 text-[#766A61] text-[10px] font-bold">
-                              {{ idx + 1 }}
-                            </div>
-                            <div class="flex-1 relative">
-                              <input
-                                v-model="marketChecklistItems[idx]"
-                                type="text"
-                                :placeholder="idx === 0 ? 'e.g. 3 yards of black velvet material' : ''"
-                                class="market-checklist-input w-full bg-transparent outline-none py-2 text-base font-medium border-b-2 border-dashed border-[#D8D2C4] focus:border-b-[3px] focus:border-b-[#FF5C1A] focus:border-solid text-[#170D08] placeholder:font-normal placeholder:text-[#766A61]/80 transition-colors"
-                                @keydown="handleMarketItemKeydown($event, idx)"
-                              />
-                            </div>
-                            <button
-                              v-if="marketChecklistItems.length > 1"
-                              @click="removeMarketItem(idx)"
-                              class="absolute right-0 top-2 opacity-0 group-hover:opacity-100 p-1 text-[#766A61] hover:text-[#FF5C1A] transition-all bg-white rounded-md border border-[#170D08]/15 shadow-sm"
-                              title="Remove item"
-                            >
-                              <X class="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </TransitionGroup>
-                      </div>
-                    </div>
-                  </div>
-                </template>
-
-                <div class="space-y-2">
-                  <div class="flex justify-between items-end">
-                    <label class="block font-sans text-sm  tracking-[0.15em] text-[#766A61]">Drop-off location</label>
-                    <div v-if="recentDropoffs.length > 0" class="flex gap-1.5">
-                      <button
-                        v-for="loc in recentDropoffs" :key="loc" @click="form.dropoffLocation = loc"
-                        class="font-sans text-sm  px-1.5 py-0.5 rounded-sm bg-[#170D08]/5 text-[#766A61] hover:bg-[#FF5C1A]/10 hover:text-[#FF5C1A] transition-colors"
-                      >{{ loc }}</button>
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    <Navigation class="w-4 h-4 shrink-0 text-[#766A61]" />
-                    <input
-                      v-model="form.dropoffLocation"
-                      type="text"
-                      list="locations-list"
-                      placeholder="e.g. Block hostel or Coorporative hostel"
-                      class="w-full bg-transparent outline-none py-3 text-base font-medium border-b-2 border-dashed border-[#D8D2C4] focus:border-b-[3px] focus:border-b-[#FF5C1A] focus:border-solid text-[#170D08] transition-colors"
-                    />
-                    <datalist id="locations-list">
-                      <option v-for="loc in predefinedLocations" :key="loc" :value="loc"></option>
-                    </datalist>
-                  </div>
-                </div>
-
-                <button
-                  @click="step = 2"
-                  :disabled="!isStep1Valid"
-                  class="w-full font-sans  tracking-wider text-[13px] font-bold py-4 px-4 rounded-sm transition-colors flex justify-between items-center group bg-[#170D08] text-[#F7F4EC] hover:bg-[#FF5C1A] disabled:opacity-25 disabled:hover:bg-[#170D08]"
-                >
-                  <span>Continue → Pricing</span>
-                  <ArrowRight class="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </button>
-              </div>
-
-              <!-- Step 2: Financials -->
-              <div v-if="step === 2" class="animate-fade-in space-y-8 pt-8">
-                <p class="text-sm text-[#766A61]">You're in control. A fair fee gets picked up faster.</p>
-
-                <div class="rounded-sm p-4 flex gap-3 bg-[#FF5C1A]/5 border border-dashed border-[#FF5C1A]/30">
-                  <CircleDollarSign class="w-4 h-4 shrink-0 mt-0.5 text-[#FF5C1A]" />
-                  <p class="text-[13px] leading-relaxed text-[#170D08]">
-                    <span class="font-bold">How it works —</span> set the item cost if the rider is buying something for you, and a labor fee for their trouble. The labor fee sits in escrow until the job's done.
-                  </p>
-                </div>
-
-                <div class="space-y-6">
-                  <div class="space-y-1.5">
-                    <div class="flex justify-between items-baseline">
-                      <label class="block font-sans text-sm  tracking-[0.15em] text-[#766A61]">Estimated item cost</label>
-                      <span class="font-sans text-sm text-[#766A61]">0 if just a pickup</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                      <span class="font-sans text-lg font-bold text-[#766A61]">₦</span>
-                      <input
-                        v-model="formattedItemCost"
-                        type="text"
-                        placeholder="0"
-                        class="w-full bg-transparent outline-none py-2 text-xl font-sans font-bold border-b-2 border-dashed border-[#D8D2C4] focus:border-b-[3px] focus:border-b-[#FF5C1A] focus:border-solid text-[#170D08] transition-colors"
-                      />
-                    </div>
-                    <div v-if="!form.estimatedItemCost" class="mt-3 rounded-sm border border-dashed border-amber-300 bg-amber-50 p-3">
-                      <p class="text-[11px] font-bold text-amber-900">No purchase budget</p>
-                      <p class="mt-1 text-[11px] leading-relaxed text-amber-800">That is fine for a pickup, delivery or errand that does not involve buying anything. If the rider needs to buy items, add an estimate so they can pay the vendor.</p>
-                      <label class="mt-2 flex items-start gap-2 text-[11px] font-semibold text-amber-950">
-                        <input v-model="noPurchaseNeeded" type="checkbox" class="mt-0.5 accent-[#FF5C1A]" />
-                        <span>No purchase needed — this errand is only pickup/delivery, or the items are already paid for.</span>
-                      </label>
-                    </div>
-                    <div v-if="safetyBuffer > 0" class="flex items-start gap-2 mt-2 px-3 py-2 bg-emerald-50 border border-dashed border-emerald-300 rounded-sm">
-                      <ShieldCheck class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                      <p class="text-xs text-emerald-800 font-medium leading-relaxed">
-                        <strong class="font-bold text-emerald-900">+₦{{ formatMoney(safetyBuffer) }} Refundable Safety Buffer</strong> added. Your Ninja buys directly in 1 trip; any unused change is automatically refunded to your wallet!
-                      </p>
-                    </div>
-                  </div>
-
-                  <div class="space-y-1.5">
-                    <div class="flex justify-between items-baseline">
-                      <label class="block font-sans text-sm  tracking-[0.15em] text-[#766A61]">Runner fee (labor)</label>
-                      <span v-if="!selectedPoolId" class="font-sans text-sm text-[#766A61]">min ₦{{ minRunnerFee.toLocaleString() }}</span>
-                    </div>
-                    
-                    <div v-if="selectedPoolId" class="bg-[#FF5C1A]/10 border border-dashed border-[#FF5C1A] p-4 rounded-sm flex items-center justify-between">
-                      <div>
-                        <p class="font-bold text-sm text-[#170D08]">Locked to Pool Split Fee</p>
-                        <p class="text-sm text-[#766A61]">You are joining an existing pool.</p>
-                      </div>
-                      <span class="font-sans text-xl font-bold text-[#FF5C1A]">₦{{ formatMoney(form.runnerFee) }}</span>
-                    </div>
-
-                    <template v-else>
-                      <div class="flex items-center gap-2">
-                        <span class="font-sans text-lg font-bold text-[#766A61]">₦</span>
-                        <input
-                          v-model="formattedRunnerFee"
-                          type="text"
-                          placeholder="1,000"
-                          class="w-full bg-transparent outline-none py-2 text-xl font-sans font-bold border-b-2 border-dashed border-[#D8D2C4] focus:border-b-[3px] focus:border-b-[#FF5C1A] focus:border-solid text-[#170D08] transition-colors"
-                        />
-                      </div>
-                      <p v-if="form.runnerFee > 0 && form.runnerFee < minRunnerFee" class="font-sans text-sm font-bold text-[#FF5C1A]">Minimum runner fee is ₦{{ minRunnerFee.toLocaleString() }}</p>
-
-                      <div class="flex flex-wrap gap-1.5 pt-2">
-                        <button v-for="amt in [500,1000,2000,3500]" :key="amt" @click="form.runnerFee = amt"
-                          class="font-sans text-sm font-bold px-4 py-2 rounded-sm border border-[#170D08]/15 text-[#766A61] hover:border-[#170D08] hover:text-[#170D08] transition-colors"
-                        >₦{{ amt.toLocaleString('en-NG') }}</button>
-                      </div>
-
-                      <div class="mt-6 pt-4 border-t-2 border-dashed border-[#D8D2C4]">
-                        <label class="flex items-start gap-3 cursor-pointer group">
-                          <div class="mt-0.5 relative flex items-center justify-center w-5 h-5 rounded border transition-colors"
-                               :class="allowPoolJoin ? 'bg-[#FF5C1A] border-[#FF5C1A]' : 'border-[#170D08]/30 group-hover:border-[#FF5C1A]'">
-                            <input type="checkbox" v-model="allowPoolJoin" class="sr-only" />
-                            <svg v-if="allowPoolJoin" class="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
-                              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                            </svg>
-                          </div>
-                          <div>
-                            <p class="font-sans font-bold text-sm text-[#170D08]">Turn this into an Errand Pool</p>
-                            <p class="text-[13px] text-[#766A61] mt-0.5 leading-relaxed">Allow others to join this errand. If someone joins, you'll split the runner fee and receive a refund for their portion.</p>
-                          </div>
-                        </label>
-                      </div>
-                    </template>
-                  </div>
-                </div>
-
-                <div class="flex gap-3">
-                  <button @click="step = 1" class="px-5 py-4 rounded-sm font-sans text-sm font-bold  tracking-wider shrink-0 border-[1.5px] border-[#170D08]/15 text-[#766A61] hover:border-[#170D08] hover:text-[#170D08] transition-colors">
-                    Back
-                  </button>
-                  <button
-                    @click="step = 3"
-                    :disabled="!isStep2Valid"
-                    class="flex-1 font-sans  tracking-wider text-[13px] font-bold py-4 px-4 rounded-sm transition-colors flex justify-between items-center group bg-[#170D08] text-[#F7F4EC] hover:bg-[#FF5C1A] disabled:opacity-25 disabled:hover:bg-[#170D08]"
-                  >
-                    <span>Review Slip</span>
-                    <ArrowRight class="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                  </button>
-                </div>
-              </div>
-
-              <!-- Step 3: Summary -->
-              <div v-if="step === 3" class="animate-fade-in space-y-7 pt-8">
-                <p class="text-sm text-[#766A61]">Card charges once. Item cost lands straight in the rider's bank.</p>
-
-                <div class="space-y-3 font-sans text-sm">
-                  <div v-if="form.estimatedItemCost > 0" class="flex justify-between items-baseline">
-                    <span class="flex items-center gap-2 text-[#766A61]"><Package class="w-3.5 h-3.5" /> Item Cost</span>
-                    <span class="flex-1 mx-2 border-b border-dashed border-[#D8D2C4]"></span>
-                    <span class="font-bold text-[#170D08]">₦{{ formatMoney(form.estimatedItemCost) }}</span>
-                  </div>
-                  <div v-if="safetyBuffer > 0" class="flex justify-between items-baseline">
-                    <span class="flex items-center gap-1.5 text-emerald-700">
-                      <ShieldCheck class="w-3.5 h-3.5 text-emerald-600" />
-                      <span>Smart Safety Buffer</span>
-                      <span class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded">100% Refundable</span>
-                    </span>
-                    <span class="flex-1 mx-2 border-b border-dashed border-[#D8D2C4]"></span>
-                    <span class="font-bold text-emerald-700">₦{{ formatMoney(safetyBuffer) }}</span>
-                  </div>
-                  <div class="flex justify-between items-baseline pb-3 border-b-2 border-dashed border-[#D8D2C4]">
-                    <span class="flex items-center gap-2 text-[#766A61]"><Target class="w-3.5 h-3.5" /> Runner Fee</span>
-                    <span class="flex-1 mx-2 border-b border-dashed border-[#D8D2C4]"></span>
-                    <span class="font-bold text-[#170D08]">₦{{ formatMoney(form.runnerFee) }}</span>
-                  </div>
-                  <!-- Transfer fee commented out per admin configuration -->
-                  <!--
-                  <div v-if="transferFee > 0" class="flex justify-between items-baseline">
-                    <span class="flex items-center gap-2 text-[#766A61]"><ArrowRight class="w-3.5 h-3.5" /> Transfer Fee</span>
-                    <span class="flex-1 mx-2 border-b border-dashed border-[#D8D2C4]"></span>
-                    <span class="font-bold text-[#170D08]">₦{{ transferFee }}</span>
-                  </div>
-                  -->
-                  <div class="flex justify-between items-baseline pb-3 border-b-2 border-dashed border-[#D8D2C4]">
-                    <span class="flex items-center gap-2 text-[#766A61]"><Layers class="w-3.5 h-3.5" /> Service Charge</span>
-                    <span class="flex-1 mx-2 border-b border-dashed border-[#D8D2C4]"></span>
-                    <span class="font-bold text-[#170D08]">₦{{ formatMoney(serviceCharge) }}</span>
-                  </div>
-                 
-                </div>
-
-                <div class="rounded-sm p-4 flex justify-between items-center -rotate-[0.6deg] border-[3px] border-[#FF5C1A]">
-                  <div>
-                    <p class="font-sans text-sm font-bold   text-[#FF5C1A]">Amount Due</p>
-                    <p class="text-sm mt-0.5 text-[#766A61]">Held securely in Escrow</p>
-                  </div>
-                  <span class="font-sans text-3xl font-bold tracking-tight text-[#FF5C1A]">₦{{ formatMoney(grandTotal) }}</span>
-                </div>
-
-                <div v-if="safetyBuffer > 0" class="rounded-sm p-3.5 bg-emerald-50 border border-dashed border-emerald-300 text-[12px] text-emerald-900 leading-relaxed flex gap-2.5">
-                  <ShieldCheck class="w-4 h-4 shrink-0 text-emerald-600 mt-0.5" />
-                  <p>
-                    <strong class="font-bold text-emerald-950">Single-Trip Escrow Guarantee:</strong> The safety buffer empowers your Ninja to purchase without making two trips. If the actual vendor receipt is lower, the leftover change is automatically refunded to your wallet upon delivery!
-                  </p>
-                </div>
-
-                <div class="rounded-sm p-4 flex gap-3 text-[13px] leading-relaxed bg-[#3E6B52]/6 border border-dashed border-[#3E6B52]/35 text-[#170D08]">
-                  <ShieldCheck class="w-4 h-4 shrink-0 mt-0.5 text-[#3E6B52]" />
-                  <p>You'll be redirected to Paystack to pay. The moment it clears, this slip goes live and riders can accept it.</p>
-                </div>
-
-                <div v-if="justAuthenticated" class="rounded-sm p-4 flex items-start gap-3 bg-[#3E6B52]/8 border border-dashed border-[#3E6B52]">
-                  <ShieldCheck class="w-4 h-4 mt-0.5 shrink-0 text-[#3E6B52]" />
-                  <div>
-                    <p class="font-sans text-sm font-bold  tracking-wide text-[#3E6B52]">Verified</p>
-                    <p class="text-[13px] mt-0.5 text-[#170D08]">Your details are saved. Pay below to broadcast the errand.</p>
-                  </div>
-                </div>
-
-                <div class="flex flex-col gap-2.5">
-                  <button
-                    @click="submitErrand"
-                    :disabled="isSubmitting"
-                    class="w-full font-sans text-[13px] font-bold  tracking-wider py-4 px-4 rounded-sm transition-all flex justify-center items-center gap-3 bg-[#FF5C1A] text-[#F7F4EC] hover:bg-[#C7460F] disabled:opacity-60 active:scale-[0.98]"
-                  >
-                    <Loader2 v-if="isSubmitting" class="animate-spin w-4 h-4" />
-                    <CreditCard v-else class="w-4 h-4" />
-                    <span>{{ isSubmitting ? 'Processing…' : (failedPaymentReference ? 'Retry Publishing Errand' : `Pay ₦${formatMoney(grandTotal)} & Broadcast`) }}</span>
-                  </button>
-                  <button @click="step = 2" :disabled="isSubmitting" class="w-full font-sans text-sm font-bold  tracking-wider py-2.5 text-[#766A61] hover:text-[#170D08] transition-colors">
-                    ← Go back and edit
-                  </button>
-                </div>
-              </div>
-
+      <div class="ce-sheet-wrap">
+        <div class="ce-sheet">
+          <header class="ce-waybill">
+            <div>
+              <p class="ce-eyebrow">ERRANDERS DISPATCH</p>
+              <h2>Errand Waybill</h2>
             </div>
-          </div>
+            <div class="ce-waybill-side">
+              <span>SLIP NO.</span>
+              <b>{{ waybillNumber || '——————' }}</b>
+              <i class="ce-barcode" aria-hidden="true" />
+            </div>
+          </header>
 
+          <nav class="ce-progress" aria-label="Errand progress">
+            <button v-for="n in 3" :key="n" type="button" class="ce-progress-step" :class="{ 'is-active': step === n, 'is-done': step > n }" :disabled="n > step" @click="n < step && (step = n)">
+              <span class="ce-progress-num">{{ step > n ? '✓' : n }}</span>
+              <span class="ce-progress-label">{{ n === 1 ? 'Details' : n === 2 ? 'Pricing' : 'Review' }}</span>
+            </button>
+          </nav>
+
+          <section v-if="step === 1" class="ce-step">
+            <p class="ce-intro">Fill in exactly what you need done, and where.</p>
+
+            <div class="ce-mode">
+              <button type="button" :class="{ 'is-on': errandType === 'custom' }" @click="errandType = 'custom'">Any work?</button>
+              <button type="button" :class="{ 'is-on': errandType === 'market' }" @click="errandType = 'market'">Market Run</button>
+            </div>
+
+            <template v-if="errandType === 'custom'">
+              <div class="ce-quick-head"><span>Quick add</span><button v-if="errandTemplates.length > 5" type="button" @click="showAllTemplates = !showAllTemplates">{{ showAllTemplates ? 'Less' : `+ ${errandTemplates.length - 5} more ideas` }}</button></div>
+              <div class="ce-quick">
+                <button v-for="tmpl in (showAllTemplates ? errandTemplates.slice(0, 8) : errandTemplates.slice(0, 5))" :key="tmpl" type="button" @click="applyTemplate(tmpl)">{{ tmpl }}</button>
+              </div>
+
+              <label class="ce-label">What do you need</label>
+              <div class="ce-tasks">
+                <div v-for="(item, idx) in checklistItems" :key="idx" class="ce-task">
+                  <span class="ce-task-num">{{ idx + 1 }}</span>
+                  <input v-model="checklistItems[idx]" class="checklist-input" type="text" :placeholder="idx === checklistItems.length - 1 ? 'e.g. Print my 40pg thesis draft' : ''" @keydown="handleItemKeydown($event, idx)" />
+                  <button v-if="checklistItems.length > 1" type="button" class="ce-task-remove" aria-label="Remove task" @click="removeItem(idx)"><X class="h-3 w-3" /></button>
+                </div>
+                <button type="button" class="ce-add" @click="addItem(checklistItems.length - 1)">＋ Add another task</button>
+              </div>
+
+              <div class="ce-attach">
+                <span>Attach evidence (optional)</span>
+                <div>
+                  <button type="button" class="ce-icon-btn" :class="{ 'is-recording': isRecording }" title="Record voice note" @click="toggleRecording"><Mic class="h-4 w-4" /></button>
+                  <label class="ce-icon-btn" title="Attach photo"><input type="file" accept="image/*" multiple class="hidden" @change="handleImageUpload" /><ImageIcon class="h-4 w-4" /></label>
+                </div>
+              </div>
+              <div v-if="attachedVoiceNoteBase64" class="ce-audio"><audio :src="attachedVoiceNoteBase64" controls /><button type="button" @click="removeVoiceNote"><X class="h-3 w-3" /></button></div>
+              <div v-if="attachedImagesBase64.length" class="ce-attached-images"><div v-for="(img, idx) in attachedImagesBase64" :key="idx"><img :src="img" alt="" /><button type="button" @click="removeImage(idx)"><X class="h-2.5 w-2.5" /></button></div></div>
+
+              <label class="ce-label">Task location <span>(optional)</span></label>
+              <div class="ce-input-wrap"><MapPin class="h-4 w-4" /><input v-model="form.pickupLocation" type="text" placeholder="e.g. College Library — leave blank if not applicable" /></div>
+            </template>
+            <template v-else>
+              <label class="ce-label">Which market?</label>
+              <div class="ce-input-wrap"><MapPin class="h-4 w-4" /><input v-model="marketForm.marketName" type="text" placeholder="e.g. Yaba Market, Tejuosho" /></div>
+              <label class="ce-label">Shopping list</label>
+              <div class="ce-tasks">
+                <div v-for="(item, idx) in marketChecklistItems" :key="idx" class="ce-task">
+                  <span class="ce-task-num">{{ idx + 1 }}</span>
+                  <input v-model="marketChecklistItems[idx]" class="market-checklist-input" type="text" :placeholder="idx === 0 ? 'e.g. 3 yards of black velvet material' : ''" @keydown="handleMarketItemKeydown($event, idx)" />
+                  <button v-if="marketChecklistItems.length > 1" type="button" class="ce-task-remove" aria-label="Remove item" @click="removeMarketItem(idx)"><X class="h-3 w-3" /></button>
+                </div>
+                <button type="button" class="ce-add" @click="addMarketItem(marketChecklistItems.length - 1)">＋ Add another item</button>
+              </div>
+            </template>
+
+            <label class="ce-label">Drop-off location</label>
+            <div class="ce-dropoff-chips">
+              <button v-for="loc in predefinedLocations.slice(0, 5)" :key="loc" type="button" :class="{ 'is-on': form.dropoffLocation === loc }" @click="form.dropoffLocation = loc">{{ loc }}</button>
+              <button type="button" class="is-more" @click="form.dropoffLocation = ''">More</button>
+            </div>
+            <div class="ce-input-wrap"><Navigation class="h-4 w-4" /><input v-model="form.dropoffLocation" type="text" list="locations-list" placeholder="Where should the runner bring it?" /><datalist id="locations-list"><option v-for="loc in predefinedLocations" :key="loc" :value="loc"></option></datalist></div>
+
+            <button type="button" class="ce-primary" :disabled="!isStep1Valid" @click="step = 2">Continue to pricing <ArrowRight class="h-4 w-4" /></button>
+          </section>
+
+          <section v-else-if="step === 2" class="ce-step">
+            <p class="ce-intro">You're in control. A fair fee gets picked up faster.</p>
+
+            <div class="ce-fee-cards">
+              <div><span>Run cost</span><b>₦{{ formatMoney(form.estimatedItemCost) }}</b><small>Anything the runner buys — materials, food, printing.</small></div>
+              <div><span>Runner fee</span><b>₦{{ formatMoney(form.runnerFee) }}</b><small>Paid to the student who accepts the job.</small></div>
+            </div>
+
+            <label class="ce-label">Estimated item cost</label>
+            <div class="ce-money"><span>₦</span><input v-model="formattedItemCost" type="text" inputmode="numeric" placeholder="0" /><small>0 if it's only a pickup</small></div>
+
+            <div class="ce-switch-row">
+              <div><strong>No purchase needed</strong><small>Pickup or delivery only, or the items are already paid for.</small></div>
+              <button type="button" class="ce-toggle" :class="{ 'is-on': noPurchaseNeeded }" role="switch" :aria-checked="noPurchaseNeeded" @click="noPurchaseNeeded = !noPurchaseNeeded"><i /></button>
+            </div>
+
+            <div class="ce-fee-head"><label class="ce-label">Runner fee</label><span>min ₦{{ minRunnerFee.toLocaleString() }}</span></div>
+            <div class="ce-slider"><input v-model.number="form.runnerFee" type="range" min="0" max="5000" step="50" /><div class="ce-slider-scale"><span>₦0</span><span>₦5,000</span></div></div>
+            <div class="ce-presets"><button v-for="amt in [500, 1000, 2000, 3500]" :key="amt" type="button" :class="{ 'is-on': form.runnerFee === amt }" @click="form.runnerFee = amt">₦{{ amt.toLocaleString() }}</button></div>
+            <div class="ce-money"><span>₦</span><input v-model="formattedRunnerFee" type="text" inputmode="numeric" placeholder="1,000" /></div>
+            <p v-if="form.runnerFee > 0 && form.runnerFee < minRunnerFee" class="ce-error">Minimum runner fee is ₦{{ minRunnerFee.toLocaleString() }}</p>
+
+            <div v-if="!selectedPoolId" class="ce-switch-row ce-pool-switch">
+              <div><strong>Turn this into an Errand Pool</strong><small>Let others join and split the runner fee. You get refunded their share.</small></div>
+              <button type="button" class="ce-toggle" :class="{ 'is-on': allowPoolJoin }" role="switch" :aria-checked="allowPoolJoin" @click="allowPoolJoin = !allowPoolJoin"><i /></button>
+            </div>
+
+            <div class="ce-actions">
+              <button type="button" class="ce-back" @click="step = 1">Back</button>
+              <button type="button" class="ce-primary" :disabled="!isStep2Valid" @click="step = 3">Review slip <ArrowRight class="h-4 w-4" /></button>
+            </div>
+          </section>
+
+          <section v-else class="ce-step">
+            <p class="ce-intro">Card charges once. Item cost lands straight in the runner's bank.</p>
+
+            <div class="ce-review-card">
+              <div class="ce-review-job">
+                <span>JOB</span>
+                <b>{{ form.description.split('\n').filter(Boolean)[0] || 'Custom errand' }}</b>
+                <p>{{ form.dropoffLocation || 'Drop-off to be confirmed' }}</p>
+              </div>
+              <div class="ce-review-line"><span>Item cost</span><b>₦{{ formatMoney(form.estimatedItemCost) }}</b></div>
+              <div class="ce-review-line"><span>Runner fee</span><b>₦{{ formatMoney(form.runnerFee) }}</b></div>
+              <div class="ce-review-line"><span>Service charge</span><b>₦{{ formatMoney(serviceCharge) }}</b></div>
+              <div v-if="safetyBuffer > 0" class="ce-review-line"><span>Safety buffer <em>refundable</em></span><b>₦{{ formatMoney(safetyBuffer) }}</b></div>
+              <div class="ce-review-total"><div><span>Amount due</span><small>Held securely in escrow</small></div><b>₦{{ formatMoney(grandTotal) }}</b></div>
+            </div>
+
+            <div class="ce-ready"><span>READY TO BROADCAST</span><p>You'll be redirected to Paystack. The moment it clears, riders can accept this slip.</p></div>
+
+            <button type="button" class="ce-primary ce-pay" :disabled="isSubmitting" @click="submitErrand">
+              <Loader2 v-if="isSubmitting" class="h-4 w-4 animate-spin" /><CreditCard v-else class="h-4 w-4" />
+              {{ isSubmitting ? 'Processing…' : `Pay ₦${formatMoney(grandTotal)} & Broadcast` }}
+            </button>
+            <button type="button" class="ce-back ce-edit" :disabled="isSubmitting" @click="step = 2">← Go back and edit</button>
+          </section>
         </div>
       </div>
-    </div>
+    </main>
+
     <CoreAuthModal :is-open="isAuthModalOpen" @update:is-open="isAuthModalOpen = $event" @success="handleAuthSuccess" />
   </div>
 </template>
+
 
 <script setup lang="ts">
 import { ref, computed, onMounted, nextTick, watch } from 'vue'
@@ -1185,5 +825,186 @@ input[type=number] {
 
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-in, .animate-pulse, .animate-ping { animation: none !important; }
+}
+
+/* ===== Custom errand editorial waybill ===== */
+.ce-page { min-height: 100vh; background: #f3efe6; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #17110c; }
+.ce-rail { position: fixed; inset: 0 auto 0 0; z-index: 20; display: flex; width: 37%; max-width: 530px; flex-direction: column; justify-content: space-between; overflow: hidden; background: #0d0805; padding: 30px 38px 26px; color: #fbf7f1; }
+.ce-rail-glow { position: absolute; top: -15%; right: -30%; width: 80%; aspect-ratio: 1; border-radius: 999px; background: #f26a2e; opacity: .13; filter: blur(90px); }
+.ce-rail-pattern { position: absolute; inset: 0; opacity: .16; background-image: radial-gradient(rgba(255,255,255,.5) .6px, transparent .6px); background-size: 20px 20px; mask-image: linear-gradient(180deg, #000, transparent 80%); }
+.ce-rail-top { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.ce-brand img { display: block; width: 128px; height: auto; }
+.ce-rail-label { color: #f26a2e; font-size: 8px; font-weight: 900; letter-spacing: .16em; }
+.ce-rail-copy { position: relative; z-index: 1; margin-top: auto; margin-bottom: auto; padding: 34px 0 24px; }
+.ce-stamp { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 25px; border: 1px solid rgba(242,106,46,.8); border-radius: 999px; padding: 7px 12px; color: #f26a2e; font-size: 8px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; transform: rotate(-4deg); }
+.ce-rail h1 { margin: 0; font-size: clamp(42px, 4.8vw, 68px); font-weight: 900; line-height: .94; letter-spacing: -.065em; }
+.ce-rail h1 span { color: #f26a2e; font-family: Georgia, "Times New Roman", serif; font-weight: 500; font-style: italic; letter-spacing: -.055em; }
+.ce-rail-lead { max-width: 35ch; margin: 24px 0 0; color: rgba(251,247,241,.55); font-size: 12px; line-height: 1.65; }
+.ce-network { width: 90%; margin: 24px 0 4px; opacity: .85; }
+.ce-network svg { display: block; width: 100%; height: auto; }
+.ce-slips { display: grid; gap: 9px; margin-top: 13px; }
+.ce-slip { width: 86%; padding: 11px 13px; border-radius: 5px; box-shadow: 0 5px 12px rgba(0,0,0,.18); }
+.ce-slip.is-white { background: #fbf7f1; color: #17110c; transform: rotate(-2deg); }
+.ce-slip.is-pink { margin-left: 11%; background: #f3c8d1; color: #17110c; transform: rotate(1.5deg); }
+.ce-slip p { margin: 0; color: #746a60; font-size: 9px; font-weight: 600; }
+.ce-slip p span { color: #b0a69b; }
+.ce-slip strong { display: block; margin-top: 3px; font-size: 10px; font-weight: 800; }
+.ce-escrow { position: relative; z-index: 1; display: flex; gap: 10px; border: 1px dashed rgba(251,247,241,.2); border-radius: 6px; padding: 12px; color: #f26a2e; }
+.ce-escrow strong { display: block; color: #fbf7f1; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
+.ce-escrow p { margin: 3px 0 0; color: rgba(251,247,241,.45); font-size: 9px; line-height: 1.5; }
+.ce-main { position: relative; display: flex; min-height: 100vh; margin-left: 37%; max-width: calc(63% + 1px); justify-content: center; background: #fbf8f2; padding: 30px 28px 50px; }
+.ce-close { position: fixed; z-index: 30; top: 17px; right: 24px; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid rgba(23,17,12,.16); border-radius: 9px; background: #fbf8f2; color: #786e64; }
+.ce-close:hover { border-color: #f26a2e; color: #f26a2e; }
+.ce-sheet-wrap { width: 100%; max-width: 650px; margin: auto; }
+.ce-sheet { position: relative; padding: 30px 34px 34px; border: 1px solid #e2d9cc; border-radius: 12px; background: #fffdf9; box-shadow: 0 18px 45px rgba(67,44,23,.06); }
+.ce-waybill { display: flex; justify-content: space-between; gap: 20px; padding-bottom: 18px; border-bottom: 1px dashed #d8cfc2; }
+.ce-eyebrow { margin: 0 0 4px; color: #8a7e72; font-size: 8px; font-weight: 800; letter-spacing: .16em; }
+.ce-waybill h2 { margin: 0; font-size: 22px; font-weight: 900; letter-spacing: -.035em; }
+.ce-waybill-side { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.ce-waybill-side span { color: #9b8f82; font-size: 7px; font-weight: 800; letter-spacing: .12em; }
+.ce-waybill-side b { color: #f26a2e; font-size: 10px; }
+.ce-barcode { display: block; width: 70px; height: 19px; margin-top: 5px; opacity: .7; background: repeating-linear-gradient(90deg, #221b14 0 1px, transparent 1px 3px, #221b14 3px 5px, transparent 5px 7px); }
+.ce-progress { position: relative; display: flex; justify-content: space-between; margin: 25px 0 31px; }
+.ce-progress::before { content: ''; position: absolute; top: 12px; right: 11%; left: 11%; height: 1px; background: #ddd2c4; }
+.ce-progress-step { position: relative; z-index: 1; display: flex; flex: 1; flex-direction: column; align-items: center; gap: 6px; border: 0; background: transparent; color: #a79a8c; font: inherit; cursor: pointer; }
+.ce-progress-step:disabled { cursor: default; }
+.ce-progress-num { display: grid; place-items: center; width: 25px; height: 25px; border: 1px solid #d5c9ba; border-radius: 999px; background: #fffdf9; font-size: 9px; font-weight: 800; }
+.ce-progress-label { font-size: 8px; font-weight: 800; letter-spacing: .04em; }
+.ce-progress-step.is-active { color: #17110c; }
+.ce-progress-step.is-active .ce-progress-num { border-color: #f26a2e; background: #f26a2e; color: #fff; }
+.ce-progress-step.is-done .ce-progress-num { border-color: #f26a2e; color: #f26a2e; }
+.ce-step { animation: ceIn .25s ease both; }
+@keyframes ceIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+.ce-intro { margin: 0 0 19px; color: #776d63; font-size: 11px; line-height: 1.5; }
+.ce-mode { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 22px; }
+.ce-mode button { border: 1px solid #dfd4c7; border-radius: 5px; background: transparent; padding: 10px; color: #7b7065; font: inherit; font-size: 10px; font-weight: 800; }
+.ce-mode button.is-on { border-color: #17110c; background: #17110c; color: #fff; }
+.ce-quick-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; color: #887b6e; font-size: 8px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.ce-quick-head button { border: 0; background: none; color: #e46432; font: inherit; font-size: 8px; font-weight: 800; cursor: pointer; }
+.ce-quick { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 22px; }
+.ce-quick button { border: 1px solid #e0d6ca; border-radius: 999px; background: #fffdf9; padding: 6px 9px; color: #6f645a; font: inherit; font-size: 8px; font-weight: 700; cursor: pointer; }
+.ce-quick button:hover { border-color: #f26a2e; color: #b34c21; }
+.ce-label { display: block; margin: 18px 0 8px; color: #6e6359; font-size: 8px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.ce-label > span { font-weight: 500; letter-spacing: 0; text-transform: none; }
+.ce-tasks { display: grid; gap: 8px; }
+.ce-task { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #e5dbce; padding: 0 0 5px; }
+.ce-task-num { display: grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 999px; background: #17110c; color: #fff; font-size: 7px; font-weight: 800; }
+.ce-task input { width: 100%; border: 0; outline: 0; background: transparent; padding: 5px 0; color: #17110c; font: inherit; font-size: 12px; font-weight: 600; }
+.ce-task input::placeholder { color: #aa9e91; font-weight: 400; }
+.ce-task-remove { border: 0; background: none; color: #a6988b; cursor: pointer; }
+.ce-add { justify-self: start; border: 0; background: none; padding: 2px 0; color: #e46432; font: inherit; font-size: 9px; font-weight: 800; cursor: pointer; }
+.ce-attach { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 17px; color: #8d8074; font-size: 8px; }
+.ce-attach > div { display: flex; gap: 5px; }
+.ce-icon-btn { display: grid; place-items: center; width: 27px; height: 27px; border: 1px solid #dfd4c7; border-radius: 5px; background: transparent; color: #786d62; cursor: pointer; }
+.ce-icon-btn:hover, .ce-icon-btn.is-recording { border-color: #f26a2e; color: #f26a2e; }
+.ce-audio { display: flex; align-items: center; gap: 8px; margin-top: 8px; border-radius: 5px; background: #f3eee6; padding: 5px 7px; }
+.ce-audio audio { height: 25px; max-width: 200px; }
+.ce-audio button { border: 0; background: none; color: #e46432; }
+.ce-attached-images { display: flex; gap: 6px; margin-top: 8px; }
+.ce-attached-images > div { position: relative; }
+.ce-attached-images img { display: block; width: 42px; height: 42px; border-radius: 4px; object-fit: cover; }
+.ce-attached-images button { position: absolute; top: -4px; right: -4px; display: grid; place-items: center; width: 14px; height: 14px; border: 0; border-radius: 999px; background: #f26a2e; color: #fff; }
+.ce-input-wrap { display: flex; align-items: center; gap: 7px; border-bottom: 1px solid #ded3c5; padding: 7px 0; color: #9d9083; }
+.ce-input-wrap input { width: 100%; border: 0; outline: 0; background: transparent; color: #17110c; font: inherit; font-size: 11px; font-weight: 600; }
+.ce-input-wrap input::placeholder { color: #a99e92; font-weight: 400; }
+.ce-dropoff-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 5px; }
+.ce-dropoff-chips button { border: 1px solid #dfd4c7; border-radius: 999px; background: transparent; padding: 5px 8px; color: #756a5f; font: inherit; font-size: 7.5px; font-weight: 700; cursor: pointer; }
+.ce-dropoff-chips button.is-on { border-color: #f26a2e; background: #fff0e6; color: #b34c21; }
+.ce-dropoff-chips button.is-more { border-style: dashed; }
+.ce-primary { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; margin-top: 25px; border: 0; border-radius: 5px; background: #17110c; padding: 14px 16px; color: #fff; font: inherit; font-size: 10px; font-weight: 800; cursor: pointer; }
+.ce-primary:hover:not(:disabled) { background: #f26a2e; }
+.ce-primary:disabled { opacity: .3; cursor: default; }
+.ce-fee-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 18px; }
+.ce-fee-cards > div { border: 1px solid #e2d8cc; border-radius: 6px; padding: 11px; }
+.ce-fee-cards span { display: block; color: #8b7d70; font-size: 8px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+.ce-fee-cards b { display: block; margin-top: 5px; font-size: 18px; letter-spacing: -.04em; }
+.ce-fee-cards small { display: block; margin-top: 6px; color: #9a8d80; font-size: 7.5px; line-height: 1.4; }
+.ce-money { display: flex; align-items: baseline; gap: 4px; border-bottom: 1px solid #dcd1c3; padding: 4px 0 5px; }
+.ce-money > span { color: #756a5f; font-size: 15px; font-weight: 800; }
+.ce-money input { width: 100%; border: 0; outline: 0; background: transparent; color: #17110c; font: inherit; font-size: 20px; font-weight: 800; }
+.ce-money input::placeholder { color: #b6aa9e; }
+.ce-money small { flex: none; color: #9b8e80; font-size: 7.5px; }
+.ce-switch-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-top: 15px; }
+.ce-switch-row strong { display: block; color: #4d453d; font-size: 9px; }
+.ce-switch-row small { display: block; margin-top: 2px; color: #9a8d80; font-size: 8px; line-height: 1.4; }
+.ce-toggle { flex: none; position: relative; width: 27px; height: 15px; margin-top: 1px; border: 0; border-radius: 999px; background: #ddd2c5; transition: background .15s; cursor: pointer; }
+.ce-toggle i { position: absolute; top: 2px; left: 2px; width: 11px; height: 11px; border-radius: 999px; background: #fff; transition: transform .15s; }
+.ce-toggle.is-on { background: #f26a2e; }
+.ce-toggle.is-on i { transform: translateX(12px); }
+.ce-switch input { position: absolute; opacity: 0; pointer-events: none; }
+.ce-switch-track { position: relative; order: 2; flex: none; margin-left: auto; width: 27px; height: 15px; margin-top: 1px; border-radius: 999px; background: #ddd2c5; transition: background .15s; }
+.ce-switch-track i { position: absolute; top: 2px; left: 2px; width: 11px; height: 11px; border-radius: 999px; background: #fff; transition: transform .15s; }
+.ce-switch input:checked + .ce-switch-track { background: #f26a2e; }
+.ce-switch input:checked + .ce-switch-track i { transform: translateX(12px); }
+.ce-switch > span:last-child { order: 1; flex: 1; min-width: 0; }
+.ce-switch strong { display: block; color: #4d453d; font-size: 9px; }
+.ce-switch small { display: block; margin-top: 2px; color: #9a8d80; font-size: 8px; line-height: 1.4; }
+.ce-fee-head { display: flex; align-items: baseline; justify-content: space-between; }
+.ce-fee-head > span { color: #a09385; font-size: 7.5px; }
+.ce-fee-head .ce-label { margin-bottom: 0; }
+.ce-slider { margin-top: 8px; }
+.ce-slider input { width: 100%; height: 4px; accent-color: #f26a2e; cursor: pointer; }
+.ce-slider-scale { display: flex; justify-content: space-between; margin-top: 3px; color: #a29689; font-size: 7px; }
+.ce-presets { display: flex; gap: 4px; margin-top: 10px; }
+.ce-presets button { flex: 1; border: 1px solid #dfd4c7; border-radius: 4px; background: #fffdf9; padding: 6px 2px; color: #776b60; font: inherit; font-size: 7.5px; font-weight: 800; cursor: pointer; }
+.ce-presets button.is-on { border-color: #17110c; background: #17110c; color: #fff; }
+.ce-pool-switch { margin-top: 20px; border-top: 1px dashed #ddd2c4; padding-top: 13px; }
+.ce-actions { display: flex; gap: 7px; margin-top: 22px; }
+.ce-back { border: 1px solid #ded3c5; border-radius: 5px; background: transparent; padding: 12px 16px; color: #71665b; font: inherit; font-size: 9px; font-weight: 800; cursor: pointer; }
+.ce-actions .ce-primary { margin-top: 0; }
+.ce-review-card { overflow: hidden; border: 1px solid #e0d5c7; border-radius: 7px; }
+.ce-review-job { padding: 13px 15px; background: #f7f1e9; }
+.ce-review-job > span { color: #b34c21; font-size: 7px; font-weight: 900; letter-spacing: .1em; }
+.ce-review-job b { display: block; margin-top: 3px; color: #17110c; font-size: 12px; }
+.ce-review-job p { margin: 3px 0 0; color: #83766a; font-size: 8px; }
+.ce-review-line { display: flex; justify-content: space-between; gap: 10px; padding: 9px 15px; border-top: 1px solid #eee5da; color: #7d7166; font-size: 9px; }
+.ce-review-line b { color: #17110c; }
+.ce-review-line em { border-radius: 999px; background: #e8f3e9; padding: 2px 5px; color: #397044; font-size: 6px; font-style: normal; font-weight: 800; }
+.ce-review-total { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 2px solid #f26a2e; padding: 12px 15px; background: #fff8f0; }
+.ce-review-total span { display: block; color: #b34c21; font-size: 9px; font-weight: 900; }
+.ce-review-total small { display: block; margin-top: 2px; color: #97897b; font-size: 7px; }
+.ce-review-total b { color: #f26a2e; font-size: 20px; letter-spacing: -.04em; }
+.ce-ready { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 16px; }
+.ce-ready > span { border-radius: 999px; background: #f26a2e; padding: 6px 9px; color: #fff; font-size: 7px; font-weight: 900; letter-spacing: .1em; }
+.ce-ready p { flex: 1; min-width: 150px; margin: 0; color: #988b7e; font-size: 8px; line-height: 1.45; }
+.ce-pay { margin-top: 15px; background: #f26a2e; }
+.ce-pay:hover:not(:disabled) { background: #17110c; }
+.ce-edit { display: block; width: 100%; margin-top: 6px; border: 0; text-align: center; }
+.ce-error { margin: 6px 0 0; color: #d14e20; font-size: 8px; font-weight: 700; }
+
+@media (max-width: 900px) {
+  .ce-page { display: block; }
+  .ce-rail { position: relative; inset: auto; width: 100%; max-width: none; min-height: 0; padding: 24px 24px 20px; }
+  .ce-rail-top { align-items: flex-start; }
+  .ce-brand img { width: 110px; }
+  .ce-rail-label { margin-top: 4px; font-size: 7px; }
+  .ce-rail-copy { padding: 28px 0 4px; }
+  .ce-rail h1 { font-size: clamp(38px, 9vw, 56px); }
+  .ce-rail-lead { max-width: 46ch; margin-top: 17px; font-size: 11px; }
+  .ce-network { display: none; }
+  .ce-slips { margin-top: 17px; }
+  .ce-slip { width: 88%; }
+  .ce-escrow { display: none; }
+  .ce-main { display: block; min-height: 0; max-width: none; margin-left: 0; padding: 18px 14px 35px; }
+  .ce-close { position: absolute; top: 14px; right: 14px; width: 30px; height: 30px; background: #fffdf9; }
+  .ce-waybill-side { padding-right: 34px; }
+  .ce-sheet-wrap { max-width: none; margin: 0; }
+  .ce-sheet { padding: 22px 19px 25px; border-radius: 9px; }
+  .ce-waybill h2 { font-size: 20px; }
+  .ce-progress { margin: 22px 0 25px; }
+  .ce-progress::before { left: 9%; right: 9%; }
+  .ce-fee-cards b { font-size: 16px; }
+  .ce-review-total b { font-size: 18px; }
+}
+@media (max-width: 420px) {
+  .ce-rail { padding: 20px 18px 15px; }
+  .ce-rail h1 { font-size: 37px; }
+  .ce-rail-lead { font-size: 10px; }
+  .ce-slip.is-pink { margin-left: 5%; }
+  .ce-main { padding: 12px 8px 26px; }
+  .ce-sheet { padding: 18px 15px 22px; }
+  .ce-progress-label { font-size: 7px; }
+  .ce-review-line { padding: 8px 11px; }
+  .ce-review-job { padding: 11px; }
 }
 </style>
