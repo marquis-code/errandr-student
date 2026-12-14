@@ -1364,12 +1364,14 @@ useHead({
   --surface: var(--card);
   /* White page, not the warm cream the theme uses elsewhere: the landing page is the first thing a student sees and the tint read as a
      filter over the whole site. */
-  --page: #faf1e7;
+  --page: #fdf6ef;
   --dark: var(--ink);
   --soft-orange: var(--orsoft);
   --soft-green: var(--green-soft);
 
-  background: var(--page);
+  background-color: #fdf6ef;
+  background-image: radial-gradient(rgba(105,72,38,.10) 1px, transparent 1px);
+  background-size: 22px 22px;
   color: var(--ink);
   font-size: 15px;
   padding-bottom: 0;
@@ -1555,10 +1557,9 @@ useHead({
   z-index: 20;
   overflow-x: clip;
   overflow-y: visible;
-  background-color: #faf1e7;
-  background-image: radial-gradient(rgba(20, 17, 14, 0.09) 1px, transparent 1px);
-  background-size: 22px 22px;
-  border-bottom: 1px solid #ece7df;
+  background-color: transparent;
+  background-image: none;
+  border-bottom: 1px solid rgba(115,78,43,.16);
   color: #14110e;
 }
 
@@ -3780,9 +3781,7 @@ useHead({
   max-width: 1240px;
   margin: 0 auto;
   padding: 72px 24px 0;
-  background: #faf1e7;
-  box-shadow: 0 0 0 100vmax #faf1e7;
-  clip-path: inset(0 -100vmax);
+  background: transparent;
 }
 .hiw-top { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 64px; align-items: start; }
 .hiw-kicker { margin: 0 0 18px; color: #8c3f18; font-size: 9px; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; }
@@ -3886,7 +3885,7 @@ useHead({
 
 
 /* ===== Open right now / Closed now editorial grid ===== */
-.orec { max-width: 1120px; margin: 0 auto; padding: 56px 24px 0; background: #faf1e7; box-shadow: 0 0 0 100vmax #faf1e7; clip-path: inset(0 -100vmax); }
+.orec { max-width: 1120px; margin: 0 auto; padding: 56px 24px 0; background: transparent; }
 .orec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
 .orec-head-actions { display: flex; align-items: center; gap: 12px; flex: none; }
 .orec-kicker { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 16px; border-radius: 999px; background: #14110e; color: #fff; padding: 7px 12px; font-size: 7.5px; font-weight: 900; letter-spacing: .13em; text-transform: uppercase; }
