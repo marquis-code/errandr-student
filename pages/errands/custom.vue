@@ -5,8 +5,8 @@
       <div class="ce-rail-pattern" aria-hidden="true" />
 
       <div class="ce-rail-top">
-        <NuxtLink to="/" class="ce-brand"><img src="@/assets/img/logo-light-white.png" alt="Erranders" /></NuxtLink>
-        <span class="ce-rail-label">CUSTOM ERRAND</span>
+        <NuxtLink to="/" class="ce-brand"><span class="ce-brand-icon"><ShoppingBag class="h-4 w-4" /></span><b>CUSTOM ERRAND</b></NuxtLink>
+        <button type="button" class="ce-close-mobile" aria-label="Go back" @click="$router.back()"><X class="h-4 w-4" /></button>
       </div>
 
       <div class="ce-rail-copy">
@@ -66,17 +66,17 @@
           </nav>
 
           <section v-if="step === 1" class="ce-step">
-            <p class="ce-intro">Fill in exactly what you need done, and where.</p>
+            <p class="ce-intro">Fill in exactly what you need done, <em>and where.</em></p>
 
             <div class="ce-mode">
-              <button type="button" :class="{ 'is-on': errandType === 'custom' }" @click="errandType = 'custom'">Any work?</button>
-              <button type="button" :class="{ 'is-on': errandType === 'market' }" @click="errandType = 'market'">Market Run</button>
+              <button type="button" :class="{ 'is-on': errandType === 'custom' }" @click="errandType = 'custom'">⚡ Any work?</button>
+              <button type="button" :class="{ 'is-on': errandType === 'market' }" @click="errandType = 'market'">▣ Market Run</button>
             </div>
 
             <template v-if="errandType === 'custom'">
               <div class="ce-quick-head"><span>Quick add</span><button v-if="errandTemplates.length > 5" type="button" @click="showAllTemplates = !showAllTemplates">{{ showAllTemplates ? 'Less' : `+ ${errandTemplates.length - 5} more ideas` }}</button></div>
               <div class="ce-quick">
-                <button v-for="tmpl in (showAllTemplates ? errandTemplates.slice(0, 8) : errandTemplates.slice(0, 5))" :key="tmpl" type="button" @click="applyTemplate(tmpl)">{{ tmpl }}</button>
+                <button v-for="tmpl in (showAllTemplates ? errandTemplates.slice(0, 8) : errandTemplates.slice(0, 5))" :key="tmpl" type="button" @click="applyTemplate(tmpl)">☰ {{ tmpl }}</button>
               </div>
 
               <label class="ce-label">What do you need</label>
@@ -99,8 +99,6 @@
               <div v-if="attachedVoiceNoteBase64" class="ce-audio"><audio :src="attachedVoiceNoteBase64" controls /><button type="button" @click="removeVoiceNote"><X class="h-3 w-3" /></button></div>
               <div v-if="attachedImagesBase64.length" class="ce-attached-images"><div v-for="(img, idx) in attachedImagesBase64" :key="idx"><img :src="img" alt="" /><button type="button" @click="removeImage(idx)"><X class="h-2.5 w-2.5" /></button></div></div>
 
-              <label class="ce-label">Task location <span>(optional)</span></label>
-              <div class="ce-input-wrap"><MapPin class="h-4 w-4" /><input v-model="form.pickupLocation" type="text" placeholder="e.g. College Library — leave blank if not applicable" /></div>
             </template>
             <template v-else>
               <label class="ce-label">Which market?</label>
@@ -116,22 +114,32 @@
               </div>
             </template>
 
-            <label class="ce-label">Drop-off location</label>
-            <div class="ce-dropoff-chips">
-              <button v-for="loc in predefinedLocations.slice(0, 5)" :key="loc" type="button" :class="{ 'is-on': form.dropoffLocation === loc }" @click="form.dropoffLocation = loc">{{ loc }}</button>
-              <button type="button" class="is-more" @click="form.dropoffLocation = ''">More</button>
+            <div class="ce-location-panel">
+              <div class="ce-location-line">
+                <span class="ce-location-dot" />
+                <div><label class="ce-label">Task location <span>(optional)</span></label><input v-model="form.pickupLocation" type="text" placeholder="e.g. Faculty of Medicine" /></div>
+              </div>
+              <div class="ce-location-connector" />
+              <div class="ce-location-line">
+                <span class="ce-location-dot is-open" />
+                <div><label class="ce-label">Drop-off location</label><input v-model="form.dropoffLocation" type="text" list="locations-list" placeholder="e.g. Block hostel" /><datalist id="locations-list"><option v-for="loc in predefinedLocations" :key="loc" :value="loc"></option></datalist>
+                  <div class="ce-dropoff-chips">
+                    <button v-for="loc in predefinedLocations.slice(0, 5)" :key="loc" type="button" :class="{ 'is-on': form.dropoffLocation === loc }" @click="form.dropoffLocation = loc">{{ loc.replace(' hostel', '') }}</button>
+                    <button type="button" class="is-more" @click="form.dropoffLocation = ''">More</button>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div class="ce-input-wrap"><Navigation class="h-4 w-4" /><input v-model="form.dropoffLocation" type="text" list="locations-list" placeholder="Where should the runner bring it?" /><datalist id="locations-list"><option v-for="loc in predefinedLocations" :key="loc" :value="loc"></option></datalist></div>
 
             <button type="button" class="ce-primary" :disabled="!isStep1Valid" @click="step = 2">Continue to pricing <ArrowRight class="h-4 w-4" /></button>
           </section>
 
           <section v-else-if="step === 2" class="ce-step">
-            <p class="ce-intro">You're in control. A fair fee gets picked up faster.</p>
+            <p class="ce-intro">You're in control. <em>A fair fee gets picked up faster.</em></p>
 
-            <div class="ce-fee-cards">
-              <div><span>Run cost</span><b>₦{{ formatMoney(form.estimatedItemCost) }}</b><small>Anything the runner buys — materials, food, printing.</small></div>
-              <div><span>Runner fee</span><b>₦{{ formatMoney(form.runnerFee) }}</b><small>Paid to the student who accepts the job.</small></div>
+            <div class="ce-fee-cards is-explain">
+              <div><span>▣ Item cost</span><small>Set it if the rider is buying something for you.</small></div>
+              <div><span>◌ Runner fee</span><small>Pays for their trouble. It sits in escrow until the job is done.</small></div>
             </div>
 
             <label class="ce-label">Estimated item cost</label>
@@ -143,9 +151,10 @@
             </div>
 
             <div class="ce-fee-head"><label class="ce-label">Runner fee</label><span>min ₦{{ minRunnerFee.toLocaleString() }}</span></div>
+            <div class="ce-money is-runner"><span>₦</span><input v-model="formattedRunnerFee" type="text" inputmode="numeric" placeholder="1,000" /></div>
             <div class="ce-slider"><input v-model.number="form.runnerFee" type="range" min="0" max="5000" step="50" /><div class="ce-slider-scale"><span>₦0</span><span>₦5,000</span></div></div>
             <div class="ce-presets"><button v-for="amt in [500, 1000, 2000, 3500]" :key="amt" type="button" :class="{ 'is-on': form.runnerFee === amt }" @click="form.runnerFee = amt">₦{{ amt.toLocaleString() }}</button></div>
-            <div class="ce-money"><span>₦</span><input v-model="formattedRunnerFee" type="text" inputmode="numeric" placeholder="1,000" /></div>
+            <div class="ce-interest"><span>RIDER INTEREST</span><i v-for="n in 5" :key="n" :class="{ 'is-on': form.runnerFee >= n * 500 }" /><b>{{ form.runnerFee >= 2000 ? 'High' : form.runnerFee >= 1000 ? 'Fair' : 'Low' }}</b></div>
             <p v-if="form.runnerFee > 0 && form.runnerFee < minRunnerFee" class="ce-error">Minimum runner fee is ₦{{ minRunnerFee.toLocaleString() }}</p>
 
             <div v-if="!selectedPoolId" class="ce-switch-row ce-pool-switch">
@@ -160,13 +169,13 @@
           </section>
 
           <section v-else class="ce-step">
-            <p class="ce-intro">Card charges once. Item cost lands straight in the runner's bank.</p>
+            <p class="ce-intro">Card charges once. <em>Item cost lands straight in the runner’s bank.</em></p>
 
             <div class="ce-review-card">
               <div class="ce-review-job">
-                <span>JOB</span>
+                <div><span>THE JOB</span><button type="button" @click="step = 1">Edit</button></div>
                 <b>{{ form.description.split('\n').filter(Boolean)[0] || 'Custom errand' }}</b>
-                <p>{{ form.dropoffLocation || 'Drop-off to be confirmed' }}</p>
+                <p><i class="is-open" /> {{ form.pickupLocation || 'Pickup location' }} <em>··········</em> <i /> {{ form.dropoffLocation || 'Drop-off' }}</p>
               </div>
               <div class="ce-review-line"><span>Item cost</span><b>₦{{ formatMoney(form.estimatedItemCost) }}</b></div>
               <div class="ce-review-line"><span>Runner fee</span><b>₦{{ formatMoney(form.runnerFee) }}</b></div>
@@ -202,7 +211,7 @@ import { usePayments } from '@/composables/modules/payments'
 import {
   ShieldCheck, MapPin, Navigation, CreditCard,
   ArrowRight, X, CircleDollarSign, Package, Target, Layers, Loader2,
-  Mic, ImageIcon, Stamp, ListChecks
+  Mic, ImageIcon, Stamp, ListChecks, ShoppingBag
 } from 'lucide-vue-next'
 
 definePageMeta({ layout: false })
@@ -964,9 +973,9 @@ input[type=number] {
 .ce-review-total span { display: block; color: #b34c21; font-size: 9px; font-weight: 900; }
 .ce-review-total small { display: block; margin-top: 2px; color: #97897b; font-size: 7px; }
 .ce-review-total b { color: #f26a2e; font-size: 20px; letter-spacing: -.04em; }
-.ce-ready { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 16px; }
+.ce-ready { display: flex; align-items: center; flex-direction: column; justify-content: center; gap: 8px; margin-top: 17px; text-align: center; }
 .ce-ready > span { border-radius: 999px; background: #f26a2e; padding: 6px 9px; color: #fff; font-size: 7px; font-weight: 900; letter-spacing: .1em; }
-.ce-ready p { flex: 1; min-width: 150px; margin: 0; color: #988b7e; font-size: 8px; line-height: 1.45; }
+.ce-ready p { max-width: 390px; margin: 0; color: #988b7e; font-size: 8px; line-height: 1.45; }
 .ce-pay { margin-top: 15px; background: #f26a2e; }
 .ce-pay:hover:not(:disabled) { background: #17110c; }
 .ce-edit { display: block; width: 100%; margin-top: 6px; border: 0; text-align: center; }
@@ -1006,5 +1015,114 @@ input[type=number] {
   .ce-progress-label { font-size: 7px; }
   .ce-review-line { padding: 8px 11px; }
   .ce-review-job { padding: 11px; }
+}
+
+
+/* ===== Final custom-errand visual pass ===== */
+.ce-brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; }
+.ce-brand-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: #f26a2e; color: #fff; }
+.ce-brand b { color: #d7c7b9; font-size: 8px; font-weight: 800; letter-spacing: .08em; }
+.ce-rail-top { align-items: center; }
+.ce-stamp { border-style: dashed; transform: rotate(-3deg); background: rgba(242,106,46,.03); }
+.ce-rail h1 { font-size: clamp(42px, 4.2vw, 55px); line-height: .97; letter-spacing: -.06em; }
+.ce-rail h1 span { color: #f26a2e; font-family: inherit; font-style: normal; font-weight: 900; letter-spacing: -.06em; }
+.ce-rail-copy { padding-top: 25px; }
+.ce-network { width: 76%; margin: 30px auto 10px; opacity: .75; }
+.ce-escrow { background: rgba(255,255,255,.01); }
+
+.ce-sheet-wrap { position: relative; }
+.ce-sheet-wrap::before, .ce-sheet-wrap::after { content: ''; position: absolute; inset: 0; z-index: 0; border-radius: 11px; }
+.ce-sheet-wrap::before { background: #f7dc84; transform: translate(10px, 8px) rotate(1.2deg); }
+.ce-sheet-wrap::after { background: #f3c9d2; transform: translate(19px, 1px) rotate(.7deg); }
+.ce-sheet { z-index: 2; }
+.ce-sheet::before, .ce-sheet::after { content: ''; position: absolute; z-index: 3; width: 14px; height: 22px; border-radius: 999px; background: #fbf8f2; top: 130px; }
+.ce-sheet::before { left: -7px; }
+.ce-sheet::after { right: -7px; }
+.ce-progress::before { height: 0; border-top: 2px dashed #d8cdc0; background: transparent; }
+.ce-progress-step { gap: 5px; }
+.ce-progress-label { font-size: 8px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.ce-progress-num { width: 26px; height: 26px; font-size: 10px; }
+.ce-progress-step.is-active .ce-progress-num { border-color: #15100c; background: #15100c; }
+.ce-progress-step.is-done .ce-progress-num { border-color: #f26a2e; background: #f26a2e; color: #fff; }
+.ce-step .ce-intro em { color: #e46432; font-family: Georgia, "Times New Roman", serif; font-weight: 500; font-style: italic; font-size: 1.12em; }
+.ce-mode button { display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 9px; min-height: 44px; font-size: 11px; }
+.ce-mode button.is-on { background: #15100c; }
+.ce-quick button { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; background: #fffdf9; padding: 7px 10px; font-size: 9px; }
+.ce-task input { font-size: 16px; font-weight: 800; }
+.ce-task { border-bottom: 2px dashed #d8cdc0; padding-bottom: 7px; }
+.ce-task-num { width: 24px; height: 24px; font-size: 9px; }
+.ce-location-panel { position: relative; margin: 19px 0 0; border: 1px solid #eadfd2; border-radius: 12px; background: #fff7ef; padding: 17px 18px 15px; }
+.ce-location-line { position: relative; display: grid; grid-template-columns: 18px 1fr; gap: 10px; }
+.ce-location-dot { display: block; width: 14px; height: 14px; margin-top: 3px; border: 2px solid #2c241e; border-radius: 999px; background: #fff; }
+.ce-location-dot.is-open { border-color: #f26a2e; background: #f26a2e; box-shadow: 0 0 0 4px rgba(242,106,46,.15); }
+.ce-location-connector { height: 20px; margin-left: 6px; border-left: 1px dashed #bbaa99; }
+.ce-location-line .ce-label { margin: 0 0 4px; font-size: 7px; letter-spacing: .13em; }
+.ce-location-line input { width: 100%; border: 0; border-bottom: 1px dashed #d8c9ba; background: transparent; padding: 5px 0; color: #17110c; font: inherit; font-size: 13px; font-weight: 800; outline: 0; }
+.ce-location-line .ce-dropoff-chips { margin-top: 9px; }
+.ce-location-line .ce-dropoff-chips button { background: #fffdf9; padding: 5px 9px; font-size: 8px; }
+.ce-location-panel .ce-label > span { text-transform: none; letter-spacing: 0; }
+.ce-fee-cards.is-explain > div { border-style: dashed; background: #fff7ef; }
+.ce-fee-cards.is-explain span { color: #5b4b3f; font-size: 11px; text-transform: none; letter-spacing: 0; }
+.ce-fee-cards.is-explain small { color: #8d7e71; font-size: 8px; }
+.ce-money input { font-size: 34px; letter-spacing: -.05em; }
+.ce-money > span { font-size: 25px; }
+.ce-money.is-runner { margin-top: 7px; margin-bottom: 3px; }
+.ce-switch-row { border: 1px solid #f4d59a; border-radius: 10px; background: #fff7de; padding: 13px 14px; margin-top: 14px; }
+.ce-switch-row strong { color: #4f3a18; font-size: 11px; }
+.ce-switch-row small { color: #8b7553; font-size: 8px; }
+.ce-toggle { width: 34px; height: 19px; }
+.ce-toggle i { width: 15px; height: 15px; }
+.ce-toggle.is-on i { transform: translateX(15px); }
+.ce-slider input { height: 7px; }
+.ce-presets button { padding: 10px 3px; border-radius: 7px; font-size: 9px; }
+.ce-interest { display: flex; align-items: center; gap: 5px; margin-top: 11px; color: #8f8175; font-size: 7px; font-weight: 800; letter-spacing: .08em; }
+.ce-interest i { display: block; flex: 1; height: 4px; border-radius: 999px; background: #e7ddd1; }
+.ce-interest i.is-on { background: #f26a2e; }
+.ce-interest b { margin-left: 8px; color: #e1612a; font-size: 8px; }
+.ce-pool-switch { background: transparent; border: 0; border-top: 1px dashed #ddd2c4; border-radius: 0; padding: 15px 0 0; }
+.ce-review-job > div { display: flex; justify-content: space-between; }
+.ce-review-job > div button { border: 0; background: none; color: #b34c21; font: inherit; font-size: 8px; font-weight: 800; cursor: pointer; }
+.ce-review-job p { display: flex; align-items: center; gap: 5px; }
+.ce-review-job p i { display: block; width: 8px; height: 8px; border-radius: 999px; background: #f26a2e; }
+.ce-review-job p i.is-open { border: 1px solid #15100c; background: #fff; }
+.ce-review-job p em { flex: 1; overflow: hidden; color: #c0b3a5; font-style: normal; letter-spacing: .08em; }
+.ce-review-total { border: 2px solid #f26a2e; border-radius: 9px; background: #fffdf9; }
+.ce-ready > span { border: 2px solid #f26a2e; border-radius: 3px; background: transparent; color: #e06028; letter-spacing: .12em; transform: rotate(-2deg); }
+
+@media (max-width: 900px) {
+  .ce-rail { position: relative; padding: 17px 16px 14px; border-radius: 0 0 22px 22px; min-height: 0; }
+  .ce-rail-top { align-items: flex-start; }
+  .ce-brand-icon { width: 31px; height: 31px; }
+  .ce-brand b { margin-top: 9px; font-size: 7px; }
+  .ce-rail-copy { padding: 13px 0 0; }
+  .ce-stamp, .ce-rail-lead, .ce-network, .ce-slips { display: none; }
+  .ce-rail h1 { max-width: 330px; font-size: 34px; line-height: 1.02; letter-spacing: -.055em; }
+  .ce-rail h1 br { display: none; }
+  .ce-rail h1 span { display: inline; margin: 0 3px; }
+  .ce-escrow { display: flex; margin-top: 11px; border: 0; padding: 0; gap: 7px; align-items: flex-start; }
+  .ce-escrow svg { width: 15px; color: #f26a2e; }
+  .ce-escrow strong { display: inline; font-size: 8px; letter-spacing: 0; text-transform: none; }
+  .ce-escrow p { display: inline; margin: 0 0 0 3px; font-size: 8px; color: #bfb1a4; }
+  .ce-close-mobile { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid rgba(255,255,255,.3); border-radius: 8px; background: transparent; color: #fff; }
+  .ce-close { display: none; }
+  .ce-main { padding: 0 8px 26px; background: #f3efe6; }
+  .ce-sheet-wrap { margin-top: -1px; }
+  .ce-sheet { border-radius: 0 0 10px 10px; padding: 22px 15px 22px; }
+  .ce-sheet-wrap::before { transform: translate(6px, 7px) rotate(1.5deg); }
+  .ce-sheet-wrap::after { transform: translate(12px, 1px) rotate(.7deg); }
+  .ce-sheet::before, .ce-sheet::after { top: 115px; }
+  .ce-waybill { padding-bottom: 17px; }
+  .ce-progress { margin: 20px 0 22px; overflow: hidden; }
+  .ce-progress-label { font-size: 7px; }
+  .ce-progress-num { width: 23px; height: 23px; font-size: 9px; }
+  .ce-mode button { font-size: 11px; }
+  .ce-quick { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+  .ce-quick button { flex: none; white-space: nowrap; }
+  .ce-location-panel { padding: 14px 13px; }
+  .ce-money input { font-size: 40px; }
+  .ce-fee-cards.is-explain { grid-template-columns: 1fr; }
+  .ce-fee-cards.is-explain > div { padding: 12px 13px; }
+  .ce-review-total b { font-size: 27px; }
+  .ce-ready > span { font-size: 7px; }
 }
 </style>
