@@ -3886,7 +3886,7 @@ useHead({
 
 
 /* ===== Open right now / Closed now editorial grid ===== */
-.orec { max-width: 1120px; margin: 0 auto; padding: 56px 24px 0; background: #fbf8f3; }
+.orec { max-width: 1120px; margin: 0 auto; padding: 56px 24px 0; background: #faf1e7; box-shadow: 0 0 0 100vmax #faf1e7; clip-path: inset(0 -100vmax); }
 .orec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
 .orec-head-actions { display: flex; align-items: center; gap: 12px; flex: none; }
 .orec-kicker { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 16px; border-radius: 999px; background: #14110e; color: #fff; padding: 7px 12px; font-size: 7.5px; font-weight: 900; letter-spacing: .13em; text-transform: uppercase; }
