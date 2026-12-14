@@ -1125,4 +1125,80 @@ input[type=number] {
   .ce-review-total b { font-size: 27px; }
   .ce-ready > span { font-size: 7px; }
 }
+
+
+/* Clearer, larger type on phones. The waybill was legible on a desktop but too small on a phone. */
+@media (max-width: 900px) {
+  .ce-sheet { font-size: 15px; padding-left: 18px; padding-right: 18px; }
+  .ce-eyebrow { font-size: 9px; }
+  .ce-waybill h2 { font-size: 25px; }
+  .ce-waybill-side span { font-size: 8px; }
+  .ce-waybill-side b { font-size: 12px; }
+  .ce-barcode { width: 94px; height: 24px; }
+  .ce-progress { overflow: visible; margin: 24px 0 25px; }
+  .ce-progress-num { width: 29px; height: 29px; font-size: 11px; }
+  .ce-progress-label { font-size: 9.5px; letter-spacing: .04em; }
+  .ce-intro { margin-bottom: 18px; font-size: 15.5px; line-height: 1.5; }
+  .ce-mode button { min-height: 52px; font-size: 14px; }
+  .ce-quick-head { font-size: 10px; }
+  .ce-quick-head button { font-size: 10px; }
+  .ce-quick button { padding: 9px 12px; font-size: 12px; }
+  .ce-label { margin-top: 20px; font-size: 10px; }
+  .ce-task { gap: 10px; padding-bottom: 9px; }
+  .ce-task-num { width: 28px; height: 28px; font-size: 11px; }
+  .ce-task input { padding: 7px 0; font-size: 18px; }
+  .ce-add { font-size: 13px; }
+  .ce-attach { margin-top: 20px; font-size: 12px; }
+  .ce-attach > div { gap: 7px; }
+  .ce-icon-btn { width: 38px; height: 38px; border-radius: 8px; }
+  .ce-icon-btn svg { width: 18px; height: 18px; }
+  .ce-location-panel { padding: 18px 16px 16px; border-radius: 13px; }
+  .ce-location-line { grid-template-columns: 20px 1fr; gap: 12px; }
+  .ce-location-dot { width: 16px; height: 16px; }
+  .ce-location-line .ce-label { margin-bottom: 6px; font-size: 9px; letter-spacing: .08em; }
+  .ce-location-line input { padding: 7px 0; font-size: 18px; }
+  .ce-location-line .ce-dropoff-chips { margin-top: 11px; gap: 6px; }
+  .ce-location-line .ce-dropoff-chips button { padding: 8px 11px; font-size: 12px; }
+  .ce-fee-cards.is-explain > div { padding: 14px; }
+  .ce-fee-cards.is-explain span { font-size: 15px; }
+  .ce-fee-cards.is-explain small { margin-top: 5px; font-size: 12px; line-height: 1.45; }
+  .ce-money { padding: 8px 0 9px; }
+  .ce-money > span { font-size: 29px; }
+  .ce-money input { font-size: 46px; }
+  .ce-money small { font-size: 10px; }
+  .ce-switch-row { padding: 15px; border-radius: 11px; }
+  .ce-switch-row strong { font-size: 14px; }
+  .ce-switch-row small { margin-top: 3px; font-size: 12px; line-height: 1.45; }
+  .ce-toggle { width: 38px; height: 22px; }
+  .ce-toggle i { width: 18px; height: 18px; }
+  .ce-toggle.is-on i { transform: translateX(16px); }
+  .ce-fee-head > span { font-size: 10px; }
+  .ce-slider-scale { margin-top: 5px; font-size: 10px; }
+  .ce-presets { gap: 6px; }
+  .ce-presets button { padding: 13px 2px; font-size: 13px; }
+  .ce-interest { gap: 5px; margin-top: 13px; font-size: 9px; }
+  .ce-interest b { font-size: 10px; }
+  .ce-actions { gap: 9px; margin-top: 24px; }
+  .ce-back { padding: 14px 17px; font-size: 14px; }
+  .ce-primary { padding: 16px; font-size: 15px; border-radius: 8px; }
+  .ce-review-job { padding: 16px; }
+  .ce-review-job > span { font-size: 9px; }
+  .ce-review-job > div button { font-size: 11px; }
+  .ce-review-job b { font-size: 18px; }
+  .ce-review-job p { margin-top: 7px; font-size: 12px; }
+  .ce-review-line { padding: 13px 15px; font-size: 14px; }
+  .ce-review-line em { font-size: 8px; }
+  .ce-review-total { padding: 15px; }
+  .ce-review-total span { font-size: 14px; }
+  .ce-review-total small { font-size: 10px; }
+  .ce-review-total b { font-size: 31px; }
+  .ce-ready { margin-top: 19px; gap: 9px; }
+  .ce-ready > span { padding: 8px 12px; font-size: 9px; }
+  .ce-ready p { font-size: 12px; line-height: 1.45; }
+  .ce-pay { margin-top: 15px; }
+  .ce-edit { padding: 13px; font-size: 13px; }
+  .ce-error { font-size: 12px; }
+  .ce-rail h1 { max-width: 100%; font-size: 30px; line-height: 1.08; letter-spacing: -.05em; }
+  .ce-escrow strong, .ce-escrow p { font-size: 10px; line-height: 1.4; }
+}
 </style>
