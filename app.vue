@@ -30,6 +30,7 @@
         before the user had even chosen a campus.
       -->
       <CorePushNotificationPrompt v-if="!showCampusPicker && !isChristmasRoute && !isCampaignLanding && !isWrappedRoute && !isCareersRoute && !isOnboardingRoute" />
+      <CorePwaInstallPrompt v-if="!showCampusPicker && !isAuthRoute && !isOnboardingRoute" />
       <ClientOnly>
         <CorePartnerFeedbackModal
           v-if="!isAuthRoute && !showCampusPicker && !onVendorSubdomain && !isWrappedRoute && !isCareersRoute && !isOnboardingRoute"

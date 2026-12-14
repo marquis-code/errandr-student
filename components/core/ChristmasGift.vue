@@ -1,5 +1,5 @@
 <template>
-  <div class="christmas-gift" :class="{ 'is-open': isOpen }" aria-hidden="true">
+  <div class="christmas-gift" :class="{ 'is-open': isOpen }" role="button" tabindex="0" aria-label="Open the Christmas gift" @click="openGift" @keydown.enter.prevent="openGift" @keydown.space.prevent="openGift">
     <div class="gift-shadow" />
     <div class="gift-glow" />
 
@@ -98,7 +98,12 @@ onBeforeUnmount(() => {
   width: 230px;
   height: 250px;
   transform: rotate(-3deg);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .2s ease;
 }
+.christmas-gift:active { transform: rotate(-3deg) scale(.97); }
+.christmas-gift:focus-visible { outline: 2px solid #f26a2e; outline-offset: 8px; border-radius: 22px; }
 
 .gift-shadow {
   position: absolute;
@@ -236,19 +241,21 @@ onBeforeUnmount(() => {
 
 .gift-goodies {
   position: absolute;
-  z-index: 4;
+  z-index: 6;
   left: 50%;
   bottom: 152px;
   width: 0;
   height: 0;
   pointer-events: none;
+  transform: scale(1.14);
+  transform-origin: 50% 100%;
 }
 
 .gift-goodie {
   position: absolute;
   left: 0;
   bottom: 0;
-  font-size: 22px;
+  font-size: 29px;
   line-height: 1;
   opacity: 0;
   transform: translate(-50%, 0) scale(0.35);
@@ -336,12 +343,12 @@ onBeforeUnmount(() => {
 @media (max-width: 860px) {
   .gift-goodie {
     display: block;
-    font-size: 20px;
+    font-size: 26px;
   }
 
   .gift-goodies {
     bottom: 132px;
-    transform: scale(0.84);
+    transform: scale(1);
     transform-origin: 50% 100%;
   }
 }
