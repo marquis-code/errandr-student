@@ -517,6 +517,24 @@
           <div v-for="i in 3" :key="i" class="orec-skel" />
         </div>
 
+        <div v-else-if="!filteredOpenVendors.length" class="orec-empty">
+          <div class="orec-empty-art">
+            <span class="orec-empty-orbit" aria-hidden="true" />
+            <span class="orec-empty-icon"><UtensilsCrossed class="h-10 w-10" aria-hidden="true" /></span>
+            <span class="orec-empty-clock"><Clock class="h-4 w-4" aria-hidden="true" /> Kitchen break</span>
+          </div>
+          <div class="orec-empty-copy">
+            <p class="orec-empty-kicker">{{ openCategory === 'All' ? 'NOTHING OPEN THIS MINUTE' : `${openCategory.toUpperCase()} · CLOSED RIGHT NOW` }}</p>
+            <h3>{{ openCategory === 'All' ? 'The campus is taking a breather.' : `No ${openCategory.toLowerCase()} spots are open right now.` }}</h3>
+            <p>{{ openCategory === 'All' ? 'No stores are open at this moment. Check the opening times below, browse every Erranders store, or check back shortly.' : 'Try another category, see all categories, or browse the full store directory while these spots open up.' }}</p>
+            <div class="orec-empty-actions">
+              <button v-if="openCategory !== 'All'" type="button" class="is-orange" @click="openCategory = 'All'">Show all categories</button>
+              <NuxtLink to="/vendors" class="is-ghost">Browse all stores <ArrowRight class="h-4 w-4" aria-hidden="true" /></NuxtLink>
+            </div>
+            <div v-if="closedGroups.length" class="orec-empty-next"><span>Next opening</span><b>{{ closedGroups[0].time }}</b><small>{{ closedGroups[0].vendors[0]?.storeName ? cleanName(closedGroups[0].vendors[0].storeName) : 'Campus store' }}</small></div>
+          </div>
+        </div>
+
         <div v-else class="orec-grid">
           <NuxtLink v-if="heroVendor" :to="`/vendors/${heroVendor._id}`" class="orec-hero">
             <img v-if="vendorImage(heroVendor)" :src="vendorImage(heroVendor)" alt="" class="orec-hero-img" loading="lazy" />
@@ -4002,4 +4020,42 @@ useHead({
   .orec-mobile-item .orec-meta { color: rgba(255,255,255,.45); font-size: 8px; }
 }
 
+
+
+/* ===== Proper empty state for the open-stores shelf ===== */
+.orec-empty { position: relative; display: grid; grid-template-columns: .72fr 1.28fr; min-height: 350px; overflow: hidden; border-radius: 22px; background: #15100c; color: #fff; box-shadow: 0 18px 40px rgba(40,25,12,.12); }
+.orec-empty-art { position: relative; display: grid; place-items: center; overflow: hidden; background: #f26a2e; color: #15100c; }
+.orec-empty-art::before { content: ''; position: absolute; width: 270px; height: 270px; border-radius: 999px; border: 1px dashed rgba(21,16,12,.35); }
+.orec-empty-art::after { content: ''; position: absolute; width: 190px; height: 190px; border-radius: 999px; border: 1px solid rgba(21,16,12,.2); }
+.orec-empty-orbit { position: absolute; width: 380px; height: 380px; border-radius: 999px; border: 1px solid rgba(21,16,12,.14); }
+.orec-empty-icon { position: relative; z-index: 2; display: grid; place-items: center; width: 95px; height: 95px; border-radius: 999px; background: #15100c; color: #f26a2e; box-shadow: 0 18px 35px rgba(0,0,0,.2); }
+.orec-empty-icon svg { width: 43px; height: 43px; }
+.orec-empty-clock { position: absolute; z-index: 3; bottom: 25px; left: 50%; display: inline-flex; align-items: center; gap: 5px; transform: translateX(-50%); border-radius: 999px; background: #fffdf9; padding: 7px 11px; color: #4e2d1d; font-size: 8px; font-weight: 900; white-space: nowrap; box-shadow: 0 8px 18px rgba(0,0,0,.13); }
+.orec-empty-clock svg { width: 13px; height: 13px; color: #f26a2e; }
+.orec-empty-copy { display: flex; flex-direction: column; justify-content: center; padding: 34px 38px; }
+.orec-empty-kicker { margin: 0 0 9px; color: #f26a2e; font-size: 8px; font-weight: 900; letter-spacing: .16em; }
+.orec-empty-copy h3 { max-width: 560px; margin: 0; font-size: clamp(28px, 3.6vw, 43px); line-height: .98; font-weight: 900; letter-spacing: -.055em; }
+.orec-empty-copy > p:not(.orec-empty-kicker) { max-width: 520px; margin: 13px 0 0; color: #b9aca0; font-size: 11px; line-height: 1.6; }
+.orec-empty-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 22px; }
+.orec-empty-actions button, .orec-empty-actions a { display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; padding: 10px 14px; font: inherit; font-size: 9px; font-weight: 900; text-decoration: none; cursor: pointer; }
+.orec-empty-actions .is-orange { border: 0; background: #f26a2e; color: #fff; }
+.orec-empty-actions .is-ghost { border: 1px solid rgba(255,255,255,.24); color: #fff; }
+.orec-empty-next { display: inline-flex; align-items: baseline; gap: 7px; width: fit-content; margin-top: 21px; border-top: 1px solid rgba(255,255,255,.13); padding-top: 11px; }
+.orec-empty-next span { color: #8e8175; font-size: 8px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+.orec-empty-next b { color: #f26a2e; font-family: Georgia, serif; font-size: 19px; font-style: italic; }
+.orec-empty-next small { color: #9d9083; font-size: 8px; }
+@media (max-width: 700px) {
+  .orec-empty { grid-template-columns: 1fr; min-height: 0; border-radius: 18px; }
+  .orec-empty-art { min-height: 175px; }
+  .orec-empty-icon { width: 74px; height: 74px; }
+  .orec-empty-icon svg { width: 33px; height: 33px; }
+  .orec-empty-art::before { width: 200px; height: 200px; }
+  .orec-empty-art::after { width: 140px; height: 140px; }
+  .orec-empty-orbit { width: 280px; height: 280px; }
+  .orec-empty-clock { bottom: 15px; }
+  .orec-empty-copy { padding: 24px 20px 25px; }
+  .orec-empty-copy h3 { font-size: 31px; }
+  .orec-empty-copy > p:not(.orec-empty-kicker) { font-size: 12px; }
+  .orec-empty-actions button, .orec-empty-actions a { font-size: 11px; padding: 11px 14px; }
+}
 </style>
