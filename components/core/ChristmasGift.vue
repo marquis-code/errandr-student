@@ -335,7 +335,14 @@ onBeforeUnmount(() => {
    text. Keep the lid-and-glow moment and skip the goodies on small screens. */
 @media (max-width: 860px) {
   .gift-goodie {
-    display: none;
+    display: block;
+    font-size: 20px;
+  }
+
+  .gift-goodies {
+    bottom: 132px;
+    transform: scale(0.84);
+    transform-origin: 50% 100%;
   }
 }
 
