@@ -1,14 +1,14 @@
 <template>
   <!-- Navbar Wrapper -->
   <nav 
-    class="landing-nav fixed top-3 left-1/2 -translate-x-1/2 z-[60] w-[96%] max-w-[1540px] transition-all duration-500 rounded-full bg-[#14110e] border border-white/10 shadow-[0_12px_32px_rgba(20,17,14,.22)] py-2.5"
+    class="landing-nav fixed top-3 left-1/2 -translate-x-1/2 z-[60] w-[96%] max-w-[1540px] transition-all duration-500 rounded-full bg-white border border-[#e9e2d8] shadow-[0_10px_30px_rgba(20,17,14,.10)] py-2.5"
   >
     <div class="max-w-7xl mx-auto px-4 lg:px-10">
       <div class="flex justify-between items-center">
         <!-- Logo & Features Dropdown -->
         <div class="flex items-center gap-3 sm:gap-6">
           <NuxtLink to="/" class="flex items-center gap-3 group">
-            <img :src="logoLightWhite" alt="Erranders" class="landing-logo h-8 lg:h-8 w-auto object-contain transition-transform duration-500 group-hover:scale-105" />
+            <img :src="logoLight" alt="Erranders" class="landing-logo h-8 lg:h-8 w-auto object-contain transition-transform duration-500 group-hover:scale-105" />
           </NuxtLink>
           <button type="button" class="nav-location" @click="openPicker()">
             <span class="nav-location-pin"><MapPin class="h-4 w-4" aria-hidden="true" /></span>
@@ -712,4 +712,20 @@ html.dark .theme-switch .glyph-sun {
 .mm-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 20px; border-top: 1px solid #e5dbce; padding-top: 13px; }
 .mm-footer a, .mm-footer button { display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent; color: #14110e; font-size: 10px; font-weight: 800; text-decoration: none; }
 .mm-footer button { color: #d34e5c; }
+
+
+/* Light navigation shell */
+.landing-nav { background: #fff !important; border-color: #e9e2d8 !important; color: #14110e; }
+.nav-location { border-color: #f0c3a6; background: #fff7f2; color: #14110e; }
+.nav-location-copy b { color: #14110e; }
+.nav-location-copy small { color: #c25622; }
+.nav-features { border-color: #e5ddd2 !important; background: #f7f3ed !important; color: #4e4237 !important; }
+.nav-features:hover { border-color: #f0b897 !important; color: #b84c1e !important; }
+.nav-dashboard { color: #3d332b !important; }
+.nav-dashboard:hover { color: #e46432 !important; }
+.nav-cart { background: #f6f2ec !important; border-color: #e7dfd4 !important; }
+.nav-cart svg { color: #27211c !important; }
+.nav-wrapped { color: #fff !important; }
+.nav-menu { color: #15100c; }
+.landing-nav :deep(.nav-on-dark-text) { color: #3d332b !important; }
 </style>
