@@ -3780,7 +3780,9 @@ useHead({
   max-width: 1240px;
   margin: 0 auto;
   padding: 72px 24px 0;
-  background: #fbf8f3;
+  background: #faf1e7;
+  box-shadow: 0 0 0 100vmax #faf1e7;
+  clip-path: inset(0 -100vmax);
 }
 .hiw-top { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 64px; align-items: start; }
 .hiw-kicker { margin: 0 0 18px; color: #8c3f18; font-size: 9px; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; }
