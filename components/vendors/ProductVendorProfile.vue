@@ -3965,4 +3965,15 @@ onUnmounted(() => {
 .packs-subtotal::before { content: ''; position: absolute; left: 0; right: 0; bottom: 6px; border-bottom: 2px dotted #d8c9ba; z-index: 0; }
 .packs-subtotal > span { position: relative; z-index: 1; background: #fffdf9; padding-right: 9px; }
 .packs-subtotal > span:last-child { padding: 0 0 0 9px; }
+
+
+/* Keep quantity controls inside narrow mobile product cards */
+@media (max-width: 767px) {
+  .pcard-foot { flex-wrap: wrap; gap: 6px 4px; align-items: center; }
+  .pcard-foot > div:first-child { flex: 1 1 70px; min-width: 0; }
+  .pcard-foot > div:last-child { margin-left: auto; flex: 0 1 auto; min-width: 0; max-width: 100%; }
+  .pcard-foot .flex.items-center { gap: 2px !important; height: 32px !important; padding-left: 3px !important; padding-right: 3px !important; }
+  .pcard-foot .flex.items-center button { width: 24px !important; height: 24px !important; flex: none; }
+  .pcard-foot .flex.items-center span { width: 12px !important; min-width: 12px !important; font-size: 11px !important; }
+}
 </style>
