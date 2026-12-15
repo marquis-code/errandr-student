@@ -485,148 +485,93 @@
         </div>
       </section>
 
-      <CoreChristmasRibbonDivider />
-
-      <!-- Open right now + closed schedule -->
-      <section class="orec">
-        <div class="orec-head">
-          <div class="orec-head-copy">
-            <p class="orec-kicker"><span class="orec-live-dot" />{{ isChristmasSeason ? 'Christmas picks · open now' : 'Open now' }}</p>
-            <h2>Open <em>right now.</em></h2>
-          </div>
-          <div class="orec-head-actions">
-            <p class="orec-count">{{ filteredOpenVendors.length }} stores open</p>
-            <NuxtLink to="/vendors" class="orec-all">All stores <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></NuxtLink>
-          </div>
-        </div>
-
-        <div class="orec-filters" role="tablist" aria-label="Store categories">
-          <button
-            v-for="category in vendorCategories"
-            :key="category"
-            type="button"
-            class="orec-filter"
-            :class="{ 'is-active': openCategory === category }"
-            role="tab"
-            :aria-selected="openCategory === category"
-            @click="openCategory = category"
-          >{{ category }}</button>
-        </div>
-
-        <div v-if="loading" class="orec-loading">
-          <div v-for="i in 3" :key="i" class="orec-skel" />
-        </div>
-
-        <div v-else-if="!filteredOpenVendors.length" class="orec-empty">
-          <div class="orec-empty-art">
-            <span class="orec-empty-orbit" aria-hidden="true" />
-            <span class="orec-empty-icon"><UtensilsCrossed class="h-10 w-10" aria-hidden="true" /></span>
-            <span class="orec-empty-clock"><Clock class="h-4 w-4" aria-hidden="true" /> Kitchen break</span>
-          </div>
-          <div class="orec-empty-copy">
-            <p class="orec-empty-kicker">{{ openCategory === 'All' ? 'NOTHING OPEN THIS MINUTE' : `${openCategory.toUpperCase()} · CLOSED RIGHT NOW` }}</p>
-            <h3>{{ openCategory === 'All' ? 'The campus is taking a breather.' : `No ${openCategory.toLowerCase()} spots are open right now.` }}</h3>
-            <p>{{ openCategory === 'All' ? 'No stores are open at this moment. Check the opening times below, browse every Erranders store, or check back shortly.' : 'Try another category, see all categories, or browse the full store directory while these spots open up.' }}</p>
-            <div class="orec-empty-actions">
-              <button v-if="openCategory !== 'All'" type="button" class="is-orange" @click="openCategory = 'All'">Show all categories</button>
-              <NuxtLink to="/vendors" class="is-ghost">Browse all stores <ArrowRight class="h-4 w-4" aria-hidden="true" /></NuxtLink>
-            </div>
-            <div v-if="closedGroups.length" class="orec-empty-next"><span>Next opening</span><b>{{ closedGroups[0].time }}</b><small>{{ closedGroups[0].vendors[0]?.storeName ? cleanName(closedGroups[0].vendors[0].storeName) : 'Campus store' }}</small></div>
+      <!-- Discover shelves: Recommended / New / Trending -->
+      <section class="disc">
+        <div class="disc-top">
+          <p class="disc-eyebrow">DISCOVER ON CAMPUS</p>
+          <div class="disc-tabs" role="tablist" aria-label="Discover vendors">
+            <button type="button" class="disc-tab" :class="{ 'is-active': discoverTab === 'recommended' }" role="tab" :aria-selected="discoverTab === 'recommended'" @click="jumpDiscover('recommended')">
+              <Heart class="h-3.5 w-3.5" aria-hidden="true" /> Recommended
+            </button>
+            <button type="button" class="disc-tab is-new" :class="{ 'is-active': discoverTab === 'new' }" role="tab" :aria-selected="discoverTab === 'new'" @click="jumpDiscover('new')">
+              <Sparkles class="h-3.5 w-3.5" aria-hidden="true" /> New to Erranders <span class="disc-tab-badge">New</span>
+            </button>
+            <button type="button" class="disc-tab" :class="{ 'is-active': discoverTab === 'trending' }" role="tab" :aria-selected="discoverTab === 'trending'" @click="jumpDiscover('trending')">
+              <Flame class="h-3.5 w-3.5" aria-hidden="true" /> Trending
+            </button>
           </div>
         </div>
 
-        <div v-else class="orec-grid">
-          <NuxtLink v-if="heroVendor" :to="`/vendors/${heroVendor._id}`" class="orec-hero">
-            <img v-if="vendorImage(heroVendor)" :src="vendorImage(heroVendor)" alt="" class="orec-hero-img" loading="lazy" />
-            <div v-else class="orec-photo-fallback is-dark">Store photo</div>
-            <div class="orec-hero-shade" />
-            <div class="orec-badges"><span class="orec-badge is-orange">New</span><span class="orec-badge">Fastest right now</span></div>
-            <div class="orec-hero-copy">
-              <p class="orec-name">{{ cleanName(heroVendor.storeName) }}</p>
-              <p class="orec-meta">{{ categoryLabel(heroVendor.category) }} <span>·</span> <Clock class="h-3 w-3" aria-hidden="true" /> {{ heroVendor.preparationTime || 20 }} min</p>
-            </div>
-            <span class="orec-round-arrow"><ArrowUpRight class="h-4 w-4" aria-hidden="true" /></span>
-          </NuxtLink>
-          <div v-else class="orec-hero is-empty"><div class="orec-photo-fallback is-dark">No open stores in this category</div></div>
+        <div v-if="loading" class="disc-skeleton-wrap">
+          <div v-for="i in 4" :key="`disc-sk-${i}`" class="disc-skeleton" />
+        </div>
 
-          <div class="orec-side">
-            <NuxtLink v-if="featuredVendor" :to="`/vendors/${featuredVendor._id}`" class="orec-feature">
-              <div class="orec-feature-media">
-                <img v-if="vendorImage(featuredVendor)" :src="vendorImage(featuredVendor)" alt="" loading="lazy" />
-                <div v-else class="orec-photo-fallback">Store photo</div>
-              </div>
-              <div class="orec-feature-copy">
-                <div class="orec-feature-top"><span class="orec-badge is-orange">New</span><span class="orec-time"><Clock class="h-3 w-3" aria-hidden="true" />{{ featuredVendor.preparationTime || 15 }} min</span></div>
-                <p class="orec-name">{{ cleanName(featuredVendor.storeName) }}</p>
-                <p class="orec-meta">{{ categoryLabel(featuredVendor.category) }}</p>
-                <span class="orec-order-now">Order now <ArrowRight class="h-3 w-3" aria-hidden="true" /></span>
-              </div>
-            </NuxtLink>
-            <div v-else class="orec-feature is-empty"><div class="orec-photo-fallback">Store photo</div><div class="orec-feature-copy"><p class="orec-name">More stores soon</p></div></div>
+        <div v-else-if="!openVendors.length" class="disc-empty">
+          <span class="disc-empty-icon"><UtensilsCrossed class="h-6 w-6" aria-hidden="true" /></span>
+          <div>
+            <p class="disc-empty-kicker">DISCOVER ON CAMPUS</p>
+            <h3>Nothing is open at this minute.</h3>
+            <p>Browse every store to see who is back soon, or check again in a little while.</p>
+            <NuxtLink to="/vendors" class="disc-see">Browse all stores <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></NuxtLink>
+          </div>
+        </div>
 
-            <div class="orec-side-bottom">
-              <NuxtLink v-if="thirdVendor" :to="`/vendors/${thirdVendor._id}`" class="orec-small">
-                <div class="orec-small-media">
-                  <img v-if="vendorImage(thirdVendor)" :src="vendorImage(thirdVendor)" alt="" loading="lazy" />
-                  <div v-else class="orec-photo-fallback">Store photo</div>
-                  <span class="orec-badge is-orange">New</span>
-                  <span class="orec-mini-time">{{ thirdVendor.preparationTime || 15 }} min</span>
+        <div v-else class="disc-shelves">
+          <section v-for="shelf in discoverShelves" :id="`disc-${shelf.key}`" :key="shelf.key" class="disc-shelf" :class="`is-${shelf.variant}`">
+            <div class="disc-panel-head">
+              <div class="disc-panel-head-copy">
+                <span v-if="shelf.icon" class="disc-panel-icon"><component :is="shelf.icon" class="h-5 w-5" aria-hidden="true" /></span>
+                <div>
+                  <h2>{{ shelf.title }} <em>{{ shelf.accent }}</em></h2>
+                  <p>{{ shelf.subtitle }}</p>
                 </div>
-                <p class="orec-name">{{ cleanName(thirdVendor.storeName) }}</p>
-                <p class="orec-meta">{{ categoryLabel(thirdVendor.category) }}</p>
-              </NuxtLink>
-              <div v-else class="orec-small is-empty"><div class="orec-photo-fallback">Store photo</div><p class="orec-name">More stores soon</p></div>
-
-              <NuxtLink to="/vendors" class="orec-more">
-                <p>Hungry for<br /><em>more?</em></p>
-                <span>See every store <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></span>
-              </NuxtLink>
+              </div>
+              <NuxtLink to="/vendors" class="disc-see">See all <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></NuxtLink>
             </div>
-          </div>
-        </div>
 
-        <div v-if="filteredClosedVendors.length" class="orec-closed">
-          <div class="orec-closed-head">
-            <div>
-              <h2>Closed <em>now.</em></h2>
-              <p>Back soon. {{ openCategory === 'All' ? 'Here is when each one opens.' : 'Earliest first.' }}</p>
-            </div>
-            <button type="button" class="orec-hide" @click="showClosed = !showClosed">{{ showClosed ? 'Hide' : 'Show' }}</button>
-          </div>
+            <div class="disc-rail-wrap">
+              <div class="disc-rail" :ref="(el) => setDiscoverRail(el, shelf.key)">
+                <article v-for="(vendor, vendorIndex) in shelf.vendors" :key="vendor._id" class="disc-card">
+                  <NuxtLink :to="`/vendors/${vendor._id}`" class="disc-card-link">
+                    <div class="disc-card-media">
+                      <img v-if="vendorImage(vendor)" :src="vendorImage(vendor)" :alt="cleanName(vendor.storeName)" loading="lazy" />
+                      <div v-else class="disc-photo-fallback">Store photo</div>
+                      <span v-if="shelf.badge" class="disc-badge" :class="{ 'is-new': shelf.badge === 'New' }">{{ shelf.badge }}</span>
+                      <span class="disc-time"><Clock class="h-3 w-3" aria-hidden="true" /> {{ vendor.preparationTime || 15 }} min</span>
+                      <span v-if="shelf.ranked" class="disc-rank">{{ vendorIndex + 1 }}</span>
+                    </div>
+                    <div class="disc-card-body">
+                      <div class="disc-card-title">
+                        <h3>{{ cleanName(vendor.storeName) }}</h3>
+                        <span v-if="shelf.showRating" class="disc-rating"><Star class="h-3 w-3" aria-hidden="true" /> {{ Number(vendor.rating || 5).toFixed(1) }}</span>
+                      </div>
+                      <p class="disc-card-meta">
+                        <span>{{ categoryLabel(vendor.category) }}</span>
+                        <span class="disc-meta-dot" aria-hidden="true">·</span>
+                        <span class="disc-open"><i /> {{ vendor.isOpen === false ? 'Closed' : 'Open now' }}</span>
+                      </p>
+                      <p v-if="shelf.key === 'new'" class="disc-no-reviews">No reviews yet</p>
+                    </div>
+                  </NuxtLink>
+                  <button type="button" class="disc-fav" :class="{ 'is-fav': isVendorFavorited(String(vendor._id)) }" :aria-label="favoriteLabel(vendor)" @click.stop="toggleVendorFavorite(vendor)">
+                    <Heart class="h-4 w-4" :fill="isVendorFavorited(String(vendor._id)) ? 'currentColor' : 'none'" aria-hidden="true" />
+                  </button>
+                </article>
 
-          <div v-if="showClosed" class="orec-closed-groups">
-            <div v-for="group in closedGroups" :key="group.time" class="orec-closed-group">
-              <p class="orec-open-time">{{ group.time }}<span class="orec-time-dot" /></p>
-              <div class="orec-closed-list">
-                <NuxtLink v-for="vendor in group.vendors" :key="vendor._id" :to="`/vendors/${vendor._id}`" class="orec-closed-item">
-                  <div class="orec-closed-photo">
-                    <img v-if="vendorImage(vendor)" :src="vendorImage(vendor)" alt="" loading="lazy" />
-                    <span v-else>Photo</span>
-                    <b class="orec-mobile-open">Opens {{ group.time }}</b>
-                  </div>
-                  <div><p class="orec-name">{{ cleanName(vendor.storeName) }}</p><p class="orec-meta">{{ categoryLabel(vendor.category) }}</p></div>
+                <NuxtLink v-if="shelf.key === 'new'" to="/vendors" class="disc-card disc-new-cta">
+                  <p>Be the first to<br /><em>order.</em></p>
+                  <span>See all new <ArrowRight class="h-4 w-4" aria-hidden="true" /></span>
                 </NuxtLink>
               </div>
+              <button type="button" class="disc-arrow" :aria-label="`Scroll ${shelf.title} stores`" @click="scrollDiscover(shelf.key, 1)">
+                <ArrowRight class="h-4 w-4" aria-hidden="true" />
+              </button>
             </div>
-          </div>
-
-          <div v-if="showClosed" class="orec-closed-mobile">
-            <NuxtLink v-for="vendor in filteredClosedVendors" :key="`m-${vendor._id}`" :to="`/vendors/${vendor._id}`" class="orec-mobile-item">
-              <div class="orec-mobile-photo">
-                <img v-if="vendorImage(vendor)" :src="vendorImage(vendor)" alt="" loading="lazy" />
-                <span v-else>Photo</span>
-                <b>Opens {{ openTime(vendor) }}</b>
-              </div>
-              <p class="orec-name">{{ cleanName(vendor.storeName) }}</p>
-              <p class="orec-meta">{{ categoryLabel(vendor.category) }}</p>
-            </NuxtLink>
-          </div>
+          </section>
         </div>
       </section>
 
-      <CoreChristmasRibbonDivider />
-
-      <!-- How it works + more ways: editorial two-column layout. -->
+            <!-- How it works + more ways: editorial two-column layout. -->
       <section class="hiw">
         <div class="hiw-top">
           <div class="hiw-intro">
@@ -726,11 +671,12 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { onClickOutside } from '@vueuse/core';
-import { ArrowRight, ArrowUpRight, ChevronDown, MapPin, Moon, PackageSearch, Repeat, Search, Star, Sun, Tag, Users, UtensilsCrossed } from 'lucide-vue-next';
+import { ArrowRight, ArrowUpRight, ChevronDown, Clock, Flame, Heart, MapPin, Moon, PackageSearch, Repeat, Search, Sparkles, Star, Sun, Tag, Users, UtensilsCrossed } from 'lucide-vue-next';
 import LandingNavbar from '@/components/LandingNavbar.vue';
 import { useLandingPage } from '@/composables/modules/landing';
 import { useUser } from '@/composables/modules/auth/user';
 import { useInstitution } from '@/composables/useInstitution';
+import { useFavorites } from '@/composables/modules/favorites';
 import { vendors_api } from '@/api_factory/modules/vendors';
 import { GATEWAY_ENDPOINT } from '@/api_factory/axios.config';
 
@@ -738,6 +684,7 @@ definePageMeta({ layout: false });
 
 const { loading, onlineVendors, fetchHomeData } = useLandingPage();
 const { isLoggedIn } = useUser();
+const { fetchFavorites, toggleFavorite, isVendorFavorited } = useFavorites();
 const { institution, openPicker } = useInstitution();
 const showStartGroupModal = ref(false);
 
@@ -1281,6 +1228,84 @@ const newVendors = computed(() => {
     .slice(0, 6);
 });
 
+const discoverTab = ref<'recommended' | 'new' | 'trending'>('recommended');
+const discoverRailEls = new Map<string, HTMLElement>();
+const setDiscoverRail = (el: any, key: string) => {
+  if (el) discoverRailEls.set(key, el as HTMLElement);
+  else discoverRailEls.delete(key);
+};
+const scrollDiscover = (key: string, direction: number) => {
+  const el = discoverRailEls.get(key);
+  if (!el) return;
+  el.scrollBy({ left: direction * Math.max(el.clientWidth * 0.8, 300), behavior: 'smooth' });
+};
+const jumpDiscover = (key: 'recommended' | 'new' | 'trending') => {
+  discoverTab.value = key;
+  if (typeof document !== 'undefined') {
+    document.getElementById(`disc-${key}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+};
+const favoriteLabel = (vendor: any) => `${isVendorFavorited(String(vendor._id)) ? 'Remove' : 'Add'} ${cleanName(vendor.storeName)} ${isVendorFavorited(String(vendor._id)) ? 'from' : 'to'} favourites`;
+const toggleVendorFavorite = async (vendor: any) => {
+  if (!isLoggedIn.value) return;
+  await toggleFavorite({ vendorId: String(vendor._id) });
+};
+const recommendedVendors = computed(() => [...(openVendors.value || [])].slice(0, 8));
+const newShelfVendors = computed(() => {
+  const fresh = newVendors.value || [];
+  if (fresh.length) return fresh.slice(0, 3);
+  return [...(openVendors.value || [])]
+    .sort((a: any, b: any) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
+    .slice(0, 3);
+});
+const trendingVendors = computed(() =>
+  [...(openVendors.value || [])]
+    .sort((a: any, b: any) => {
+      const orders = Number(b.totalOrders || 0) - Number(a.totalOrders || 0);
+      if (orders !== 0) return orders;
+      return Number(b.rating || 0) - Number(a.rating || 0);
+    })
+    .slice(0, 4),
+);
+const discoverShelves = computed(() => [
+  {
+    key: 'recommended',
+    variant: 'light',
+    title: 'Recommended',
+    accent: 'for you.',
+    subtitle: 'Featured vendors, open and ready to deliver.',
+    vendors: recommendedVendors.value,
+    badge: 'Featured',
+    showRating: true,
+    ranked: false,
+    icon: null as any,
+  },
+  {
+    key: 'new',
+    variant: 'new',
+    title: 'New to',
+    accent: 'Erranders.',
+    subtitle: 'Just joined. Fresh vendors, no reviews yet.',
+    vendors: newShelfVendors.value,
+    badge: 'New',
+    showRating: false,
+    ranked: false,
+    icon: Sparkles,
+  },
+  {
+    key: 'trending',
+    variant: 'dark',
+    title: 'Trending',
+    accent: 'this week.',
+    subtitle: 'What students are ordering most right now.',
+    vendors: trendingVendors.value,
+    badge: '',
+    showRating: true,
+    ranked: true,
+    icon: Flame,
+  },
+]);
+
 const closedVendors = computed(() =>
   (onlineVendors.value || []).filter((v: any) => v?.isOpen === false),
 );
@@ -1358,6 +1383,7 @@ onMounted(() => {
   // The slide carousel stays off while its tabs and pause control are hidden.
   running.value = false;
   fetchHomeData();
+  fetchFavorites();
   showBlackFriday.value = blackFridayWindow();
   if (showBlackFriday.value) {
     startBlackFridayClock();
@@ -4057,5 +4083,128 @@ useHead({
   .orec-empty-copy h3 { font-size: 31px; }
   .orec-empty-copy > p:not(.orec-empty-kicker) { font-size: 12px; }
   .orec-empty-actions button, .orec-empty-actions a { font-size: 11px; padding: 11px 14px; }
+}
+
+
+/* ===== Discover on campus: Recommended / New / Trending ===== */
+.disc { max-width: 1180px; margin: 0 auto; padding: 52px 24px 18px; }
+.disc-top { margin-bottom: 24px; }
+.disc-eyebrow { margin: 0 0 11px; color: #b55425; font-size: 8px; font-weight: 900; letter-spacing: .16em; }
+.disc-tabs { display: flex; align-items: center; gap: 8px; overflow-x: auto; width: fit-content; max-width: 100%; padding-bottom: 2px; scrollbar-width: none; }
+.disc-tabs::-webkit-scrollbar { display: none; }
+.disc-tab { display: inline-flex; align-items: center; gap: 6px; flex: none; border: 1px solid #e4d9cc; border-radius: 999px; background: #fffdf9; padding: 10px 17px; color: #30271f; font: inherit; font-size: 12px; font-weight: 800; white-space: nowrap; cursor: pointer; transition: background .18s ease, color .18s ease, border-color .18s ease; }
+.disc-tab:hover { border-color: #cbb9a7; }
+.disc-tab.is-active { background: #15100c; border-color: #15100c; color: #fff; }
+.disc-tab.is-new { background: #f26a2e; border-color: #f26a2e; color: #17110c; }
+.disc-tab.is-new.is-active { background: #15100c; border-color: #15100c; color: #fff; }
+.disc-tab-badge { border-radius: 999px; background: #15100c; padding: 3px 7px; color: #fff; font-size: 7px; font-weight: 900; letter-spacing: .02em; }
+.disc-tab.is-new.is-active .disc-tab-badge { background: #f26a2e; color: #17110c; }
+.disc-shelves { display: flex; flex-direction: column; gap: 26px; }
+.disc-shelf { min-width: 0; }
+.disc-shelf.is-new, .disc-shelf.is-dark { border-radius: 28px; padding: 28px 24px 22px; }
+.disc-shelf.is-new { background: #fff3e9; }
+.disc-shelf.is-dark { background: #15100c; color: #fff; }
+.disc-panel-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 19px; }
+.disc-panel-head-copy { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.disc-panel-icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 12px; background: #f26a2e; color: #17110c; }
+.disc-shelf.is-dark .disc-panel-icon { background: rgba(255,255,255,.06); color: #f26a2e; }
+.disc-panel-head h2 { margin: 0; color: #15100c; font-size: clamp(30px, 3.5vw, 42px); line-height: .94; font-weight: 900; letter-spacing: -.065em; }
+.disc-panel-head h2 em { margin-left: .1em; color: #f26a2e; font-family: Georgia, 'Times New Roman', serif; font-weight: 400; font-style: italic; letter-spacing: -.055em; }
+.disc-shelf.is-dark .disc-panel-head h2 { color: #fff; }
+.disc-panel-head p { margin: 8px 0 0; color: #7e6f60; font-size: 12px; font-weight: 600; line-height: 1.4; }
+.disc-shelf.is-dark .disc-panel-head p { color: #b6a79a; }
+.disc-see { display: inline-flex; align-items: center; gap: 5px; flex: none; color: #b95423; font-size: 11px; font-weight: 900; text-decoration: none; white-space: nowrap; }
+.disc-shelf.is-dark .disc-see { color: #f26a2e; }
+.disc-rail-wrap { position: relative; }
+.disc-rail { display: flex; gap: 14px; overflow-x: auto; padding: 2px 2px 5px; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.disc-rail::-webkit-scrollbar { display: none; }
+.disc-card { position: relative; flex: 0 0 calc((100% - 42px) / 4); min-width: 0; scroll-snap-align: start; border: 1px solid #eee4d8; border-radius: 18px; background: #fff; overflow: hidden; box-shadow: 0 8px 22px rgba(50,30,12,.05); transition: transform .2s ease, box-shadow .2s ease; }
+.disc-card:hover { transform: translateY(-2px); box-shadow: 0 13px 28px rgba(50,30,12,.1); }
+.disc-card-link { display: block; color: inherit; text-decoration: none; }
+.disc-shelf.is-dark .disc-card { border-color: rgba(255,255,255,.09); background: #1b1510; color: #fff; box-shadow: none; }
+.disc-shelf.is-dark .disc-card-media::after { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(21,16,12,.08), rgba(21,16,12,.48)); pointer-events: none; }
+.disc-card-media { position: relative; aspect-ratio: 1.45; overflow: hidden; background: #efe7db; }
+.disc-card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.disc-photo-fallback { display: grid; place-items: center; width: 100%; height: 100%; color: #b7a99a; font-size: 9px; font-weight: 600; background: linear-gradient(135deg, #f4ede4, #e9dfd2); }
+.disc-shelf.is-dark .disc-photo-fallback { color: #9a8b7e; background: #2b211a; }
+.disc-badge { position: absolute; top: 10px; left: 10px; border-radius: 999px; background: #fffdf9; padding: 5px 9px; color: #3e3023; font-size: 8px; font-weight: 900; line-height: 1; box-shadow: 0 3px 9px rgba(40,25,12,.1); }
+.disc-badge.is-new { background: #f26a2e; color: #17110c; }
+.disc-time { position: absolute; bottom: 10px; left: 10px; display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; background: #15100c; padding: 5px 9px; color: #fff; font-size: 8px; font-weight: 900; line-height: 1; }
+.disc-fav { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 31px; height: 31px; border: 0; border-radius: 999px; background: rgba(34,26,19,.56); color: #fff; cursor: pointer; backdrop-filter: blur(5px); transition: background .18s ease, color .18s ease; }
+.disc-fav:hover { background: rgba(34,26,19,.82); }
+.disc-fav.is-fav { background: #fff; color: #f26a2e; }
+.disc-rank { z-index: 2; position: absolute; right: 10px; bottom: -9px; color: #fff; font-family: Georgia, 'Times New Roman', serif; font-size: 61px; font-style: italic; font-weight: 400; line-height: 1; text-shadow: 0 4px 20px rgba(0,0,0,.3); }
+.disc-card-body { padding: 12px 13px 14px; }
+.disc-card-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.disc-card-title h3 { margin: 0; color: #15100c; font-size: 14px; line-height: 1.14; font-weight: 900; letter-spacing: -.025em; }
+.disc-shelf.is-dark .disc-card-title h3 { color: #fff; }
+.disc-rating { display: inline-flex; align-items: center; gap: 3px; flex: none; color: #3e342b; font-size: 9px; font-weight: 900; line-height: 1.3; }
+.disc-rating svg { color: #f2a229; fill: #f2a229; }
+.disc-shelf.is-dark .disc-rating { color: #fff; }
+.disc-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 6px 0 0; color: #8a7b6d; font-size: 9px; font-weight: 700; }
+.disc-meta-dot { color: #c5b5a5; }
+.disc-open { display: inline-flex; align-items: center; gap: 4px; color: #2f8a50; }
+.disc-open i { width: 5px; height: 5px; border-radius: 999px; background: #3db76b; }
+.disc-shelf.is-dark .disc-card-meta { color: #b3a294; }
+.disc-shelf.is-dark .disc-open { color: #5ed58a; }
+.disc-shelf.is-dark .disc-open i { background: #5ed58a; }
+.disc-no-reviews { margin: 8px 0 0; color: #b65b28; font-size: 8px; font-weight: 800; }
+.disc-new-cta { display: flex; flex-direction: column; justify-content: space-between; min-height: 250px; border: 0; border-radius: 18px; background: #f26a2e; padding: 22px; color: #17110c; text-decoration: none; box-shadow: none; }
+.disc-new-cta p { margin: 0; font-size: 27px; line-height: .97; font-weight: 900; letter-spacing: -.055em; }
+.disc-new-cta em { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-weight: 400; letter-spacing: -.04em; }
+.disc-new-cta span { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 900; }
+.disc-arrow { position: absolute; top: 47%; right: -7px; z-index: 4; display: grid; place-items: center; width: 35px; height: 35px; transform: translateY(-50%); border: 1px solid #eee4d8; border-radius: 999px; background: #fff; color: #33281f; box-shadow: 0 7px 20px rgba(40,25,12,.16); cursor: pointer; }
+.disc-arrow:hover { background: #f26a2e; border-color: #f26a2e; color: #fff; }
+.disc-skeleton-wrap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.disc-skeleton { height: 290px; border-radius: 18px; background: linear-gradient(90deg, #f0e7db 25%, #f8f1e9 50%, #f0e7db 75%); background-size: 200% 100%; animation: discShimmer 1.4s infinite; }
+@keyframes discShimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.disc-empty { display: flex; align-items: center; gap: 16px; border: 1px solid #eadfd2; border-radius: 20px; background: #fffdf9; padding: 26px; }
+.disc-empty-icon { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 15px; background: #fff0e5; color: #d95b20; }
+.disc-empty-kicker { margin: 0 0 5px; color: #b55425; font-size: 7px; font-weight: 900; letter-spacing: .14em; }
+.disc-empty h3 { margin: 0; color: #17110c; font-size: 22px; font-weight: 900; letter-spacing: -.04em; }
+.disc-empty p { max-width: 460px; margin: 6px 0 9px; color: #7d6f61; font-size: 11px; line-height: 1.5; }
+
+@media (max-width: 1023px) {
+  .disc { padding-left: 18px; padding-right: 18px; }
+  .disc-panel-head h2 { font-size: clamp(28px, 4vw, 36px); }
+  .disc-card { flex-basis: calc((100% - 28px) / 3); }
+}
+@media (max-width: 640px) {
+  .disc { padding: 34px 14px 10px; }
+  .disc-top { margin-bottom: 19px; }
+  .disc-eyebrow { margin-bottom: 9px; font-size: 7px; letter-spacing: .15em; }
+  .disc-tabs { gap: 6px; width: 100%; }
+  .disc-tab { padding: 9px 12px; font-size: 10px; }
+  .disc-tab-badge { padding: 2px 5px; font-size: 6px; }
+  .disc-shelves { gap: 18px; }
+  .disc-shelf.is-new, .disc-shelf.is-dark { border-radius: 22px; padding: 18px 14px 15px; }
+  .disc-panel-head { align-items: flex-start; gap: 9px; margin-bottom: 14px; }
+  .disc-panel-head-copy { gap: 9px; }
+  .disc-panel-icon { width: 33px; height: 33px; border-radius: 10px; }
+  .disc-panel-head h2 { font-size: 30px; }
+  .disc-shelf.is-light .disc-panel-head h2 em, .disc-shelf.is-new .disc-panel-head h2 em { display: block; margin-left: 0; }
+  .disc-panel-head p { margin-top: 6px; font-size: 10.5px; }
+  .disc-see { padding-top: 3px; font-size: 9.5px; }
+  .disc-rail { gap: 11px; padding-bottom: 4px; }
+  .disc-card { flex-basis: calc((100% - 11px) / 2); border-radius: 15px; box-shadow: 0 6px 16px rgba(50,30,12,.05); }
+  .disc-card-media { aspect-ratio: 1.18; }
+  .disc-card-body { padding: 9px 9px 11px; }
+  .disc-card-title { gap: 5px; }
+  .disc-card-title h3 { font-size: 11.5px; }
+  .disc-rating { font-size: 8px; }
+  .disc-card-meta { gap: 4px; margin-top: 5px; font-size: 8px; }
+  .disc-badge { top: 7px; left: 7px; padding: 4px 7px; font-size: 6.5px; }
+  .disc-time { bottom: 7px; left: 7px; padding: 4px 7px; font-size: 6.5px; }
+  .disc-fav { top: 7px; right: 7px; width: 26px; height: 26px; }
+  .disc-rank { right: 7px; bottom: -7px; font-size: 48px; }
+  .disc-arrow { display: none; }
+  .disc-new-cta { min-height: 190px; border-radius: 15px; padding: 15px; }
+  .disc-new-cta p { font-size: 21px; }
+  .disc-new-cta span { font-size: 8px; }
+  .disc-skeleton-wrap { grid-template-columns: repeat(2, 1fr); gap: 11px; }
+  .disc-skeleton { height: 220px; }
+  .disc-empty { align-items: flex-start; padding: 18px; }
+  .disc-empty h3 { font-size: 19px; }
+  .disc-empty p { font-size: 10px; }
 }
 </style>
