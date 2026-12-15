@@ -3855,8 +3855,9 @@ onUnmounted(() => {
 .vendor-profile-page { background-color: #fdf6ef; background-image: radial-gradient(rgba(105,72,38,.1) 1px, transparent 1px); background-size: 22px 22px; --vp-bg: transparent; --vp-surface: #fffdf9; --vp-soft: #f7eee4; --vp-line: #e8ded2; --vp-control-border: #e4d8ca; --vp-ink: #17110c; --vp-mute: #827365; }
 .vendor-shell { background: transparent; }
 .vendor-profile-page :deep(.max-w-\[1400px\]) { max-width: 1180px !important; }
+.vendor-profile-page { padding-top: 18px; }
 .hero { max-width: 1180px; margin: 0 auto; padding: 0 16px 10px; background: transparent; }
-.hero-topbar { max-width: 1180px; margin: 0 auto 13px; padding: 0; }
+.hero-topbar { max-width: 1180px; margin: 0 auto 16px; padding: 0; }
 .hero-nav-btn { height: 38px; padding: 0 15px; border: 1px solid #e4d8ca; border-radius: 999px; background: #fffdf9; color: #17110c; font-size: 11px; font-weight: 800; }
 .hero-actions-right { gap: 6px; }
 .hero-btn { width: 40px; height: 40px; border: 0; border-radius: 999px; background: #17110c; color: #fff; }
@@ -3914,6 +3915,7 @@ onUnmounted(() => {
   .pcard-media { height: 202px; }
 }
 @media (max-width: 767px) {
+  .vendor-profile-page { padding-top: 10px; }
   .hero { padding: 0 12px 8px; }
   .hero-topbar { margin-bottom: 9px; }
   .hero-nav-btn { height: 36px; padding: 0 13px; background: #fffdf9; }
