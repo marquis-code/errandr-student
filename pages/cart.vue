@@ -300,7 +300,7 @@
               <div class="cart-step-heading cart-checkout-heading">
                 <div>
                   <h1>Almost <em>there.</em></h1>
-                  <p>One last look at where it is going and how you are paying.</p>
+                  <p>Almost done — tell us where to drop it and how you’re paying.</p>
                 </div>
               </div>
 
@@ -1071,8 +1071,8 @@
             <div v-if="!groupOrder" class="hidden relative overflow-hidden bg-gray-900 rounded-[1.5rem] p-5 mb-4 items-center justify-between cursor-pointer active:scale-[0.98] transition-all group border border-gray-800" @click="showStartGroupModal = true">
               <div class="absolute -right-4 -top-4 w-32 h-32 bg-parentPrimary/20 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-700"></div>
               <div class="flex-1 relative z-10">
-                <h4 class="text-sm font-black text-white mb-1 flex items-center gap-2">Start a Group Order <Users class="w-4 h-4" aria-hidden="true" /></h4>
-                <p class="text-xs font-medium text-white/90 leading-relaxed">Turn this cart into a group pool — invite friends &amp; split delivery!</p>
+                <h4 class="text-sm font-black text-white mb-1 flex items-center gap-2">Order together, pay less <Users class="w-4 h-4" aria-hidden="true" /></h4>
+                <p class="text-xs font-medium text-white/90 leading-relaxed">Turn this cart into a group pool and share the delivery fee with your friends.</p>
               </div>
               <div class="w-10 h-10 rounded-full bg-white/10 backdrop-blur-md text-white flex items-center justify-center shrink-0 ml-4 relative z-10">
                 <Users class="w-4 h-4" />
@@ -1087,7 +1087,7 @@
                 <div class="card-icon">
                   <Receipt class="w-4 h-4" aria-hidden="true" />
                 </div>
-                <h3 class="card-title">Order summary</h3>
+                <h3 class="card-title">Your order at a glance</h3>
               </div>
               <div class="p-4 sm:p-5 space-y-3">
                 <pre v-if="cartDebug" class="max-h-40 overflow-auto rounded-lg bg-gray-50 p-2 text-[9px] leading-tight text-gray-600">{{ cartDebug }}</pre>
@@ -1104,7 +1104,7 @@
                   <span class="text-gray-900 font-bold">₦{{ computedTotalPackagingFee.toLocaleString() }}</span>
                 </div>
                 <div class="flex justify-between items-center text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors">
-                  <span>Service Charge</span>
+                  <span>Service charge</span>
                   <span class="text-gray-900 font-bold">₦{{ computedTotalServiceFee.toLocaleString() }}</span>
                 </div>
                 <div v-if="isBirthday" class="flex justify-between items-center text-sm font-bold text-[#008950]">
@@ -1344,7 +1344,7 @@
               <div v-if="cartStore.allVendorIds.value.length > 0" class="cart-step-heading">
                 <div>
                   <h1>{{ groupOrder ? 'Your personal' : 'Your' }} <em>{{ groupOrder ? 'items.' : 'order.' }}</em></h1>
-                  <p>{{ groupOrder ? 'Adjust your own items below — changes sync with the group' : 'Review your items before checkout.' }}</p>
+                  <p>{{ groupOrder ? 'Adjust your own items below — changes sync with the group' : 'Check your items — then we’ll get them moving.' }}</p>
                 </div>
                 <button @click="goBack" class="cart-edit-btn">Edit</button>
               </div>
@@ -1454,8 +1454,8 @@
               <div v-if="!groupOrder" class="cart-group-banner relative overflow-hidden bg-gray-900 rounded-[1.5rem] p-5 flex items-center justify-between cursor-pointer hover:shadow-xl hover:-translate-y-1 transition-all group border border-gray-800" @click="showStartGroupModal = true">
                 <div class="absolute -right-4 -top-4 w-32 h-32 bg-parentPrimary/20 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-700"></div>
                 <div class="flex-1 relative z-10">
-                  <h4 class="text-sm font-black text-white mb-1 flex items-center gap-2">Start a Group Order <Users class="w-4 h-4" aria-hidden="true" /></h4>
-                  <p class="text-xs font-medium text-white/90 leading-relaxed">Turn this cart into a group pool — invite friends &amp; split delivery!</p>
+                  <h4 class="text-sm font-black text-white mb-1 flex items-center gap-2">Order together, pay less <Users class="w-4 h-4" aria-hidden="true" /></h4>
+                  <p class="text-xs font-medium text-white/90 leading-relaxed">Turn this cart into a group pool and share the delivery fee with your friends.</p>
                 </div>
                 <div class="w-10 h-10 rounded-full bg-white/10 backdrop-blur-md text-white flex items-center justify-center shrink-0 ml-4 group-hover:bg-parentPrimary transition-colors relative z-10">
                   <Users class="w-4 h-4" />
@@ -1480,7 +1480,7 @@
                   <div class="card-icon">
                     <Receipt class="w-4 h-4" aria-hidden="true" />
                   </div>
-                  <h3 class="card-title">Order summary</h3>
+                  <h3 class="card-title">Your order at a glance</h3>
                 </div>
                 
                 <div class="px-6 py-5 space-y-3.5 relative z-10">
@@ -1493,11 +1493,11 @@
                     <span :class="isBirthday ? 'line-through text-gray-400' : 'text-gray-900 font-bold'">₦{{ computedTotalDeliveryFee.toLocaleString() }}</span>
                   </div>
                   <div v-if="computedTotalPackagingFee > 0" class="flex justify-between items-center text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors">
-                    <span>Packaging Fee</span>
+                    <span>Packaging fee</span>
                     <span class="text-gray-900 font-bold">₦{{ computedTotalPackagingFee.toLocaleString() }}</span>
                   </div>
                   <div class="flex justify-between items-center text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors">
-                    <span>Service Charge</span>
+                    <span>Service charge</span>
                     <span class="text-gray-900 font-bold">₦{{ computedTotalServiceFee.toLocaleString() }}</span>
                   </div>
                   
@@ -1539,7 +1539,7 @@
                   </div>
 
                   <div v-if="!promoCodeObj">
-                    <label for="cart-promo" class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-2">Have a promo code?</label>
+                    <label for="cart-promo" class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-2">Got a promo code?</label>
                     <div class="flex items-stretch gap-2">
                       <input
                         id="cart-promo"
@@ -1547,7 +1547,7 @@
                         @input="handlePromoInput"
                         @keyup.enter="validatePromo"
                         type="text"
-                        placeholder="Enter Promo Code"
+                        placeholder="Type your code"
                         class="relative min-w-0 flex-1 px-4 py-3 bg-white border border-gray-200 focus:border-parentPrimary/60 focus:ring-2 focus:ring-parentPrimary/15 rounded-xl text-sm font-bold text-gray-900 outline-none uppercase placeholder:text-gray-400 placeholder:normal-case transition-all"
                       />
                       <button
@@ -1610,7 +1610,7 @@
                   </div>
                   
                   <p v-if="computedTotalDeliveryFee > 0" class="fee-note">
-                    Delivery is set by how far the runner has to go. A drop-off point costs less than your door.
+                    Delivery depends on distance. A pickup point costs less than your door.
                   </p>
 
                   <div class="total-row">
@@ -5514,5 +5514,16 @@ const preCreateOrders = async (): Promise<string[]> => {
   /* One primary action only on phones: the sticky basket bar owns it. */
   .cart-sidebar .pay-btn,
   .cart-sidebar .cart-waiting-action { display: none !important; }
+}
+
+
+/* Dotted summary leaders: tappable, readable, editorial */
+.cart-summary-card > div.px-6.py-5 > div.flex.justify-between { position: relative; padding: 3px 0; color: #6f6255 !important; font-size: 15px !important; font-weight: 700 !important; }
+.cart-summary-card > div.px-6.py-5 > div.flex.justify-between::before { content: ''; position: absolute; left: 0; right: 0; bottom: 6px; border-bottom: 2px dotted #d8c9ba; z-index: 0; }
+.cart-summary-card > div.px-6.py-5 > div.flex.justify-between > span { position: relative; z-index: 1; background: #fffdf9; padding-right: 9px; }
+.cart-summary-card > div.px-6.py-5 > div.flex.justify-between > span:last-child { padding: 0 0 0 9px; color: #17110c; font-size: 17px; font-weight: 900; }
+@media (max-width: 1023px) {
+  .cart-summary-card > div.px-6.py-5 > div.flex.justify-between { font-size: 15px !important; }
+  .cart-summary-card > div.px-6.py-5 > div.flex.justify-between > span:last-child { font-size: 16px; }
 }
 </style>

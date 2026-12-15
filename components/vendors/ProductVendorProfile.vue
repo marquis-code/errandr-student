@@ -856,7 +856,7 @@
 
                   <!-- Checkout -->
                   <div class="pt-4 border-t border-gray-100 space-y-4 mt-4">
-                    <div class="flex justify-between items-center">
+                    <div class="packs-subtotal flex justify-between items-center">
                       <span class="text-sm font-medium text-gray-400 tracking-wider">Subtotal</span>
                       <span class="text-xl font-medium text-gray-900 tracking-tighter">₦{{ (cart.getVendorStats(vendor._id).subtotal + cart.getVendorStats(vendor._id).packagingFee).toLocaleString() }}</span>
                     </div>
@@ -3958,4 +3958,11 @@ onUnmounted(() => {
   .shop-name { font-size: 27px; line-height: .96; letter-spacing: -.065em; }
   .shop-name em { margin-left: .04em; }
 }
+
+
+/* Dotted subtotal leader in the packs panel */
+.packs-subtotal { position: relative; padding: 3px 0; }
+.packs-subtotal::before { content: ''; position: absolute; left: 0; right: 0; bottom: 6px; border-bottom: 2px dotted #d8c9ba; z-index: 0; }
+.packs-subtotal > span { position: relative; z-index: 1; background: #fffdf9; padding-right: 9px; }
+.packs-subtotal > span:last-child { padding: 0 0 0 9px; }
 </style>
