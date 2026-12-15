@@ -1,8 +1,8 @@
 <template>
-  <div class="min-h-screen bg-white selection:bg-parentPrimary/10 selection:text-parentPrimary font-sans">
+  <div class="cart-root min-h-screen bg-white selection:bg-parentPrimary/10 selection:text-parentPrimary font-sans">
 
     <!-- ===== EMPTY STATE ===== -->
-    <div v-if="cartStore.isEmpty.value && (!groupOrder || totalGroupItemsCount === 0)" class="min-h-screen flex flex-col bg-[#F8F9FA]">
+    <div v-if="cartStore.isEmpty.value && (!groupOrder || totalGroupItemsCount === 0)" class="cart-empty-shell min-h-screen flex flex-col bg-[#F8F9FA]">
       <!-- Sticky Top Header with Back Button -->
       <header class="cart-head">
         <div class="max-w-[960px] mx-auto flex items-center justify-between px-4 py-3">
@@ -5427,7 +5427,7 @@ const preCreateOrders = async (): Promise<string[]> => {
 
 
 /* ===== Cart / checkout redesign ===== */
-.cart-app-shell { background-color: #fdf6ef; background-image: radial-gradient(rgba(105,72,38,.1) 1px, transparent 1px); background-size: 22px 22px; color: #17110c; }
+.cart-app-shell { background-color: #fdf6ef; background-image: radial-gradient(rgba(105,72,38,.13) 1px, transparent 1px); background-size: 22px 22px; color: #17110c; }
 .cart-appbar { position: sticky; top: 0; z-index: 55; padding: 12px max(16px, calc((100% - 1180px) / 2 + 16px)) 7px; background: color-mix(in srgb, #fdf6ef 92%, transparent); backdrop-filter: blur(14px); }
 .cart-appbar-inner { display: flex; align-items: center; gap: 13px; max-width: 1180px; margin: 0 auto; border-radius: 21px; background: #17110c; padding: 10px 12px; color: #fff; box-shadow: 0 10px 26px rgba(35,22,10,.15); }
 .cart-app-icon { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border: 1px solid rgba(255,255,255,.1); border-radius: 999px; background: #2b211a; color: #fff; cursor: pointer; }
@@ -5526,4 +5526,8 @@ const preCreateOrders = async (): Promise<string[]> => {
   .cart-summary-card > div.px-6.py-5 > div.flex.justify-between { font-size: 15px !important; }
   .cart-summary-card > div.px-6.py-5 > div.flex.justify-between > span:last-child { font-size: 16px; }
 }
+
+
+.cart-root { background-color: #fdf6ef; background-image: radial-gradient(rgba(105,72,38,.13) 1px, transparent 1px); background-size: 22px 22px; }
+.cart-empty-shell { background: transparent !important; }
 </style>

@@ -1456,7 +1456,7 @@ const getInitials = (name: string) => {
 
 
 /* ===== Stores directory redesign ===== */
-.stores { background-color: #fdf6ef; background-image: radial-gradient(rgba(105,72,38,.1) 1px, transparent 1px); background-size: 22px 22px; min-height: 100vh; padding-bottom: 80px; }
+.stores { background-color: #fdf6ef; background-image: radial-gradient(rgba(105,72,38,.13) 1px, transparent 1px); background-size: 22px 22px; min-height: 100vh; padding-bottom: 80px; }
 .s-top { position: sticky; top: 0; z-index: 60; padding: 12px max(16px, calc((100% - 1180px) / 2 + 16px)) 8px; background: color-mix(in srgb, #fdf6ef 91%, transparent); backdrop-filter: blur(14px); border: 0; }
 .s-topbar { display: flex; align-items: center; gap: 11px; max-width: 1180px; margin: 0 auto; border-radius: 22px; background: #17110c; padding: 10px 12px; color: #fff; box-shadow: 0 11px 28px rgba(35,22,10,.16); }
 .s-icon { position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 1px solid rgba(255,255,255,.1); border-radius: 999px; background: #2b211a; color: #fff; text-decoration: none; cursor: pointer; }

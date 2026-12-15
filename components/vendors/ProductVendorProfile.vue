@@ -3852,7 +3852,7 @@ onUnmounted(() => {
 
 
 /* ===== Store menu redesign ===== */
-.vendor-profile-page { background-color: #fdf6ef; background-image: radial-gradient(rgba(105,72,38,.1) 1px, transparent 1px); background-size: 22px 22px; --vp-bg: transparent; --vp-surface: #fffdf9; --vp-soft: #f7eee4; --vp-line: #e8ded2; --vp-control-border: #e4d8ca; --vp-ink: #17110c; --vp-mute: #827365; }
+.vendor-profile-page { background-color: #fdf6ef; background-image: radial-gradient(rgba(105,72,38,.13) 1px, transparent 1px); background-size: 22px 22px; --vp-bg: transparent; --vp-surface: #fffdf9; --vp-soft: #f7eee4; --vp-line: #e8ded2; --vp-control-border: #e4d8ca; --vp-ink: #17110c; --vp-mute: #827365; }
 .vendor-shell { background: transparent; }
 .vendor-profile-page :deep(.max-w-\[1400px\]) { max-width: 1180px !important; }
 .vendor-profile-page { padding-top: 18px; }

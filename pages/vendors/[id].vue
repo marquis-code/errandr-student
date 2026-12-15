@@ -1,5 +1,5 @@
 <template>
-  <div v-if="loading" class="min-h-screen bg-white flex items-center justify-center">
+  <div v-if="loading" class="store-fallback-page min-h-screen flex items-center justify-center">
     <div class="flex flex-col items-center gap-4">
       <div class="w-12 h-12 border-4 border-parentPrimary/20 border-t-parentPrimary rounded-full animate-spin"></div>
       <p class="text-sm font-medium text-gray-500">Loading store...</p>
@@ -30,7 +30,7 @@
     <ServiceVendorProfile v-else-if="vendor.businessType === 'service_provider' || vendor.businessType === 'service'" :vendor="vendor" :is-hybrid="false" />
     <ProductVendorProfile v-else :vendor="vendor" />
   </template>
-  <div v-else class="min-h-screen flex items-center justify-center bg-white p-4">
+  <div v-else class="store-fallback-page min-h-screen flex items-center justify-center p-4">
     <div class="text-center max-w-md">
       <div class="w-16 h-16 bg-orange-50 rounded-full flex items-center justify-center mx-auto mb-4 relative">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-orange-500 relative z-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -151,3 +151,7 @@ watch(vendor, (val) => {
   }
 }, { immediate: true });
 </script>
+
+<style scoped>
+.store-fallback-page { background-color: #fdf6ef; background-image: radial-gradient(rgba(105,72,38,.13) 1px, transparent 1px); background-size: 22px 22px; }
+</style>
