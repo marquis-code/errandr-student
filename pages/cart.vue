@@ -5432,17 +5432,17 @@ const preCreateOrders = async (): Promise<string[]> => {
 .cart-appbar-inner { display: flex; align-items: center; gap: 13px; max-width: 1180px; margin: 0 auto; border-radius: 21px; background: #17110c; padding: 10px 12px; color: #fff; box-shadow: 0 10px 26px rgba(35,22,10,.15); }
 .cart-app-icon { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border: 1px solid rgba(255,255,255,.1); border-radius: 999px; background: #2b211a; color: #fff; cursor: pointer; }
 .cart-app-title { min-width: 0; flex: none; max-width: 170px; line-height: 1.08; }
-.cart-app-title b { display: block; overflow: hidden; color: #fff; font-size: 13px; font-weight: 900; letter-spacing: -.02em; text-overflow: ellipsis; white-space: nowrap; }
-.cart-app-title small { display: block; margin-top: 3px; color: #a99b8e; font-size: 8px; font-weight: 700; }
-.cart-steps { display: flex; align-items: center; justify-content: center; gap: 8px; flex: 1; min-width: 0; }
-.cart-step { display: inline-flex; align-items: center; gap: 5px; color: #877a6e; font-size: 6.5px; font-weight: 900; letter-spacing: .06em; white-space: nowrap; }
-.cart-step i { display: grid; place-items: center; width: 20px; height: 20px; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; font-size: 8px; font-style: normal; font-weight: 900; }
+.cart-app-title b { display: block; overflow: hidden; color: #fff; font-size: 17px; font-weight: 900; letter-spacing: -.025em; text-overflow: ellipsis; white-space: nowrap; }
+.cart-app-title small { display: block; margin-top: 3px; color: #b1a294; font-size: 11px; font-weight: 700; }
+.cart-steps { display: flex; align-items: center; justify-content: center; gap: 10px; flex: 1; min-width: 0; }
+.cart-step { display: inline-flex; align-items: center; gap: 7px; color: #b3a395; font-size: 10px; font-weight: 900; letter-spacing: .08em; white-space: nowrap; }
+.cart-step i { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid rgba(255,255,255,.22); border-radius: 999px; font-size: 11px; font-style: normal; font-weight: 900; }
 .cart-step.is-current { color: #fff; }
 .cart-step.is-current i { background: #fff; border-color: #fff; color: #17110c; }
 .cart-step.is-done { color: #f26a2e; }
 .cart-step.is-done i { background: #f26a2e; border-color: #f26a2e; color: #17110c; }
 .cart-step.is-muted { color: #665b50; }
-.cart-step-line { width: 20px; height: 1px; background: rgba(255,255,255,.13); }
+.cart-step-line { width: 32px; height: 1px; background: rgba(255,255,255,.18); }
 .cart-step-line.is-done { background: #f26a2e; }
 .cart-app-actions { display: flex; align-items: center; gap: 6px; flex: none; }
 .cart-review-btn { display: inline-flex; align-items: center; gap: 5px; border: 1px solid rgba(255,255,255,.16); border-radius: 999px; background: rgba(255,255,255,.07); padding: 9px 12px; color: #fff; font: inherit; font-size: 9px; font-weight: 800; cursor: pointer; }
@@ -5473,9 +5473,9 @@ const preCreateOrders = async (): Promise<string[]> => {
   .cart-appbar-inner { flex-wrap: wrap; gap: 8px 10px; border-radius: 19px; padding: 9px 10px; }
   .cart-app-icon { width: 38px; height: 38px; }
   .cart-app-title { flex: 1; max-width: none; }
-  .cart-app-title b { font-size: 12px; }
-  .cart-steps { order: 4; flex-basis: 100%; justify-content: flex-start; padding: 1px 4px 2px; }
-  .cart-step-line { width: 26px; }
+  .cart-app-title b { font-size: 17px; }
+  .cart-steps { order: 4; flex-basis: 100%; justify-content: flex-start; gap: 8px; padding: 4px 4px 3px; }
+  .cart-step-line { width: 32px; }
   .cart-app-shell :deep(.max-w-\[1200px\]) { max-width: 100% !important; }
   .cart-step-heading { margin: 14px 0 14px; }
   .cart-step-heading h1 { font-size: 41px; }
