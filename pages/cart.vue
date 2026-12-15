@@ -5459,14 +5459,14 @@ const preCreateOrders = async (): Promise<string[]> => {
 .cart-app-shell .card-head { background: #fffdf9; border-bottom-color: #eee4d8 !important; }
 .cart-app-shell .card-title { font-size: 16px !important; font-weight: 900 !important; color: #17110c !important; letter-spacing: -.03em; }
 .cart-app-shell .total-label { color: #8f7f70; font-size: 8px !important; font-weight: 900 !important; letter-spacing: .14em; text-transform: uppercase; }
-.cart-app-shell .total-value { color: #17110c; font-size: 44px !important; font-weight: 900 !important; letter-spacing: -.06em; }
+.cart-app-shell .total-value { color: #17110c; font-size: 34px !important; font-weight: 900 !important; letter-spacing: -.055em; }
 .cart-app-shell .total-note { color: #8c7d6f; font-size: 9px !important; }
 .cart-app-shell .pay-btn { background: #f26a2e !important; border-radius: 11px !important; font-size: 12px !important; font-weight: 900 !important; color: #fff !important; }
 .cart-app-shell .fee-note { color: #857668; font-size: 10px !important; line-height: 1.5; }
 .cart-mobile-bar { background: #fffdf9 !important; border: 1px solid #e8ded2 !important; color: #17110c !important; box-shadow: 0 12px 28px rgba(40,25,12,.14) !important; }
 .cart-mobile-bar p, .cart-mobile-bar h3 { color: #17110c !important; }
 .cart-mobile-bar > div:first-child p { color: #8b7c6e !important; font-size: 8px !important; letter-spacing: .12em; }
-.cart-mobile-bar h3 { font-size: 22px !important; font-weight: 900 !important; }
+.cart-mobile-bar h3 { font-size: 20px !important; font-weight: 900 !important; }
 .cart-mobile-bar button { background: #f26a2e !important; color: #fff !important; border: 0 !important; border-radius: 11px !important; font-weight: 900 !important; }
 @media (max-width: 1023px) {
   .cart-appbar { padding: 10px 12px 5px; }
@@ -5530,4 +5530,10 @@ const preCreateOrders = async (): Promise<string[]> => {
 
 .cart-root { background-color: #fdf6ef; background-image: radial-gradient(rgba(105,72,38,.13) 1px, transparent 1px); background-size: 22px 22px; }
 .cart-empty-shell { background: transparent !important; }
+
+
+@media (max-width: 1023px) {
+  /* The sticky bar carries the amount on phones; keep the summary card free of a second total. */
+  .cart-sidebar .total-row { display: none !important; }
+}
 </style>
