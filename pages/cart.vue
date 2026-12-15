@@ -1636,7 +1636,7 @@
                     <span v-else>Pay ₦{{ finalTotal.toLocaleString() }}</span>
                     <ArrowRight v-if="!placing" class="w-4 h-4" aria-hidden="true" />
                   </button>
-                  <div v-else class="w-full py-4 bg-gray-100 text-gray-500 rounded-2xl text-sm font-medium tracking-wider text-center">
+                  <div v-else class="cart-waiting-action w-full py-4 bg-gray-100 text-gray-500 rounded-2xl text-sm font-medium tracking-wider text-center">
                     {{ groupOrder?.status === 'open' ? 'Waiting for host to checkout' : (getMyStatus?.hasPaid ? 'You have paid' : 'Waiting for Sponsor to pay') }}
                   </div>
                 </div>
@@ -1662,7 +1662,7 @@
             class="px-4 py-3.5 bg-parentPrimary text-white rounded-xl text-sm font-medium tracking-wider hover:scale-105 active:scale-95 transition-all disabled:opacity-30 flex items-center gap-2 border border-gray-50 shadow-parentPrimary/30"
           >
             <div v-if="placing" class="w-4 h-4 border border-white/20 border-t-white rounded-full animate-spin"></div>
-            <span v-else>{{ checkoutStep === 'cart' ? 'Checkout' : 'Pay Now' }}</span>
+            <span v-else>{{ checkoutStep === 'cart' ? 'Review and pay' : 'Pay Now' }}</span>
             <ArrowRight v-if="!placing" class="w-3.5 h-3.5" />
           </button>
           <div v-else class="px-4 py-3.5 bg-gray-100 text-gray-500 rounded-xl text-sm font-medium tracking-wider text-center flex items-center justify-center">
@@ -5507,5 +5507,12 @@ const preCreateOrders = async (): Promise<string[]> => {
 @media (max-width: 1023px) {
   .cart-sidebar > div > .cart-group-banner { order: 1; margin-bottom: 0; }
   .cart-sidebar > div > .cart-summary-card { order: 2; }
+}
+
+
+@media (max-width: 1023px) {
+  /* One primary action only on phones: the sticky basket bar owns it. */
+  .cart-sidebar .pay-btn,
+  .cart-sidebar .cart-waiting-action { display: none !important; }
 }
 </style>
