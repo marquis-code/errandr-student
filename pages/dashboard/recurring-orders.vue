@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-white min-h-screen pb-24 animate-fade-in selection:bg-parentPrimary/15 selection:text-parentPrimary px-0">
+  <div class="recurring-page bg-white min-h-screen pb-24 animate-fade-in selection:bg-parentPrimary/15 selection:text-parentPrimary px-0">
 
     <!-- ============================================== -->
     <!-- ============================================== -->

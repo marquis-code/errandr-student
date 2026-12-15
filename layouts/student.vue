@@ -955,4 +955,26 @@ html.dark .theme-switch .glyph-moon {
 html.dark .theme-switch .glyph-sun {
   display: block;
 }
+
+
+/* ===== Dotted dashboard surfaces across every student dashboard page ===== */
+.app-shell {
+  background-color: #fdf6ef !important;
+  background-image: radial-gradient(rgba(105, 72, 38, .13) 1px, transparent 1px) !important;
+  background-size: 22px 22px !important;
+}
+.app-shell .home,
+.app-shell .dash,
+.app-shell .leaderboard-page,
+.app-shell .meal-page,
+.app-shell .order-page,
+.app-shell .recurring-page {
+  background: transparent !important;
+  box-shadow: none !important;
+  clip-path: none !important;
+}
+html.dark .app-shell {
+  background-color: #12100e !important;
+  background-image: radial-gradient(rgba(255, 255, 255, .085) 1px, transparent 1px) !important;
+}
 </style>
