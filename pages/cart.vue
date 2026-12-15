@@ -248,33 +248,44 @@
     </div>
 
     <!-- ===== ACTIVE CART + CHECKOUT ===== -->
-    <div v-else class="min-h-screen flex flex-col">
+    <div v-else class="cart-app-shell min-h-screen flex flex-col">
       
-      <!-- Sticky Header -->
-      <header class="cart-head">
-        <div class="max-w-[1200px] mx-auto flex items-center justify-between px-4 md:px-4 py-3">
-          <div class="flex items-center gap-3">
-            <button type="button" class="head-btn" aria-label="Back" @click="checkoutStep === 'checkout' ? checkoutStep = 'cart' : goBack()">
-              <ArrowLeft class="w-4 h-4" aria-hidden="true" />
-            </button>
-            <div>
-              <h1 class="head-title">{{ checkoutStep === 'cart' ? (groupOrder ? 'Group cart' : 'Your cart') : 'Checkout' }}</h1>
-              <p class="head-sub">{{ groupOrder ? totalGroupItemsCount : cartStore.itemCount }} {{ (groupOrder ? totalGroupItemsCount : cartStore.itemCount) === 1 ? 'item' : 'items' }}<template v-if="groupOrder"> · {{ groupOrder.participants?.length || 0 }} people</template></p>
-            </div>
+      <!-- App-style header -->
+      <header class="cart-appbar">
+        <div class="cart-appbar-inner">
+          <button type="button" class="cart-app-icon" aria-label="Back" @click="checkoutStep === 'checkout' ? checkoutStep = 'cart' : goBack()">
+            <ArrowLeft class="w-4 h-4" aria-hidden="true" />
+          </button>
+          <div class="cart-app-title">
+            <b>{{ checkoutStep === 'cart' ? (groupOrder ? 'Group cart' : 'Your cart') : 'Checkout' }}</b>
+            <small>{{ groupOrder ? totalGroupItemsCount : cartStore.itemCount }} {{ (groupOrder ? totalGroupItemsCount : cartStore.itemCount) === 1 ? 'item' : 'items' }}</small>
           </div>
-          <div class="flex items-center gap-2">
-            <NuxtLink :to="user ? '/dashboard/search' : (activeCode ? `/vendors?group=${activeCode}` : '/vendors')" class="head-btn" aria-label="Search">
-              <Search class="w-4 h-4" aria-hidden="true" />
-            </NuxtLink>
-            
-            <button 
-              v-if="checkoutStep === 'checkout'"
-              @click="showOrderBreakdown = true"
-              class="head-review lg:hidden"
-            >
-              <ShoppingCart class="w-3.5 h-3.5" />
-              Review
+
+          <div class="cart-steps" aria-label="Checkout progress">
+            <span class="cart-step" :class="{ 'is-done': checkoutStep === 'checkout', 'is-current': checkoutStep === 'cart' }">
+              <i><Check v-if="checkoutStep === 'checkout'" class="h-3 w-3" aria-hidden="true" /><template v-else>1</template></i>
+              <b>CART</b>
+            </span>
+            <span class="cart-step-line" :class="{ 'is-done': checkoutStep === 'checkout' }" />
+            <span class="cart-step" :class="{ 'is-current': checkoutStep === 'checkout' }">
+              <i><template v-if="checkoutStep === 'checkout'">2</template><template v-else>2</template></i>
+              <b>CHECKOUT</b>
+            </span>
+            <span class="cart-step-line" />
+            <span class="cart-step is-muted">
+              <i>3</i>
+              <b>DONE</b>
+            </span>
+          </div>
+
+          <div class="cart-app-actions">
+            <button v-if="checkoutStep === 'checkout'" @click="showOrderBreakdown = true" class="cart-review-btn">
+              <ShoppingCart class="w-3.5 h-3.5" /> Review
             </button>
+            <NuxtLink to="/dashboard" class="cart-avatar" aria-label="Your account">
+              <img v-if="user?.avatar" :src="user.avatar" alt="" />
+              <span v-else>{{ (user?.firstName || 'a').charAt(0).toLowerCase() }}</span>
+            </NuxtLink>
           </div>
         </div>
       </header>
@@ -286,6 +297,12 @@
           <!-- LEFT: Delivery + Payment -->
           <div class="flex-1 space-y-5">
             <div v-show="checkoutStep === 'checkout'" class="space-y-5">
+              <div class="cart-step-heading cart-checkout-heading">
+                <div>
+                  <h1>Almost <em>there.</em></h1>
+                  <p>One last look at where it is going and how you are paying.</p>
+                </div>
+              </div>
 
               <div v-if="isPharmacyCart && !requiresPrescription" class="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
                 <ShieldCheck class="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
@@ -1051,7 +1068,7 @@
             </div>
 
             <!-- MOBILE: Group Order Banner -->
-            <div v-if="!groupOrder" class="lg:hidden relative overflow-hidden bg-gray-900 rounded-[1.5rem] p-5 mb-4 flex items-center justify-between cursor-pointer active:scale-[0.98] transition-all group border border-gray-800" @click="showStartGroupModal = true">
+            <div v-if="!groupOrder" class="hidden relative overflow-hidden bg-gray-900 rounded-[1.5rem] p-5 mb-4 items-center justify-between cursor-pointer active:scale-[0.98] transition-all group border border-gray-800" @click="showStartGroupModal = true">
               <div class="absolute -right-4 -top-4 w-32 h-32 bg-parentPrimary/20 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-700"></div>
               <div class="flex-1 relative z-10">
                 <h4 class="text-sm font-black text-white mb-1 flex items-center gap-2">Start a Group Order <Users class="w-4 h-4" aria-hidden="true" /></h4>
@@ -1065,7 +1082,7 @@
 
 
             <!-- MOBILE: Order Summary -->
-            <div class="checkout-card lg:hidden">
+            <div class="hidden">
               <div class="card-head">
                 <div class="card-icon">
                   <Receipt class="w-4 h-4" aria-hidden="true" />
@@ -1324,17 +1341,12 @@
                 </div>
               </div>
 
-              <div v-if="cartStore.allVendorIds.value.length > 0" class="flex items-center justify-between px-2">
-                <div class="flex items-center gap-4">
-                  <div class="w-10 h-10 bg-orange-500 text-white rounded-[1.25rem] flex items-center justify-center shadow-orange-500/30">
-                    <ShoppingCart class="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h3 class="text-lg font-bold text-gray-900 tracking-tight">{{ groupOrder ? 'Your Personal Items' : 'Your Order' }}</h3>
-                    <p class="text-sm text-gray-500 font-medium">{{ groupOrder ? 'Adjust your own items below — changes sync with the group' : 'Review your items before checkout' }}</p>
-                  </div>
+              <div v-if="cartStore.allVendorIds.value.length > 0" class="cart-step-heading">
+                <div>
+                  <h1>{{ groupOrder ? 'Your personal' : 'Your' }} <em>{{ groupOrder ? 'items.' : 'order.' }}</em></h1>
+                  <p>{{ groupOrder ? 'Adjust your own items below — changes sync with the group' : 'Review your items before checkout.' }}</p>
                 </div>
-                <button @click="goBack" class="shrink-0 rounded-lg border border-gray-100 px-3 py-1.5 text-[11.5px] font-bold text-gray-600 transition-all hover:bg-gray-50 active:scale-95">Edit</button>
+                <button @click="goBack" class="cart-edit-btn">Edit</button>
               </div>
               <div class="space-y-6">
                 <div v-for="vendorId in cartStore.allVendorIds.value" :key="vendorId" class="vendor-card relative group">
@@ -1435,11 +1447,11 @@
           </div>
 
           <!-- RIGHT: Order Summary Sidebar -->
-          <div class="hidden lg:block w-[340px] shrink-0">
+          <div class="cart-sidebar w-[340px] shrink-0">
             <div class="sticky top-[65px] space-y-6">
               
               <!-- DESKTOP: Group Order Banner -->
-              <div v-if="!groupOrder" class="relative overflow-hidden bg-gray-900 rounded-[1.5rem] p-5 flex items-center justify-between cursor-pointer hover:shadow-xl hover:-translate-y-1 transition-all group border border-gray-800" @click="showStartGroupModal = true">
+              <div v-if="!groupOrder" class="cart-group-banner relative overflow-hidden bg-gray-900 rounded-[1.5rem] p-5 flex items-center justify-between cursor-pointer hover:shadow-xl hover:-translate-y-1 transition-all group border border-gray-800" @click="showStartGroupModal = true">
                 <div class="absolute -right-4 -top-4 w-32 h-32 bg-parentPrimary/20 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-700"></div>
                 <div class="flex-1 relative z-10">
                   <h4 class="text-sm font-black text-white mb-1 flex items-center gap-2">Start a Group Order <Users class="w-4 h-4" aria-hidden="true" /></h4>
@@ -1462,7 +1474,7 @@
               </div>
 
               <!-- Premium Order Summary -->
-              <div class="bg-white rounded-2xl border border-gray-200/70 overflow-hidden relative shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+              <div class="cart-summary-card bg-white rounded-2xl border border-gray-200/70 overflow-hidden relative shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
 
                 <div class="card-head summary-head">
                   <div class="card-icon">
@@ -1638,7 +1650,7 @@
 
       <!-- ===== MOBILE FLOATING CHECKOUT BAR ===== -->
       <div v-if="!cartStore.isEmpty.value || (groupOrder && totalGroupItemsCount > 0)" class="fixed bottom-[calc(76px+env(safe-area-inset-bottom))] left-3 right-3 sm:left-4 sm:right-4 z-40 lg:hidden">
-        <div class="bg-gray-900 rounded-2xl px-5 py-4 text-white flex items-center justify-between border border-gray-50">
+        <div class="cart-mobile-bar bg-gray-900 rounded-2xl px-5 py-4 text-white flex items-center justify-between border border-gray-50">
           <div>
             <p class="text-[9px] font-bold text-white/40 tracking-wider mb-0.5">Total</p>
             <h3 class="text-xl font-medium text-white tracking-tighter leading-none">₦{{ finalTotal.toLocaleString() }}</h3>
@@ -5411,5 +5423,89 @@ const preCreateOrders = async (): Promise<string[]> => {
   border-radius: 9px;
   background: var(--orsoft);
   color: var(--accent);
+}
+
+
+/* ===== Cart / checkout redesign ===== */
+.cart-app-shell { background-color: #fdf6ef; background-image: radial-gradient(rgba(105,72,38,.1) 1px, transparent 1px); background-size: 22px 22px; color: #17110c; }
+.cart-appbar { position: sticky; top: 0; z-index: 55; padding: 12px max(16px, calc((100% - 1180px) / 2 + 16px)) 7px; background: color-mix(in srgb, #fdf6ef 92%, transparent); backdrop-filter: blur(14px); }
+.cart-appbar-inner { display: flex; align-items: center; gap: 13px; max-width: 1180px; margin: 0 auto; border-radius: 21px; background: #17110c; padding: 10px 12px; color: #fff; box-shadow: 0 10px 26px rgba(35,22,10,.15); }
+.cart-app-icon { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border: 1px solid rgba(255,255,255,.1); border-radius: 999px; background: #2b211a; color: #fff; cursor: pointer; }
+.cart-app-title { min-width: 0; flex: none; max-width: 170px; line-height: 1.08; }
+.cart-app-title b { display: block; overflow: hidden; color: #fff; font-size: 13px; font-weight: 900; letter-spacing: -.02em; text-overflow: ellipsis; white-space: nowrap; }
+.cart-app-title small { display: block; margin-top: 3px; color: #a99b8e; font-size: 8px; font-weight: 700; }
+.cart-steps { display: flex; align-items: center; justify-content: center; gap: 8px; flex: 1; min-width: 0; }
+.cart-step { display: inline-flex; align-items: center; gap: 5px; color: #877a6e; font-size: 6.5px; font-weight: 900; letter-spacing: .06em; white-space: nowrap; }
+.cart-step i { display: grid; place-items: center; width: 20px; height: 20px; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; font-size: 8px; font-style: normal; font-weight: 900; }
+.cart-step.is-current { color: #fff; }
+.cart-step.is-current i { background: #fff; border-color: #fff; color: #17110c; }
+.cart-step.is-done { color: #f26a2e; }
+.cart-step.is-done i { background: #f26a2e; border-color: #f26a2e; color: #17110c; }
+.cart-step.is-muted { color: #665b50; }
+.cart-step-line { width: 20px; height: 1px; background: rgba(255,255,255,.13); }
+.cart-step-line.is-done { background: #f26a2e; }
+.cart-app-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+.cart-review-btn { display: inline-flex; align-items: center; gap: 5px; border: 1px solid rgba(255,255,255,.16); border-radius: 999px; background: rgba(255,255,255,.07); padding: 9px 12px; color: #fff; font: inherit; font-size: 9px; font-weight: 800; cursor: pointer; }
+.cart-avatar { display: grid; place-items: center; width: 40px; height: 40px; overflow: hidden; border-radius: 999px; background: #f26a2e; color: #17110c; font-size: 13px; font-weight: 900; text-decoration: none; }
+.cart-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.cart-app-shell :deep(.max-w-\[1200px\]) { max-width: 1180px !important; }
+.cart-step-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin: 18px 0 18px; }
+.cart-step-heading h1 { margin: 0; color: #17110c; font-size: clamp(38px, 4.5vw, 55px); line-height: .88; font-weight: 900; letter-spacing: -.065em; }
+.cart-step-heading h1 em { color: #f26a2e; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-weight: 400; letter-spacing: -.05em; }
+.cart-step-heading p { margin: 10px 0 0; color: #817264; font-size: 11px; font-weight: 600; }
+.cart-edit-btn { flex: none; border: 1px solid #e4d8ca; border-radius: 999px; background: #fffdf9; padding: 9px 16px; color: #3e3329; font: inherit; font-size: 10px; font-weight: 900; cursor: pointer; }
+.cart-checkout-heading { margin-top: 0 !important; }
+.cart-app-shell .vendor-card { border: 1px solid #e8ded2 !important; border-radius: 19px !important; background: #fffdf9 !important; box-shadow: 0 7px 19px rgba(50,30,12,.045) !important; }
+.cart-app-shell .card-head { background: #fffdf9; border-bottom-color: #eee4d8 !important; }
+.cart-app-shell .card-title { font-size: 16px !important; font-weight: 900 !important; color: #17110c !important; letter-spacing: -.03em; }
+.cart-app-shell .total-label { color: #8f7f70; font-size: 8px !important; font-weight: 900 !important; letter-spacing: .14em; text-transform: uppercase; }
+.cart-app-shell .total-value { color: #17110c; font-size: 44px !important; font-weight: 900 !important; letter-spacing: -.06em; }
+.cart-app-shell .total-note { color: #8c7d6f; font-size: 9px !important; }
+.cart-app-shell .pay-btn { background: #f26a2e !important; border-radius: 11px !important; font-size: 12px !important; font-weight: 900 !important; color: #fff !important; }
+.cart-app-shell .fee-note { color: #857668; font-size: 10px !important; line-height: 1.5; }
+.cart-mobile-bar { background: #fffdf9 !important; border: 1px solid #e8ded2 !important; color: #17110c !important; box-shadow: 0 12px 28px rgba(40,25,12,.14) !important; }
+.cart-mobile-bar p, .cart-mobile-bar h3 { color: #17110c !important; }
+.cart-mobile-bar > div:first-child p { color: #8b7c6e !important; font-size: 8px !important; letter-spacing: .12em; }
+.cart-mobile-bar h3 { font-size: 22px !important; font-weight: 900 !important; }
+.cart-mobile-bar button { background: #f26a2e !important; color: #fff !important; border: 0 !important; border-radius: 11px !important; font-weight: 900 !important; }
+@media (max-width: 1023px) {
+  .cart-appbar { padding: 10px 12px 5px; }
+  .cart-appbar-inner { flex-wrap: wrap; gap: 8px 10px; border-radius: 19px; padding: 9px 10px; }
+  .cart-app-icon { width: 38px; height: 38px; }
+  .cart-app-title { flex: 1; max-width: none; }
+  .cart-app-title b { font-size: 12px; }
+  .cart-steps { order: 4; flex-basis: 100%; justify-content: flex-start; padding: 1px 4px 2px; }
+  .cart-step-line { width: 26px; }
+  .cart-app-shell :deep(.max-w-\[1200px\]) { max-width: 100% !important; }
+  .cart-step-heading { margin: 14px 0 14px; }
+  .cart-step-heading h1 { font-size: 41px; }
+  .cart-checkout-heading { margin-top: 0 !important; }
+}
+@media (max-width: 640px) {
+  .cart-appbar { padding: 9px 10px 4px; }
+  .cart-app-shell .cart-step-heading h1 { font-size: 39px; }
+  .cart-step-heading p { font-size: 10px; }
+  .cart-edit-btn { padding: 8px 12px; font-size: 9px; }
+}
+
+
+/* Mobile layout: order card → group banner → summary */
+.cart-sidebar { position: sticky; top: 76px; align-self: flex-start; }
+.cart-sidebar .sticky { position: static; }
+@media (max-width: 1023px) {
+  .cart-sidebar { width: 100% !important; position: static; align-self: stretch; }
+  .cart-sidebar > div { display: flex; flex-direction: column; gap: 18px; }
+  .cart-sidebar .sticky { position: static !important; }
+  .cart-sidebar > div > .relative.overflow-hidden.bg-gray-900 { order: 1; margin-bottom: 0; }
+  .cart-sidebar > div > .card-head { order: 2; }
+}
+@media (min-width: 1024px) {
+  .cart-sidebar { width: 300px !important; }
+}
+
+
+@media (max-width: 1023px) {
+  .cart-sidebar > div > .cart-group-banner { order: 1; margin-bottom: 0; }
+  .cart-sidebar > div > .cart-summary-card { order: 2; }
 }
 </style>

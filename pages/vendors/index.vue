@@ -1,51 +1,58 @@
 <template>
   <div class="stores">
-    <!-- Slim sticky header: search and cart, nothing else competing. -->
-    <header class="top">
-      <button type="button" class="icon-btn" aria-label="Back" @click="routerBack()">
-        <ArrowLeft class="w-5 h-5" aria-hidden="true" />
-      </button>
-
-      <!-- A div, not a label: the icon and the input are a control, and a global rule about stacked labels kept overriding the
-           wrapper's layout. Nothing here depends on label behaviour. -->
-      <div class="search" role="search">
-        <Search class="search-icon" aria-hidden="true" />
-        <input
-          v-model="searchQuery"
-          type="search"
-          class="search-input"
-          placeholder="Search stores or food"
-          aria-label="Search stores"
-        />
+    <!-- Sticky app-style header -->
+    <header class="s-top">
+      <div class="s-topbar">
+        <button type="button" class="s-icon s-back" aria-label="Back" @click="routerBack()">
+          <ArrowLeft class="w-5 h-5" aria-hidden="true" />
+        </button>
+        <div class="s-top-title">
+          <b>Stores at {{ campusName }}</b>
+          <small>{{ openCount }} open now, {{ closedCount }} closed</small>
+        </div>
+        <div class="search s-search" role="search">
+          <Search class="search-icon" aria-hidden="true" />
+          <input v-model="searchQuery" type="search" class="search-input" placeholder="Search stores or food" aria-label="Search stores" />
+        </div>
+        <NuxtLink :to="activeGroupCode ? `/cart?group=${activeGroupCode}` : '/cart'" class="s-icon s-cart" aria-label="Cart">
+          <ShoppingBag class="w-5 h-5" aria-hidden="true" />
+          <span v-if="cartCount > 0" class="cart-dot">{{ cartCount }}</span>
+        </NuxtLink>
+        <NuxtLink to="/dashboard" class="s-avatar" aria-label="Your account">
+          <img v-if="user?.avatar" :src="user.avatar" alt="" />
+          <span v-else>{{ (user?.firstName || 'E').charAt(0).toUpperCase() }}</span>
+        </NuxtLink>
       </div>
-
-      <NuxtLink :to="activeGroupCode ? `/cart?group=${activeGroupCode}` : '/cart'" class="icon-btn cart-btn" aria-label="Cart">
-        <ShoppingBag class="w-5 h-5" aria-hidden="true" />
-        <span v-if="cartCount > 0" class="cart-dot">{{ cartCount }}</span>
-      </NuxtLink>
+      <div class="s-mobile-search">
+        <div class="search" role="search">
+          <Search class="search-icon" aria-hidden="true" />
+          <input v-model="searchQuery" type="search" class="search-input" placeholder="Search stores or food" aria-label="Search stores" />
+        </div>
+      </div>
     </header>
 
     <main class="inner">
-      <!-- Services stays reachable; it is no longer a tab competing with the store list. -->
-      <div class="tabs">
-        <button type="button" class="tab" :class="{ on: activeDirectoryTab === 'stores' }" @click="activeDirectoryTab = 'stores'">
-          Stores
-        </button>
-        <button type="button" class="tab" :class="{ on: activeDirectoryTab === 'services' }" @click="activeDirectoryTab = 'services'">
-          Services
-        </button>
-      </div>
+      <section class="s-hero">
+        <p class="s-eyebrow">DELIVERING TO {{ campusName }}</p>
+        <div class="s-hero-row">
+          <h1>Stores at <em>{{ campusName }}.</em></h1>
+          <div class="s-switch" role="tablist" aria-label="Directory view">
+            <button type="button" class="s-switch-btn" :class="{ on: activeDirectoryTab === 'stores' }" role="tab" :aria-selected="activeDirectoryTab === 'stores'" @click="activeDirectoryTab = 'stores'">
+              <Store class="h-4 w-4" aria-hidden="true" /> Stores
+            </button>
+            <button type="button" class="s-switch-btn" :class="{ on: activeDirectoryTab === 'services' }" role="tab" :aria-selected="activeDirectoryTab === 'services'" @click="activeDirectoryTab = 'services'">
+              <Sparkles class="h-4 w-4" aria-hidden="true" /> Services
+            </button>
+          </div>
+        </div>
+        <p class="s-hero-sub"><span class="s-live-dot" /> {{ openCount }} open now <span>·</span> {{ closedCount }} closed</p>
+      </section>
 
       <ServicesShowcase v-if="activeDirectoryTab === 'services'" />
 
       <template v-else>
-        <section class="head">
-          <h1>Stores at {{ campusName }}</h1>
-          <p class="head-sub">{{ openCount }} open now, {{ closedCount }} closed</p>
-        </section>
-
         <!-- One row of categories, one sort menu. -->
-        <div class="controls">
+        <div class="controls s-controls">
           <div class="chips" role="tablist" aria-label="Categories">
             <button
               v-for="cat in categories"
@@ -74,45 +81,29 @@
           </div>
         </div>
 
-        <div v-if="loading" class="grid">
+      <div v-if="loading" class="grid">
           <div v-for="i in 6" :key="i" class="skel" />
         </div>
 
         <template v-else>
           <div v-if="openVendors.length" class="grid">
-            <article v-for="vendor in openVendors" :key="vendor._id" class="card">
+            <article v-for="vendor in openVendors" :key="vendor._id" class="card s-card">
               <button type="button" class="card-hit" @click="handleVendorClick(vendor)">
-                <div class="card-media" :class="{ 'is-mark': !vendor.banner && !!vendor.logo }">
+                <div class="card-media s-card-media" :class="{ 'is-mark': !vendor.banner && !!vendor.logo }">
                   <video v-if="isVideo(vendor.banner)" :src="vendor.banner" class="card-img" autoplay loop muted playsinline />
-                  <!-- A shop with no banner uploaded has given us a logo, not a photograph. Cropping a wordmark to fill the card
-                       cuts the name in half; it is placed on a light tile and kept whole instead. -->
                   <img v-else-if="!vendor.banner && vendor.logo" :src="vendor.logo" class="card-mark" :alt="vendor.storeName" loading="lazy" />
-                  <img v-else :src="vendor.banner || '/placeholder-store.jpg'" class="card-img" alt="" loading="lazy" />
-                  <span class="open-tag">Open now</span>
+                  <img v-else-if="vendor.banner" :src="vendor.banner" class="card-img" alt="" loading="lazy" />
+                  <div v-else class="s-photo-fallback">Store photo</div>
+                  <span class="s-new-badge">New</span>
+                  <span class="open-tag"><i /> Open now</span>
                   <span v-if="vendor.preOrderOnly" class="floating-tag">Pre-order</span>
-                  <span v-if="vendor.vendorType === 'service_provider' || vendor.type === 'service'" class="floating-tag">Service</span>
                 </div>
-                <div class="card-body">
-                  <div class="card-row">
-                    <p class="card-name">{{ cleanName(vendor.storeName) }}</p>
-                    <span v-if="hasReviews(vendor)" class="rating">
-                      <Star class="w-3.5 h-3.5" aria-hidden="true" />
-                      {{ vendor.rating?.toFixed(1) }} <span class="rating-count">({{ reviewCount(vendor) }})</span>
-                    </span>
-                    <span v-else class="new-tag">New</span>
-                  </div>
-                  <p class="card-meta">
-                    {{ vendor.category || 'Store' }}
-                    <span aria-hidden="true">·</span>
-                    {{ vendor.preparationTime || 20 }} min
-                    <template v-if="areaOf(vendor)">
-                      <span aria-hidden="true">·</span> {{ areaOf(vendor) }}
-                    </template>
-                  </p>
+                <div class="card-body s-card-body">
+                  <p class="card-name">{{ cleanName(vendor.storeName) }}</p>
+                  <p class="card-meta">{{ (vendor.category || 'Store').toString().toLowerCase() }} <span aria-hidden="true">·</span> <Clock class="inline h-3 w-3" aria-hidden="true" /> {{ vendor.preparationTime || 15 }} min</p>
                 </div>
               </button>
-
-              <button type="button" class="heart" :aria-pressed="isVendorFavorited(vendor._id)" aria-label="Save store" @click="toggleFavorite(vendor._id)">
+              <button type="button" class="heart s-heart" :aria-pressed="isVendorFavorited(vendor._id)" aria-label="Save store" @click="toggleFavorite(vendor._id)">
                 <Heart class="w-4 h-4" :class="{ filled: isVendorFavorited(vendor._id) }" aria-hidden="true" />
               </button>
             </article>
@@ -128,26 +119,24 @@
             </button>
           </div>
 
-          <!-- Closed stores are hidden until asked for. -->
-          <button v-if="closedCount > 0 && !showClosed" type="button" class="closed-line" @click="showClosed = true">
-            {{ closedCount }} closed {{ closedCount === 1 ? 'store is' : 'stores are' }} hidden. Show closed stores
-          </button>
-
-          <section v-if="showClosed && closedVendors.length" class="closed-sec">
-            <h2>Closed right now</h2>
-            <div class="grid">
-              <article v-for="vendor in closedVendors" :key="vendor._id" class="card closed">
-                <button type="button" class="card-hit" @click="handleVendorClick(vendor)">
-                  <div class="card-media" :class="{ 'is-mark': !vendor.banner && !!vendor.logo }">
-                    <img v-if="!vendor.banner && vendor.logo" :src="vendor.logo" class="card-mark dim" :alt="vendor.storeName" loading="lazy" />
-                    <img v-else :src="vendor.banner || '/placeholder-store.jpg'" class="card-img dim" alt="" loading="lazy" />
-                    <span class="closed-tag">Closed</span>
-                    <span v-if="vendor.preOrderOnly" class="floating-tag order-ahead">Order ahead</span>
+          <section v-if="closedVendors.length" class="s-closed">
+            <div class="s-closed-head">
+              <h2>Closed <em>right now.</em></h2>
+              <p>Back soon</p>
+            </div>
+            <div class="s-closed-grid">
+              <article v-for="vendor in closedVendors" :key="vendor._id" class="s-closed-card">
+                <button type="button" class="s-closed-hit" @click="handleVendorClick(vendor)">
+                  <div class="s-closed-media">
+                    <img v-if="!vendor.banner && vendor.logo" :src="vendor.logo" :alt="vendor.storeName" loading="lazy" />
+                    <img v-else-if="vendor.banner" :src="vendor.banner" alt="" loading="lazy" />
+                    <span v-else>Photo</span>
                   </div>
-                  <div class="card-body">
-                    <p class="card-name">{{ cleanName(vendor.storeName) }}</p>
-                    <p class="card-meta">{{ vendor.category || 'Store' }}</p>
+                  <div class="s-closed-copy">
+                    <h3>{{ cleanName(vendor.storeName) }}</h3>
+                    <p>{{ (vendor.category || 'Store').toString().toLowerCase() }}</p>
                   </div>
+                  <span class="s-opens">Opens {{ openTimeOf(vendor) }}</span>
                 </button>
               </article>
             </div>
@@ -281,6 +270,7 @@ import { Search, Tag, Clock, Star, Heart, Filter, X, Share2, Bell, SlidersHorizo
 import { onClickOutside } from '@vueuse/core';
 import VendorNotifyModal from '@/components/vendors/VendorNotifyModal.vue';
 import { useFavorites } from '@/composables/modules/favorites';
+import { useUser } from '@/composables/modules/auth/user';
 import { useGroupOrder } from '@/composables/modules/group-order';
 import UiSelectInput from '@/components/ui/SelectInput.vue';
 import VendorClosedModal from '@/components/VendorClosedModal.vue';
@@ -314,6 +304,7 @@ const maxDeliveryFee = ref(1000);
 const minRating = ref('0');
 const sortBy = ref('latest');
 const { favoriteVendorIds, fetchFavorites, toggleFavorite, isVendorFavorited } = useFavorites();
+const { user } = useUser();
 
 const showCategoryDropdown = ref(false);
 const categoryDropdownRef = ref(null);
@@ -426,6 +417,11 @@ const routerBack = () => {
 
 const { itemCount } = useCart();
 const cartCount = computed(() => itemCount?.value ?? 0);
+const openTimeOf = (vendor: any) => {
+  const raw = vendor?.openingTime || vendor?.opensAt || vendor?.businessHours?.open || vendor?.openTime || '';
+  const match = String(raw).match(/(\d{1,2}:\d{2})/);
+  return match ? match[1].padStart(5, '0') : 'later';
+};
 
 const campusName = computed(() => {
   try {
@@ -1456,5 +1452,124 @@ const getInitials = (name: string) => {
 .sort-item.on {
   color: var(--accent, #ff5c1a);
   background: rgba(255, 92, 26, 0.08);
+}
+
+
+/* ===== Stores directory redesign ===== */
+.stores { background-color: #fdf6ef; background-image: radial-gradient(rgba(105,72,38,.1) 1px, transparent 1px); background-size: 22px 22px; min-height: 100vh; padding-bottom: 80px; }
+.s-top { position: sticky; top: 0; z-index: 60; padding: 12px max(16px, calc((100% - 1180px) / 2 + 16px)) 8px; background: color-mix(in srgb, #fdf6ef 91%, transparent); backdrop-filter: blur(14px); border: 0; }
+.s-topbar { display: flex; align-items: center; gap: 11px; max-width: 1180px; margin: 0 auto; border-radius: 22px; background: #17110c; padding: 10px 12px; color: #fff; box-shadow: 0 11px 28px rgba(35,22,10,.16); }
+.s-icon { position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 1px solid rgba(255,255,255,.1); border-radius: 999px; background: #2b211a; color: #fff; text-decoration: none; cursor: pointer; }
+.s-icon:hover { background: #3a2b20; }
+.s-back { background: #2b211a; }
+.s-top-title { min-width: 0; flex: none; max-width: 165px; line-height: 1.1; }
+.s-top-title b { display: block; overflow: hidden; color: #fff; font-size: 13px; font-weight: 900; letter-spacing: -.015em; text-overflow: ellipsis; white-space: nowrap; }
+.s-top-title small { display: block; margin-top: 3px; overflow: hidden; color: #a99b8e; font-size: 8px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.s-search { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; height: 44px; border: 1px solid rgba(255,255,255,.07); border-radius: 16px; background: #2a211b; padding: 0 13px; }
+.s-search:focus-within { border-color: rgba(242,106,46,.7); box-shadow: 0 0 0 3px rgba(242,106,46,.14); }
+.s-top .s-search .search-icon { color: #9e8f82; }
+.s-top .s-search .search-input { height: 44px; color: #fff; font-size: 12px; font-weight: 600; }
+.s-top .s-search .search-input::placeholder { color: #9e8f82; }
+.s-cart { background: #2b211a; }
+.s-cart .cart-dot { top: -1px; right: -2px; min-width: 20px; height: 20px; border: 2px solid #17110c; background: #f26a2e; color: #17110c; font-size: 9px; font-weight: 900; }
+.s-avatar { display: grid; place-items: center; flex: none; width: 44px; height: 44px; overflow: hidden; border-radius: 999px; background: #f26a2e; color: #17110c; font-size: 14px; font-weight: 900; text-decoration: none; }
+.s-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.s-mobile-search { display: none; }
+.inner { max-width: 1180px; margin: 0 auto; padding: 24px 16px 0; }
+.s-hero { margin-bottom: 18px; }
+.s-eyebrow { margin: 0 0 12px; color: #b55425; font-size: 8px; font-weight: 900; letter-spacing: .16em; }
+.s-hero-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.s-hero h1 { margin: 0; color: #17110c; font-size: clamp(38px, 4.8vw, 62px); line-height: .9; font-weight: 900; letter-spacing: -.065em; }
+.s-hero h1 em { color: #f26a2e; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-weight: 400; letter-spacing: -.055em; }
+.s-hero-sub { display: flex; align-items: center; gap: 7px; margin: 15px 0 0; color: #8b7c6d; font-size: 11px; font-weight: 700; }
+.s-hero-sub span:not(.s-live-dot) { color: #c5b6a7; }
+.s-live-dot { width: 6px; height: 6px; border-radius: 999px; background: #38c56c; box-shadow: 0 0 0 3px rgba(56,197,108,.12); }
+.s-switch { display: flex; align-items: center; gap: 3px; flex: none; border: 1px solid #e9dfd3; border-radius: 999px; background: #f6eee5; padding: 3px; }
+.s-switch-btn { display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 999px; background: transparent; padding: 9px 14px; color: #786b5e; font: inherit; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.s-switch-btn.on { background: #17110c; color: #fff; }
+.s-controls { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
+.s-controls .chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.s-controls .chips::-webkit-scrollbar { display: none; }
+.s-controls .chip { flex: none; border: 1px solid #e7ddd1; border-radius: 999px; background: #fffdf9; padding: 9px 16px; color: #5f554b; font-size: 11px; font-weight: 800; }
+.s-controls .chip.on { border-color: #f26a2e; background: #f26a2e; color: #fff; }
+.s-controls .sort-btn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid #e7ddd1; border-radius: 999px; background: #fffdf9; padding: 10px 14px; color: #3d332a; font-size: 11px; font-weight: 800; white-space: nowrap; }
+.s-controls .sort-menu { border: 1px solid #e8ded2; background: #fffdf9; }
+.grid { gap: 16px; }
+.s-card { overflow: hidden; border: 1px solid #eee4d8; border-radius: 19px; background: #fff; box-shadow: 0 7px 20px rgba(50,30,12,.04); transition: transform .18s ease, box-shadow .18s ease; }
+.s-card:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(50,30,12,.09); }
+.s-card-media { display: flex; align-items: center; justify-content: center; height: 174px; background: #f1e8dc; }
+.s-card-media .card-img { width: 100%; height: 100%; object-fit: cover; }
+.s-card-media .card-mark { max-width: 74%; max-height: 72%; object-fit: contain; }
+.s-photo-fallback { display: grid; place-items: center; width: 100%; height: 100%; color: #ad9f90; font-size: 10px; font-weight: 600; background: linear-gradient(135deg, #f5eee5, #eae0d3); }
+.s-new-badge { position: absolute; top: 11px; left: 11px; border-radius: 999px; background: #f26a2e; padding: 5px 10px; color: #17110c; font-size: 8px; font-weight: 900; letter-spacing: .02em; text-transform: uppercase; box-shadow: 0 4px 10px rgba(40,25,12,.08); }
+.s-card-media .open-tag { top: auto; bottom: 10px; left: 10px; display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; background: #fffdf9; padding: 6px 10px; color: #23884e; font-size: 8px; font-weight: 900; box-shadow: 0 4px 12px rgba(40,25,12,.08); }
+.s-card-media .open-tag i { width: 5px; height: 5px; border-radius: 999px; background: #34be67; }
+.s-heart { top: 10px; right: 10px; width: 34px; height: 34px; border: 0; border-radius: 999px; background: rgba(64,53,44,.62); color: #fff; backdrop-filter: blur(5px); }
+.s-heart .filled { fill: #f26a2e; color: #f26a2e; }
+.s-card-body { padding: 12px 14px 14px; }
+.s-card-body .card-name { margin: 0; font-size: 14px; font-weight: 900; letter-spacing: -.025em; }
+.s-card-body .card-meta { display: flex; align-items: center; gap: 5px; margin: 5px 0 0; color: #8c7d6f; font-size: 9px; font-weight: 700; }
+.s-closed { margin-top: 24px; border-radius: 26px; background: #15100c; padding: 27px 24px 22px; }
+.s-closed-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 17px; }
+.s-closed-head h2 { margin: 0; color: #fff; font-size: clamp(28px, 3.5vw, 40px); line-height: .95; font-weight: 900; letter-spacing: -.06em; }
+.s-closed-head h2 em { color: #f26a2e; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-weight: 400; letter-spacing: -.04em; }
+.s-closed-head p { margin: 0; color: #b7a89a; font-size: 11px; font-weight: 600; }
+.s-closed-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+.s-closed-card { border: 1px solid rgba(255,255,255,.08); border-radius: 15px; background: #1d1712; overflow: hidden; }
+.s-closed-hit { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: transparent; padding: 11px; color: #fff; text-align: left; cursor: pointer; }
+.s-closed-media { display: grid; place-items: center; flex: none; width: 66px; height: 66px; overflow: hidden; border-radius: 11px; background: #2a2019; color: #8f8072; font-size: 8px; font-weight: 600; }
+.s-closed-media img { width: 100%; height: 100%; object-fit: cover; }
+.s-closed-copy { min-width: 0; flex: 1; }
+.s-closed-copy h3 { margin: 0; overflow: hidden; color: #fff; font-size: 12px; font-weight: 900; text-overflow: ellipsis; white-space: nowrap; }
+.s-closed-copy p { margin: 4px 0 0; color: #a99a8c; font-size: 9px; font-weight: 600; }
+.s-opens { flex: none; border-radius: 999px; background: #fffdf9; padding: 7px 11px; color: #17110c; font-size: 9px; font-weight: 900; white-space: nowrap; }
+@media (max-width: 900px) {
+  .s-hero-row { align-items: flex-start; flex-direction: column; }
+  .s-switch { align-self: flex-start; }
+  .s-card-media { height: 150px; }
+}
+@media (max-width: 640px) {
+  .s-top { padding: 10px 12px 4px; }
+  .s-topbar { border-radius: 20px; padding: 9px 10px; gap: 9px; }
+  .s-top-title { flex: 1; max-width: none; }
+  .s-top-title b { font-size: 12px; }
+  .s-top-title small { display: none; }
+  .s-search { display: none; }
+  .s-avatar { display: none; }
+  .s-mobile-search { display: block; max-width: 1180px; margin: 8px auto 0; }
+  .s-mobile-search .search { height: 43px; border: 1px solid #e8ded2; border-radius: 14px; background: #fff; padding: 0 13px; }
+  .s-mobile-search .search-icon { color: #a19384; }
+  .s-mobile-search .search-input { height: 43px; color: #17110c; font-size: 12px; font-weight: 600; }
+  .s-mobile-search .search-input::placeholder { color: #a19384; }
+  .inner { padding: 17px 12px 0; }
+  .s-hero { margin-bottom: 17px; }
+  .s-eyebrow { margin-bottom: 9px; font-size: 7px; }
+  .s-hero h1 { font-size: 37px; }
+  .s-hero-sub { margin-top: 11px; font-size: 9.5px; }
+  .s-switch { margin-top: 2px; }
+  .s-switch-btn { padding: 8px 12px; font-size: 10px; }
+  .s-controls { margin-bottom: 14px; gap: 8px; }
+  .s-controls .chips { gap: 6px; }
+  .s-controls .chip { padding: 8px 12px; font-size: 10px; }
+  .s-controls .sort-btn { padding: 9px 11px; font-size: 9.5px; }
+  .grid { gap: 11px; }
+  .s-card { border-radius: 16px; }
+  .s-card-media { height: 124px; }
+  .s-new-badge { top: 8px; left: 8px; padding: 4px 8px; font-size: 6.5px; }
+  .s-card-media .open-tag { bottom: 7px; left: 7px; padding: 5px 7px; font-size: 6.5px; }
+  .s-heart { top: 7px; right: 7px; width: 29px; height: 29px; }
+  .s-card-body { padding: 9px 10px 11px; }
+  .s-card-body .card-name { font-size: 11.5px; }
+  .s-card-body .card-meta { margin-top: 4px; font-size: 8px; }
+  .s-closed { border-radius: 21px; padding: 19px 13px 14px; }
+  .s-closed-head { gap: 9px; margin-bottom: 13px; }
+  .s-closed-head h2 { font-size: 30px; }
+  .s-closed-head p { font-size: 9px; }
+  .s-closed-grid { gap: 8px; }
+  .s-closed-hit { flex-direction: column; align-items: flex-start; gap: 8px; padding: 8px; }
+  .s-closed-media { width: 100%; height: 88px; }
+  .s-closed-copy h3 { font-size: 11px; }
+  .s-closed-copy p { font-size: 8px; }
+  .s-opens { align-self: stretch; justify-content: center; text-align: center; padding: 6px 7px; font-size: 8px; }
 }
 </style>

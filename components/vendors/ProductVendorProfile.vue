@@ -145,12 +145,12 @@
 
               <div class="id-main">
                 <div class="name-line">
-                  <h1 class="shop-name">{{ toTitleCase(vendor.storeName) }}</h1>
+                  <h1 class="shop-name">{{ vendorName.main }}<template v-if="vendorName.accent"> <em>{{ vendorName.accent }}</em></template></h1>
                   <span v-if="vendor.preOrderOnly" class="shop-tag">Pre-order only</span>
-                  <span v-if="vendor.isInsideCampus" class="shop-tag">On campus</span>
                 </div>
 
                 <div class="meta">
+                  <span v-if="vendor.isInsideCampus" class="shop-tag on-campus">On campus</span>
                   <span class="state" :class="vendor.isOpen !== false ? 'open' : 'shut'">
                     <span class="dot" aria-hidden="true"></span>
                     {{ vendor.isOpen !== false ? 'Open now' : 'Closed now' }}
@@ -343,7 +343,7 @@
               <h3 class="text-sm font-medium text-gray-900 leading-tight truncate mb-1">{{ product.name }}</h3>
               <p class="text-sm font-bold text-gray-900 mb-2">₦{{ (product.discountPrice || product.pricePerPortion || product.price || 0).toLocaleString() }}</p>
               
-              <div v-if="isMiniMart && getProductCount(product._id) > 0" class="absolute bottom-3 right-3 flex items-center gap-1.5 bg-gray-100 rounded-xl px-1 py-1 h-8 shadow-sm">
+              <div v-if="getProductCount(product._id) > 0" class="absolute bottom-3 right-3 flex items-center gap-1.5 bg-gray-100 rounded-xl px-1 py-1 h-8 shadow-sm">
                 <button @click.stop="removeFromCart(product)" class="w-6 h-6 flex items-center justify-center rounded-lg bg-white shadow-sm hover:bg-gray-50 active:scale-95 transition-all text-gray-700">
                   <Minus class="w-3 h-3" />
                 </button>
@@ -436,12 +436,12 @@
               >
               <!-- Category Header -->
               <div class="cat-head">
-                <h2 class="cat-title">{{ toTitleCase(cat) }}</h2>
+                <h2 class="cat-title">{{ toTitleCase(cat) }} <em>menu.</em></h2>
                 <span class="cat-count">{{ groupedProducts[cat]?.length || 0 }} items</span>
               </div>
 
               <!-- MOBILE: Horizontal List Cards -->
-              <div class="md:hidden space-y-3">
+              <div class="hidden space-y-3">
                 <div 
                   v-for="product in (isMiniMart && !expandedCategories[cat] ? groupedProducts[cat].slice(0, 10) : groupedProducts[cat])" 
                   :key="product._id"
@@ -492,7 +492,7 @@
                     </button>
                     <span class="text-[8px] font-bold text-red-500 uppercase tracking-wider">Out of stock</span>
                   </div>
-                  <div v-if="isMiniMart && getProductCount(product._id) > 0" class="flex items-center justify-between w-[88px] bg-gray-100 rounded-xl px-1.5 py-1 h-10 shrink-0">
+                  <div v-if="getProductCount(product._id) > 0" class="flex items-center justify-between w-[88px] bg-gray-100 rounded-xl px-1.5 py-1 h-10 shrink-0">
                     <button @click.stop="removeFromCart(product)" class="w-7 h-7 flex items-center justify-center rounded-lg bg-white shadow-sm hover:bg-gray-50 text-gray-700 active:scale-95 transition-transform">
                       <Minus class="w-3 h-3" />
                     </button>
@@ -512,7 +512,7 @@
               </div>
 
               <!-- DESKTOP: Grid Cards -->
-              <div class="hidden md:grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
                 <div 
                   v-for="product in (isMiniMart && !expandedCategories[cat] ? groupedProducts[cat].slice(0, 10) : groupedProducts[cat])" 
                   :key="product._id"
@@ -582,7 +582,7 @@
                           <span class="text-[10px] font-medium">Notify me</span>
                         </button>
                       </div>
-                      <div v-if="isMiniMart && getProductCount(product._id) > 0" class="flex items-center gap-2 bg-gray-100 rounded-xl px-1.5 h-10 shadow-inner shrink-0">
+                      <div v-if="getProductCount(product._id) > 0" class="flex items-center gap-2 bg-gray-100 rounded-xl px-1.5 h-10 shadow-inner shrink-0">
                         <button @click.stop="removeFromCart(product)" class="w-7 h-7 flex items-center justify-center rounded-lg bg-white shadow-sm hover:bg-gray-50 active:scale-95 transition-all text-gray-700">
                           <Minus class="w-3.5 h-3.5" />
                         </button>
@@ -764,9 +764,9 @@
               </div>
 
               <!-- Cart Summary Card -->
-              <div class="bg-white rounded-2xl border border-gray-50 shadow-sm overflow-hidden">
+              <div class="packs-card bg-white rounded-2xl border border-gray-50 shadow-sm overflow-hidden">
                 <div class="flex items-center justify-between px-5 py-4 bg-gray-50/50 border-b border-gray-100">
-                  <h3 class="text-sm font-medium text-gray-900 tracking-tight">Your {{ packsTerm }}</h3>
+                  <h3 class="packs-title text-sm font-medium text-gray-900 tracking-tight">Your {{ packsTerm }}</h3>
                   <ShoppingCart class="w-4 h-4 text-parentPrimary" />
                 </div>
 
@@ -865,9 +865,9 @@
                       :to="canProceedToCheckout ? (isGroupOrderActiveForThisVendor ? `/cart?group=${activeCode}` : '/cart') : ''" 
                       @click="!canProceedToCheckout ? $event.preventDefault() : null"
                       :class="!canProceedToCheckout ? 'opacity-50 cursor-not-allowed' : 'hover:bg-parentPrimary/90 active:scale-[0.98] shadow-sm border border-gray-50 shadow-parentPrimary/20'"
-                      class="block w-full py-4 bg-parentPrimary text-white rounded-2xl text-center text-sm font-medium tracking-wider transition-all"
+                      class="packs-cta block w-full py-4 bg-parentPrimary text-white rounded-2xl text-center text-sm font-medium tracking-wider transition-all"
                     >
-                      {{ isGroupOrderActiveForThisVendor ? 'Finalize Order' : 'Proceed to Checkout' }}
+                      {{ isGroupOrderActiveForThisVendor ? 'Finalize Order' : 'View cart' }}
                     </NuxtLink>
                   </div>
                 </div>
@@ -1206,7 +1206,7 @@
     >
       <div 
         v-if="(cart.getVendorStats(vendor._id).itemCount > 0 || groupOrder) && !showMobileCartDrawer"
-        class="fixed bottom-24 lg:bottom-6 left-0 right-0 z-[50] max-w-2xl mx-auto px-4"
+        class="mobile-packs-bar fixed bottom-24 lg:bottom-6 left-0 right-0 z-[50] max-w-2xl mx-auto px-4"
         :class="{ 'lg:hidden': !isMiniMart }"
       >
         <button 
@@ -1219,7 +1219,7 @@
             </div>
             <div class="text-left">
               <div class="flex items-center gap-2">
-                <p class="text-sm font-medium tracking-tight">View Cart</p>
+                <p class="text-sm font-medium tracking-tight">Your packs</p>
                 <span v-if="groupOrder" class="px-1.5 py-0.5 bg-white/20 rounded text-[9px] font-bold text-white whitespace-nowrap">
                   👥 Group Order
                 </span>
@@ -2312,6 +2312,13 @@ const toTitleCase = (str: string) => {
     return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
   }).join(' ');
 };
+
+const vendorName = computed(() => {
+  const raw = String(vendor.value?.storeName || 'Store').replace(/\s*\(demo\)\s*/i, '').trim();
+  const title = raw.split(/\s+/).filter(Boolean).map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase());
+  if (title.length <= 1) return { main: title[0] || 'Store', accent: '' };
+  return { main: title.slice(0, -1).join(' '), accent: title[title.length - 1] };
+});
 
 const groupedProducts = computed(() => {
   const groups: Record<string, any[]> = {};
@@ -3841,5 +3848,112 @@ onUnmounted(() => {
 .pack-icon :deep(svg) {
   color: var(--accent) !important;
   stroke: var(--accent) !important;
+}
+
+
+/* ===== Store menu redesign ===== */
+.vendor-profile-page { background-color: #fdf6ef; background-image: radial-gradient(rgba(105,72,38,.1) 1px, transparent 1px); background-size: 22px 22px; --vp-bg: transparent; --vp-surface: #fffdf9; --vp-soft: #f7eee4; --vp-line: #e8ded2; --vp-control-border: #e4d8ca; --vp-ink: #17110c; --vp-mute: #827365; }
+.vendor-shell { background: transparent; }
+.vendor-profile-page :deep(.max-w-\[1400px\]) { max-width: 1180px !important; }
+.hero { max-width: 1180px; margin: 0 auto; padding: 0 16px 10px; background: transparent; }
+.hero-topbar { max-width: 1180px; margin: 0 auto 13px; padding: 0; }
+.hero-nav-btn { height: 38px; padding: 0 15px; border: 1px solid #e4d8ca; border-radius: 999px; background: #fffdf9; color: #17110c; font-size: 11px; font-weight: 800; }
+.hero-actions-right { gap: 6px; }
+.hero-btn { width: 40px; height: 40px; border: 0; border-radius: 999px; background: #17110c; color: #fff; }
+.hero-btn:hover { background: #33261b; }
+.hero-badge { top: -3px; right: -3px; min-width: 18px; height: 18px; border: 2px solid #fdf6ef; background: #f26a2e; color: #17110c; font-size: 8px; font-weight: 900; }
+.hero-card { border: 1px solid #e9dfd2; border-radius: 23px; background: #fffdf9; box-shadow: 0 8px 24px rgba(50,30,12,.06); }
+.hero-media { height: 218px; background: #f1e8dc; }
+.hero-body { padding: 14px 20px 16px; background: #fffdf9; }
+.hero-body.has-banner { padding-top: 12px; }
+.id-row { align-items: flex-start; gap: 14px; }
+.logo { width: 78px; height: 78px; margin-top: -39px; border: 4px solid #fffdf9; border-radius: 18px; background: #fff; box-shadow: 0 8px 18px rgba(50,30,12,.08); }
+.shop-name { margin: 0; color: #17110c; font-size: clamp(30px, 3.2vw, 42px); line-height: .95; font-weight: 900; letter-spacing: -.06em; }
+.shop-name em { color: #f26a2e; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-weight: 400; letter-spacing: -.04em; }
+.name-line { gap: 8px; align-items: center; }
+.shop-tag { border: 1px solid #f4d7c4; border-radius: 999px; background: #fff1e7; padding: 5px 10px; color: #7d3d20; font-size: 9px; font-weight: 800; }
+.shop-tag:first-of-type { background: #fffdf9; border-color: #eadfd2; color: #3e3329; }
+.meta { margin-top: 8px; gap: 7px 9px; }
+.state { padding: 5px 10px; font-size: 9px; font-weight: 900; }
+.state.open { background: #e5f8ec; color: #22854d; }
+.meta-link, .meta-plain { font-size: 10px; font-weight: 800; color: #746657; }
+.meta-link { color: #17110c; }
+.shop-actions { padding-top: 10px; gap: 8px; }
+.shop-btn { border: 1px solid #e2d6c8; border-radius: 999px; background: #fffdf9; padding: 9px 14px; color: #17110c; font-size: 10px; font-weight: 900; }
+.kicker, .hero-kicker { color: #f26a2e; }
+.cat-bar-inner { border: 0; background: transparent; backdrop-filter: none; }
+.cat-bar.is-stuck .cat-bar-inner, .cat-bar-inner { background: color-mix(in srgb, #fdf6ef 94%, transparent); box-shadow: none; }
+.cat-search { height: 42px; border: 1px solid #e7ddd1; border-radius: 14px; background: #fffdf9; color: #17110c; font-size: 11px; font-weight: 700; }
+.cat-chip { border: 1px solid #e7ddd1; background: #fffdf9; padding: 8px 14px; color: #6f6154; font-size: 11px; font-weight: 800; }
+.cat-chip.on { border-color: #f26a2e; background: #f26a2e; color: #fff; }
+.cat-head { margin-bottom: 16px; }
+.cat-title { color: #17110c; font-size: clamp(27px, 3vw, 36px); line-height: .95; font-weight: 900; letter-spacing: -.06em; }
+.cat-title em { color: #f26a2e; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-weight: 400; letter-spacing: -.04em; }
+.cat-count { color: #8e7f71; font-size: 10px; font-weight: 700; }
+.vendor-profile-page aside { width: 288px !important; position: sticky; top: 78px; align-self: flex-start; }
+.packs-card { border: 1px solid #e8ded2 !important; border-radius: 18px !important; background: #fffdf9 !important; box-shadow: 0 7px 20px rgba(50,30,12,.05) !important; }
+.packs-card > div:first-child { background: #fffdf9 !important; border-bottom-color: #eee4d8 !important; padding: 15px 17px !important; }
+.packs-title { color: #8f7f70 !important; font-size: 9px !important; font-weight: 900 !important; letter-spacing: .12em; text-transform: uppercase; }
+.packs-cta { background: #f26a2e !important; border: 0 !important; border-radius: 12px !important; color: #fff !important; font-size: 12px !important; font-weight: 900 !important; padding: 13px !important; }
+.pcard { border: 1px solid #e8ded2; border-radius: 17px; background: #fff; box-shadow: 0 6px 17px rgba(50,30,12,.04); }
+.pcard-media { height: 188px; background: #f1e8dc; }
+.pcard-body { padding: 12px 12px 13px; }
+.pcard-name { margin-bottom: 0; font-size: 15px; font-weight: 900; letter-spacing: -.025em; color: #17110c; }
+.pcard-desc { display: none; }
+.pcard-foot { margin-top: 9px; padding-top: 0; border-top: 0; align-items: flex-end; }
+.pcard-foot .text-\[10px\] { display: block; margin-top: 2px; color: #8a7b6d; font-size: 9px; }
+.pcard-foot button { width: 34px !important; height: 34px !important; border: 0 !important; border-radius: 999px !important; background: #17110c !important; color: #fff !important; }
+.pcard-foot button:hover { background: #f26a2e !important; }
+.pcard-media :deep(img), .pcard-media :deep(video) { width: 100%; height: 100%; object-fit: cover; }
+.mobile-packs-bar button { border: 0 !important; border-radius: 14px !important; background: #f26a2e !important; color: #17110c !important; box-shadow: 0 12px 26px rgba(242,106,46,.24) !important; }
+.mobile-packs-bar button p { color: #17110c !important; }
+.mobile-packs-bar button .text-white\/70 { color: rgba(23,17,12,.65) !important; }
+.mobile-packs-bar button .bg-white\/20 { background: rgba(23,17,12,.12) !important; color: #17110c !important; }
+@media (min-width: 768px) {
+  .hero-body { padding: 14px 20px 17px; }
+  .pcard-media { height: 202px; }
+}
+@media (max-width: 767px) {
+  .hero { padding: 0 12px 8px; }
+  .hero-topbar { margin-bottom: 9px; }
+  .hero-nav-btn { height: 36px; padding: 0 13px; background: #fffdf9; }
+  .hero-btn { width: 37px; height: 37px; }
+  .hero-card { border-radius: 19px; }
+  .hero-media { height: 184px; }
+  .hero-body { padding: 11px 13px 14px; gap: 11px; }
+  .logo { width: 65px; height: 65px; margin-top: -32px; border-width: 3px; border-radius: 15px; }
+  .shop-name { font-size: 31px; }
+  .name-line { gap: 6px; }
+  .shop-tag { padding: 4px 8px; font-size: 8px; }
+  .meta { gap: 6px 8px; margin-top: 7px; }
+  .meta-link, .meta-plain { font-size: 9px; }
+  .shop-actions { padding-top: 10px; }
+  .shop-btn { width: 100%; justify-content: center; padding: 10px 14px; font-size: 10px; }
+  .vendor-profile-page aside { width: 100% !important; position: static; }
+  .vendor-profile-page .cat-bar { top: 0 !important; }
+  .cat-bar-inner { border: 0; }
+  .cat-search { height: 41px; font-size: 11px; }
+  .cat-chip { padding: 8px 12px; font-size: 10px; }
+  .cat-title { font-size: 28px; }
+  .cat-count { font-size: 9px; }
+  .pcard { border-radius: 15px; }
+  .pcard-media { height: 126px; }
+  .pcard-body { padding: 9px 9px 10px; }
+  .pcard-name { font-size: 11.5px; }
+  .pcard-foot { margin-top: 7px; }
+  .pcard-foot button { width: 29px !important; height: 29px !important; }
+  .mobile-packs-bar { bottom: 20px !important; padding: 0 12px !important; }
+  .mobile-packs-bar button { padding: 13px 17px !important; border-radius: 13px !important; }
+}
+
+
+/* Name spacing and mobile title fit (matches reference) */
+.shop-name em { margin-left: .08em; }
+.meta .shop-tag.on-campus { border: 1px solid #f0d8c7; background: #fff5ec; color: #7b4225; padding: 4px 9px; font-size: 8px; font-weight: 800; }
+@media (max-width: 767px) {
+  .hero-body { padding-top: 10px; }
+  .id-row { gap: 10px; }
+  .shop-name { font-size: 27px; line-height: .96; letter-spacing: -.065em; }
+  .shop-name em { margin-left: .04em; }
 }
 </style>
