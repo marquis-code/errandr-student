@@ -20,6 +20,23 @@
         <UiAnimatedInput v-model="form.email" type="email" label="Email address" required />
         <UiAnimatedInput v-model="form.phone" type="tel" label="Phone number" placeholder="" />
         <UiAnimatedInput v-model="form.matricNumber" type="text" label="Matric number (optional)" placeholder="" />
+        <div class="space-y-1.5">
+          <UiSelectInput
+            v-model="form.institution"
+            label="Campus / Institution *"
+            :options="campusOptions"
+            placeholder=""
+          />
+          <p v-if="loadingInstitutions" class="text-[11px] font-medium text-gray-400">Loading campuses…</p>
+          <p v-else-if="!institutions.length" class="text-[11px] font-medium text-amber-600">Couldn't load the campus list. Choose “My campus isn't listed” to add yours.</p>
+        </div>
+        <UiAnimatedInput
+          v-if="form.institution === 'other'"
+          v-model="form.school"
+          type="text"
+          label="Enter your institution"
+          required
+        />
         <UiAnimatedInput v-model="form.password" type="password" label="Password" required minlength="6" />
         <UiAnimatedInput v-model="form.dateOfBirth" type="date" label="Birthday" placeholder="" />
         <UiSelectInput v-model="form.gender" label="Gender" :options="['Male', 'Female', 'Other']" />
@@ -72,9 +89,10 @@
 
 <script setup lang="ts">
 import { Loader2 } from 'lucide-vue-next'
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { GATEWAY_ENDPOINT } from '@/api_factory/axios.config'
 import { useAuth } from '@/composables/modules/auth'
+import { institutions_api } from '@/api_factory/modules/institutions'
 
 definePageMeta({ layout: false })
 
@@ -98,10 +116,50 @@ const form = reactive({
   matricNumber: '',
   referredBy: '',
   dateOfBirth: '',
-  gender: ''
+  gender: '',
+  institution: '',
+  school: ''
 })
 
 const validatingReferral = ref(false)
+const institutions = ref<any[]>([])
+const loadingInstitutions = ref(true)
+const campusOptions = computed(() => [
+  ...institutions.value.map((inst: any) => ({
+    label: `${inst.name}${inst.shortName ? ` (${inst.shortName})` : ''}`,
+    value: inst._id,
+  })),
+  { label: "My campus isn't listed — add it", value: 'other', pinned: true },
+])
+
+onMounted(async () => {
+  try {
+    const res: any = await institutions_api.list()
+    institutions.value = res?.data || []
+  } catch {
+    institutions.value = []
+  } finally {
+    loadingInstitutions.value = false
+  }
+})
+
+const validateCampus = () => {
+  if (!form.institution) {
+    error.value = 'Please choose your campus or institution.'
+    return false
+  }
+  if (form.institution === 'other' && form.school.trim().length < 2) {
+    error.value = 'Enter the name of your institution.'
+    return false
+  }
+  return true
+}
+
+const signupCampus = () => {
+  if (form.institution === 'other') return { institution: undefined, school: form.school.trim() }
+  const selected = institutions.value.find((inst: any) => inst._id === form.institution)
+  return { institution: form.institution, school: selected?.name || '' }
+}
 
 const formatReferralCode = () => {
   if (!form.referredBy) return;
@@ -128,6 +186,7 @@ const formatReferralCode = () => {
 
 const handleRegister = async () => {
   error.value = ''
+  if (!validateCampus()) return
   
   if (form.referredBy) {
     validatingReferral.value = true
@@ -143,7 +202,7 @@ const handleRegister = async () => {
   }
 
   try {
-    await register(form)
+    await register({ ...form, ...signupCampus() })
   } catch (e: any) {
     error.value = e?.response?.data?.message || e?.data?.message || e?.message || 'Registration failed'
   }
@@ -151,8 +210,9 @@ const handleRegister = async () => {
 
 const handleGoogleSignUp = async () => {
   error.value = ''
+  if (!validateCampus()) return
   try {
-    await firebaseLogin({ redirect: true, isSignUp: true })
+    await firebaseLogin({ redirect: true, isSignUp: true, role: 'student', ...signupCampus() })
   } catch (e: any) {
     error.value = e?.data?.message || e?.message || 'Google sign-up failed. Please try again.'
   }

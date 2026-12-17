@@ -9,7 +9,7 @@ export const auth_api = {
     return GATEWAY_ENDPOINT.post('/auth/login', payload);
   },
 
-  firebaseLogin: (payload: { idToken: string; isSignUp?: boolean }) => {
+  firebaseLogin: (payload: { idToken: string; isSignUp?: boolean; role?: string; institution?: string; school?: string }) => {
     return GATEWAY_ENDPOINT.post('/auth/firebase', payload);
   },
 

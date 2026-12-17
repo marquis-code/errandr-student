@@ -125,7 +125,7 @@ export const useAuth = () => {
     }
   };
 
-  const firebaseLogin = async (options: { redirect?: boolean; isSignUp?: boolean } = { redirect: true, isSignUp: false }) => {
+  const firebaseLogin = async (options: { redirect?: boolean; isSignUp?: boolean; role?: string; institution?: string; school?: string } = { redirect: true, isSignUp: false }) => {
     firebaseLoading.value = true;
     try {
       const config = useRuntimeConfig();
@@ -184,7 +184,7 @@ export const useAuth = () => {
       }
       const idToken = await result.user.getIdToken();
 
-      const res = await auth_api.firebaseLogin({ idToken, isSignUp: options?.isSignUp });
+      const res = await auth_api.firebaseLogin({ idToken, isSignUp: options?.isSignUp, role: options?.role, institution: options?.institution, school: options?.school });
       
       if (res.type === 'ERROR') {
         throw { data: res.data || { message: 'Firebase login failed' } };
