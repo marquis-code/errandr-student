@@ -212,7 +212,7 @@ const handleGoogleSignUp = async () => {
   error.value = ''
   if (!validateCampus()) return
   try {
-    await firebaseLogin({ redirect: true, isSignUp: true, role: 'student', ...signupCampus() })
+    await firebaseLogin({ redirect: true, isSignUp: true, role: 'student', referredBy: form.referredBy, ...signupCampus() })
   } catch (e: any) {
     error.value = e?.data?.message || e?.message || 'Google sign-up failed. Please try again.'
   }
