@@ -1,4 +1,4 @@
-import { GATEWAY_ENDPOINT } from "../axios.config";
+import { GATEWAY_ENDPOINT, GATEWAY_ENDPOINT_WITH_AUTH } from "../axios.config";
 
 export const rewards_api = {
   getLeaderboard(type: 'points' | 'orders' | 'deliveries' = 'points') {
@@ -6,6 +6,9 @@ export const rewards_api = {
   },
   getMyPoints() {
     return GATEWAY_ENDPOINT.get("/rewards/my-points");
+  },
+  getMyReferralCode() {
+    return GATEWAY_ENDPOINT_WITH_AUTH.get("/rewards/referral-code");
   },
   getQuests() {
     return GATEWAY_ENDPOINT.get("/rewards/quests");

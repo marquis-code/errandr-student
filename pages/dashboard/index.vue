@@ -132,6 +132,49 @@
       </div>
     </section>
 
+    <!-- Referral code: the customer should never have to hunt for it. -->
+    <section class="ref-card" aria-labelledby="referral-code-title">
+      <div class="ref-head">
+        <div class="ref-icon" aria-hidden="true"><Gift class="h-5 w-5" /></div>
+        <div class="min-w-0">
+          <p class="ref-kicker">{{ referralBadge }}</p>
+          <h2 id="referral-code-title" class="ref-title">Your referral code</h2>
+        </div>
+        <span v-if="user?.referralCount" class="ref-count">{{ user.referralCount }} referred</span>
+      </div>
+
+      <div class="ref-code-row">
+        <div class="ref-code-box">
+          <span class="ref-code-label">Share this code</span>
+          <strong class="ref-code">{{ referralCode || 'Loading…' }}</strong>
+        </div>
+        <button
+          type="button"
+          class="ref-copy"
+          :disabled="!referralCode"
+          :aria-label="referralCopied ? 'Referral code copied' : 'Copy referral code'"
+          @click="copyReferralCode"
+        >
+          <component :is="referralCopied ? Check : Copy" class="h-4 w-4" aria-hidden="true" />
+          {{ referralCopied ? 'Copied' : 'Copy' }}
+        </button>
+      </div>
+
+      <p class="ref-reward">{{ referralRewardText }}</p>
+
+      <div class="ref-actions">
+        <button type="button" class="ref-share" :disabled="!referralCode" @click="shareReferral">
+          <Share2 class="h-4 w-4" aria-hidden="true" />
+          Share with a friend
+        </button>
+        <span v-if="referralEndsLabel" class="ref-note">{{ referralEndsLabel }}</span>
+      </div>
+
+      <p class="ref-foot">
+        They must enter this code when creating their account. Cashback is credited after their qualifying order is delivered and paid.
+      </p>
+    </section>
+
     <!-- Retention: one review, one reorder, one reward. Never a wall of cards. -->
     <section v-if="retentionSummary" class="grid gap-2 sm:grid-cols-2">
       <div
@@ -357,8 +400,10 @@ import {
   ArrowRight,
   ArrowUpRight,
   BarChart3,
+  Check,
   Copy,
   Flame,
+  Gift,
   Lock,
   MoonStar,
   PackageSearch,
@@ -366,17 +411,20 @@ import {
   RefreshCw,
   Repeat,
   Search,
+  Share2,
   Star,
   Trophy,
   Users,
   UtensilsCrossed,
   WifiOff,
 } from 'lucide-vue-next';
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useCustomToast } from '@/composables/core/useCustomToast';
 import RedeemPointsModal from '@/components/core/RedeemPointsModal.vue';
 import { retention_api } from '@/api_factory/modules/retention';
+import { rewards_api } from '@/api_factory/modules/rewards';
+import { referrals_api } from '@/api_factory/modules/referrals';
 
 definePageMeta({ layout: 'student' });
 
@@ -409,6 +457,97 @@ const fetchRetention = async () => {
     retentionSummary.value = res?.data?.data ?? res?.data ?? null;
   } catch {
     // Retention is a progressive enhancement; the dashboard still works without it.
+  }
+};
+
+const referralProgramme = ref<any>(null);
+const referralCode = ref('');
+const referralCopied = ref(false);
+let referralCopiedTimer: any;
+
+watch(
+  () => user.value?.referralCode,
+  (code) => {
+    if (code) referralCode.value = String(code);
+  },
+  { immediate: true }
+);
+
+const referralCampaignActive = computed(() => Boolean(referralProgramme.value?.campaign?.active));
+const referralConfig = computed(() => {
+  const programme = referralProgramme.value;
+  if (!programme) return null;
+  return referralCampaignActive.value ? programme.campaign : programme.standard;
+});
+const referralBadge = computed(() => referralCampaignActive.value ? 'December referral bonus' : 'Permanent referral programme');
+const referralRewardText = computed(() => {
+  const config = referralConfig.value;
+  if (!config) return 'Invite a new customer to Erranders and earn wallet credit.';
+  const newCredit = Number(config.newUserCredit || 0).toLocaleString();
+  const referrerCredit = Number(config.referrerCredit || 0).toLocaleString();
+  const qualifying = Number(config.qualifyingOrderAmount || 0).toLocaleString();
+  return `They get ₦${newCredit} wallet credit. You get ₦${referrerCredit} after their delivered order of ₦${qualifying}+.`;
+});
+const referralEndsLabel = computed(() => {
+  if (!referralCampaignActive.value) return '';
+  const end = referralProgramme.value?.campaign?.endAt;
+  if (!end) return '';
+  const date = new Date(end);
+  if (Number.isNaN(date.getTime())) return '';
+  return `Ends ${date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}`;
+});
+
+const loadReferral = async () => {
+  const tasks: Promise<any>[] = [];
+  if (!referralCode.value) {
+    tasks.push((async () => {
+      try {
+        const res: any = await rewards_api.getMyReferralCode();
+        const code = res?.data?.code || res?.data?.data?.code || res?.code;
+        if (code) referralCode.value = String(code);
+      } catch {
+        // The code is normally already on the profile; a failure here must not break the dashboard.
+      }
+    })());
+  }
+  tasks.push((async () => {
+    try {
+      const res: any = await referrals_api.getProgramme();
+      referralProgramme.value = res?.data?.data || res?.data || null;
+    } catch {
+      // Keep the generic referral copy if rates are unavailable.
+    }
+  })());
+  await Promise.allSettled(tasks);
+};
+
+const copyReferralCode = async () => {
+  if (!referralCode.value) return;
+  try {
+    await navigator.clipboard.writeText(referralCode.value);
+    referralCopied.value = true;
+    if (referralCopiedTimer) clearTimeout(referralCopiedTimer);
+    referralCopiedTimer = setTimeout(() => { referralCopied.value = false; }, 1800);
+    showToast({ title: 'Code copied', message: 'Your referral code is ready to share.', toastType: 'success' });
+  } catch {
+    showToast({ title: 'Could not copy', message: 'Select and copy your referral code manually.', toastType: 'error' });
+  }
+};
+
+const shareReferral = async () => {
+  if (!referralCode.value) return;
+  const url = `https://www.erranders.org/auth/register?ref=${encodeURIComponent(referralCode.value)}`;
+  const text = `Use my Erranders referral code ${referralCode.value} when you sign up. ${referralRewardText.value}`;
+  if (typeof navigator !== 'undefined' && navigator.share) {
+    try {
+      await navigator.share({ title: 'Join Erranders', text, url });
+      return;
+    } catch {
+      // User closed the native share sheet; fall through to WhatsApp.
+    }
+  }
+  if (typeof window !== 'undefined') {
+    window.open(`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`, '_blank', 'noopener');
   }
 };
 
@@ -589,7 +728,7 @@ const refreshOrders = async () => {
 };
 
 onMounted(async () => {
-  await Promise.allSettled([fetchProfile(), fetchOrders(), fetchHomeData(), fetchRetention()]);
+  await Promise.allSettled([fetchProfile(), fetchOrders(), fetchHomeData(), fetchRetention(), loadReferral()]);
   ordersTimer = setInterval(refreshOrders, 20000);
   document.addEventListener('visibilitychange', refreshOrders);
   window.addEventListener('focus', refreshOrders);
@@ -772,6 +911,49 @@ useHead({
 }
 
 /* ─── Live order ─── */
+.ref-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #171310 0%, #2a1810 65%, #3b1b0d 100%);
+  color: #ffffff;
+  box-shadow: 0 18px 34px -24px rgba(20, 14, 8, 0.65);
+}
+.ref-card::after {
+  content: '';
+  position: absolute;
+  width: 190px;
+  height: 190px;
+  right: -90px;
+  top: -100px;
+  border-radius: 999px;
+  background: rgba(242, 106, 46, 0.2);
+  filter: blur(30px);
+  pointer-events: none;
+}
+.ref-head { position: relative; z-index: 1; display: flex; align-items: center; gap: 11px; }
+.ref-icon { display: grid; place-items: center; flex: 0 0 auto; width: 42px; height: 42px; border-radius: 14px; background: rgba(242, 106, 46, 0.2); color: #ff9a6c; border: 1px solid rgba(255, 255, 255, 0.08); }
+.ref-kicker { margin: 0; font-size: 9px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #ffb192; }
+.ref-title { margin: 3px 0 0; font-size: 19px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.ref-count { margin-left: auto; flex: 0 0 auto; padding: 5px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: #e4d9cd; font-size: 10px; font-weight: 800; }
+.ref-code-row { position: relative; z-index: 1; display: flex; align-items: stretch; gap: 9px; }
+.ref-code-box { flex: 1; min-width: 0; padding: 13px 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12); }
+.ref-code-label { display: block; margin-bottom: 3px; font-size: 9px; font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase; color: #a59b90; }
+.ref-code { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: clamp(22px, 7vw, 28px); font-weight: 900; letter-spacing: 0.05em; line-height: 1.2; color: #ffffff; }
+.ref-copy { flex: 0 0 auto; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 66px; padding: 9px 11px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 15px; background: rgba(255, 255, 255, 0.1); color: #ffffff; font-size: 10px; font-weight: 800; transition: background 0.15s ease, transform 0.15s ease; }
+.ref-copy:active, .ref-share:active { transform: scale(0.97); }
+.ref-copy:disabled, .ref-share:disabled { opacity: 0.5; }
+.ref-reward { position: relative; z-index: 1; margin: 0; color: #f2e9df; font-size: 12.5px; font-weight: 600; line-height: 1.55; }
+.ref-actions { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ref-share { display: inline-flex; align-items: center; justify-content: center; gap: 7px; flex: 1 1 auto; min-height: 42px; padding: 10px 14px; border: 0; border-radius: 13px; background: #f26a2e; color: #ffffff; font-size: 12px; font-weight: 800; transition: background 0.15s ease, transform 0.15s ease; }
+.ref-share:hover { background: #e6511a; }
+.ref-note { font-size: 10px; font-weight: 700; color: #ffb192; }
+.ref-foot { position: relative; z-index: 1; margin: 0; color: rgba(255, 255, 255, 0.48); font-size: 10.5px; font-weight: 500; line-height: 1.5; }
+
 .hero {
   display: grid;
   gap: 14px;
