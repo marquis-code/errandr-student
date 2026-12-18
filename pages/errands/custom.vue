@@ -67,6 +67,7 @@
 
           <section v-if="step === 1" class="ce-step">
             <p class="ce-intro">Fill in exactly what you need done, <em>and where.</em></p>
+            <p class="ce-mobile-trust"><ShieldCheck class="h-4 w-4" aria-hidden="true" /> Runner fee is held in escrow until you confirm.</p>
 
             <div class="ce-mode">
               <button type="button" :class="{ 'is-on': errandType === 'custom' }" @click="errandType = 'custom'"><Zap class="h-4 w-4" aria-hidden="true" /> Any work?</button>
@@ -1061,6 +1062,8 @@ input[type=number] {
 .ce-progress-num { width: 26px; height: 26px; font-size: 10px; }
 .ce-progress-step.is-active .ce-progress-num { border-color: #15100c; background: #15100c; }
 .ce-progress-step.is-done .ce-progress-num { border-color: #f26a2e; background: #f26a2e; color: #fff; }
+
+.ce-mobile-trust { display: none; }
 .ce-step .ce-intro em { color: #e46432; font-family: Georgia, "Times New Roman", serif; font-weight: 500; font-style: italic; font-size: 1.12em; }
 .ce-mode button { display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 9px; min-height: 44px; font-size: 11px; }
 .ce-mode button.is-on { background: #15100c; }
@@ -1219,5 +1222,11 @@ input[type=number] {
   .ce-error { font-size: 12px; }
   .ce-rail h1 { max-width: 100%; font-size: 30px; line-height: 1.08; letter-spacing: -.05em; }
   .ce-escrow strong, .ce-escrow p { font-size: 10px; line-height: 1.4; }
+  /* Mobile: the marketing hero was pushing the form too far down. Keep only the slim brand bar. */
+  .ce-rail-copy, .ce-escrow { display: none; }
+  .ce-rail { padding: 14px 16px; border-radius: 0 0 18px 18px; }
+  .ce-rail-top { align-items: center; }
+  .ce-mobile-trust { display: flex; align-items: center; gap: 6px; margin: -8px 0 18px; color: #8a5a3d; font-size: 11px; font-weight: 700; line-height: 1.4; }
+  .ce-mobile-trust svg { flex: none; color: #e46432; }
 }
 </style>
