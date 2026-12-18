@@ -5,7 +5,7 @@
       <div class="ce-rail-pattern" aria-hidden="true" />
 
       <div class="ce-rail-top">
-        <NuxtLink to="/" class="ce-brand"><span class="ce-brand-icon"><ShoppingBag class="h-4 w-4" /></span><b>CUSTOM ERRAND</b></NuxtLink>
+        <NuxtLink to="/" class="ce-brand"><img src="@/assets/img/logo-light-white.png" alt="Erranders" /><span class="ce-brand-tag">CUSTOM ERRAND</span></NuxtLink>
         <button type="button" class="ce-close-mobile" aria-label="Go back" @click="$router.back()"><X class="h-4 w-4" /></button>
       </div>
 
@@ -211,7 +211,7 @@ import { usePayments } from '@/composables/modules/payments'
 import {
   ShieldCheck, MapPin, Navigation, CreditCard,
   ArrowRight, X, CircleDollarSign, Package, Target, Layers, Loader2,
-  Mic, ImageIcon, Stamp, ListChecks, ShoppingBag
+  Mic, ImageIcon, Stamp, ListChecks
 } from 'lucide-vue-next'
 
 definePageMeta({ layout: false })
@@ -837,12 +837,13 @@ input[type=number] {
 }
 
 /* ===== Custom errand editorial waybill ===== */
-.ce-page { min-height: 100vh; background: #f3efe6; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #17110c; }
+.ce-page { min-height: 100vh; overflow-x: hidden; background: #f3efe6; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #17110c; }
 .ce-rail { position: fixed; inset: 0 auto 0 0; z-index: 20; display: flex; width: 37%; max-width: 530px; flex-direction: column; justify-content: space-between; overflow: hidden; background: #0d0805; padding: 30px 38px 26px; color: #fbf7f1; }
 .ce-rail-glow { position: absolute; top: -15%; right: -30%; width: 80%; aspect-ratio: 1; border-radius: 999px; background: #f26a2e; opacity: .13; filter: blur(90px); }
 .ce-rail-pattern { position: absolute; inset: 0; opacity: .16; background-image: radial-gradient(rgba(255,255,255,.5) .6px, transparent .6px); background-size: 20px 20px; mask-image: linear-gradient(180deg, #000, transparent 80%); }
 .ce-rail-top { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.ce-brand img { display: block; width: 128px; height: auto; }
+.ce-brand img { display: block; width: 128px; height: auto; object-fit: contain; }
+.ce-brand-tag { border-left: 1px solid rgba(255,255,255,.2); padding-left: 10px; color: #d7c7b9; font-size: 8px; font-weight: 800; letter-spacing: .08em; }
 .ce-rail-label { color: #f26a2e; font-size: 8px; font-weight: 900; letter-spacing: .16em; }
 .ce-rail-copy { position: relative; z-index: 1; margin-top: auto; margin-bottom: auto; padding: 34px 0 24px; }
 .ce-stamp { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 25px; border: 1px solid rgba(242,106,46,.8); border-radius: 999px; padding: 7px 12px; color: #f26a2e; font-size: 8px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; transform: rotate(-4deg); }
@@ -898,13 +899,14 @@ input[type=number] {
 .ce-tasks { display: grid; gap: 8px; }
 .ce-task { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #e5dbce; padding: 0 0 5px; }
 .ce-task-num { display: grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 999px; background: #17110c; color: #fff; font-size: 7px; font-weight: 800; }
-.ce-task input { width: 100%; border: 0; outline: 0; background: transparent; padding: 5px 0; color: #17110c; font: inherit; font-size: 12px; font-weight: 600; }
+.ce-task input { flex: 1; min-width: 0; width: 100%; border: 0; outline: 0; background: transparent; padding: 5px 0; color: #17110c; font: inherit; font-size: 12px; font-weight: 600; }
 .ce-task input::placeholder { color: #aa9e91; font-weight: 400; }
 .ce-task-remove { border: 0; background: none; color: #a6988b; cursor: pointer; }
 .ce-add { justify-self: start; border: 0; background: none; padding: 2px 0; color: #e46432; font: inherit; font-size: 9px; font-weight: 800; cursor: pointer; }
 .ce-attach { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 17px; color: #8d8074; font-size: 8px; }
 .ce-attach > div { display: flex; gap: 5px; }
-.ce-icon-btn { display: grid; place-items: center; width: 27px; height: 27px; border: 1px solid #dfd4c7; border-radius: 5px; background: transparent; color: #786d62; cursor: pointer; }
+.ce-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 27px; height: 27px; padding: 0; border: 1px solid #dfd4c7; border-radius: 999px; background: transparent; color: #786d62; font: inherit; line-height: 0; cursor: pointer; }
+.ce-icon-btn svg { display: block; flex: none; }
 .ce-icon-btn:hover, .ce-icon-btn.is-recording { border-color: #f26a2e; color: #f26a2e; }
 .ce-audio { display: flex; align-items: center; gap: 8px; margin-top: 8px; border-radius: 5px; background: #f3eee6; padding: 5px 7px; }
 .ce-audio audio { height: 25px; max-width: 200px; }
@@ -914,7 +916,7 @@ input[type=number] {
 .ce-attached-images img { display: block; width: 42px; height: 42px; border-radius: 4px; object-fit: cover; }
 .ce-attached-images button { position: absolute; top: -4px; right: -4px; display: grid; place-items: center; width: 14px; height: 14px; border: 0; border-radius: 999px; background: #f26a2e; color: #fff; }
 .ce-input-wrap { display: flex; align-items: center; gap: 7px; border-bottom: 1px solid #ded3c5; padding: 7px 0; color: #9d9083; }
-.ce-input-wrap input { width: 100%; border: 0; outline: 0; background: transparent; color: #17110c; font: inherit; font-size: 11px; font-weight: 600; }
+.ce-input-wrap input { flex: 1; min-width: 0; width: 100%; border: 0; outline: 0; background: transparent; color: #17110c; font: inherit; font-size: 11px; font-weight: 600; }
 .ce-input-wrap input::placeholder { color: #a99e92; font-weight: 400; }
 .ce-dropoff-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 5px; }
 .ce-dropoff-chips button { border: 1px solid #dfd4c7; border-radius: 999px; background: transparent; padding: 5px 8px; color: #756a5f; font: inherit; font-size: 7.5px; font-weight: 700; cursor: pointer; }
@@ -930,7 +932,7 @@ input[type=number] {
 .ce-fee-cards small { display: block; margin-top: 6px; color: #9a8d80; font-size: 7.5px; line-height: 1.4; }
 .ce-money { display: flex; align-items: baseline; gap: 4px; border-bottom: 1px solid #dcd1c3; padding: 4px 0 5px; }
 .ce-money > span { color: #756a5f; font-size: 15px; font-weight: 800; }
-.ce-money input { width: 100%; border: 0; outline: 0; background: transparent; color: #17110c; font: inherit; font-size: 20px; font-weight: 800; }
+.ce-money input { flex: 1; min-width: 0; width: 100%; border: 0; outline: 0; background: transparent; color: #17110c; font: inherit; font-size: 20px; font-weight: 800; }
 .ce-money input::placeholder { color: #b6aa9e; }
 .ce-money small { flex: none; color: #9b8e80; font-size: 7.5px; }
 .ce-switch-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-top: 15px; }
@@ -986,6 +988,7 @@ input[type=number] {
   .ce-rail { position: relative; inset: auto; width: 100%; max-width: none; min-height: 0; padding: 24px 24px 20px; }
   .ce-rail-top { align-items: flex-start; }
   .ce-brand img { width: 110px; }
+  .ce-brand-tag { font-size: 7px; }
   .ce-rail-label { margin-top: 4px; font-size: 7px; }
   .ce-rail-copy { padding: 28px 0 4px; }
   .ce-rail h1 { font-size: clamp(38px, 9vw, 56px); }
@@ -1055,7 +1058,8 @@ input[type=number] {
 .ce-location-line { position: relative; display: grid; grid-template-columns: 18px 1fr; gap: 10px; }
 .ce-location-dot { display: block; width: 14px; height: 14px; margin-top: 3px; border: 2px solid #2c241e; border-radius: 999px; background: #fff; }
 .ce-location-dot.is-open { border-color: #f26a2e; background: #f26a2e; box-shadow: 0 0 0 4px rgba(242,106,46,.15); }
-.ce-location-connector { height: 20px; margin-left: 6px; border-left: 1px dashed #bbaa99; }
+.ce-location-line:first-child::after { content: ''; position: absolute; left: 6.5px; top: 19px; bottom: -20px; border-left: 2px dotted #bbaa99; pointer-events: none; }
+.ce-location-connector { height: 20px; margin-left: 0; border-left: 0; }
 .ce-location-line .ce-label { margin: 0 0 4px; font-size: 7px; letter-spacing: .13em; }
 .ce-location-line input { width: 100%; border: 0; border-bottom: 1px dashed #d8c9ba; background: transparent; padding: 5px 0; color: #17110c; font: inherit; font-size: 13px; font-weight: 800; outline: 0; }
 .ce-location-line .ce-dropoff-chips { margin-top: 9px; }
@@ -1116,7 +1120,7 @@ input[type=number] {
   .ce-progress-label { font-size: 7px; }
   .ce-progress-num { width: 23px; height: 23px; font-size: 9px; }
   .ce-mode button { font-size: 11px; }
-  .ce-quick { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+  .ce-quick { flex-wrap: wrap; overflow-x: visible; padding-bottom: 0; }
   .ce-quick button { flex: none; white-space: nowrap; }
   .ce-location-panel { padding: 14px 13px; }
   .ce-money input { font-size: 40px; }
@@ -1150,10 +1154,11 @@ input[type=number] {
   .ce-add { font-size: 13px; }
   .ce-attach { margin-top: 20px; font-size: 12px; }
   .ce-attach > div { gap: 7px; }
-  .ce-icon-btn { width: 38px; height: 38px; border-radius: 8px; }
+  .ce-icon-btn { width: 38px; height: 38px; border-radius: 999px; }
   .ce-icon-btn svg { width: 18px; height: 18px; }
   .ce-location-panel { padding: 18px 16px 16px; border-radius: 13px; }
   .ce-location-line { grid-template-columns: 20px 1fr; gap: 12px; }
+  .ce-location-line:first-child::after { left: 7px; top: 20px; bottom: -20px; }
   .ce-location-dot { width: 16px; height: 16px; }
   .ce-location-line .ce-label { margin-bottom: 6px; font-size: 9px; letter-spacing: .08em; }
   .ce-location-line input { padding: 7px 0; font-size: 18px; }
