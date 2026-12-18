@@ -583,7 +583,7 @@
                           <span class="pcard-notify-label text-[10px] font-medium">Notify me</span>
                         </button>
                       </div>
-                      <div v-if="getProductCount(product._id) > 0" class="flex items-center gap-2 bg-gray-100 rounded-xl px-1.5 h-10 shadow-inner shrink-0">
+                      <div v-if="getProductCount(product._id) > 0" class="pcard-qty-wrap flex items-center gap-2 bg-gray-100 rounded-xl px-1.5 h-10 shadow-inner shrink-0">
                         <button @click.stop="removeFromCart(product)" class="pcard-qty-btn w-7 h-7 flex items-center justify-center rounded-lg bg-white shadow-sm hover:bg-gray-50 active:scale-95 transition-all text-gray-700">
                           <Minus class="w-3.5 h-3.5" />
                         </button>
@@ -3978,8 +3978,8 @@ onUnmounted(() => {
   .pcard-foot { flex-wrap: wrap; gap: 6px 4px; align-items: center; }
   .pcard-foot > div:first-child { flex: 1 1 70px; min-width: 0; }
   .pcard-foot > div:last-child { margin-left: auto; flex: 0 1 auto; min-width: 0; max-width: 100%; }
-  .pcard-foot .flex.items-center { gap: 2px !important; height: 32px !important; padding-left: 3px !important; padding-right: 3px !important; }
-  .pcard-foot .flex.items-center button { width: 24px !important; height: 24px !important; flex: none; }
-  .pcard-foot .flex.items-center span { width: 12px !important; min-width: 12px !important; font-size: 11px !important; }
+  .pcard-foot .pcard-qty-wrap { gap: 2px !important; height: 32px !important; padding-left: 3px !important; padding-right: 3px !important; }
+  .pcard-foot .pcard-qty-wrap button { width: 24px !important; height: 24px !important; flex: none; }
+  .pcard-foot .pcard-qty-wrap span { width: 12px !important; min-width: 12px !important; font-size: 11px !important; }
 }
 </style>
