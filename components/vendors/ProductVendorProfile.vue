@@ -3857,6 +3857,9 @@ onUnmounted(() => {
 .vendor-shell { background: transparent; }
 .vendor-profile-page :deep(.max-w-\[1400px\]) { max-width: 1180px !important; }
 .vendor-profile-page { padding-top: 18px; }
+/* The product column must be allowed to shrink beside the cart aside; otherwise the
+   horizontal packs rail forces the whole main column to its content width on desktop. */
+.vendor-profile-page .flex-1.space-y-10 { min-width: 0; }
 .hero { max-width: 1180px; margin: 0 auto; padding: 0 16px 10px; background: transparent; }
 .hero-topbar { max-width: 1180px; margin: 0 auto 16px; padding: 0; }
 .hero-nav-btn { height: 38px; padding: 0 15px; border: 1px solid #e4d8ca; border-radius: 999px; background: #fffdf9; color: #17110c; font-size: 11px; font-weight: 800; }
