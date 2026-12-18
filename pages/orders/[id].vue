@@ -228,38 +228,11 @@
  <!-- LEFT COLUMN (8 cols): Journey, Items, Delivery -->
  <div class="md:col-span-12 lg:col-span-8 space-y-5 md:space-y-8">
  
- <!-- Timeline Card -->
- <div class="bg-white rounded-2xl border border-gray-50 p-4 md:p-4 space-y-4 md:space-y-6">
- <div class="flex items-center justify-between border-b border-gray-50 pb-4">
- <h3 class="text-sm font-medium text-gray-900 r">Journey Progress</h3>
- <Clock class="w-4 h-4 text-gray-300" />
- </div>
-
- <div class="space-y-4 md:space-y-6 md:space-y-10 relative pl-4">
- <!-- Vertical Line -->
- <div class="absolute left-[31px] top-6 bottom-6 w-[2px] bg-gray-100" />
-
- <div v-for="(step, idx) in trackSteps" :key="step.label" class="flex gap-3 md:gap-6 items-start relative z-10">
- <div 
- class="w-8 h-8 rounded-xl flex items-center justify-center border border-white transition-all duration-500"
- :class="step.active ? 'bg-parentPrimary text-white scale-110' : 'bg-gray-100 text-gray-400'"
- >
- <component :is="step.icon" class="w-3.5 h-3.5" />
- </div>
- <div class="flex-1">
- <div class="flex items-center justify-between group">
- <h4 class="text-[11px] font-medium transition-colors" :class="step.active ? 'text-gray-900' : 'text-gray-300'">
- {{ step.label }}
- </h4>
- <span v-if="step.timestamp" class="text-sm font-bold text-gray-400 ">{{ formatTime(step.timestamp) }}</span>
- </div>
- <p v-if="step.active" class="text-sm font-bold text-parentPrimary/60 mt-0.5" :class="{'animate-pulse': step.current}">
- {{ step.current ? 'Current Status' : 'Completed' }}
- </p>
- </div>
- </div>
- </div>
- </div>
+ <OrderTimeline
+ v-if="order?.timeline?.length"
+ :timeline="order.timeline"
+ :summary="order.timelineSummary"
+ />
 
  <!-- Items Breakdown -->
  <div class="bg-white rounded-2xl border border-gray-50 overflow-hidden">
@@ -951,6 +924,7 @@ import { useRoute, useRouter } from '#imports';
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
 import { orders_api } from '@/api_factory/modules/orders';
 import OrderChat from '@/components/core/OrderChat.vue';
+import OrderTimeline from '@/components/orders/OrderTimeline.vue';
 import UiModal from '@/components/ui/UiModal.vue';
 import { useCustomToast } from '@/composables/core/useCustomToast';
 import { useConfirmModal } from '@/composables/core/useConfirmModal';

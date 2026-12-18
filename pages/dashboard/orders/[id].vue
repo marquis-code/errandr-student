@@ -179,6 +179,13 @@
 
 
 
+             <OrderTimeline
+                v-if="order?.timeline?.length"
+                :timeline="order.timeline"
+                :summary="order.timelineSummary"
+                class="mb-4"
+             />
+
              <!-- RESUME NEGOTIATION -->
              <div v-if="order.status === 'negotiating'" class="p-4 rounded-2xl border border-gray-50 flex flex-col items-center text-center">
                 <div class="w-12 h-12 rounded-xl bg-gray-900 flex items-center justify-center mb-4">
@@ -1190,6 +1197,7 @@ import {
 import { ref, onMounted, onUnmounted, reactive, computed, watch, onErrorCaptured } from 'vue';
 import { useRoute, useRouter, useHead, useRuntimeConfig } from '#imports';
 import OrderChat from '@/components/core/OrderChat.vue';
+import OrderTimeline from '@/components/orders/OrderTimeline.vue';
 import { orders_api } from '@/api_factory/modules/orders';
 import { upload_api } from '@/api_factory/modules/upload';
 import { useCustomToast } from '@/composables/core/useCustomToast';
