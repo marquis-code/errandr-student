@@ -926,7 +926,7 @@
             </div>
 
             <!-- Step 1.5: Pre-order Schedule -->
-            <div v-if="isPreOrderCart && !isPharmacyCart" class="bg-white rounded-none sm:rounded-2xl border-y sm:border-x border-gray-100 overflow-visible animate-fade-in">
+            <div v-if="isPreOrderCart" class="bg-white rounded-none sm:rounded-2xl border-y sm:border-x border-gray-100 overflow-visible animate-fade-in">
               <div class="flex items-center gap-3 px-4 sm:px-5 py-4 bg-purple-50/50 border-b border-purple-100 sm:rounded-t-2xl">
                 <div class="w-8 h-8 bg-purple-100 rounded-xl flex items-center justify-center text-purple-600">
                   <Calendar class="w-4 h-4" />
@@ -944,6 +944,7 @@
                   :min="minPreOrderDate"
                   class="w-full bg-gray-50 border border-transparent focus:border-parentPrimary/20 rounded-xl px-4 py-3 text-base font-bold text-gray-900 outline-none transition-all"
                 />
+                <p v-if="scheduleErrorMessage" class="mt-2 text-xs font-bold leading-relaxed text-rose-600">{{ scheduleErrorMessage }}</p>
                 <div class="mt-3 text-sm font-bold text-gray-400 space-y-1">
                   <p>• Requires a minimum of {{ maxLeadTime }} hours notice.</p>
                   <p v-if="allowedDays && allowedDays.length > 0">• Deliveries available only on: {{ allowedDays.join(', ') }}</p>
@@ -2306,6 +2307,54 @@ const isDormDelivery = ref(false);
 const scheduledDate = ref('');
 const wantsNotification = ref(false);
 const notifyEmail = ref('');
+
+/**
+ * The date input is a suggestion, not a guarantee. A closed store (or a store
+ * with weekly hours) can still be picked on a day/time it is shut, so mirror the
+ * server's validation before payment rather than letting the Paystack flow die.
+ */
+const scheduleErrorMessage = computed(() => {
+  if (!scheduledDate.value) return '';
+  const selected = new Date(scheduledDate.value);
+  if (Number.isNaN(selected.getTime())) return 'Choose a valid delivery date and time.';
+  const now = Date.now();
+  if (selected.getTime() <= now) return 'Choose a delivery time in the future.';
+  const leadMs = maxLeadTime.value * 3600000;
+  if (leadMs > 0 && selected.getTime() < now + leadMs) {
+    return `This order needs at least ${maxLeadTime.value} hour${maxLeadTime.value === 1 ? '' : 's'} of notice.`;
+  }
+  const dayName = selected.toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase();
+  const titleDay = (day: string) => day.charAt(0).toUpperCase() + day.slice(1);
+  for (const vendorId of cartStore.allVendorIds.value) {
+    const meta: any = vendorsMetadata.value?.[vendorId];
+    if (!meta) continue;
+    const name = meta.storeName || 'This store';
+    const preDays = Array.isArray(meta.preOrderDays)
+      ? meta.preOrderDays.map((day: any) => String(day || '').trim().toLowerCase()).filter(Boolean)
+      : [];
+    if (preDays.length && !preDays.includes(dayName)) {
+      return `${name} only accepts scheduled orders on ${preDays.map(titleDay).join(', ')}.`;
+    }
+    const hours = Array.isArray(meta.businessHours) ? meta.businessHours : [];
+    if (hours.length && hours.every((entry: any) => entry?.isClosed)) {
+      return `${name} is not accepting scheduled orders right now.`;
+    }
+    const dayConfig = hours.find((entry: any) => String(entry?.day || '').toLowerCase() === dayName);
+    if (dayConfig?.isClosed) return `${name} is closed on ${titleDay(dayName)}. Choose another day.`;
+    const open = dayConfig?.open || meta.openingTime || '08:00';
+    const close = dayConfig?.close || meta.closingTime || '20:00';
+    const minutes = selected.getHours() * 60 + selected.getMinutes();
+    if (minutes < scheduleMinutes(open) || minutes > scheduleMinutes(close)) {
+      return `${name} is open ${prettyScheduleTime(open)}–${prettyScheduleTime(close)} on ${titleDay(dayName)}. Choose a time inside that window.`;
+    }
+    for (const pause of (dayConfig?.breaks || [])) {
+      if (minutes >= scheduleMinutes(pause?.start) && minutes <= scheduleMinutes(pause?.end)) {
+        return `${name} is on a break at that time. Pick another time.`;
+      }
+    }
+  }
+  return '';
+});
 const useFreeDeliveryToken = ref(false);
 
 const getGroupedCustomizations = (customizations: any[]) => {
@@ -3036,10 +3085,23 @@ const maxLeadTime = computed(() => {
   return max;
 });
 
+const padScheduleNumber = (value: number) => String(value).padStart(2, '0');
+const toLocalDateTimeValue = (date: Date) =>
+  `${date.getFullYear()}-${padScheduleNumber(date.getMonth() + 1)}-${padScheduleNumber(date.getDate())}T${padScheduleNumber(date.getHours())}:${padScheduleNumber(date.getMinutes())}`;
+const scheduleMinutes = (value: string) => {
+  const match = String(value || '').match(/^(\d{1,2}):(\d{2})/);
+  return match ? Number(match[1]) * 60 + Number(match[2]) : 0;
+};
+const prettyScheduleTime = (value: string) => {
+  const match = String(value || '').match(/^(\d{1,2}):(\d{2})/);
+  if (!match) return value;
+  const hour24 = Number(match[1]);
+  return `${hour24 % 12 || 12}:${match[2]} ${hour24 >= 12 ? 'PM' : 'AM'}`;
+};
+
 const minPreOrderDate = computed(() => {
-  const date = new Date();
-  date.setHours(date.getHours() + maxLeadTime.value);
-  return date.toISOString().split('T')[0];
+  const date = new Date(Date.now() + maxLeadTime.value * 3600000);
+  return toLocalDateTimeValue(date);
 });
 
 const allowedDays = computed(() => {
@@ -3874,6 +3936,9 @@ const startPayment = async () => {
   if (isPreOrderCart.value) {
     if (!scheduledDate.value) {
       return showToast({ title: 'Schedule Required', message: 'Please select a delivery date for your pre-order.', toastType: 'error' });
+    }
+    if (scheduleErrorMessage.value) {
+      return showToast({ title: 'Choose another time', message: scheduleErrorMessage.value, toastType: 'error' });
     }
     if (allowedDays.value && allowedDays.value.length > 0) {
       const dayOfWeek = new Date(scheduledDate.value).toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase();

@@ -2193,6 +2193,7 @@ const STATUS_COPY: Record<string, { title: string; sub: string }> = {
   awaiting_payment_confirmation: { title: 'Checking your payment', sub: 'This usually takes a minute.' },
   confirmed: { title: 'Order confirmed', sub: 'The store has accepted your order.' },
   preparing: { title: 'Being prepared', sub: 'The store is putting your order together.' },
+  scheduled: { title: 'Order scheduled', sub: 'This order is paid. We will start preparing it at your chosen time.' },
   ready_for_pickup: { title: 'Ready for pickup', sub: 'A rider is on the way to collect it.' },
   picked_up: { title: 'On the way to you', sub: 'Your rider has it and is heading over.' },
   in_transit: { title: 'On the way to you', sub: 'Your rider has it and is heading over.' },
@@ -2233,7 +2234,7 @@ const heroTone = computed(() => {
   const st = String(order.value?.status || '').toLowerCase();
   if (['cancelled', 'refunded', 'failed', 'disputed'].includes(st)) return 'tone-cancel';
   if (st === 'delivered') return 'tone-done';
-  if (['awaiting_payment', 'awaiting_payment_confirmation', 'pending', 'negotiating'].includes(st)) return 'tone-wait';
+  if (['awaiting_payment', 'awaiting_payment_confirmation', 'pending', 'negotiating', 'scheduled'].includes(st)) return 'tone-wait';
   return 'tone-live';
 });
 
@@ -2330,9 +2331,9 @@ const orderSteps = computed(() => {
   
   return [
     { 
-      label: 'Order Placed', 
-      _completed: true, 
-      _current: false 
+      label: order.value?.isPreOrder ? 'Scheduled' : 'Order Placed', 
+      _completed: status !== 'scheduled', 
+      _current: status === 'scheduled' 
     },
     { 
       label: 'Preparing', 
