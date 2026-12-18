@@ -626,7 +626,7 @@
  View Store Details
  </button>
  <button 
- v-if="order.status === 'pending' || order.status === 'awaiting_payment' || order.status === 'negotiating' || order.status === 'scheduled'"
+ v-if="canCancelOrder"
  @click="handleCancelOrderClick"
  class="w-full py-4 text-red-500 hover:text-red-600 bg-red-50 hover:bg-red-100 rounded-xl text-sm font-bold transition-colors mt-2"
  >
@@ -1286,7 +1286,7 @@ const executeCancelOrder = async () => {
  fetchOrder();
  } catch (error) {
  console.error('Cancellation failed', error);
- showToast({ title: 'Error', message: 'Failed to cancel order. Please try again later.', toastType: 'error' });
+ showToast({ title: 'Error', message: error?.response?.data?.message || error?.data?.message || 'Failed to cancel order. Please try again later.', toastType: 'error' });
  } finally {
  cancelling.value = false;
  }
@@ -1763,6 +1763,32 @@ const trackSteps = computed(() => {
  }
  ];
 });
+
+const CUSTOMER_CANCELABLE_STATUSES = [
+  'pending',
+  'awaiting_payment',
+  'awaiting_payment_confirmation',
+  'negotiating',
+  'scheduled',
+  'confirmed',
+  'preparing',
+  'ready_for_pickup',
+]
+
+const canCancelOrder = computed(() => {
+  const o: any = order.value
+  if (!o) return false
+  if (!CUSTOMER_CANCELABLE_STATUSES.includes(String(o.status || '').toLowerCase())) return false
+  const stores = Array.isArray(o.vendors) ? o.vendors : []
+  return !stores.some((group: any) => {
+    const status = String(group?.status || '').toLowerCase()
+    return (
+      Boolean(group?.pickedUpAt) ||
+      ['picked_up', 'in_transit', 'delivered'].includes(status) ||
+      String(group?.payoutStatus || '').toLowerCase() === 'paid'
+    )
+  })
+})
 </script>
 
 <style scoped>

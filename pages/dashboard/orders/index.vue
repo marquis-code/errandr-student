@@ -192,7 +192,7 @@
                 </button>
                 
                 <button
-                  v-if="['pending', 'confirmed'].includes(selectedOrder.status)"
+                  v-if="canCustomerCancel(selectedOrder)"
                   @click="cancelOrder(selectedOrder._id); selectedOrder = null;"
                   class="w-full py-3.5 bg-rose-50 text-rose-500 rounded-xl text-sm font-medium uppercase tracking-wider hover:bg-rose-100 hover:text-rose-600 border border-rose-100 transition-all active:scale-95"
                 >
@@ -238,6 +238,30 @@ const isDeliveryPinActive = (order: any) => {
 
 const searchQuery = ref('');
 const activeFilter = ref('all');
+const CUSTOMER_CANCELABLE_STATUSES = [
+  'pending',
+  'awaiting_payment',
+  'awaiting_payment_confirmation',
+  'negotiating',
+  'scheduled',
+  'confirmed',
+  'preparing',
+  'ready_for_pickup',
+];
+const canCustomerCancel = (order: any) => {
+  if (!order) return false;
+  if (!CUSTOMER_CANCELABLE_STATUSES.includes(String(order.status || '').toLowerCase())) return false;
+  const stores = Array.isArray(order.vendors) ? order.vendors : [];
+  return !stores.some((group: any) => {
+    const status = String(group?.status || '').toLowerCase();
+    return (
+      Boolean(group?.pickedUpAt) ||
+      ['picked_up', 'in_transit', 'delivered'].includes(status) ||
+      String(group?.payoutStatus || '').toLowerCase() === 'paid'
+    );
+  });
+};
+
 const selectedOrder = ref<any>(null);
 
 const rescheduleRequests = ref<any[]>([]);

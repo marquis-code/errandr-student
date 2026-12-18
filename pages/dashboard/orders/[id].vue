@@ -706,6 +706,25 @@
                    <p class="text-sm text-gray-500 text-center">Your Ninja photographed the items before pickup. Compare this with what you requested above.</p>
                 </div>
 
+                <!-- Cancel before pickup -->
+                <button
+                  v-if="canCancelOrder"
+                  type="button"
+                  class="w-full flex items-center justify-between p-4 rounded-2xl border border-rose-100 bg-rose-50/50 hover:border-rose-200 transition-colors group text-left"
+                  @click="showCancelOrderModal = true"
+                >
+                   <div class="flex items-center gap-3">
+                      <div class="w-10 h-10 rounded-xl bg-white border border-rose-100 flex items-center justify-center text-rose-500">
+                         <X class="w-4 h-4" />
+                      </div>
+                      <div>
+                         <h4 class="text-sm font-bold text-gray-900">Cancel order</h4>
+                         <p class="text-[11px] text-gray-500 mt-0.5">Available until your Errand Ninja picks it up</p>
+                      </div>
+                   </div>
+                   <ArrowRight class="w-4 h-4 text-rose-300 group-hover:text-rose-500 group-hover:translate-x-0.5 transition-all" />
+                </button>
+
                 <!-- Support -->
                 <NuxtLink to="/support" class="flex items-center justify-between p-4 rounded-2xl border border-gray-50 hover:border-gray-200 transition-colors group">
                    <div class="flex items-center gap-3">
@@ -722,6 +741,42 @@
 
       </div>
     </div>
+
+    <UiModal
+      :is-open="showCancelOrderModal"
+      title="Cancel this order?"
+      description="Your Errand Ninja has not picked it up yet."
+      size="sm"
+      @close="closeCancelOrderModal"
+    >
+      <div class="py-2">
+        <p class="text-sm text-gray-600 leading-relaxed">
+          Once cancelled, the order cannot be restored. Any payment already made will be returned to you.
+        </p>
+        <p class="mt-3 text-xs text-gray-400 leading-relaxed">
+          If your store has already started preparing the order, they may need to discard it. Only cancel if you no longer need it.
+        </p>
+      </div>
+      <template #footer>
+        <button
+          type="button"
+          class="px-5 py-2.5 rounded-xl text-gray-500 font-bold text-sm hover:bg-gray-100 transition-colors"
+          :disabled="cancelling"
+          @click="closeCancelOrderModal"
+        >
+          Keep order
+        </button>
+        <button
+          type="button"
+          class="px-6 py-2.5 rounded-xl bg-rose-500 text-white font-bold text-sm hover:bg-rose-600 transition-all flex items-center gap-2 disabled:opacity-50"
+          :disabled="cancelling"
+          @click="confirmCancelOrder"
+        >
+          <Loader2 v-if="cancelling" class="w-4 h-4 animate-spin" />
+          {{ cancelling ? 'Cancelling...' : 'Cancel order' }}
+        </button>
+      </template>
+    </UiModal>
 
     <!-- Spring-up Post-Delivery Tip & Rating Modal -->
     <PostDeliveryModal
@@ -1613,6 +1668,8 @@ const increaseFee = async () => {
 const isAcceptingBid = ref<string | null>(null);
 
 const showPostDeliveryModal = ref(false);
+const showCancelOrderModal = ref(false);
+const cancelling = ref(false);
 
 const hasPendingPostDeliveryAction = (o: any) => {
   if (!o || o.status !== 'delivered') return false;
@@ -2147,6 +2204,60 @@ const heroTone = computed(() => {
   if (['awaiting_payment', 'awaiting_payment_confirmation', 'pending', 'negotiating'].includes(st)) return 'tone-wait';
   return 'tone-live';
 });
+
+const CUSTOMER_CANCELABLE_STATUSES = [
+  'pending',
+  'awaiting_payment',
+  'awaiting_payment_confirmation',
+  'negotiating',
+  'scheduled',
+  'confirmed',
+  'preparing',
+  'ready_for_pickup',
+];
+
+const canCancelOrder = computed(() => {
+  const o: any = order.value;
+  if (!o) return false;
+  if (!CUSTOMER_CANCELABLE_STATUSES.includes(String(o.status || '').toLowerCase())) return false;
+  const stores = Array.isArray(o.vendors) ? o.vendors : [];
+  return !stores.some((group: any) => {
+    const status = String(group?.status || '').toLowerCase();
+    return (
+      Boolean(group?.pickedUpAt) ||
+      ['picked_up', 'in_transit', 'delivered'].includes(status) ||
+      String(group?.payoutStatus || '').toLowerCase() === 'paid'
+    );
+  });
+});
+
+const closeCancelOrderModal = () => {
+  if (cancelling.value) return;
+  showCancelOrderModal.value = false;
+};
+
+const confirmCancelOrder = async () => {
+  if (!order.value?._id) return;
+  cancelling.value = true;
+  try {
+    await orders_api.cancelOrder(String(order.value._id), 'Cancelled by customer before pickup');
+    showCancelOrderModal.value = false;
+    showToast({
+      title: 'Order cancelled',
+      message: 'Your order has been cancelled. Any payment made will be returned.',
+      toastType: 'success',
+    });
+    await fetchOrder();
+  } catch (e: any) {
+    showToast({
+      title: 'Could not cancel order',
+      message: e?.response?.data?.message || e?.data?.message || e?.message || 'Please try again.',
+      toastType: 'error',
+    });
+  } finally {
+    cancelling.value = false;
+  }
+};
 
 /** A refund note only when there is something real to say. */
 const refundNote = computed(() => {
