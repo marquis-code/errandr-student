@@ -167,7 +167,6 @@
           <Share2 class="h-4 w-4" aria-hidden="true" />
           Share with a friend
         </button>
-        <span v-if="referralEndsLabel" class="ref-note">{{ referralEndsLabel }}</span>
       </div>
 
       <p class="ref-foot">
@@ -479,24 +478,23 @@ const referralConfig = computed(() => {
   if (!programme) return null;
   return referralCampaignActive.value ? programme.campaign : programme.standard;
 });
-const referralBadge = computed(() => referralCampaignActive.value ? 'December referral bonus' : 'Permanent referral programme');
+const referralBadge = computed(() => {
+  if (!referralCampaignActive.value) return 'Permanent referral programme';
+  const end = referralProgramme.value?.campaign?.endAt;
+  const date = end ? new Date(end) : null;
+  const suffix = date && !Number.isNaN(date.getTime())
+    ? ` · ends ${date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}`
+    : '';
+  return `December referral bonus${suffix}`;
+});
 const referralRewardText = computed(() => {
   const config = referralConfig.value;
   if (!config) return 'Invite a new customer to Erranders and earn wallet credit.';
   const newCredit = Number(config.newUserCredit || 0).toLocaleString();
   const referrerCredit = Number(config.referrerCredit || 0).toLocaleString();
   const qualifying = Number(config.qualifyingOrderAmount || 0).toLocaleString();
-  return `They get ₦${newCredit} wallet credit. You get ₦${referrerCredit} after their delivered order of ₦${qualifying}+.`;
+  return `They get ₦${newCredit} wallet credit. You get ₦${referrerCredit} after their order of ₦${qualifying}+ is delivered and paid.`;
 });
-const referralEndsLabel = computed(() => {
-  if (!referralCampaignActive.value) return '';
-  const end = referralProgramme.value?.campaign?.endAt;
-  if (!end) return '';
-  const date = new Date(end);
-  if (Number.isNaN(date.getTime())) return '';
-  return `Ends ${date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}`;
-});
-
 const loadReferral = async () => {
   const tasks: Promise<any>[] = [];
   if (!referralCode.value) {
@@ -938,7 +936,7 @@ useHead({
 .ref-head { position: relative; z-index: 1; display: flex; align-items: center; gap: 11px; }
 .ref-icon { display: grid; place-items: center; flex: 0 0 auto; width: 42px; height: 42px; border-radius: 14px; background: rgba(242, 106, 46, 0.2); color: #ff9a6c; border: 1px solid rgba(255, 255, 255, 0.08); }
 .ref-kicker { margin: 0; font-size: 9px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #ffb192; }
-.ref-title { margin: 3px 0 0; font-size: 19px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.ref-title { margin: 3px 0 0; color: #ffffff; font-size: 19px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
 .ref-count { margin-left: auto; flex: 0 0 auto; padding: 5px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: #e4d9cd; font-size: 10px; font-weight: 800; }
 .ref-code-row { position: relative; z-index: 1; display: flex; align-items: stretch; gap: 9px; }
 .ref-code-box { flex: 1; min-width: 0; padding: 13px 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12); }
