@@ -138,7 +138,7 @@
         <div class="ref-icon" aria-hidden="true"><Gift class="h-5 w-5" /></div>
         <div class="min-w-0">
           <p class="ref-kicker">{{ referralBadge }}</p>
-          <h2 id="referral-code-title" class="ref-title">Your referral code</h2>
+          <h2 id="referral-code-title" class="ref-title keep-type">Your referral code</h2>
         </div>
         <span v-if="user?.referralCount" class="ref-count">{{ user.referralCount }} referred</span>
       </div>
