@@ -93,7 +93,7 @@
                 <span>Attach evidence (optional)</span>
                 <div>
                   <button type="button" class="ce-icon-btn" :class="{ 'is-recording': isRecording }" title="Record voice note" @click="toggleRecording"><Mic class="h-4 w-4" /></button>
-                  <label class="ce-icon-btn" title="Attach photo"><input type="file" accept="image/*" multiple class="hidden" @change="handleImageUpload" /><ImageIcon class="h-4 w-4" /></label>
+                  <label class="ce-icon-btn inline-flex" title="Attach photo"><input type="file" accept="image/*" multiple class="hidden" @change="handleImageUpload" /><ImageIcon class="h-4 w-4" /></label>
                 </div>
               </div>
               <div v-if="attachedVoiceNoteBase64" class="ce-audio"><audio :src="attachedVoiceNoteBase64" controls /><button type="button" @click="removeVoiceNote"><X class="h-3 w-3" /></button></div>
