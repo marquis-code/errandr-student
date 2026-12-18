@@ -69,14 +69,14 @@
             <p class="ce-intro">Fill in exactly what you need done, <em>and where.</em></p>
 
             <div class="ce-mode">
-              <button type="button" :class="{ 'is-on': errandType === 'custom' }" @click="errandType = 'custom'">⚡ Any work?</button>
-              <button type="button" :class="{ 'is-on': errandType === 'market' }" @click="errandType = 'market'">▣ Market Run</button>
+              <button type="button" :class="{ 'is-on': errandType === 'custom' }" @click="errandType = 'custom'"><Zap class="h-4 w-4" aria-hidden="true" /> Any work?</button>
+              <button type="button" :class="{ 'is-on': errandType === 'market' }" @click="errandType = 'market'"><Store class="h-4 w-4" aria-hidden="true" /> Market Run</button>
             </div>
 
             <template v-if="errandType === 'custom'">
               <div class="ce-quick-head"><span>Quick add</span><button v-if="errandTemplates.length > 5" type="button" @click="showAllTemplates = !showAllTemplates">{{ showAllTemplates ? 'Less' : `+ ${errandTemplates.length - 5} more ideas` }}</button></div>
               <div class="ce-quick">
-                <button v-for="tmpl in (showAllTemplates ? errandTemplates.slice(0, 8) : errandTemplates.slice(0, 5))" :key="tmpl" type="button" @click="applyTemplate(tmpl)">☰ {{ tmpl }}</button>
+                <button v-for="tmpl in (showAllTemplates ? errandTemplates.slice(0, 8) : errandTemplates.slice(0, 5))" :key="tmpl" type="button" @click="applyTemplate(tmpl)"><component :is="templateIcon(tmpl)" class="h-3.5 w-3.5 shrink-0" aria-hidden="true" /><span>{{ tmpl }}</span></button>
               </div>
 
               <label class="ce-label">What do you need</label>
@@ -211,7 +211,7 @@ import { usePayments } from '@/composables/modules/payments'
 import {
   ShieldCheck, MapPin, Navigation, CreditCard,
   ArrowRight, X, CircleDollarSign, Package, Target, Layers, Loader2,
-  Mic, ImageIcon, Stamp, ListChecks
+  Mic, ImageIcon, Stamp, ListChecks, Zap, Store, Pill, CupSoda, ShoppingBasket, Printer, UtensilsCrossed, ReceiptText, Truck, BookOpen
 } from 'lucide-vue-next'
 
 definePageMeta({ layout: false })
@@ -439,6 +439,20 @@ const errandTemplates = [
   "Drop off a parcel at",
   "Buy textbooks from"
 ]
+
+const TEMPLATE_ICONS: Record<string, any> = {
+  'Get drugs from the pharmacy': Pill,
+  'Buy energy drinks/snacks': CupSoda,
+  'Buy groceries from': ShoppingBasket,
+  'Print documents at': Printer,
+  'Pick up a package from': Package,
+  'Get food from': UtensilsCrossed,
+  'Pay a bill at': ReceiptText,
+  'Drop off a parcel at': Truck,
+  'Buy textbooks from': BookOpen,
+}
+
+const templateIcon = (template: string) => TEMPLATE_ICONS[template] || Package
 
 onMounted(() => {
   // Client-only slip number, generated after mount to avoid SSR hydration mismatch
