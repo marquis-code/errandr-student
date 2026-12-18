@@ -14,6 +14,15 @@
 
         <p v-if="isCancelled && refundNote" class="hero-refund">{{ refundNote }}</p>
 
+        <div v-if="isCancelled" class="mt-4 flex flex-wrap items-center gap-2">
+          <NuxtLink to="/vendors" class="inline-flex items-center gap-2 rounded-full bg-[#FF5C1A] px-4 py-2 text-xs font-extrabold text-white shadow-sm transition-all hover:bg-[#e6511a] active:scale-95">
+            Browse stores
+          </NuxtLink>
+          <NuxtLink to="/errands/custom" class="inline-flex items-center gap-2 rounded-full border border-[#d8c7b8] bg-white/80 px-4 py-2 text-xs font-extrabold text-[#241a13] transition-all hover:border-[#FF5C1A] hover:text-[#c94a13] active:scale-95">
+            Start another errand
+          </NuxtLink>
+        </div>
+
         <!-- Post-Delivery 1-Tap Modal Trigger (above the fold, no scrolling needed) -->
         <div v-if="order.status === 'delivered'" class="mt-4 flex flex-wrap items-center gap-2">
           <button
@@ -2195,9 +2204,24 @@ const STATUS_COPY: Record<string, { title: string; sub: string }> = {
 
 const isCancelled = computed(() => ['cancelled', 'refunded'].includes(String(order.value?.status || '').toLowerCase()));
 
-const heroCopy = computed(() => STATUS_COPY[String(order.value?.status || '').toLowerCase()] || {
-  title: String(order.value?.status || 'Order').replace(/_/g, ' '),
-  sub: 'We are updating this as it moves.',
+/** Failures at the store are not the student's fault, so say so warmly and give them a next step. */
+const wasStoreUnavailable = computed(() => {
+  if (!isCancelled.value) return false;
+  const reason = String(order.value?.cancelReason || '').toLowerCase();
+  return /(store|item|unavailable|closed|could not fulfil|vendor)/.test(reason);
+});
+
+const heroCopy = computed(() => {
+  if (wasStoreUnavailable.value) {
+    return {
+      title: 'That store could not fulfil this one.',
+      sub: 'Your money is back, and nothing else is due. Start a fresh order whenever you are ready.',
+    };
+  }
+  return STATUS_COPY[String(order.value?.status || '').toLowerCase()] || {
+    title: String(order.value?.status || 'Order').replace(/_/g, ' '),
+    sub: 'We are updating this as it moves.',
+  };
 });
 
 const heroTitle = computed(() => heroCopy.value.title);
