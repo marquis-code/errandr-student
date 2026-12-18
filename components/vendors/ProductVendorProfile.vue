@@ -447,7 +447,7 @@
                   :key="product._id"
                   @click="openProductModal(product)"
                   class="group flex items-center gap-3 p-2.5 bg-white rounded-2xl border border-gray-50 hover:border-parentPrimary/20 hover:shadow-sm transition-all cursor-pointer active:scale-[0.98]"
-                  :class="{ 'opacity-50 grayscale pointer-events-none': isProductOutOfStock(product) }"
+                  :class="{ 'opacity-60 grayscale': isProductOutOfStock(product) }"
                 >
                   <!-- Square Image / Mini Carousel -->
                   <div class="w-20 h-20 rounded-xl overflow-hidden bg-gray-50 shrink-0 relative" @click.stop="getMediaItems(product).length ? openLightbox(getMediaItems(product), 0) : null">
@@ -502,7 +502,7 @@
                     </button>
                   </div>
                   <button 
-                    v-else
+                    v-else-if="!isProductOutOfStock(product)"
                     @click.stop="handleListAdd(product)"
                     class="w-10 h-10 rounded-xl bg-gray-900 text-white flex items-center justify-center hover:bg-parentPrimary active:scale-90 transition-all shadow-sm border border-gray-50 shrink-0"
                   >
@@ -518,7 +518,7 @@
                   :key="product._id"
                   @click="openProductModal(product)"
                   class="pcard"
-                  :class="{ 'opacity-50 grayscale pointer-events-none': isProductOutOfStock(product) }"
+                  :class="{ 'opacity-60 grayscale pcard-out': isProductOutOfStock(product) }"
                 >
                   <!-- Promo Badge -->
                   <div v-if="product.isPrepaidByPlatform" class="absolute top-3 left-3 z-20 px-2 py-1 bg-indigo-500 text-white border-indigo-600 rounded shadow text-[10px] font-bold uppercase tracking-wider">Promo</div>
@@ -576,25 +576,26 @@
                         <span class="text-[9px] font-bold text-red-500 uppercase tracking-wider">Out of stock</span>
                         <button 
                           @click.stop="notifyRestock(product._id)"
-                          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-gray-100 text-gray-600 hover:bg-amber-100 hover:text-amber-700 transition-colors"
+                          class="pcard-notify-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-gray-100 text-gray-600 hover:bg-amber-100 hover:text-amber-700 transition-colors"
+                          :aria-label="`Notify me when ${product.name} is back in stock`"
                         >
                           <Bell class="w-3 h-3" />
-                          <span class="text-[10px] font-medium">Notify me</span>
+                          <span class="pcard-notify-label text-[10px] font-medium">Notify me</span>
                         </button>
                       </div>
                       <div v-if="getProductCount(product._id) > 0" class="flex items-center gap-2 bg-gray-100 rounded-xl px-1.5 h-10 shadow-inner shrink-0">
-                        <button @click.stop="removeFromCart(product)" class="w-7 h-7 flex items-center justify-center rounded-lg bg-white shadow-sm hover:bg-gray-50 active:scale-95 transition-all text-gray-700">
+                        <button @click.stop="removeFromCart(product)" class="pcard-qty-btn w-7 h-7 flex items-center justify-center rounded-lg bg-white shadow-sm hover:bg-gray-50 active:scale-95 transition-all text-gray-700">
                           <Minus class="w-3.5 h-3.5" />
                         </button>
                         <span class="text-sm font-bold w-4 text-center text-gray-900">{{ getProductCount(product._id) }}</span>
-                        <button @click.stop="quickAddToCart(product)" class="w-7 h-7 flex items-center justify-center rounded-lg bg-parentPrimary shadow-sm hover:brightness-110 active:scale-95 transition-all text-white">
+                        <button @click.stop="quickAddToCart(product)" class="pcard-qty-btn w-7 h-7 flex items-center justify-center rounded-lg bg-parentPrimary shadow-sm hover:brightness-110 active:scale-95 transition-all text-white">
                           <Plus class="w-3.5 h-3.5" />
                         </button>
                       </div>
                       <button 
-                        v-else
+                        v-else-if="!isProductOutOfStock(product)"
                         @click.stop="handleListAdd(product)"
-                        class="w-10 h-10 rounded-xl bg-gray-900 text-white flex items-center justify-center hover:bg-parentPrimary hover:scale-105 active:scale-95 transition-all shadow-sm border border-gray-50 hover:shadow-parentPrimary/30 shadow-black/5 shrink-0"
+                        class="pcard-add-btn w-10 h-10 rounded-xl bg-gray-900 text-white flex items-center justify-center hover:bg-parentPrimary hover:scale-105 active:scale-95 transition-all shadow-sm border border-gray-50 hover:shadow-parentPrimary/30 shadow-black/5 shrink-0"
                       >
                         <Plus class="w-4.5 h-4.5" />
                       </button>
@@ -3902,9 +3903,14 @@ onUnmounted(() => {
 .pcard-name { margin-bottom: 0; font-size: 15px; font-weight: 900; letter-spacing: -.025em; color: #17110c; }
 .pcard-desc { display: none; }
 .pcard-foot { margin-top: 9px; padding-top: 0; border-top: 0; align-items: flex-end; }
-.pcard-foot .text-\[10px\] { display: block; margin-top: 2px; color: #8a7b6d; font-size: 9px; }
-.pcard-foot button { width: 34px !important; height: 34px !important; border: 0 !important; border-radius: 999px !important; background: #17110c !important; color: #fff !important; }
-.pcard-foot button:hover { background: #f26a2e !important; }
+.pcard-foot .pcard-qty-btn, .pcard-foot .pcard-add-btn { width: 34px !important; height: 34px !important; border: 0 !important; border-radius: 999px !important; background: #17110c !important; color: #fff !important; }
+.pcard-foot .pcard-qty-btn:hover, .pcard-foot .pcard-add-btn:hover { background: #f26a2e !important; }
+.pcard-foot .pcard-notify-btn { width: auto !important; height: 34px !important; border: 0 !important; border-radius: 999px !important; background: #f1e9e1 !important; color: #5c4d40 !important; padding: 0 12px !important; white-space: nowrap; }
+.pcard-foot .pcard-notify-btn:hover { background: #fff0df !important; color: #b34612 !important; }
+.pcard-foot .pcard-notify-label { display: inline !important; margin: 0 !important; color: inherit !important; font-size: 10px !important; font-weight: 700 !important; }
+.pcard-out .pcard-foot { align-items: flex-start; }
+.pcard-out .pcard-foot > div:first-child { flex: 1 1 auto; min-width: 0; }
+.pcard-out .pcard-foot > div:last-child { flex: 0 0 auto; }
 .pcard-media :deep(img), .pcard-media :deep(video) { width: 100%; height: 100%; object-fit: cover; }
 .mobile-packs-bar button { border: 0 !important; border-radius: 14px !important; background: #f26a2e !important; color: #17110c !important; box-shadow: 0 12px 26px rgba(242,106,46,.24) !important; }
 .mobile-packs-bar button p { color: #17110c !important; }
@@ -3943,7 +3949,7 @@ onUnmounted(() => {
   .pcard-body { padding: 9px 9px 10px; }
   .pcard-name { font-size: 11.5px; }
   .pcard-foot { margin-top: 7px; }
-  .pcard-foot button { width: 29px !important; height: 29px !important; }
+  .pcard-foot .pcard-qty-btn, .pcard-foot .pcard-add-btn { width: 29px !important; height: 29px !important; }
   .mobile-packs-bar { bottom: 20px !important; padding: 0 12px !important; }
   .mobile-packs-bar button { padding: 13px 17px !important; border-radius: 13px !important; }
 }
