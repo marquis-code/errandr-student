@@ -489,7 +489,7 @@
       <section class="disc">
         <div class="disc-top">
           <p class="disc-eyebrow">DISCOVER ON CAMPUS</p>
-          <div class="disc-tabs" role="tablist" aria-label="Discover vendors">
+          <div v-if="openVendors.length" class="disc-tabs" role="tablist" aria-label="Discover vendors">
             <button type="button" class="disc-tab" :class="{ 'is-active': discoverTab === 'recommended' }" role="tab" :aria-selected="discoverTab === 'recommended'" @click="jumpDiscover('recommended')">
               <Heart class="h-3.5 w-3.5" aria-hidden="true" /> Recommended
             </button>
@@ -506,13 +506,28 @@
           <div v-for="i in 4" :key="`disc-sk-${i}`" class="disc-skeleton" />
         </div>
 
-        <div v-else-if="!openVendors.length" class="disc-empty">
-          <span class="disc-empty-icon"><UtensilsCrossed class="h-6 w-6" aria-hidden="true" /></span>
-          <div>
-            <p class="disc-empty-kicker">DISCOVER ON CAMPUS</p>
-            <h3>Nothing is open at this minute.</h3>
-            <p>Browse every store to see who is back soon, or check again in a little while.</p>
-            <NuxtLink to="/vendors" class="disc-see">Browse all stores <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></NuxtLink>
+        <div v-else-if="!openVendors.length" class="resting">
+          <div class="resting-copy">
+            <p class="resting-kicker"><Moon class="h-3.5 w-3.5" aria-hidden="true" /> CAMPUS IS ON A LITTLE BREAK</p>
+            <h3>Good things are<br /><em>worth the wait.</em></h3>
+            <p class="resting-lead">
+              {{ closedCount }} campus stores are taking a breather. Here are the first ones back — peek at their menu now and be ready when they reopen.
+            </p>
+            <div class="resting-actions">
+              <NuxtLink to="/vendors" class="resting-all">Browse all stores <ArrowRight class="h-4 w-4" aria-hidden="true" /></NuxtLink>
+            </div>
+          </div>
+
+          <div v-if="restingVendors.length" class="resting-grid">
+            <NuxtLink v-for="vendor in restingVendors" :key="vendor._id" :to="`/vendors/${vendor._id}`" class="resting-store">
+              <div class="resting-media">
+                <img v-if="vendorImage(vendor)" :src="vendorImage(vendor)" :alt="cleanName(vendor.storeName)" loading="lazy" />
+                <span v-else class="resting-fallback">{{ cleanName(vendor.storeName).slice(0, 2).toUpperCase() }}</span>
+                <span class="resting-back"><Clock class="h-3 w-3" aria-hidden="true" /> Back {{ nextOpenLabel(vendor) }}</span>
+              </div>
+              <p class="resting-name">{{ cleanName(vendor.storeName) }}</p>
+              <p class="resting-meta">{{ categoryLabel(vendor.category) }}</p>
+            </NuxtLink>
           </div>
         </div>
 
@@ -1349,6 +1364,31 @@ const closedGroups = computed(() => {
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([time, vendors]) => ({ time, vendors }));
 });
+
+const nextOpenRaw = (vendor: any) => {
+  const status = String(vendor?.statusMessage || '');
+  const fromStatus = status.match(/Opens at\s+(\d{1,2}:\d{2})/i);
+  if (fromStatus) return fromStatus[1].padStart(5, '0');
+  return openTime(vendor);
+};
+
+const nextOpenLabel = (vendor: any) => {
+  const raw = nextOpenRaw(vendor);
+  const match = String(raw).match(/^(\d{1,2}):(\d{2})$/);
+  if (!match) return 'soon';
+  const hour24 = Number(match[1]);
+  const minute = match[2];
+  if (!Number.isFinite(hour24)) return 'soon';
+  const suffix = hour24 >= 12 ? 'PM' : 'AM';
+  const hour12 = hour24 % 12 || 12;
+  return `${hour12}:${minute} ${suffix}`;
+};
+
+const restingVendors = computed(() =>
+  [...closedVendors.value]
+    .sort((a: any, b: any) => nextOpenRaw(a).localeCompare(nextOpenRaw(b)))
+    .slice(0, 4),
+);
 
 /** Whatever the API calls it, show a time a student can act on. */
 const opensAt = (vendor: any) => {
@@ -4158,6 +4198,25 @@ useHead({
 .disc-skeleton-wrap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 .disc-skeleton { height: 290px; border-radius: 18px; background: linear-gradient(90deg, #f0e7db 25%, #f8f1e9 50%, #f0e7db 75%); background-size: 200% 100%; animation: discShimmer 1.4s infinite; }
 @keyframes discShimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.resting { display: grid; grid-template-columns: .92fr 1.08fr; gap: 24px; overflow: hidden; border: 1px solid #f0dfcf; border-radius: 24px; padding: 26px; background: linear-gradient(135deg, #fff7ef 0%, #fffdf9 56%, #ffe7d5 100%); box-shadow: 0 16px 36px rgba(80, 45, 16, .06); }
+.resting-copy { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.resting-kicker { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 12px; color: #c4521d; font-size: 9px; font-weight: 900; letter-spacing: .13em; text-transform: uppercase; }
+.resting-copy h3 { margin: 0; color: #17110c; font-size: clamp(32px, 3.6vw, 46px); font-weight: 900; line-height: .94; letter-spacing: -.06em; }
+.resting-copy h3 em { color: #f26a2e; font-family: Georgia, 'Times New Roman', serif; font-weight: 500; font-style: italic; letter-spacing: -.045em; }
+.resting-lead { max-width: 400px; margin: 14px 0 0; color: #756759; font-size: 12px; font-weight: 500; line-height: 1.65; }
+.resting-actions { margin-top: 20px; }
+.resting-all { display: inline-flex; align-items: center; gap: 7px; width: fit-content; border-radius: 999px; background: #17110c; color: #fff; padding: 11px 16px; font-size: 10px; font-weight: 900; text-decoration: none; }
+.resting-all:hover { background: #2a241f; }
+.resting-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; align-content: center; }
+.resting-store { display: block; min-width: 0; border: 1px solid #f1e4d8; border-radius: 15px; background: #fffdf9; color: #17110c; text-decoration: none; overflow: hidden; transition: transform .2s ease, box-shadow .2s ease; }
+.resting-store:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(71, 41, 18, .1); }
+.resting-media { position: relative; aspect-ratio: 1.52; overflow: hidden; background: linear-gradient(135deg, #f7e9dc, #efd7c7); }
+.resting-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.resting-fallback { display: grid; place-items: center; height: 100%; color: #a88772; font-size: 17px; font-weight: 900; letter-spacing: .04em; }
+.resting-back { position: absolute; left: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; background: rgba(23,17,12,.88); color: #fff; padding: 5px 8px; font-size: 8px; font-weight: 900; line-height: 1; backdrop-filter: blur(4px); }
+.resting-name { margin: 9px 9px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 900; letter-spacing: -.01em; }
+.resting-meta { margin: 3px 9px 10px; color: #8e7f72; font-size: 9px; font-weight: 700; }
+
 .disc-empty { display: flex; align-items: center; gap: 16px; border: 1px solid #eadfd2; border-radius: 20px; background: #fffdf9; padding: 26px; }
 .disc-empty-icon { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 15px; background: #fff0e5; color: #d95b20; }
 .disc-empty-kicker { margin: 0 0 5px; color: #b55425; font-size: 7px; font-weight: 900; letter-spacing: .14em; }
@@ -4170,6 +4229,13 @@ useHead({
   .disc-card { flex-basis: calc((100% - 28px) / 3); }
 }
 @media (max-width: 640px) {
+  .resting { grid-template-columns: 1fr; gap: 18px; padding: 19px; border-radius: 19px; }
+  .resting-copy h3 { font-size: 32px; }
+  .resting-lead { font-size: 11px; margin-top: 11px; }
+  .resting-actions { margin-top: 15px; }
+  .resting-grid { gap: 9px; }
+  .resting-media { aspect-ratio: 1.45; }
+  .resting-name { font-size: 11px; }
   .disc { padding: 34px 14px 10px; }
   .disc-top { margin-bottom: 19px; }
   .disc-eyebrow { margin-bottom: 9px; font-size: 7px; letter-spacing: .15em; }
