@@ -143,34 +143,45 @@
         <span v-if="user?.referralCount" class="ref-count">{{ user.referralCount }} referred</span>
       </div>
 
-      <div class="ref-code-row">
-        <div class="ref-code-box">
-          <span class="ref-code-label">Share this code</span>
+      <div class="ref-code-panel">
+        <span class="ref-code-label">Share this code</span>
+        <div class="ref-code-row">
           <strong class="ref-code">{{ referralCode || 'Loading…' }}</strong>
+          <button
+            type="button"
+            class="ref-copy"
+            :disabled="!referralCode"
+            :aria-label="referralCopied ? 'Referral code copied' : 'Copy referral code'"
+            @click="copyReferralCode"
+          >
+            <component :is="referralCopied ? Check : Copy" class="h-4 w-4" aria-hidden="true" />
+            {{ referralCopied ? 'Copied' : 'Copy code' }}
+          </button>
         </div>
-        <button
-          type="button"
-          class="ref-copy"
-          :disabled="!referralCode"
-          :aria-label="referralCopied ? 'Referral code copied' : 'Copy referral code'"
-          @click="copyReferralCode"
-        >
-          <component :is="referralCopied ? Check : Copy" class="h-4 w-4" aria-hidden="true" />
-          {{ referralCopied ? 'Copied' : 'Copy' }}
-        </button>
+        <p class="ref-code-hint">They enter this code when creating their account.</p>
       </div>
 
-      <p class="ref-reward">{{ referralRewardText }}</p>
-
-      <div class="ref-actions">
-        <button type="button" class="ref-share" :disabled="!referralCode" @click="shareReferral">
-          <Share2 class="h-4 w-4" aria-hidden="true" />
-          Share with a friend
-        </button>
+      <div v-if="referralConfig" class="ref-rewards">
+        <div class="ref-reward-item">
+          <span class="ref-reward-label">New customer gets</span>
+          <strong class="ref-reward-value">₦{{ referralRewardNumbers.newUser }}</strong>
+          <span class="ref-reward-detail">wallet credit at signup</span>
+        </div>
+        <div class="ref-reward-item">
+          <span class="ref-reward-label">You get</span>
+          <strong class="ref-reward-value">₦{{ referralRewardNumbers.referrer }}</strong>
+          <span class="ref-reward-detail">after their delivered + paid ₦{{ referralRewardNumbers.qualifying }}+ order</span>
+        </div>
       </div>
+      <p v-else class="ref-reward-fallback">{{ referralRewardText }}</p>
+
+      <button type="button" class="ref-share" :disabled="!referralCode" @click="shareReferral">
+        <Share2 class="h-4 w-4" aria-hidden="true" />
+        Share my code with a friend
+      </button>
 
       <p class="ref-foot">
-        They must enter this code when creating their account. Cashback is credited after their qualifying order is delivered and paid.
+        Only brand-new customers qualify. Cashback is released after the order is delivered and paid.
       </p>
     </section>
 
@@ -478,6 +489,15 @@ const referralConfig = computed(() => {
   if (!programme) return null;
   return referralCampaignActive.value ? programme.campaign : programme.standard;
 });
+const referralRewardNumbers = computed(() => {
+  const config = referralConfig.value;
+  return {
+    newUser: Number(config?.newUserCredit || 0).toLocaleString(),
+    referrer: Number(config?.referrerCredit || 0).toLocaleString(),
+    qualifying: Number(config?.qualifyingOrderAmount || 0).toLocaleString(),
+  };
+});
+
 const referralBadge = computed(() => {
   if (!referralCampaignActive.value) return 'Permanent referral programme';
   const end = referralProgramme.value?.campaign?.endAt;
@@ -917,40 +937,34 @@ useHead({
   gap: 14px;
   padding: 18px;
   border-radius: 22px;
-  background: linear-gradient(135deg, #171310 0%, #2a1810 65%, #3b1b0d 100%);
-  color: #ffffff;
-  box-shadow: 0 18px 34px -24px rgba(20, 14, 8, 0.65);
+  background: #ffffff;
+  color: #171310;
+  border: 1px solid #efe7dc;
+  box-shadow: 0 18px 34px -28px rgba(20, 14, 8, 0.28);
 }
-.ref-card::after {
-  content: '';
-  position: absolute;
-  width: 190px;
-  height: 190px;
-  right: -90px;
-  top: -100px;
-  border-radius: 999px;
-  background: rgba(242, 106, 46, 0.2);
-  filter: blur(30px);
-  pointer-events: none;
-}
-.ref-head { position: relative; z-index: 1; display: flex; align-items: center; gap: 11px; }
-.ref-icon { display: grid; place-items: center; flex: 0 0 auto; width: 42px; height: 42px; border-radius: 14px; background: rgba(242, 106, 46, 0.2); color: #ff9a6c; border: 1px solid rgba(255, 255, 255, 0.08); }
-.ref-kicker { margin: 0; font-size: 9px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #ffb192; }
-.ref-title { margin: 3px 0 0; color: #ffffff; font-size: 19px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
-.ref-count { margin-left: auto; flex: 0 0 auto; padding: 5px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: #e4d9cd; font-size: 10px; font-weight: 800; }
-.ref-code-row { position: relative; z-index: 1; display: flex; align-items: stretch; gap: 9px; }
-.ref-code-box { flex: 1; min-width: 0; padding: 13px 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12); }
-.ref-code-label { display: block; margin-bottom: 3px; font-size: 9px; font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase; color: #a59b90; }
-.ref-code { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: clamp(22px, 7vw, 28px); font-weight: 900; letter-spacing: 0.05em; line-height: 1.2; color: #ffffff; }
-.ref-copy { flex: 0 0 auto; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 66px; padding: 9px 11px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 15px; background: rgba(255, 255, 255, 0.1); color: #ffffff; font-size: 10px; font-weight: 800; transition: background 0.15s ease, transform 0.15s ease; }
+.ref-head { display: flex; align-items: center; gap: 11px; }
+.ref-icon { display: grid; place-items: center; flex: 0 0 auto; width: 42px; height: 42px; border-radius: 14px; background: #fff1e8; color: #e65a1e; border: 1px solid #ffe2d2; }
+.ref-kicker { margin: 0; font-size: 9px; font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase; color: #d9551d; }
+.ref-title { margin: 3px 0 0; color: #171310; font-size: 23px; font-weight: 900; letter-spacing: -0.035em; line-height: 1.08; }
+.ref-count { margin-left: auto; flex: 0 0 auto; padding: 5px 8px; border-radius: 999px; background: #f6f1ea; color: #74695e; font-size: 10px; font-weight: 800; }
+.ref-code-panel { padding: 13px 14px; border-radius: 16px; background: #fff6ef; border: 1px solid #ffe1d1; }
+.ref-code-label { display: block; margin-bottom: 4px; font-size: 9px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #9a6a55; }
+.ref-code-row { display: flex; align-items: center; gap: 9px; }
+.ref-code { flex: 1; min-width: 0; overflow: visible; text-overflow: clip; white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: clamp(20px, 6.2vw, 29px); font-weight: 900; letter-spacing: 0.025em; line-height: 1.15; color: #171310; }
+.ref-copy { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; padding: 9px 12px; border: 0; border-radius: 12px; background: #f26a2e; color: #ffffff; font-size: 10px; font-weight: 800; white-space: nowrap; box-shadow: 0 8px 16px -10px rgba(242, 106, 46, 0.7); transition: background 0.15s ease, transform 0.15s ease; }
+.ref-copy:hover { background: #e6511a; }
 .ref-copy:active, .ref-share:active { transform: scale(0.97); }
 .ref-copy:disabled, .ref-share:disabled { opacity: 0.5; }
-.ref-reward { position: relative; z-index: 1; margin: 0; color: #f2e9df; font-size: 12.5px; font-weight: 600; line-height: 1.55; }
-.ref-actions { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.ref-share { display: inline-flex; align-items: center; justify-content: center; gap: 7px; flex: 1 1 auto; min-height: 42px; padding: 10px 14px; border: 0; border-radius: 13px; background: #f26a2e; color: #ffffff; font-size: 12px; font-weight: 800; transition: background 0.15s ease, transform 0.15s ease; }
+.ref-code-hint { margin: 9px 0 0; color: #8e776a; font-size: 10.5px; font-weight: 500; line-height: 1.45; }
+.ref-rewards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.ref-reward-item { min-width: 0; padding: 11px 12px; border-radius: 14px; background: #faf8f5; border: 1px solid #eee7dd; }
+.ref-reward-label { display: block; color: #7f7468; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.09em; }
+.ref-reward-value { display: block; margin-top: 4px; color: #171310; font-size: 22px; font-weight: 900; letter-spacing: -0.035em; line-height: 1.1; }
+.ref-reward-detail { display: block; margin-top: 3px; color: #8d8175; font-size: 10px; font-weight: 500; line-height: 1.35; }
+.ref-reward-fallback { margin: 0; color: #4f463d; font-size: 12.5px; font-weight: 600; line-height: 1.5; }
+.ref-share { display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-height: 46px; padding: 11px 14px; border: 0; border-radius: 13px; background: #f26a2e; color: #ffffff; font-size: 12px; font-weight: 800; box-shadow: 0 8px 18px -12px rgba(242, 106, 46, 0.8); transition: background 0.15s ease, transform 0.15s ease; }
 .ref-share:hover { background: #e6511a; }
-.ref-note { font-size: 10px; font-weight: 700; color: #ffb192; }
-.ref-foot { position: relative; z-index: 1; margin: 0; color: rgba(255, 255, 255, 0.48); font-size: 10.5px; font-weight: 500; line-height: 1.5; }
+.ref-foot { margin: 0; color: #8a7e71; font-size: 10.5px; font-weight: 500; line-height: 1.5; }
 
 .hero {
   display: grid;
