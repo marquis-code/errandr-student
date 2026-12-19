@@ -110,7 +110,7 @@
         </section>
 
         <!-- Regular Empty Basket Hero (when no group order is active) -->
-        <section v-else class="empty-hero bg-white rounded-2xl p-6 sm:p-8">
+        <section v-else class="empty-hero">
           <div class="empty-art" aria-hidden="true">
             <span class="ring ring-a" />
             <span class="ring ring-b" />
@@ -4489,6 +4489,8 @@ const preCreateOrders = async (): Promise<string[]> => {
   align-items: center;
   text-align: center;
   padding: 22px 8px 6px;
+  border: 0;
+  background: transparent;
 }
 
 .empty-art {
