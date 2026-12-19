@@ -3942,10 +3942,10 @@ onUnmounted(() => {
 .pcard-out .pcard-foot > div:first-child { flex: 1 1 auto; min-width: 0; }
 .pcard-out .pcard-foot > div:last-child { flex: 0 0 auto; }
 .pcard-media :deep(img), .pcard-media :deep(video) { width: 100%; height: 100%; object-fit: cover; }
-.mobile-packs-bar button { border: 0 !important; border-radius: 14px !important; background: #f26a2e !important; color: #17110c !important; box-shadow: 0 12px 26px rgba(242,106,46,.24) !important; }
-.mobile-packs-bar button p { color: #17110c !important; }
-.mobile-packs-bar button .text-white\/70 { color: rgba(23,17,12,.65) !important; }
-.mobile-packs-bar button .bg-white\/20 { background: rgba(23,17,12,.12) !important; color: #17110c !important; }
+.mobile-packs-bar button { border: 0 !important; border-radius: 14px !important; background: #f26a2e !important; color: #fff !important; box-shadow: 0 12px 26px rgba(242,106,46,.24) !important; }
+.mobile-packs-bar button p { color: #fff !important; }
+.mobile-packs-bar button .text-white\/70 { color: rgba(255,255,255,.78) !important; }
+.mobile-packs-bar button .bg-white\/20 { background: rgba(255,255,255,.2) !important; color: #fff !important; }
 @media (min-width: 768px) {
   .hero-body { padding: 14px 20px 17px; }
   .pcard-media { height: 202px; }
