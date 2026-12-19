@@ -2864,7 +2864,12 @@ const handleJoinGroup = async (code: string) => {
     if (!alreadyJoined && !isHost.value) {
       showGuestInstructionsModal.value = true;
     }
-    syncWithCart(vendor.value?._id);
+    // Only push a real local cart into the group. An empty local cart here is
+    // usually just "this device has not added anything yet" — pushing it clears
+    // the items this participant already added from another device/create flow.
+    if (globalItemCount.value > 0) {
+      syncWithCart(vendor.value?._id);
+    }
   } catch (e) {
     console.error('Failed to join group order', e);
     showToast('Failed to join group order. Invalid or expired code.', 'error');
