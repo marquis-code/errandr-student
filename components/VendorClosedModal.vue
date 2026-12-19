@@ -13,7 +13,7 @@
         <div class="fixed inset-0 bg-gray-950/60 backdrop-blur-sm" />
       </TransitionChild>
 
-      <div class="fixed inset-0 overflow-y-auto p-4 sm:p-6 flex min-h-full items-center justify-center text-center">
+      <div class="fixed inset-0 overflow-y-auto p-0 sm:p-6 flex min-h-full items-end sm:items-center justify-center text-center">
         <TransitionChild
           as="template"
           enter="duration-300 ease-out"
@@ -23,7 +23,7 @@
           leave-from="opacity-100 scale-100 translate-y-0"
           leave-to="opacity-0 scale-95 translate-y-3"
         >
-          <DialogPanel class="w-full max-w-md transform overflow-hidden bg-white rounded-3xl p-5 sm:p-6 text-left align-middle shadow-2xl border border-gray-100 transition-all flex flex-col relative">
+          <DialogPanel class="w-full max-w-full sm:max-w-md transform overflow-y-auto overflow-x-hidden overscroll-contain bg-white rounded-t-3xl sm:rounded-3xl p-5 pb-[calc(24px+env(safe-area-inset-bottom))] sm:p-6 text-left align-middle shadow-2xl border-0 sm:border sm:border-gray-100 transition-all flex flex-col relative max-h-[92dvh] sm:max-h-[85dvh]">
             <!-- Close Button -->
             <button 
               @click="closeModal" 
