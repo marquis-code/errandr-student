@@ -2374,7 +2374,7 @@ const scheduleErrorMessage = computed(() => {
   }
   const dayName = selected.toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase();
   const titleDay = (day: string) => day.charAt(0).toUpperCase() + day.slice(1);
-  for (const vendorId of cartStore.allVendorIds.value) {
+  for (const vendorId of activeGroupVendorIds.value) {
     const meta: any = vendorsMetadata.value?.[vendorId];
     if (!meta) continue;
     const name = meta.storeName || 'This store';
@@ -3110,8 +3110,32 @@ const isPharmacyCart = computed(() =>
   }),
 );
 
+const activeGroupVendorIds = computed(() => {
+  if (!groupOrder.value) return cartStore.allVendorIds.value;
+  const vSet = new Set<string>();
+  if (groupOrder.value.vendor?._id) vSet.add(groupOrder.value.vendor._id.toString());
+  else if (groupOrder.value.vendor) vSet.add(groupOrder.value.vendor.toString());
+
+  if (Array.isArray(groupOrder.value.vendors)) {
+    groupOrder.value.vendors.forEach((v: any) => {
+      const id = v?._id || v;
+      if (id) vSet.add(id.toString());
+    });
+  }
+  if (Array.isArray(groupOrder.value.participants)) {
+    groupOrder.value.participants.forEach((p: any) => {
+      (p.items || []).forEach((item: any) => {
+        const id = item.vendorId?._id || item.vendorId;
+        if (id) vSet.add(id.toString());
+      });
+    });
+  }
+  cartStore.allVendorIds.value.forEach(id => vSet.add(id));
+  return Array.from(vSet);
+});
+
 const isPreOrderCart = computed(() => {
-  return cartStore.allVendorIds.value.some(id => {
+  return activeGroupVendorIds.value.some(id => {
     const meta = vendorsMetadata.value[id];
     return meta?.preOrderOnly || (meta && meta.isOpen === false);
   });
@@ -3127,7 +3151,7 @@ const hasFoodVendor = computed(() => {
 
 const maxLeadTime = computed(() => {
   let max = 0;
-  cartStore.allVendorIds.value.forEach(id => {
+  activeGroupVendorIds.value.forEach(id => {
     const time = vendorsMetadata.value[id]?.preOrderLeadTime || 0;
     if (time > max) max = time;
   });
@@ -3155,7 +3179,7 @@ const minPreOrderDate = computed(() => {
 
 const allowedDays = computed(() => {
   let days: string[] | null = null;
-  cartStore.allVendorIds.value.forEach(id => {
+  activeGroupVendorIds.value.forEach(id => {
     const vDays = vendorsMetadata.value[id]?.preOrderDays || [];
     if (vDays.length > 0) {
       if (days === null) days = [...vDays];
@@ -3326,30 +3350,6 @@ const validatePromo = async () => {
 const examBrethrenActive = ref(false);
 
 const isNightOwl = computed(() => false);
-
-const activeGroupVendorIds = computed(() => {
-  if (!groupOrder.value) return cartStore.allVendorIds.value;
-  const vSet = new Set<string>();
-  if (groupOrder.value.vendor?._id) vSet.add(groupOrder.value.vendor._id.toString());
-  else if (groupOrder.value.vendor) vSet.add(groupOrder.value.vendor.toString());
-
-  if (Array.isArray(groupOrder.value.vendors)) {
-    groupOrder.value.vendors.forEach((v: any) => {
-      const id = v?._id || v;
-      if (id) vSet.add(id.toString());
-    });
-  }
-  if (Array.isArray(groupOrder.value.participants)) {
-    groupOrder.value.participants.forEach((p: any) => {
-      (p.items || []).forEach((item: any) => {
-        const id = item.vendorId?._id || item.vendorId;
-        if (id) vSet.add(id.toString());
-      });
-    });
-  }
-  cartStore.allVendorIds.value.forEach(id => vSet.add(id));
-  return Array.from(vSet);
-});
 
 const computedTotalDeliveryFee = computed(() => {
   if (isNightOwl.value) return 0;
