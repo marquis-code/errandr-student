@@ -304,55 +304,11 @@
                 </div>
               </div>
 
-              <div id="group-payer-choice" v-if="groupOrder && groupOrder.status === 'open' && isHost" class="scroll-mt-24 rounded-2xl border border-orange-200/80 bg-white p-4 sm:p-5">
-                <div class="flex items-center gap-2.5">
-                  <span class="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#FF5C1A] text-white">
-                    <Users class="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <div class="min-w-0 flex-1">
-                    <div class="flex items-center gap-2">
-                      <h3 class="text-sm font-black text-gray-900">Who is paying?</h3>
-                      <span v-if="splitGroupType" class="rounded-full border border-orange-100 bg-orange-50 px-2 py-0.5 text-[9px] font-black uppercase tracking-wide text-[#B34612]">
-                        {{ splitGroupType === 'split_bill' ? 'Split bill' : 'Sponsor pays' }}
-                      </span>
-                    </div>
-                    <p class="text-[11px] font-medium text-gray-500">Choose before you press Pay.</p>
-                  </div>
-                </div>
-                <div class="mt-3 grid grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    :aria-pressed="splitGroupType === 'split_bill'"
-                    @click="splitGroupType = 'split_bill'"
-                    class="rounded-xl border p-3 text-left transition-all"
-                    :class="splitGroupType === 'split_bill' ? 'border-[#FF5C1A] bg-orange-50/70 ring-1 ring-[#FF5C1A]/20' : 'border-gray-200 bg-white hover:border-orange-300'"
-                  >
-                    <span class="flex items-center justify-between gap-2">
-                      <strong class="text-xs font-black text-gray-900">Split the Bill</strong>
-                      <span class="grid h-4 w-4 shrink-0 place-items-center rounded-full border" :class="splitGroupType === 'split_bill' ? 'border-[#FF5C1A]' : 'border-gray-300'">
-                        <span v-if="splitGroupType === 'split_bill'" class="h-2 w-2 rounded-full bg-[#FF5C1A]" />
-                      </span>
-                    </span>
-                    <span class="mt-1 block text-[10.5px] font-medium leading-snug text-gray-500">Own items + equal share of delivery and fees.</span>
-                  </button>
-                  <button
-                    type="button"
-                    :aria-pressed="splitGroupType === 'sponsor'"
-                    @click="splitGroupType = 'sponsor'"
-                    class="rounded-xl border p-3 text-left transition-all"
-                    :class="splitGroupType === 'sponsor' ? 'border-[#FF5C1A] bg-orange-50/70 ring-1 ring-[#FF5C1A]/20' : 'border-gray-200 bg-white hover:border-orange-300'"
-                  >
-                    <span class="flex items-center justify-between gap-2">
-                      <strong class="text-xs font-black text-gray-900">I'm Sponsoring</strong>
-                      <span class="grid h-4 w-4 shrink-0 place-items-center rounded-full border" :class="splitGroupType === 'sponsor' ? 'border-[#FF5C1A]' : 'border-gray-300'">
-                        <span v-if="splitGroupType === 'sponsor'" class="h-2 w-2 rounded-full bg-[#FF5C1A]" />
-                      </span>
-                    </span>
-                    <span class="mt-1 block text-[10.5px] font-medium leading-snug text-gray-500">You pay the full amount for everyone.</span>
-                  </button>
-                </div>
-                <p v-if="!splitGroupType" class="mt-2 text-[10.5px] font-bold text-amber-700">Pick one to continue.</p>
-              </div>
+              <GroupPayerChoice
+                v-if="groupOrder && groupOrder.status === 'open' && isHost"
+                v-model="splitGroupType"
+                anchor-id="group-payer-choice"
+              />
 
               <div v-if="isPharmacyCart && !requiresPrescription" class="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
                 <ShieldCheck class="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
@@ -1259,6 +1215,11 @@
 
             <!-- Order Items (Step 1) - PREMIUM REDESIGN -->
             <div v-if="checkoutStep === 'cart'" class="w-full mx-auto space-y-6">
+              <GroupPayerChoice
+                v-if="groupOrder && groupOrder.status === 'open' && isHost"
+                v-model="splitGroupType"
+              />
+
               <!-- FULL GROUP ORDER ITEMS (Visible to Host & All Participants) -->
               <div v-if="groupOrder && groupOrder.participants" class="vendor-card group-order-card space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-gray-100">
@@ -3848,18 +3809,6 @@ onMounted(async () => {
     recipientPhone.value = user.value.phone || '';
   }
 
-  const openCheckoutMarker = typeof window !== 'undefined'
-    ? localStorage.getItem('errandr_group_open_checkout')
-    : null;
-  if (
-    openCheckoutMarker &&
-    (openCheckoutMarker === '1' || openCheckoutMarker === String(activeCode.value || '')) &&
-    isHost.value &&
-    groupOrder.value?.status === 'open'
-  ) {
-    checkoutStep.value = 'checkout';
-  }
-  if (typeof window !== 'undefined') localStorage.removeItem('errandr_group_open_checkout');
 });
 
 watch([recipientName, recipientPhone, specificAddress, deliveryOption, deliveryMode, isMysteryBox, isDormDelivery, paymentMethod, scheduledDate], ([name, phone, address, delivery, dMode, mystery, dorm, method, date]) => {

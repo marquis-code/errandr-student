@@ -750,7 +750,7 @@
                       <ShoppingCart class="w-4 h-4" />
                       Review & Pay for Group Order
                     </button>
-                    <p v-if="isHost && groupOrder.status === 'open'" class="text-[10px] text-gray-400 text-center leading-tight">Next: confirm delivery and choose who pays.</p>
+                    <p v-if="isHost && groupOrder.status === 'open'" class="text-[10px] text-gray-400 text-center leading-tight">Next: review the group cart and choose who pays.</p>
                     <NuxtLink
                       :to="activeCode ? `/vendors?group=${activeCode}` : '/vendors'"
                       class="w-full py-2 bg-gray-50 hover:bg-gray-100 text-gray-700 rounded-xl text-xs font-semibold transition-all border border-gray-200 flex items-center justify-center gap-1.5"
@@ -1004,7 +1004,7 @@
                   <ShoppingCart class="w-4 h-4" />
                   Review & Pay for Group Order
                 </button>
-                <p v-if="isHost && groupOrder.status === 'open'" class="text-[10px] text-gray-400 text-center leading-tight">Next: confirm delivery and choose who pays.</p>
+                <p v-if="isHost && groupOrder.status === 'open'" class="text-[10px] text-gray-400 text-center leading-tight">Next: review the group cart and choose who pays.</p>
                 <NuxtLink
                   :to="activeCode ? `/vendors?group=${activeCode}` : '/vendors'"
                   @click="showMobileCartDrawer = false"
@@ -1845,9 +1845,6 @@ const themeStyle = computed(() => {
 const scheduleThisOrder = () => {
   if (isGroupOrderActiveForThisVendor.value && activeCode.value) {
     // The group schedule belongs to the host's checkout so everyone inherits one slot.
-    if (isHost.value && groupOrder.value?.status === 'open' && typeof window !== 'undefined') {
-      localStorage.setItem('errandr_group_open_checkout', String(activeCode.value));
-    }
     router.push({ path: '/cart', query: { group: activeCode.value } });
     return;
   }
@@ -2890,11 +2887,8 @@ watch(
 
 const goToGroupCheckout = () => {
   if (!canCheckout.value) return;
-  if (isHost.value && groupOrder.value?.status === 'open' && activeCode.value && typeof window !== 'undefined') {
-    // Land on checkout once group data is loaded; a route query alone is removed
-    // before hydration finishes on this page and resets the step.
-    localStorage.setItem('errandr_group_open_checkout', String(activeCode.value));
-  }
+  // Follow the normal flow into the group cart first so the host reviews the
+  // group's items before entering Checkout, just like a solo basket.
   router.push({ path: '/cart', query: { group: activeCode.value } });
 };
 
