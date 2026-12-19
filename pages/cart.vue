@@ -2152,7 +2152,7 @@ const currentPackLabel = (vendorId: string) => {
   return `${name} · ₦${Number(pack?.price || 0).toLocaleString()}`;
 };
 
-const checkoutStep = ref<'cart' | 'checkout'>('cart');
+const checkoutStep = ref<'cart' | 'checkout'>(route.query.checkout === '1' ? 'checkout' : 'cart');
 const placing = ref(false);
 const showAuthModal = ref(false);
 const showOrderBreakdown = ref(false);
