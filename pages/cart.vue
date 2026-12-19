@@ -946,7 +946,8 @@
                 />
                 <p v-if="scheduleErrorMessage" class="mt-2 text-xs font-bold leading-relaxed text-rose-600">{{ scheduleErrorMessage }}</p>
                 <div class="mt-3 text-sm font-bold text-gray-400 space-y-1">
-                  <p>• Requires a minimum of {{ maxLeadTime }} hours notice.</p>
+                  <p v-if="maxLeadTime > 0">• Requires a minimum of {{ maxLeadTime }} hours notice.</p>
+                  <p v-else>• Choose a time while the store is open.</p>
                   <p v-if="allowedDays && allowedDays.length > 0">• Deliveries available only on: {{ allowedDays.join(', ') }}</p>
                 </div>
 
