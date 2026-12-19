@@ -69,7 +69,7 @@ import { useCart } from '@/composables/modules/cart'
 import { useStudentNotifications } from '@/composables/useStudentNotifications'
 import { useUser } from '@/composables/modules/auth/user'
 import { useWebRTC } from '@/composables/useWebRTC'
-import { useInstitution, isVendorSubdomainHost } from '@/composables/useInstitution'
+import { useInstitution, isVendorSubdomainHost, getSelectedInstitutionId } from '@/composables/useInstitution'
 
 import { useAuth } from '@/composables/modules/auth'
 import { useMarketPoolStore } from '@/stores/marketPool'
@@ -159,7 +159,18 @@ const checkPlatformStatus = async () => {
     const config = useRuntimeConfig()
     const baseUrl = (config.public.apiBase as string) || 'https://api.erranders.org'
     const cleanBase = baseUrl.replace(/\/api\/v1\/?$/, '').replace(/\/$/, '')
-    const res = await $fetch<{ isStudentAppClosed: boolean; isClosed: boolean }>(`${cleanBase}/api/v1/settings/platform-status/public`)
+    /*
+     * Platform-status requests are campus-scoped settings on the server. The
+     * default request had no X-Institution-Id, so a campus admin's "close the
+     * student app" wrote a campus row that the website never read. Send the
+     * selected campus and bypass any stale browser cache; only that campus's
+     * closure comes back true, other campuses stay open.
+     */
+    const campusId = getSelectedInstitutionId()
+    const res = await $fetch<{ isStudentAppClosed: boolean; isClosed: boolean }>(`${cleanBase}/api/v1/settings/platform-status/public`, {
+      headers: campusId ? { 'X-Institution-Id': campusId } : undefined,
+      cache: 'no-store',
+    })
     isPlatformClosed.value = res?.isStudentAppClosed ?? res?.isClosed ?? false
   } catch (e) {
     // If we can't reach the API, don't block the app
