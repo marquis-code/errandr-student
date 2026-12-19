@@ -170,11 +170,18 @@ export const useGroupOrder = () => {
     }
   }
 
-  const initiateCheckout = async (splitType: string) => {
+  const initiateCheckout = async (
+    splitType: string,
+    schedule?: { isPreOrder?: boolean; scheduledDate?: string },
+  ) => {
     if (!activeCode.value) return
     isLoading.value = true
     try {
-      const { data } = await api.post(`/group-orders/${activeCode.value}/checkout-initiate`, { splitType, ...guestPayload() })
+      const { data } = await api.post(`/group-orders/${activeCode.value}/checkout-initiate`, {
+        splitType,
+        ...(schedule || {}),
+        ...guestPayload(),
+      })
       groupOrder.value = data
       return data
     } finally {

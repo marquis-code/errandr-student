@@ -942,7 +942,8 @@
                   v-model="scheduledDate"
                   type="datetime-local"
                   :min="minPreOrderDate"
-                  class="w-full bg-gray-50 border border-transparent focus:border-parentPrimary/20 rounded-xl px-4 py-3 text-base font-bold text-gray-900 outline-none transition-all"
+                  :disabled="groupOrder?.status === 'locked' && Boolean(groupOrder?.scheduledDate)"
+                  class="w-full bg-gray-50 border border-transparent focus:border-parentPrimary/20 rounded-xl px-4 py-3 text-base font-bold text-gray-900 outline-none transition-all disabled:opacity-70"
                 />
                 <p v-if="scheduleErrorMessage" class="mt-2 text-xs font-bold leading-relaxed text-rose-600">{{ scheduleErrorMessage }}</p>
                 <div class="mt-3 text-sm font-bold text-gray-400 space-y-1">
@@ -2337,6 +2338,18 @@ const choosePack = (vendorId: string, pack: any) => {
 const isMysteryBox = ref(false);
 const isDormDelivery = ref(false);
 const scheduledDate = ref('');
+
+// The host picks the delivery slot once. Everyone else in a locked group sees
+// and uses that same schedule instead of choosing a conflicting date at payment.
+watch(
+  () => groupOrder.value,
+  (order) => {
+    if (order?.isPreOrder && order?.scheduledDate && !scheduledDate.value) {
+      scheduledDate.value = order.scheduledDate;
+    }
+  },
+  { immediate: true, deep: true },
+);
 const wantsNotification = ref(false);
 const notifyEmail = ref('');
 
@@ -3907,7 +3920,10 @@ const submitSplitMode = async () => {
   showSplitModeModal.value = false;
   try {
     placing.value = true;
-    await initiateCheckout(splitGroupType.value);
+    await initiateCheckout(splitGroupType.value, {
+      isPreOrder: isPreOrderCart.value,
+      scheduledDate: scheduledDate.value,
+    });
     showToast({ title: 'Order Locked!', message: 'Group order is now ready for payment.', toastType: 'success' });
     placing.value = false;
     // Immediately proceed to payment for host/sponsor
