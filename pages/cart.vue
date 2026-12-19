@@ -1227,6 +1227,14 @@
                   </div>
                   <div class="flex items-center gap-2 flex-wrap">
                     <button
+                      v-if="isHost && groupOrder.status === 'open'"
+                      type="button"
+                      @click="openHostSplitChoice"
+                      class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-orange-200 bg-orange-50 text-xs font-bold text-[#B34612] hover:border-[#FF5C1A] hover:bg-orange-100 transition-colors cursor-pointer"
+                    >
+                      <Users class="w-3.5 h-3.5" /> Who pays?
+                    </button>
+                    <button
                       v-if="groupOrder.status === 'open'"
                       type="button"
                       @click="copyGroupInviteLink"
@@ -1883,7 +1891,7 @@
                 <input type="radio" v-model="splitGroupType" value="split_bill" class="hidden" />
                 <div class="flex-1">
                   <h4 class="text-sm font-bold text-gray-900 mb-1">Split the Bill</h4>
-                  <p class="text-sm text-gray-500 font-medium">Everyone pays for their own items. The order completes when all participants pay.</p>
+                  <p class="text-sm text-gray-500 font-medium">Everyone pays for their own items plus an equal share of delivery and fees. The order completes when all participants pay.</p>
                 </div>
                 <div class="w-6 h-6 rounded-full border flex items-center justify-center shrink-0 ml-4" :class="splitGroupType === 'split_bill' ? 'border-parentPrimary' : 'border-gray-200'">
                   <div v-if="splitGroupType === 'split_bill'" class="w-3 h-3 bg-parentPrimary rounded-full"></div>
@@ -2019,7 +2027,7 @@ import { useCustomToast } from '@/composables/core/useCustomToast';
 import { useVendors } from '@/composables/modules/vendors';
 import { usePayments } from '@/composables/modules/payments';
 import { useStudentOrders } from '@/composables/modules/orders';
-import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue';
 import { useRoute, useRouter } from '#app';
 import { useWallet } from '@/composables/modules/wallets';
 import { GATEWAY_ENDPOINT_WITH_AUTH as api } from '@/api_factory/axios.config';
@@ -2278,6 +2286,29 @@ watch(promoCodeInput, () => {
 const showSplitModeModal = ref(false);
 const splitGroupType = ref('split_bill');
 const selectedPacks = ref<Record<string, any>>({});
+
+const openHostSplitChoice = () => {
+  if (!isHost.value || groupOrder.value?.status !== 'open') return;
+  checkoutStep.value = 'checkout';
+  // Route through the normal pay-start checks so the group is never locked before
+  // the host has a valid name, phone and delivery point.
+  nextTick(() => startPayment());
+};
+
+// "Review & Pay" from a store's group drawer lands here with chooseSplit=1.
+// Open the payer choice immediately instead of making the host hunt for it
+// behind another pay click; then remove the marker so refresh does not re-open it.
+watch(
+  [() => route.query.chooseSplit, () => groupOrder.value?.status, () => isHost.value],
+  ([chooseSplit]) => {
+    if (chooseSplit !== '1' || !isHost.value || groupOrder.value?.status !== 'open') return;
+    openHostSplitChoice();
+    const query = { ...route.query };
+    delete query.chooseSplit;
+    router.replace({ path: route.path, query });
+  },
+  { immediate: true },
+);
 
 // Packaging options offered by this vendor, shown as choices instead of a fixed label.
 const availablePacks = (vendorId: string) => {
@@ -3405,7 +3436,12 @@ const computedTotalPackagingFee = computed(() => {
 
 const computedTotalServiceFee = computed(() => {
   const vendorCount = groupOrder.value ? activeGroupVendorIds.value.length : cartStore.allVendorIds.value.length;
-  return vendorCount === 0 ? 0 : platformConvenienceFee.value;
+  const base = vendorCount === 0 ? 0 : platformConvenienceFee.value;
+  if (groupOrder.value?.status === 'locked' && groupOrder.value.splitType === 'split_bill') {
+    const activeParticipants = groupOrder.value.participants.filter((p: any) => (p.items?.length || 0) > 0).length || 1;
+    return Math.round(base / activeParticipants);
+  }
+  return base;
 });
 
 const computedBirthdayDiscount = computed(() => {
@@ -3601,6 +3637,10 @@ const subtotalBeforeFee = computed(() =>
 );
 
 const computedPaystackFee = computed(() => {
+  if (groupOrder.value?.status === 'locked' && groupOrder.value.splitType === 'split_bill') {
+    const activeParticipants = groupOrder.value.participants.filter((p: any) => (p.items?.length || 0) > 0).length || 1;
+    return Math.round(platformProcessingFee.value / activeParticipants);
+  }
   return platformProcessingFee.value;
 });
 
@@ -4133,6 +4173,9 @@ const startPayment = async () => {
            deliveryOption: deliveryOption.value,
            deliveryMode: deliveryMode.value,
            deliveryLocation: deliveryCoordinates.value ? { type: 'Point', coordinates: deliveryCoordinates.value } : undefined,
+           locationType: isWithinLuth.value ? 'inside_campus' : outsideCampusLocation.value,
+           isPreOrder: isPreOrderCart.value,
+           scheduledDate: scheduledDate.value,
          };
          await submitGroupCheckout('WALLET_PAYMENT', groupDeliveryDetails);
          showToast({ title: 'Success', message: 'Group Order payment successful!', toastType: 'success' });
@@ -4155,7 +4198,7 @@ const startPayment = async () => {
     } else {
       const amount = Math.round(finalTotal.value);
       const metadata = groupOrder.value 
-         ? { isGroupCheckout: true, activeCode: activeCode.value, deliveryOption: deliveryOption.value, deliveryMode: deliveryMode.value, recipientName: recipientName.value, recipientPhone: recipientPhone.value, specificAddress: specificAddress.value, deliveryLocation: deliveryCoordinates.value ? { type: 'Point', coordinates: deliveryCoordinates.value } : undefined }
+         ? { isGroupCheckout: true, activeCode: activeCode.value, deliveryOption: deliveryOption.value, deliveryMode: deliveryMode.value, recipientName: recipientName.value, recipientPhone: recipientPhone.value, specificAddress: specificAddress.value, deliveryLocation: deliveryCoordinates.value ? { type: 'Point', coordinates: deliveryCoordinates.value } : undefined, locationType: isWithinLuth.value ? 'inside_campus' : outsideCampusLocation.value, isPreOrder: isPreOrderCart.value, scheduledDate: scheduledDate.value }
          : { orderIds, vendorIds: cartStore.allVendorIds.value, deliveryOption: deliveryOption.value, recipientName: recipientName.value, recipientPhone: recipientPhone.value, specificAddress: specificAddress.value, isMysteryBox: isMysteryBox.value, isDormDelivery: isDormDelivery.value, isPreOrder: isPreOrderCart.value, scheduledDate: scheduledDate.value };
          
       const data = await initializePayment({

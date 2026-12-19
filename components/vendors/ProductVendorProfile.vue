@@ -750,6 +750,7 @@
                       <ShoppingCart class="w-4 h-4" />
                       Review & Pay for Group Order
                     </button>
+                    <p v-if="isHost && groupOrder.status === 'open'" class="text-[10px] text-gray-400 text-center leading-tight">Next: choose Split bill or Sponsoring.</p>
                     <NuxtLink
                       :to="activeCode ? `/vendors?group=${activeCode}` : '/vendors'"
                       class="w-full py-2 bg-gray-50 hover:bg-gray-100 text-gray-700 rounded-xl text-xs font-semibold transition-all border border-gray-200 flex items-center justify-center gap-1.5"
@@ -1003,6 +1004,7 @@
                   <ShoppingCart class="w-4 h-4" />
                   Review & Pay for Group Order
                 </button>
+                <p v-if="isHost && groupOrder.status === 'open'" class="text-[10px] text-gray-400 text-center leading-tight">Next: choose Split bill or Sponsoring.</p>
                 <NuxtLink
                   :to="activeCode ? `/vendors?group=${activeCode}` : '/vendors'"
                   @click="showMobileCartDrawer = false"
@@ -2880,7 +2882,9 @@ watch(
 
 const goToGroupCheckout = () => {
   if (!canCheckout.value) return;
-  router.push({ path: '/cart', query: { group: activeCode.value } });
+  const query: Record<string, any> = { group: activeCode.value };
+  if (isHost.value && groupOrder.value?.status === 'open') query.chooseSplit = '1';
+  router.push({ path: '/cart', query });
 };
 
 const handleCheckoutGroupOrder = () => {
