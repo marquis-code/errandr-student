@@ -304,47 +304,54 @@
                 </div>
               </div>
 
-              <div v-if="groupOrder && groupOrder.status === 'open' && isHost" class="bg-white rounded-2xl border border-orange-200/80 overflow-hidden">
-                <div class="flex items-center gap-3 px-4 sm:px-5 py-4 bg-orange-50/60 border-b border-orange-100">
-                  <span class="w-8 h-8 bg-[#FF5C1A] rounded-xl flex items-center justify-center text-white shrink-0">
-                    <Users class="w-4 h-4" />
+              <div id="group-payer-choice" v-if="groupOrder && groupOrder.status === 'open' && isHost" class="scroll-mt-24 rounded-2xl border border-orange-200/80 bg-white p-4 sm:p-5">
+                <div class="flex items-center gap-2.5">
+                  <span class="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#FF5C1A] text-white">
+                    <Users class="h-4 w-4" aria-hidden="true" />
                   </span>
-                  <div>
-                    <h3 class="text-sm font-bold text-gray-900">Who is paying?</h3>
-                    <p class="text-xs font-medium text-gray-500">Choose before you press Pay.</p>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2">
+                      <h3 class="text-sm font-black text-gray-900">Who is paying?</h3>
+                      <span v-if="splitGroupType" class="rounded-full border border-orange-100 bg-orange-50 px-2 py-0.5 text-[9px] font-black uppercase tracking-wide text-[#B34612]">
+                        {{ splitGroupType === 'split_bill' ? 'Split bill' : 'Sponsor pays' }}
+                      </span>
+                    </div>
+                    <p class="text-[11px] font-medium text-gray-500">Choose before you press Pay.</p>
                   </div>
                 </div>
-                <div class="p-4 grid gap-3 sm:grid-cols-2">
+                <div class="mt-3 grid grid-cols-2 gap-2.5">
                   <button
                     type="button"
+                    :aria-pressed="splitGroupType === 'split_bill'"
                     @click="splitGroupType = 'split_bill'"
-                    class="text-left rounded-xl border p-4 transition-all"
-                    :class="splitGroupType === 'split_bill' ? 'border-[#FF5C1A] bg-orange-50/70 ring-1 ring-[#FF5C1A]/20' : 'border-gray-200 hover:border-orange-300 bg-white'"
+                    class="rounded-xl border p-3 text-left transition-all"
+                    :class="splitGroupType === 'split_bill' ? 'border-[#FF5C1A] bg-orange-50/70 ring-1 ring-[#FF5C1A]/20' : 'border-gray-200 bg-white hover:border-orange-300'"
                   >
-                    <span class="flex items-center justify-between gap-3">
-                      <strong class="text-sm font-black text-gray-900">Split the Bill</strong>
-                      <span class="w-5 h-5 rounded-full border flex items-center justify-center shrink-0" :class="splitGroupType === 'split_bill' ? 'border-[#FF5C1A]' : 'border-gray-300'">
-                        <span v-if="splitGroupType === 'split_bill'" class="w-2.5 h-2.5 rounded-full bg-[#FF5C1A]" />
+                    <span class="flex items-center justify-between gap-2">
+                      <strong class="text-xs font-black text-gray-900">Split the Bill</strong>
+                      <span class="grid h-4 w-4 shrink-0 place-items-center rounded-full border" :class="splitGroupType === 'split_bill' ? 'border-[#FF5C1A]' : 'border-gray-300'">
+                        <span v-if="splitGroupType === 'split_bill'" class="h-2 w-2 rounded-full bg-[#FF5C1A]" />
                       </span>
                     </span>
-                    <span class="mt-1.5 block text-xs font-medium leading-relaxed text-gray-500">Everyone pays for their own items plus an equal share of delivery and fees.</span>
+                    <span class="mt-1 block text-[10.5px] font-medium leading-snug text-gray-500">Own items + equal share of delivery and fees.</span>
                   </button>
                   <button
                     type="button"
+                    :aria-pressed="splitGroupType === 'sponsor'"
                     @click="splitGroupType = 'sponsor'"
-                    class="text-left rounded-xl border p-4 transition-all"
-                    :class="splitGroupType === 'sponsor' ? 'border-[#FF5C1A] bg-orange-50/70 ring-1 ring-[#FF5C1A]/20' : 'border-gray-200 hover:border-orange-300 bg-white'"
+                    class="rounded-xl border p-3 text-left transition-all"
+                    :class="splitGroupType === 'sponsor' ? 'border-[#FF5C1A] bg-orange-50/70 ring-1 ring-[#FF5C1A]/20' : 'border-gray-200 bg-white hover:border-orange-300'"
                   >
-                    <span class="flex items-center justify-between gap-3">
-                      <strong class="text-sm font-black text-gray-900">I'm Sponsoring</strong>
-                      <span class="w-5 h-5 rounded-full border flex items-center justify-center shrink-0" :class="splitGroupType === 'sponsor' ? 'border-[#FF5C1A]' : 'border-gray-300'">
-                        <span v-if="splitGroupType === 'sponsor'" class="w-2.5 h-2.5 rounded-full bg-[#FF5C1A]" />
+                    <span class="flex items-center justify-between gap-2">
+                      <strong class="text-xs font-black text-gray-900">I'm Sponsoring</strong>
+                      <span class="grid h-4 w-4 shrink-0 place-items-center rounded-full border" :class="splitGroupType === 'sponsor' ? 'border-[#FF5C1A]' : 'border-gray-300'">
+                        <span v-if="splitGroupType === 'sponsor'" class="h-2 w-2 rounded-full bg-[#FF5C1A]" />
                       </span>
                     </span>
-                    <span class="mt-1.5 block text-xs font-medium leading-relaxed text-gray-500">You pay the full amount for everyone in the group order.</span>
+                    <span class="mt-1 block text-[10.5px] font-medium leading-snug text-gray-500">You pay the full amount for everyone.</span>
                   </button>
                 </div>
-                <p v-if="!splitGroupType" class="px-4 pb-4 text-[11px] font-bold text-amber-700">Choose who pays to continue.</p>
+                <p v-if="!splitGroupType" class="mt-2 text-[10.5px] font-bold text-amber-700">Pick one to continue.</p>
               </div>
 
               <div v-if="isPharmacyCart && !requiresPrescription" class="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
@@ -3966,7 +3973,12 @@ const startPayment = async () => {
         if (!isHost.value) return showToast({ title: 'Error', message: 'Only the host can checkout.', toastType: 'error' });
         if (!recipientName.value?.trim() || !recipientPhone.value?.trim()) return showToast({ title: 'Missing Info', message: 'Name and phone required for delivery', toastType: 'error' });
         if (!specificAddress.value?.trim()) return showToast({ title: 'Missing Info', message: 'Delivery address required', toastType: 'error' });
-        if (!splitGroupType.value) return showToast({ title: 'Choose who pays', message: 'Choose Split the Bill or I\'m Sponsoring before paying.', toastType: 'error' });
+        if (!splitGroupType.value) {
+          if (typeof document !== 'undefined') {
+            document.getElementById('group-payer-choice')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          return showToast({ title: 'Choose who pays', message: 'Choose Split the Bill or I\'m Sponsoring before paying.', toastType: 'error' });
+        }
         if (!user.value && !guestEmail.value) return (showAuthModal.value = true);
 
         // Lock with the inline payer choice, then continue through the normal
