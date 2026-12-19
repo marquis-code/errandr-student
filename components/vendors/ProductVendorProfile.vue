@@ -1594,25 +1594,25 @@
             </div>
 
             <!-- Docked Footer: Quantity & Add -->
-            <div class="product-sheet-footer flex items-center justify-between px-4 md:px-5 py-3.5 border-t border-gray-100 bg-white shrink-0 z-10">
-              <div>
+            <div class="product-sheet-footer flex items-center justify-between px-4 md:px-5 py-3.5 border-t border-gray-100 bg-white shrink-0 z-10" :class="{ 'is-oos': isProductOutOfStock(selectedProduct) }">
+              <div class="product-sheet-total">
                 <p class="text-[10px] font-medium text-gray-400 tracking-wider mb-1">Total Price</p>
                 <div>
                   <span v-if="selectedProduct.discountPrice && dynamicPrice === selectedProduct.discountPrice" class="text-sm text-gray-300 line-through">₦{{ selectedProduct.price.toLocaleString() }}</span>
-                  <div class="flex items-baseline gap-1">
+                  <div class="product-sheet-price flex items-baseline gap-1">
                     <span class="text-2xl font-medium text-gray-900 tracking-tighter">₦{{ dynamicPrice.toLocaleString() }}</span>
                     <span v-if="selectedProduct.portionUnit || isFoodVendor" class="text-sm text-gray-500 font-medium">{{ selectedProduct.portionUnit ? `per ${selectedProduct.portionUnit}` : 'per portion' }}</span>
                   </div>
                 </div>
               </div>
               
-              <div v-if="isProductOutOfStock(selectedProduct)" class="flex items-center gap-3">
-                <span class="text-sm font-bold text-red-500 uppercase tracking-wider">Out of stock</span>
+              <div v-if="isProductOutOfStock(selectedProduct)" class="product-sheet-oos-actions">
+                <span class="product-sheet-oos-label text-sm font-bold text-red-500 uppercase tracking-wider">Out of stock</span>
                 <button 
                   @click="notifyRestock(selectedProduct._id)"
-                  class="h-12 px-5 bg-gray-100 hover:bg-amber-100 text-gray-700 hover:text-amber-700 rounded-xl font-bold transition-all flex items-center gap-2"
+                  class="product-sheet-notify-btn h-12 px-5 bg-gray-100 hover:bg-amber-100 text-gray-700 hover:text-amber-700 rounded-xl font-bold transition-all flex items-center justify-center gap-2"
                 >
-                  <Bell class="w-5 h-5" /> Notify Me
+                  <Bell class="w-5 h-5" /> <span>Notify Me</span>
                 </button>
               </div>
               <button 
@@ -3720,6 +3720,18 @@ onUnmounted(() => {
 .product-sheet-footer {
   background: var(--card);
   border-color: var(--line);
+  gap: 12px;
+}
+.product-sheet-total { min-width: 0; flex: 1 1 auto; }
+.product-sheet-price { flex-wrap: nowrap; white-space: nowrap; }
+.product-sheet-oos-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex: 0 0 auto; }
+.product-sheet-oos-label { white-space: nowrap; }
+.product-sheet-notify-btn { white-space: nowrap; flex: none; }
+@media (max-width: 480px) {
+  .product-sheet-footer.is-oos { flex-wrap: wrap; align-items: stretch; gap: 10px; }
+  .product-sheet-footer.is-oos .product-sheet-total { flex: 1 1 100%; width: 100%; }
+  .product-sheet-footer.is-oos .product-sheet-oos-actions { flex: 1 1 100%; width: 100%; justify-content: space-between; }
+  .product-sheet-footer.is-oos .product-sheet-notify-btn { flex: 1 1 auto; }
 }
 
 @media (max-width: 767px) {
