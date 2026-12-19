@@ -4129,7 +4129,8 @@ const startPayment = async () => {
   if (needsNegotiation && !groupOrder.value) {
     placing.value = true;
     try {
-      const orderIds = await preCreateOrders();
+      const prepared = await preCreateOrders();
+      const orderIds = prepared.ids;
       if (!orderIds || orderIds.length === 0) throw new Error('The order was not created. Please try again.');
       cartStore.allVendorIds.value.forEach(vId => cartStore.clearCart(vId));
       cartStore.clearCart();
@@ -4173,8 +4174,11 @@ const startPayment = async () => {
   placing.value = true;
   try {
     let orderIds: string[] = [];
+    let serverTotal = 0;
     if (!groupOrder.value) {
-       orderIds = await preCreateOrders();
+       const prepared = await preCreateOrders();
+       orderIds = prepared.ids;
+       serverTotal = prepared.total;
        if (!orderIds || orderIds.length === 0) throw new Error('The order was not created. Please try again.');
        // Persist orderIds as fallback in case Paystack metadata doesn't round-trip
        if (typeof window !== 'undefined') {
@@ -4215,7 +4219,7 @@ const startPayment = async () => {
          navigateTo(`/orders/${orderIds[0]}`);
       }
     } else {
-      const amount = Math.round(finalTotal.value);
+      const amount = Math.round(serverTotal > 0 ? serverTotal : finalTotal.value);
       const metadata = groupOrder.value 
          ? { isGroupCheckout: true, activeCode: activeCode.value, deliveryOption: deliveryOption.value, deliveryMode: deliveryMode.value, recipientName: recipientName.value, recipientPhone: recipientPhone.value, specificAddress: specificAddress.value, deliveryLocation: deliveryCoordinates.value ? { type: 'Point', coordinates: deliveryCoordinates.value } : undefined, locationType: isWithinLuth.value ? 'inside_campus' : outsideCampusLocation.value, isPreOrder: isPreOrderCart.value, scheduledDate: scheduledDate.value }
          : { orderIds, vendorIds: cartStore.allVendorIds.value, deliveryOption: deliveryOption.value, recipientName: recipientName.value, recipientPhone: recipientPhone.value, specificAddress: specificAddress.value, isMysteryBox: isMysteryBox.value, isDormDelivery: isDormDelivery.value, isPreOrder: isPreOrderCart.value, scheduledDate: scheduledDate.value };
@@ -4324,9 +4328,29 @@ const onPrescriptionPicked = async (event: Event) => {
   }
 };
 
-const preCreateOrders = async (): Promise<string[]> => {
+const preCreateOrders = async (): Promise<{ ids: string[]; total: number }> => {
   const createdIds: string[] = [];
+  let serverTotal = 0;
   let isFirstOrder = true;
+
+  /*
+   * The server is the only source of truth for fees.
+   *
+   * `POST /orders` recomputes delivery, packaging, service and processing fees and
+   * never reads the client's estimate. The old checkout charged the local estimate;
+   * on a cache/CDN or refresh where a fee was missing, Paystack collected less than
+   * the order total and the webhook then correctly refused to confirm it. The order
+   * stayed pending while the customer's money had already left. Use the total from
+   * each create response for the Paystack amount.
+   */
+  const collectCreatedOrder = (res: any) => {
+    const payload = res?.data?.data ?? res?.data ?? res;
+    const created = payload?.order ?? payload;
+    const id = created?._id || res?._id || res?.data?._id;
+    if (id) createdIds.push(String(id));
+    const total = Number(created?.total ?? payload?.total ?? res?.data?.total ?? 0);
+    if (Number.isFinite(total) && total > 0) serverTotal += total;
+  };
   if (groupOrder.value) {
     const vendorId = groupOrder.value.vendor._id;
     for (const participant of groupOrder.value.participants) {
@@ -4351,7 +4375,7 @@ const preCreateOrders = async (): Promise<string[]> => {
         locationType: isWithinLuth.value ? 'inside_campus' : outsideCampusLocation.value,
         proposedDeliveryFee: !isWithinLuth.value ? proposedDeliveryFee.value : undefined,
       });
-      if (res?._id || res?.data?._id) createdIds.push(res?._id || res?.data?._id);
+      collectCreatedOrder(res);
       isFirstOrder = false;
     }
   } else {
@@ -4395,7 +4419,7 @@ const preCreateOrders = async (): Promise<string[]> => {
       })
       .filter((group) => group.packs.some((pack: any) => (pack.items || []).length > 0));
 
-    if (!groups.length) return [];
+    if (!groups.length) return { ids: [], total: 0 };
 
     const res = await createOrder({
       vendors: groups,
@@ -4460,11 +4484,9 @@ const preCreateOrders = async (): Promise<string[]> => {
             : undefined,
     });
 
-    if (res?._id || res?.data?._id) {
-      createdIds.push(res?._id || res?.data?._id);
-    }
+    collectCreatedOrder(res);
   }
-  return createdIds;
+  return { ids: createdIds, total: serverTotal };
 };
 </script>
 
