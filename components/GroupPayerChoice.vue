@@ -47,11 +47,15 @@
       </button>
     </div>
     <p v-if="!modelValue" class="mt-2 text-[10.5px] font-bold text-amber-700">Pick one to continue.</p>
+    <p v-if="modelValue === 'split_bill'" class="mt-2.5 flex items-start gap-1.5 text-[10.5px] font-medium leading-relaxed text-gray-500">
+      <Wallet class="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
+      <span>Each participant's share is collected automatically from their Erranders wallet when you press Pay. Anyone short gets a top-up request first.</span>
+    </p>
   </div>
 </template>
 
 <script setup lang="ts">
-import { Users } from 'lucide-vue-next'
+import { Users, Wallet } from 'lucide-vue-next'
 
 defineProps<{
   modelValue: string

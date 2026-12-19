@@ -1301,6 +1301,11 @@
                   </div>
                 </div>
 
+                <p v-if="groupOrder.status === 'open'" class="flex items-start gap-2 rounded-xl border border-emerald-100 bg-emerald-50/60 px-3 py-2 text-[11px] font-medium leading-relaxed text-emerald-800">
+                  <Wallet class="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>If the host chooses Split the Bill, your share is collected automatically from your Erranders wallet when they lock the order. Keep enough balance.</span>
+                </p>
+
                 <!-- Each participant's items grouped by store -->
                 <div class="space-y-3">
                   <div
