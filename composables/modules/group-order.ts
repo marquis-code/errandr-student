@@ -84,12 +84,41 @@ export const useGroupOrder = () => {
     const sId = String(groupOrder.value.sponsorId?._id || groupOrder.value.sponsorId || '')
     return Boolean(sId && ((uId && sId === uId) || (gId && sId === gId)))
   })
+  /**
+   * A participant may open the group on a new device whose local basket is empty.
+   * Rebuild their local basket from the saved group participant items so their next
+   * add/remove action cannot replace the items they already added elsewhere.
+   */
+  const hydrateCartFromGroup = () => {
+    if (typeof window === 'undefined' || !groupOrder.value) return
+    const myItems = getMyStatus.value?.items || []
+    if (!myItems.length) return
+    cart.initCart()
+    if (cart.itemCount.value > 0) return
+    myItems.forEach((item: any) => {
+      const vendorId = String(item.vendorId?._id || item.vendorId || groupOrder.value?.vendor?._id || groupOrder.value?.vendor || '')
+      if (!vendorId) return
+      cart.addItem({
+        productId: String(item.productId?._id || item.productId || item._id || item.name || 'group-item'),
+        vendorId,
+        vendorName: item.vendorName || '',
+        name: item.name || 'Item',
+        price: Number(item.price) || 0,
+        image: item.image || '',
+        quantity: Math.max(1, Number(item.quantity) || 1),
+        customizations: Array.isArray(item.customizations) ? item.customizations : [],
+        isPrepaidByPlatform: !!item.isPrepaidByPlatform,
+      })
+    })
+  }
+
   const createGroupOrder = async (vendorId?: string, name?: string) => {
     isLoading.value = true
     try {
       const { data } = await api.post('/group-orders', { vendorId, name, ...guestPayload() })
       groupOrder.value = data
       activeCode.value = data.inviteCode
+      hydrateCartFromGroup()
       if (socket.value) {
         socket.value.emit('join-room', data.inviteCode)
       }
@@ -105,6 +134,7 @@ export const useGroupOrder = () => {
       const { data } = await api.post(`/group-orders/join/${code}`, { ...guestPayload() })
       groupOrder.value = data
       activeCode.value = code
+      hydrateCartFromGroup()
       if (socket.value) {
         socket.value.emit('join-room', code)
       }
@@ -122,6 +152,7 @@ export const useGroupOrder = () => {
       const { data } = res
       groupOrder.value = data
       activeCode.value = code
+      hydrateCartFromGroup()
       if (socket.value) {
         socket.value.emit('join-room', code)
       }
