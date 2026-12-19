@@ -1195,11 +1195,13 @@ import { users_api } from '@/api_factory/modules/users'
 import TimeSlotCard from '@/components/automations/TimeSlotCard.vue'
 import { useCustomToast } from '@/composables/core/useCustomToast'
 import { useConfirmModal } from '@/composables/core/useConfirmModal'
+import { getSelectedInstitutionId, useInstitution } from '@/composables/useInstitution'
 
 definePageMeta({ layout: 'student' })
 
 const { showToast } = useCustomToast()
 const { confirm } = useConfirmModal()
+const { institution: activeInstitution } = useInstitution()
 const loading = ref(true)
 const orders = ref([])
 
@@ -2246,11 +2248,22 @@ const fetchPlatformSettings = async () => {
     }
 
     try {
+      const storedCampus = (() => {
+        if (typeof window === 'undefined') return ''
+        try {
+          return JSON.parse(localStorage.getItem('errandr_institution') || 'null')?.institution?._id || ''
+        } catch {
+          return ''
+        }
+      })()
+      const profileInstitution = userProfile.value?.institution?._id || userProfile.value?.institution || ''
       const institutionId =
-        userProfile.value?.institution?._id || userProfile.value?.institution || undefined
-      const deliveryRes = await orders_api.getDeliveryConfig(
-        typeof institutionId === 'string' ? institutionId : undefined
-      )
+        activeInstitution.value?._id ||
+        storedCampus ||
+        getSelectedInstitutionId() ||
+        (typeof profileInstitution === 'string' ? profileInstitution : '') ||
+        undefined
+      const deliveryRes = await orders_api.getDeliveryConfig(institutionId)
       const config = deliveryRes?.data
       if (config?.locations?.length) {
         deliveryLocations.value = config.locations

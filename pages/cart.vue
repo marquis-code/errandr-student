@@ -2012,11 +2012,13 @@ import { orders_api } from '@/api_factory/modules/orders';
 import { settings_api } from '@/api_factory/modules/settings';
 import { useChat } from '@/composables/modules/chat/useChat';
 import { useDebounceFn } from '@vueuse/core';
+import { getSelectedInstitutionId, useInstitution } from '@/composables/useInstitution';
 
 definePageMeta({ layout: false });
 
 const cartStore = useCart();
 const route = useRoute();
+const { institution: activeInstitution } = useInstitution();
 
 /** Open the cart with ?cartdebug=1 to see exactly what the basket holds. */
 const cartDebug = computed(() => {
@@ -3014,11 +3016,27 @@ const fetchPlatformSettings = async () => {
      * fees above are replaced when the campus has configured points.
      */
     try {
+      // The selected campus is the source of truth for checkout. The account's
+      // profile campus can be stale or different after switching campuses, and
+      // passing that wrong id made the API return an empty point list — which is
+      // why the checkout fell back to the legacy three-zone picker.
+      const storedCampus = (() => {
+        if (typeof window === 'undefined') return '';
+        try {
+          return JSON.parse(localStorage.getItem('errandr_institution') || 'null')?.institution?._id || '';
+        } catch {
+          return '';
+        }
+      })();
+      const profileInstitution =
+        (user.value as any)?.institution?._id || (user.value as any)?.institution || '';
       const institutionId =
-        (user.value as any)?.institution?._id || (user.value as any)?.institution || undefined;
-      const deliveryRes = await orders_api.getDeliveryConfig(
-        typeof institutionId === 'string' ? institutionId : undefined,
-      );
+        activeInstitution.value?._id ||
+        storedCampus ||
+        getSelectedInstitutionId() ||
+        (typeof profileInstitution === 'string' ? profileInstitution : '') ||
+        undefined;
+      const deliveryRes = await orders_api.getDeliveryConfig(institutionId || undefined);
       const config = deliveryRes?.data;
       if (config?.locations?.length) {
         deliveryLocations.value = config.locations;
