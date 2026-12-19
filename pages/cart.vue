@@ -2288,6 +2288,9 @@ const showSplitModeModal = ref(false);
 const splitGroupType = ref('split_bill');
 const selectedPacks = ref<Record<string, any>>({});
 
+const pendingHostSplitChoice = ref(false);
+const checkoutPageReady = ref(false);
+
 const openHostSplitChoice = () => {
   if (!isHost.value || groupOrder.value?.status !== 'open') return;
   checkoutStep.value = 'checkout';
@@ -2303,7 +2306,8 @@ watch(
   [() => route.query.chooseSplit, () => groupOrder.value?.status, () => isHost.value],
   ([chooseSplit]) => {
     if (chooseSplit !== '1' || !isHost.value || groupOrder.value?.status !== 'open') return;
-    openHostSplitChoice();
+    if (checkoutPageReady.value) openHostSplitChoice();
+    else pendingHostSplitChoice.value = true;
     const query = { ...route.query };
     delete query.chooseSplit;
     router.replace({ path: route.path, query });
@@ -3878,6 +3882,12 @@ onMounted(async () => {
   } else if (user.value) {
     recipientName.value = `${user.value.firstName || ''} ${user.value.lastName || ''}`.trim();
     recipientPhone.value = user.value.phone || '';
+  }
+
+  checkoutPageReady.value = true;
+  if (pendingHostSplitChoice.value) {
+    pendingHostSplitChoice.value = false;
+    nextTick(() => openHostSplitChoice());
   }
 });
 
