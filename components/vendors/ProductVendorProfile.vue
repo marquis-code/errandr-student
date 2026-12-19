@@ -750,7 +750,7 @@
                       <ShoppingCart class="w-4 h-4" />
                       Review & Pay for Group Order
                     </button>
-                    <p v-if="isHost && groupOrder.status === 'open'" class="text-[10px] text-gray-400 text-center leading-tight">Next: choose Split bill or Sponsoring.</p>
+                    <p v-if="isHost && groupOrder.status === 'open'" class="text-[10px] text-gray-400 text-center leading-tight">Next: confirm delivery and choose who pays.</p>
                     <NuxtLink
                       :to="activeCode ? `/vendors?group=${activeCode}` : '/vendors'"
                       class="w-full py-2 bg-gray-50 hover:bg-gray-100 text-gray-700 rounded-xl text-xs font-semibold transition-all border border-gray-200 flex items-center justify-center gap-1.5"
@@ -1004,7 +1004,7 @@
                   <ShoppingCart class="w-4 h-4" />
                   Review & Pay for Group Order
                 </button>
-                <p v-if="isHost && groupOrder.status === 'open'" class="text-[10px] text-gray-400 text-center leading-tight">Next: choose Split bill or Sponsoring.</p>
+                <p v-if="isHost && groupOrder.status === 'open'" class="text-[10px] text-gray-400 text-center leading-tight">Next: confirm delivery and choose who pays.</p>
                 <NuxtLink
                   :to="activeCode ? `/vendors?group=${activeCode}` : '/vendors'"
                   @click="showMobileCartDrawer = false"
@@ -1843,6 +1843,14 @@ const themeStyle = computed(() => {
 // question before they buy.
 // A closed store still needs a way forward from a full cart.
 const scheduleThisOrder = () => {
+  if (isGroupOrderActiveForThisVendor.value && activeCode.value) {
+    // The group schedule belongs to the host's checkout so everyone inherits one slot.
+    router.push({
+      path: '/cart',
+      query: { group: activeCode.value, ...(isHost.value ? { checkout: '1' } : {}) },
+    });
+    return;
+  }
   const query = { ...route.query, schedule: 'true' };
   router.push({ path: route.path, query });
 };
@@ -2883,7 +2891,7 @@ watch(
 const goToGroupCheckout = () => {
   if (!canCheckout.value) return;
   const query: Record<string, any> = { group: activeCode.value };
-  if (isHost.value && groupOrder.value?.status === 'open') query.chooseSplit = '1';
+  if (isHost.value && groupOrder.value?.status === 'open') query.checkout = '1';
   router.push({ path: '/cart', query });
 };
 
