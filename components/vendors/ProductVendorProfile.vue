@@ -1845,10 +1845,10 @@ const themeStyle = computed(() => {
 const scheduleThisOrder = () => {
   if (isGroupOrderActiveForThisVendor.value && activeCode.value) {
     // The group schedule belongs to the host's checkout so everyone inherits one slot.
-    router.push({
-      path: '/cart',
-      query: { group: activeCode.value, ...(isHost.value ? { checkout: '1' } : {}) },
-    });
+    if (isHost.value && groupOrder.value?.status === 'open' && typeof window !== 'undefined') {
+      localStorage.setItem('errandr_group_open_checkout', String(activeCode.value));
+    }
+    router.push({ path: '/cart', query: { group: activeCode.value } });
     return;
   }
   const query = { ...route.query, schedule: 'true' };
@@ -2890,9 +2890,12 @@ watch(
 
 const goToGroupCheckout = () => {
   if (!canCheckout.value) return;
-  const query: Record<string, any> = { group: activeCode.value };
-  if (isHost.value && groupOrder.value?.status === 'open') query.checkout = '1';
-  router.push({ path: '/cart', query });
+  if (isHost.value && groupOrder.value?.status === 'open' && activeCode.value && typeof window !== 'undefined') {
+    // Land on checkout once group data is loaded; a route query alone is removed
+    // before hydration finishes on this page and resets the step.
+    localStorage.setItem('errandr_group_open_checkout', String(activeCode.value));
+  }
+  router.push({ path: '/cart', query: { group: activeCode.value } });
 };
 
 const handleCheckoutGroupOrder = () => {

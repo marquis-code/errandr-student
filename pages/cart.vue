@@ -2152,7 +2152,7 @@ const currentPackLabel = (vendorId: string) => {
   return `${name} · ₦${Number(pack?.price || 0).toLocaleString()}`;
 };
 
-const checkoutStep = ref<'cart' | 'checkout'>(route.query.checkout === '1' ? 'checkout' : 'cart');
+const checkoutStep = ref<'cart' | 'checkout'>('cart');
 const placing = ref(false);
 const showAuthModal = ref(false);
 const showOrderBreakdown = ref(false);
@@ -2263,36 +2263,6 @@ watch(promoCodeInput, () => {
 
 const splitGroupType = ref('');
 const selectedPacks = ref<Record<string, any>>({});
-
-const pendingCheckoutStep = ref(false);
-const checkoutPageReady = ref(false);
-
-// "Review & Pay" from a store's group drawer lands here with checkout=1.
-// This is a navigation to the normal checkout step, not a payment trigger: the
-// host still reviews delivery, schedule and payer choice before pressing Pay.
-watch(
-  [() => route.query.checkout, () => groupOrder.value?.status, () => isHost.value],
-  ([checkout]) => {
-    if (checkout !== '1' || !isHost.value || groupOrder.value?.status !== 'open') return;
-    if (checkoutPageReady.value) checkoutStep.value = 'checkout';
-    else pendingCheckoutStep.value = true;
-
-    // Clean the marker with the history API. A router.replace here can remount this
-    // page and reset checkoutStep back to 'cart' before the host can see checkout.
-    if (typeof window !== 'undefined') {
-      const query = { ...route.query };
-      delete query.checkout;
-      const params = new URLSearchParams();
-      Object.entries(query).forEach(([key, value]) => {
-        if (Array.isArray(value)) value.forEach((item) => params.append(key, String(item)));
-        else if (value !== undefined && value !== null) params.set(key, String(value));
-      });
-      const cleanUrl = `${route.path}${params.toString() ? `?${params.toString()}` : ''}`;
-      window.history.replaceState(window.history.state, '', cleanUrl);
-    }
-  },
-  { immediate: true },
-);
 
 // Packaging options offered by this vendor, shown as choices instead of a fixed label.
 const availablePacks = (vendorId: string) => {
@@ -3871,11 +3841,18 @@ onMounted(async () => {
     recipientPhone.value = user.value.phone || '';
   }
 
-  checkoutPageReady.value = true;
-  if (pendingCheckoutStep.value) {
-    pendingCheckoutStep.value = false;
+  const openCheckoutMarker = typeof window !== 'undefined'
+    ? localStorage.getItem('errandr_group_open_checkout')
+    : null;
+  if (
+    openCheckoutMarker &&
+    (openCheckoutMarker === '1' || openCheckoutMarker === String(activeCode.value || '')) &&
+    isHost.value &&
+    groupOrder.value?.status === 'open'
+  ) {
     checkoutStep.value = 'checkout';
   }
+  if (typeof window !== 'undefined') localStorage.removeItem('errandr_group_open_checkout');
 });
 
 watch([recipientName, recipientPhone, specificAddress, deliveryOption, deliveryMode, isMysteryBox, isDormDelivery, paymentMethod, scheduledDate], ([name, phone, address, delivery, dMode, mystery, dorm, method, date]) => {
