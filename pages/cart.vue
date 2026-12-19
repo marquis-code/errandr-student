@@ -2276,9 +2276,20 @@ watch(
     if (checkout !== '1' || !isHost.value || groupOrder.value?.status !== 'open') return;
     if (checkoutPageReady.value) checkoutStep.value = 'checkout';
     else pendingCheckoutStep.value = true;
-    const query = { ...route.query };
-    delete query.checkout;
-    router.replace({ path: route.path, query });
+
+    // Clean the marker with the history API. A router.replace here can remount this
+    // page and reset checkoutStep back to 'cart' before the host can see checkout.
+    if (typeof window !== 'undefined') {
+      const query = { ...route.query };
+      delete query.checkout;
+      const params = new URLSearchParams();
+      Object.entries(query).forEach(([key, value]) => {
+        if (Array.isArray(value)) value.forEach((item) => params.append(key, String(item)));
+        else if (value !== undefined && value !== null) params.set(key, String(value));
+      });
+      const cleanUrl = `${route.path}${params.toString() ? `?${params.toString()}` : ''}`;
+      window.history.replaceState(window.history.state, '', cleanUrl);
+    }
   },
   { immediate: true },
 );
