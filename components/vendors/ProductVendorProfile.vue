@@ -1848,8 +1848,13 @@ const scheduleThisOrder = () => {
     router.push({ path: '/cart', query: { group: activeCode.value } });
     return;
   }
-  const query = { ...route.query, schedule: 'true' };
-  router.push({ path: route.path, query });
+  // One tap takes a closed-store basket to the checkout step, where the date and
+  // time controls live. The old query-only swap left customers staring at the
+  // same sheet with a second button they had to discover.
+  if (typeof window !== 'undefined') {
+    localStorage.setItem('errandr_open_schedule_checkout', '1');
+  }
+  router.push({ path: '/cart' });
 };
 
 const isPharmacy = computed(() => {

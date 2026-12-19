@@ -3809,6 +3809,16 @@ onMounted(async () => {
     recipientPhone.value = user.value.phone || '';
   }
 
+  // The closed-store "Schedule this order" button lands here. Jump straight to
+  // the checkout step so the date and time controls are immediately available.
+  const scheduleCheckoutMarker = typeof window !== 'undefined'
+    ? localStorage.getItem('errandr_open_schedule_checkout')
+    : null;
+  if (scheduleCheckoutMarker === '1' && isPreOrderCart.value) {
+    checkoutStep.value = 'checkout';
+  }
+  if (typeof window !== 'undefined') localStorage.removeItem('errandr_open_schedule_checkout');
+
 });
 
 watch([recipientName, recipientPhone, specificAddress, deliveryOption, deliveryMode, isMysteryBox, isDormDelivery, paymentMethod, scheduledDate], ([name, phone, address, delivery, dMode, mystery, dorm, method, date]) => {
