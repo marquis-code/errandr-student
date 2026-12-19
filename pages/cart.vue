@@ -996,13 +996,19 @@
                 </div>
 
                 <div class="mt-4">
-                  <label class="flex items-center gap-2 cursor-pointer group">
-                    <div class="relative flex items-center justify-center">
-                      <input type="checkbox" v-model="wantsNotification" class="w-4 h-4 rounded border-gray-300 text-parentPrimary focus:ring-parentPrimary/20 transition-all cursor-pointer z-10 opacity-0 peer" />
-                      <div class="absolute inset-0 bg-white border border-gray-200 rounded peer-checked:bg-parentPrimary peer-checked:border-parentPrimary peer-focus:ring-2 peer-focus:ring-parentPrimary/20 transition-all flex items-center justify-center">
-                        <Check class="w-3 h-3 text-white opacity-0 peer-checked:opacity-100 transition-opacity" />
-                      </div>
-                    </div>
+                  <label class="flex cursor-pointer items-center gap-3 group">
+                    <input type="checkbox" v-model="wantsNotification" class="peer sr-only" />
+                    <span
+                      class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-[#FF5C1A]/30 peer-focus-visible:ring-offset-2"
+                      :class="wantsNotification ? 'border-[#FF5C1A] bg-[#FF5C1A] shadow-[0_4px_10px_-4px_rgba(242,106,46,.8)]' : 'border-gray-300 bg-white group-hover:border-[#FF5C1A]/60'"
+                    >
+                      <Check
+                        class="h-3.5 w-3.5 text-white transition-all"
+                        :class="wantsNotification ? 'scale-100 opacity-100' : 'scale-75 opacity-0'"
+                        :stroke-width="3"
+                        aria-hidden="true"
+                      />
+                    </span>
                     <span class="text-sm font-bold text-gray-600 group-hover:text-gray-900 transition-colors">Also notify me when the vendor opens</span>
                   </label>
                   
