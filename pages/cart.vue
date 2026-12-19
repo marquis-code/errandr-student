@@ -441,16 +441,47 @@
                     </div>
                     <span class="text-xs font-bold text-gray-900 shrink-0">₦{{ participantItemsTotal(p).toLocaleString() }}</span>
                   </div>
-                  <div v-if="p.items && p.items.length" class="space-y-1 pl-8">
-                    <div v-for="(item, iIdx) in p.items" :key="'chk-item-' + iIdx" class="flex items-start justify-between gap-2 text-xs text-gray-600">
-                      <div class="min-w-0">
-                        <span class="font-semibold text-gray-800">{{ item.quantity }}× {{ toTitleCase(item.name) }}</span>
-                        <span class="ml-1.5 text-[10px] font-medium text-gray-400">· {{ resolveGroupItemVendorName(item) }}</span>
-                        <p v-if="item.customizations?.length" class="text-[10px] text-gray-400 truncate">
-                          {{ getGroupedCustomizations(item.customizations).map((c: any) => `${c.quantity > 1 ? c.quantity + 'x ' : ''}${c.name}`).join(', ') }}
-                        </p>
+                  <div v-if="p.items && p.items.length" class="space-y-2 pl-1 sm:pl-8">
+                    <div
+                      v-for="storeGroup in groupParticipantByVendor(p)"
+                      :key="'chk-store-' + storeGroup.key"
+                      class="overflow-hidden rounded-xl border border-gray-100 bg-white"
+                    >
+                      <div class="flex items-center justify-between gap-2 border-b border-gray-100 bg-[#FBFAF8] px-2.5 py-2">
+                        <div class="flex min-w-0 items-center gap-2">
+                          <span class="grid h-6 w-6 shrink-0 place-items-center overflow-hidden rounded-lg border border-orange-100 bg-orange-50 text-[#FF5C1A]">
+                            <img
+                              v-if="vendorsMetadata[storeGroup.key]?.logo"
+                              :src="vendorsMetadata[storeGroup.key].logo"
+                              alt=""
+                              class="h-full w-full object-cover"
+                            />
+                            <Store v-else class="h-3 w-3" aria-hidden="true" />
+                          </span>
+                          <span class="truncate text-[11px] font-black text-gray-800">{{ toTitleCase(storeGroup.storeName) }}</span>
+                        </div>
+                        <span class="shrink-0 text-[10px] font-semibold text-gray-400">
+                          {{ storeGroup.items.reduce((s: number, i: any) => s + (Number(i.quantity) || 1), 0) }} {{ storeGroup.items.reduce((s: number, i: any) => s + (Number(i.quantity) || 1), 0) === 1 ? 'item' : 'items' }}
+                        </span>
                       </div>
-                      <span class="font-semibold text-gray-700 shrink-0">₦{{ groupItemLineTotal(item).toLocaleString() }}</span>
+                      <div class="divide-y divide-gray-50">
+                        <div
+                          v-for="(item, iIdx) in storeGroup.items"
+                          :key="'chk-item-' + storeGroup.key + '-' + iIdx"
+                          class="flex items-start justify-between gap-2 px-2.5 py-2"
+                        >
+                          <div class="min-w-0">
+                            <p class="text-[12px] font-bold leading-tight text-gray-900">
+                              <span class="text-[#C2410C]">{{ item.quantity }}×</span>
+                              {{ toTitleCase(item.name) }}
+                            </p>
+                            <p v-if="item.customizations?.length" class="mt-0.5 truncate text-[10px] text-gray-400">
+                              {{ getGroupedCustomizations(item.customizations).map((c: any) => `${c.quantity > 1 ? c.quantity + 'x ' : ''}${c.name}`).join(', ') }}
+                            </p>
+                          </div>
+                          <span class="shrink-0 text-[11px] font-black text-gray-900">₦{{ groupItemLineTotal(item).toLocaleString() }}</span>
+                        </div>
+                      </div>
                     </div>
                   </div>
                   <p v-else class="pl-8 text-[11px] text-gray-400 italic">No items added yet</p>
