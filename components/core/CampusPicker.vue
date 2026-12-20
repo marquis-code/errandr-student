@@ -24,7 +24,7 @@
             class="h-8 w-auto rounded-lg border border-[#E7E2DA] bg-white px-2 py-1 sm:h-9"
           />
           <span class="ff-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#9C968E]">
-            {{ institutions.length }} {{ institutions.length === 1 ? 'Campus' : 'Campuses' }}
+            {{ isLoading && !institutions.length ? 'Loading campuses…' : `${institutions.length} ${institutions.length === 1 ? 'Campus' : 'Campuses'}` }}
           </span>
         </div>
       </header>
@@ -78,9 +78,36 @@
             <span v-if="selected" class="font-bold text-[#F26A2E]">Selected: {{ selected.shortName || selected.name }}</span>
           </div>
 
+          <!-- Loading the first list -->
+          <div
+            v-if="isLoading && institutions.length === 0"
+            class="mt-6 flex flex-col items-center justify-center rounded-2xl border border-[#E7E2DA] bg-white/70 px-6 py-12 text-center"
+          >
+            <Loader2 class="h-6 w-6 animate-spin text-[#F26A2E]" aria-hidden="true" />
+            <p class="mt-3 text-[14px] font-bold text-[#171310]">Loading campuses…</p>
+            <p class="mt-1.5 text-[12px] text-[#9C968E]">This only takes a moment. Please choose your campus to continue.</p>
+          </div>
+
+          <!-- The list failed to load: never fall through without a campus -->
+          <div
+            v-else-if="!institutions.length"
+            class="mt-6 rounded-2xl border border-dashed border-[#E7E2DA] bg-white/70 px-6 py-10 text-center"
+          >
+            <p class="text-[14px] font-bold text-[#171310]">Could not load the campus list</p>
+            <p class="mt-1.5 text-[12px] text-[#9C968E]">Check your connection and try again so we can show the right campus.</p>
+            <button
+              type="button"
+              class="mt-4 rounded-lg border border-[#E7E2DA] bg-white px-3.5 py-2 text-[12px] font-bold text-[#171310] transition-all hover:border-[#171310] hover:bg-[#171310] hover:text-white active:scale-95 disabled:opacity-50"
+              :disabled="isLoading"
+              @click="retryLoad"
+            >
+              {{ isLoading ? 'Loading…' : 'Try again' }}
+            </button>
+          </div>
+
           <!-- Campus list -->
           <div
-            v-if="filtered.length"
+            v-else-if="filtered.length"
             class="mt-4 grid gap-2 sm:grid-cols-2"
             role="radiogroup"
             aria-labelledby="campus-picker-title"
@@ -186,13 +213,14 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { Check, Search } from 'lucide-vue-next'
+import { Check, Loader2, Search } from 'lucide-vue-next'
 import {
   institutions_api,
   type Institution,
   type InstitutionStats,
 } from '@/api_factory/modules/institutions'
 import { useInstitution } from '@/composables/useInstitution'
+import { useCustomToast } from '@/composables/core/useCustomToast'
 
 /**
  * The first-visit campus chooser — a full-screen overlay listing the active
@@ -205,7 +233,8 @@ import { useInstitution } from '@/composables/useInstitution'
  */
 const emit = defineEmits<{ (e: 'close'): void }>()
 
-const { institution, institutions, hasChosen, switchInstitution } = useInstitution()
+const { institution, institutions, hasChosen, isLoading, loadInstitutions, switchInstitution } = useInstitution()
+const { showToast } = useCustomToast()
 
 const dialogEl = ref<HTMLElement | null>(null)
 const searchInput = ref<HTMLInputElement | null>(null)
@@ -325,6 +354,11 @@ const select = (campus: Institution): void => {
   selected.value = campus
 }
 
+const retryLoad = (): void => {
+  if (isLoading.value) return
+  void loadInstitutions()
+}
+
 /** A campus is required: Escape is swallowed unless there is one to fall back on. */
 const onKeydown = (event: KeyboardEvent): void => {
   if (event.key === 'Escape') {
@@ -371,13 +405,22 @@ const onContinue = async (): Promise<void> => {
   if (!campus || isSwitching.value) return
 
   isSwitching.value = true
+  let switched = false
   try {
-    // Raises the global switching splash, pins the campus on the server when
-    // signed in, and always persists it locally.
+    // Raises the global switching splash only after the server agrees and the
+    // local selection has been persisted. A signed-in visitor cannot end up
+    // showing FUNAAB while the API still thinks they are in CMUL.
     await switchInstitution(campus)
+    switched = true
+  } catch (e: any) {
+    showToast({
+      title: 'Campus not changed',
+      message: e?.message || 'Could not save your campus. Please try again.',
+      toastType: 'error',
+    })
   } finally {
     isSwitching.value = false
-    emit('close')
+    if (switched) emit('close')
   }
 }
 

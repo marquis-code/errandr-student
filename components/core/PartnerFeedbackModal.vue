@@ -169,6 +169,7 @@ import { useRoute } from 'vue-router';
 import { feedback_api } from '@/api_factory/modules/feedback';
 import { useUser } from '@/composables/modules/auth/user';
 import { useCustomToast } from '@/composables/core/useCustomToast';
+import { useInstitution } from '@/composables/useInstitution';
 
 const START = new Date('2026-12-10T00:00:00+01:00').getTime();
 const END = new Date('2026-12-31T23:59:59.999+01:00').getTime();
@@ -180,6 +181,7 @@ const ratingLabels = ['Not it', 'Could be better', 'Solid', 'Love it', 'Obsessed
 const route = useRoute();
 const { user } = useUser();
 const { showToast } = useCustomToast();
+const { hasChosen } = useInstitution();
 
 const visible = ref(false);
 const submitted = ref(false);
@@ -300,6 +302,11 @@ const remindLater = async () => {
 };
 
 onMounted(async () => {
+  // The campus picker owns the first-run screen. Never let the feedback survey
+  // race it or cover it; the parent v-if also guards this, but this makes the
+  // component safe if it is ever mounted elsewhere.
+  if (!hasChosen.value) return;
+
   const now = Date.now();
   if (now < START || now > END) return;
   if (typeof localStorage !== 'undefined' && localStorage.getItem(GUEST_SUBMITTED_KEY)) return;

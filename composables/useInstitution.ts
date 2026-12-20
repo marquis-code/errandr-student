@@ -94,11 +94,12 @@ export const getSelectedInstitutionId = (): string | null => {
   }
 };
 
-/** Is there an auth token cookie? Read the same way the interceptor reads it. */
+/** Is there an auth session? The axios interceptor also accepts localStorage. */
 const hasAuthToken = (): boolean => {
   if (typeof document === 'undefined') return false;
   try {
-    return /(^| )errandr_token=([^;]+)/.test(document.cookie);
+    if (/(^| )errandr_token=([^;]+)/.test(document.cookie)) return true;
+    return Boolean(localStorage.getItem('token') || localStorage.getItem('errandr_token'));
   } catch {
     return false;
   }
@@ -249,11 +250,22 @@ const hydrateSelection = async (idOrSlug: string): Promise<void> => {
 const switchInstitution = async (inst: Institution): Promise<void> => {
   if (!isInstitution(inst)) return;
 
-  splashTarget.value = inst;
   isLoading.value = true;
 
   try {
-    // Clear student cart on campus switch so old campus items don't linger
+    // For a signed-in visitor the server owns their tenancy. Commit the switch
+    // only after the pin succeeds; otherwise the header/UI would say FUNAAB
+    // while every API read still uses the old CMUL campus.
+    if (hasAuthToken()) {
+      const res: any = await institutions_api.setMine(institutionKey(inst));
+      if (res?.type === 'ERROR') {
+        throw new Error(
+          res?.data?.message || res?.statusText || 'Could not save your campus. Please try again.'
+        );
+      }
+    }
+
+    // Clear student cart on campus switch so old campus items don't linger.
     if (typeof window !== 'undefined') {
       try {
         window.localStorage.removeItem('errandr_cart_multi_v1');
@@ -261,26 +273,15 @@ const switchInstitution = async (inst: Institution): Promise<void> => {
       } catch (e) {}
     }
 
-    // Sent while the previous campus is still selected, so the header matches
-    // the session and the body carries the new id.
-    if (hasAuthToken()) {
-      try {
-        const res: any = await institutions_api.setMine(institutionKey(inst));
-        if (res?.type === 'ERROR') {
-          console.warn(
-            '[institution] Could not pin the campus on the server; keeping it locally:',
-            res?.data?.message || res?.statusText || res?.status
-          );
-        }
-      } catch (err) {
-        console.warn('[institution] Could not pin the campus on the server; keeping it locally:', err);
-      }
-    }
-
     institution.value = inst;
     hasChosen.value = true;
     pickerRequested.value = false;
     persistSelection(inst);
+
+    // Start the splash only after local state and the server agree. Starting it
+    // before the pin could let its timeout reload back to the old campus while
+    // the request was still in flight.
+    splashTarget.value = inst;
   } finally {
     isLoading.value = false;
   }
@@ -308,9 +309,13 @@ const restore = (): void => {
   if (stored) {
     institution.value = stored.institution;
     hasChosen.value = stored.hasChosen;
-    // Heal a cookie that was cleared but whose document survived on disk: the
-    // axios interceptor reads the cookie only.
-    if (!getSelectedInstitutionId()) persistSelection(stored.institution);
+    // The document is what the UI shows; the cookie is only the transport the
+    // axios interceptor reads. If they disagree (for example after an old
+    // vendor-page auto-align wrote the cookie only), make the transport match
+    // the visible selection instead of sending one campus and displaying another.
+    if (stored.hasChosen && getSelectedInstitutionId() !== institutionKey(stored.institution)) {
+      persistSelection(stored.institution);
+    }
     return;
   }
 

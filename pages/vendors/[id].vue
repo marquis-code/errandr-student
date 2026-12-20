@@ -110,18 +110,6 @@ const fetchVendorData = async () => {
         await navigateTo(`/pharmacy/${vendor.value._id || route.params.id}`, { replace: true });
         return;
       }
-
-      // Auto-align campus if vendor carries an institution and caller has none or different
-      if (vendor.value?.institution && process.client) {
-        try {
-          const instId = typeof vendor.value.institution === 'object' 
-            ? vendor.value.institution._id 
-            : vendor.value.institution;
-          if (instId) {
-            document.cookie = `errandr_institution=${encodeURIComponent(instId)}; max-age=31536000; path=/; SameSite=Lax`;
-          }
-        } catch (_) {}
-      }
     }
   } catch (e) {
     console.error('Failed to fetch vendor data', e);

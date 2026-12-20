@@ -20,7 +20,6 @@
         <CoreCampusPicker v-if="showCampusPicker" @close="closePicker" />
       </ClientOnly>
 
-      <CoreGlobalAdModal v-if="!isWrappedRoute && !isCareersRoute && !isOnboardingRoute" />
       <ChatWidget v-if="!isChristmasRoute && !isDecemberLanding && !isCampaignLanding && !isWrappedRoute && !isCareersRoute && !isOnboardingRoute" />
       <CoreWhatsAppWidget v-if="!isChristmasRoute && !isDecemberLanding && !isCampaignLanding && !isWrappedRoute && !isCareersRoute && !isOnboardingRoute" />
 
@@ -29,16 +28,16 @@
         prompt was rendering on top of the picker, asking for notifications
         before the user had even chosen a campus.
       -->
-      <CorePushNotificationPrompt v-if="!showCampusPicker && !isChristmasRoute && !isCampaignLanding && !isWrappedRoute && !isCareersRoute && !isOnboardingRoute" />
-      <CorePwaInstallPrompt v-if="!showCampusPicker && !isAuthRoute && !isOnboardingRoute" />
+      <CorePushNotificationPrompt v-if="!showCampusPicker && !splashTarget && !isChristmasRoute && !isCampaignLanding && !isWrappedRoute && !isCareersRoute && !isOnboardingRoute" />
+      <CorePwaInstallPrompt v-if="!showCampusPicker && !splashTarget && !isAuthRoute && !isOnboardingRoute" />
       <ClientOnly>
         <CorePartnerFeedbackModal
-          v-if="!isAuthRoute && !showCampusPicker && !onVendorSubdomain && !isWrappedRoute && !isCareersRoute && !isOnboardingRoute"
+          v-if="!isAuthRoute && hasChosen && !showCampusPicker && !splashTarget && !onVendorSubdomain && !isWrappedRoute && !isCareersRoute && !isOnboardingRoute"
         />
       </ClientOnly>
       <CoreCallOverlay />
-      <RequirePhoneModal v-if="!isWrappedRoute && !isCareersRoute && !isOnboardingRoute" />
-      <GenderSetupModal v-if="!isWrappedRoute && !isCareersRoute && !isOnboardingRoute" />
+      <RequirePhoneModal v-if="!showCampusPicker && !splashTarget && !isWrappedRoute && !isCareersRoute && !isOnboardingRoute" />
+      <GenderSetupModal v-if="!showCampusPicker && !splashTarget && !isWrappedRoute && !isCareersRoute && !isOnboardingRoute" />
 
       <!-- Sits above every other overlay: it owns the screen while switching -->
       <ClientOnly>
@@ -136,7 +135,6 @@ const isDecemberLanding = computed(
  */
 const showCampusPicker = computed(() =>
   (pickerRequested.value || !hasChosen.value) &&
-  institutions.value.length > 0 &&
   !isAuthRoute.value &&
   !isChristmasRoute.value &&
   !isCampaignLanding.value &&
