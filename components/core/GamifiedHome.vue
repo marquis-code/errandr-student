@@ -185,14 +185,15 @@
             <div class="scene-visual" :style="sceneVisualStyle">
               <svg
                 class="scene-svg"
-                viewBox="0 0 600 560"
+                viewBox="0 0 1440 900"
+                preserveAspectRatio="xMidYMax slice"
                 role="img"
                 :aria-label="sceneAriaLabel"
                 xmlns="http://www.w3.org/2000/svg"
               >
                 <defs>
                   <clipPath :id="ids.clip">
-                    <rect width="600" height="560" rx="32" />
+                    <rect width="1440" height="900" />
                   </clipPath>
 
                   <g :id="ids.far">
@@ -283,27 +284,56 @@
                 </defs>
 
                 <g :clip-path="`url(#${ids.clip})`">
-                  <rect width="600" height="560" fill="#FFF1E2" />
+                  <rect width="1440" height="900" fill="#FFF1E2" />
 
-                  <!-- far skyline -->
-                  <g :transform="`translate(${farShift} 0)`">
-                    <use :href="`#${ids.far}`" />
-                    <use :href="`#${ids.far}`" x="600" />
+                  <!-- open sky and clouds -->
+                  <g class="cloud-layer" fill="#FFF8F1" opacity=".92" aria-hidden="true">
+                    <g transform="translate(150 150)">
+                      <ellipse cx="0" cy="0" rx="112" ry="31" />
+                      <ellipse cx="-52" cy="-19" rx="64" ry="35" />
+                      <ellipse cx="54" cy="-10" rx="54" ry="25" />
+                    </g>
+                    <g transform="translate(520 92)">
+                      <ellipse cx="0" cy="0" rx="82" ry="22" />
+                      <ellipse cx="-38" cy="-14" rx="47" ry="26" />
+                      <ellipse cx="40" cy="-8" rx="38" ry="19" />
+                    </g>
+                    <g transform="translate(1060 118)">
+                      <ellipse cx="0" cy="0" rx="102" ry="27" />
+                      <ellipse cx="-48" cy="-17" rx="58" ry="31" />
+                      <ellipse cx="50" cy="-8" rx="46" ry="22" />
+                    </g>
+                    <g transform="translate(1320 205)">
+                      <ellipse cx="0" cy="0" rx="72" ry="20" />
+                      <ellipse cx="-34" cy="-12" rx="42" ry="23" />
+                      <ellipse cx="36" cy="-7" rx="34" ry="17" />
+                    </g>
                   </g>
 
-                  <!-- midground -->
-                  <g :transform="`translate(${midShift} 0)`">
-                    <use :href="`#${ids.mid}`" />
-                    <use :href="`#${ids.mid}`" x="600" />
+                  <!-- full-width campus skyline -->
+                  <g :transform="`translate(0 ${BACKDROP_TY}) scale(${BACKDROP_SCALE})`">
+                    <g :transform="`translate(${farShift} 0)`">
+                      <use :href="`#${ids.far}`" />
+                      <use :href="`#${ids.far}`" x="600" />
+                      <use :href="`#${ids.far}`" x="1200" />
+                    </g>
+                    <g :transform="`translate(${midShift} 0)`">
+                      <use :href="`#${ids.mid}`" />
+                      <use :href="`#${ids.mid}`" x="600" />
+                      <use :href="`#${ids.mid}`" x="1200" />
+                    </g>
+                    <rect x="0" y="436" width="1800" height="124" fill="#F6E2C8" />
+                    <rect x="0" y="436" width="1800" height="5" fill="#E9C9A6" />
+                    <g :transform="`translate(${groundShift} 0)`">
+                      <use :href="`#${ids.groundDashes}`" />
+                      <use :href="`#${ids.groundDashes}`" x="600" />
+                      <use :href="`#${ids.groundDashes}`" x="1200" />
+                    </g>
+                    <line x1="0" y1="449" x2="1800" y2="449" stroke="#DFB78B" stroke-width="5" stroke-dasharray="70 50" opacity=".8" />
                   </g>
 
-                  <!-- ground -->
-                  <rect x="0" y="436" width="600" height="124" fill="#F6E2C8" />
-                  <rect x="0" y="436" width="600" height="5" fill="#E9C9A6" />
-                  <g :transform="`translate(${groundShift} 0)`">
-                    <use :href="`#${ids.groundDashes}`" />
-                    <use :href="`#${ids.groundDashes}`" x="600" />
-                  </g>
+                  <!-- foreground story stage -->
+                  <g class="scene-story" :transform="`translate(${STORY_TX} ${STORY_TY}) scale(${STORY_SCALE})`">
 
                   <!-- speed lines and dust during the run -->
                   <g :style="{ opacity: speedOpacity }" aria-hidden="true">
@@ -465,6 +495,7 @@
                       <path d="M-7 -2h14v11H-7Z" />
                       <path d="M-4 2h8M-4 5h8M2 -2v-3h4v3" />
                     </g>
+                  </g>
                   </g>
                 </g>
               </svg>
@@ -696,6 +727,14 @@ const XP_PER_LEVEL = 150
 const GROUND_Y = 436
 const NINJA_X = 270
 
+/** Wide-screen stage: the 600×560 story is scaled onto a 1440×900 campus backdrop. */
+const STORY_SCALE = 1.1
+const STORY_TX = 380
+const STORY_GROUND_Y = 880
+const STORY_TY = STORY_GROUND_Y - GROUND_Y * STORY_SCALE
+const BACKDROP_SCALE = 1.35
+const BACKDROP_TY = STORY_GROUND_Y - GROUND_Y * BACKDROP_SCALE
+
 const ids = {
   far: 'errandr-hero-far',
   mid: 'errandr-hero-mid',
@@ -801,7 +840,7 @@ const farShift = computed(() => -220 * runEase.value)
 const midShift = computed(() => -360 * runEase.value)
 const groundShift = computed(() => -600 * runEase.value)
 const canteenX = computed(() => 20 - 560 * runEase.value)
-const hostelX = computed(() => 660 - 330 * runEase.value)
+const hostelX = computed(() => 980 - 650 * runEase.value)
 const customerBob = computed(() => Math.sin((t.value * (DURATION_MS / 1000)) / 1.8 * Math.PI * 2) * 1.7)
 
 const running = computed(() => t.value >= PICKUP_END && t.value < RUN_END)
@@ -2092,6 +2131,15 @@ onBeforeUnmount(() => {
   100% { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes cloud-drift {
+  0% { transform: translateX(-10px); }
+  100% { transform: translateX(12px); }
+}
+
+.cloud-layer {
+  animation: cloud-drift 16s ease-in-out infinite alternate;
+}
+
 @keyframes star-twinkle {
   0%, 100% { opacity: 0.32; transform: scale(0.88); }
   50% { opacity: 1; transform: scale(1.08); }
@@ -2414,6 +2462,7 @@ onBeforeUnmount(() => {
 
 @media (prefers-reduced-motion: reduce) {
   .star,
+  .cloud-layer,
   .carousel-slide.active,
   .coin-art,
   .coin.popping .coin-art,
@@ -2422,6 +2471,237 @@ onBeforeUnmount(() => {
   .ninja-jump.is-jumping,
   .sparkle {
     animation: none !important;
+  }
+}
+
+/* ── Full-screen animated hero layer ───────────────────────────────────────── */
+.errandr-hero {
+  overflow: hidden;
+}
+
+.bg-layer {
+  z-index: 1;
+}
+
+.coin-field {
+  z-index: 2;
+}
+
+.hud-top {
+  z-index: 6;
+}
+
+.hero-main {
+  position: static;
+  z-index: auto;
+  display: flex;
+  flex: 1;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+  min-height: 0;
+  height: auto;
+  margin-top: 16px;
+  padding-top: 4px;
+}
+
+.copy-col {
+  position: relative;
+  z-index: 3;
+  width: min(900px, 100%);
+  margin: 0 auto;
+  padding-top: 0;
+  text-align: center;
+}
+
+.eyebrow,
+.carousel-headline,
+.lede {
+  text-align: center;
+}
+
+.lede {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.search-wrap {
+  max-width: 600px;
+  margin: 0 auto 14px;
+}
+
+.playbook {
+  max-width: 880px;
+  margin: 0 auto;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.scene-col {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: auto;
+  height: auto;
+  flex: none;
+}
+
+.scene-card {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  background: #FFF1E2;
+}
+
+.scene-svg {
+  pointer-events: none;
+}
+
+.scene-chip {
+  left: max(32px, calc((100vw - 1440px) / 2 + 32px));
+  top: auto;
+  bottom: 102px;
+  z-index: 7;
+}
+
+.quest-tracker {
+  position: absolute;
+  left: max(32px, calc((100vw - 1440px) / 2 + 32px));
+  bottom: 16px;
+  z-index: 4;
+  width: 340px;
+  margin-top: 0;
+}
+
+.controls {
+  position: absolute;
+  right: max(32px, calc((100vw - 1440px) / 2 + 32px));
+  bottom: 16px;
+  z-index: 4;
+  width: min(520px, calc(100% - 64px));
+  margin-top: 0;
+  justify-content: flex-end;
+}
+
+.delivery-banner {
+  top: auto;
+  bottom: 218px;
+}
+
+.wallet-row {
+  bottom: 156px;
+}
+
+.rating-row {
+  bottom: 100px;
+}
+
+.vendor-hotspot {
+  left: 28%;
+  top: 57%;
+  width: 19%;
+  height: 36%;
+}
+
+.customer-hotspot {
+  left: 54%;
+  top: 57%;
+  width: 19%;
+  height: 36%;
+}
+
+.ninja-hotspot {
+  left: 39%;
+  top: 55%;
+  width: 18%;
+  height: 38%;
+}
+
+.tip-vendor {
+  left: 28%;
+  top: auto;
+  bottom: 250px;
+}
+
+.tip-customer {
+  right: auto;
+  left: 54%;
+  top: auto;
+  bottom: 250px;
+}
+
+.tip-ninja-wallet,
+.tip-vendor-wallet {
+  left: 50%;
+  bottom: 260px;
+}
+
+@media (min-width: 901px) and (max-width: 1180px) {
+  .quest-tracker {
+    width: 320px;
+  }
+
+  .controls {
+    width: 420px;
+  }
+}
+
+@media (max-width: 900px) {
+  .hero-main {
+    flex-direction: row;
+  }
+
+  .copy-col {
+    width: 100%;
+  }
+
+  .search-wrap {
+    max-width: 520px;
+  }
+
+  .playbook {
+    max-width: 520px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .controls {
+    display: none;
+  }
+
+  .quest-tracker {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    width: auto;
+  }
+
+  .scene-chip {
+    display: none;
+  }
+
+  .tip-vendor,
+  .tip-customer,
+  .tip-ninja-wallet,
+  .tip-vendor-wallet {
+    left: 50%;
+    right: auto;
+    top: auto;
+    bottom: 200px;
+    transform: translateX(-50%);
+  }
+}
+
+@media (max-width: 900px) {
+  .scene-story {
+    transform: translate(480px, 662px) scale(0.5);
+  }
+
+  .hotspot {
+    display: none;
   }
 }
 </style>
