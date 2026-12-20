@@ -475,13 +475,18 @@
           <div class="pointer-events-none absolute -right-8 -top-12 h-48 w-48 rounded-full bg-[#F26A2E]/20 blur-3xl" aria-hidden="true" />
           <div class="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
             <div class="max-w-xl">
-              <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#F26A2E]">New · Erranders Wrapped {{ wrappedYear }}</p>
+              <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#F26A2E]">Season reward · Erranders Wrapped {{ wrappedYear }}</p>
               <h2 class="mt-2 font-serif text-3xl leading-[0.95] tracking-[-0.04em] sm:text-4xl">
                 Your year on campus,<br /><span class="italic text-[#F26A2E]">wrapped.</span>
               </h2>
               <p class="mt-3 max-w-md text-sm leading-6 text-white/65">
                 Your orders, your favourite vendor, and the Errand Ninja who knows your hostel better than Google Maps.
               </p>
+              <div class="wrapped-reward-row">
+                <span class="wrapped-reward-badge">Season pass</span>
+                <span class="wrapped-reward-level">Level 7 · Courier</span>
+                <span class="wrapped-reward-xp">+220 XP unlocked</span>
+              </div>
             </div>
             <div class="flex shrink-0 flex-col items-start gap-3 sm:items-end">
               <div class="flex items-center gap-2" aria-hidden="true">
@@ -499,10 +504,24 @@
         </div>
       </section>
 
+      <div class="campaign-hud" role="group" aria-label="Campus campaign: level 7 courier, quest 02 campus loot board, reward 25 XP">
+        <span class="campaign-level" aria-hidden="true">7</span>
+        <div class="campaign-copy">
+          <span class="campaign-kicker">Campus campaign</span>
+          <strong>Quest 02 · Campus loot board</strong>
+        </div>
+        <div class="campaign-meter" aria-hidden="true"><span style="width: 64%"></span></div>
+        <span class="campaign-coin" aria-hidden="true">₦</span>
+        <span class="campaign-reward">+25 XP</span>
+      </div>
+
       <!-- Discover shelves: Recommended / New / Trending -->
       <section class="disc">
         <div class="disc-top">
-          <p class="disc-eyebrow">DISCOVER ON CAMPUS</p>
+          <div class="disc-top-head">
+            <p class="disc-eyebrow">CAMPUS LOOT BOARD · LIVE STORES</p>
+            <span class="disc-xp-pill">Open loot · +25 XP</span>
+          </div>
           <div v-if="openVendors.length" class="disc-tabs" role="tablist" aria-label="Discover vendors">
             <button type="button" class="disc-tab" :class="{ 'is-active': discoverTab === 'recommended' }" role="tab" :aria-selected="discoverTab === 'recommended'" @click="jumpDiscover('recommended')">
               <Heart class="h-3.5 w-3.5" aria-hidden="true" /> Recommended
@@ -555,7 +574,10 @@
                   <p>{{ shelf.subtitle }}</p>
                 </div>
               </div>
-              <NuxtLink to="/vendors" class="disc-see">See all <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></NuxtLink>
+              <div class="disc-panel-head-side">
+                <span class="disc-quest-pill">{{ shelf.quest }} <b>{{ shelf.xp }}</b></span>
+                <NuxtLink to="/vendors" class="disc-see">See all <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></NuxtLink>
+              </div>
             </div>
 
             <div class="disc-rail-wrap">
@@ -602,9 +624,20 @@
 
             <!-- How it works + more ways: editorial two-column layout. -->
       <section class="hiw">
+        <div class="campaign-hud">
+          <span class="campaign-level" aria-hidden="true">7</span>
+          <div class="campaign-copy">
+            <span class="campaign-kicker">Campus campaign</span>
+            <strong>Quest 03 · How a run works</strong>
+          </div>
+          <div class="campaign-meter" aria-hidden="true"><span style="width: 78%"></span></div>
+          <span class="campaign-coin" aria-hidden="true">₦</span>
+          <span class="campaign-reward">+50 XP</span>
+        </div>
+
         <div class="hiw-top">
           <div class="hiw-intro">
-            <p class="hiw-kicker">{{ isChristmasSeason ? '✦ Three little Christmas steps' : '✦ Three little steps' }}</p>
+            <p class="hiw-kicker">✦ Three moves · one delivery</p>
             <h2>How it<br /><em>works.</em></h2>
           </div>
 
@@ -612,7 +645,7 @@
             <li class="hiw-step">
               <span class="hiw-num">1</span>
               <div class="hiw-step-body">
-                <h3>Pick</h3>
+                <div class="hiw-step-head"><h3>Pick</h3><span class="hiw-xp">+10 XP</span></div>
                 <p>Food from a campus store, or describe the errand you need run.</p>
                 <div class="hiw-chips">
                   <NuxtLink to="/vendors" class="hiw-chip is-dark">Campus store</NuxtLink>
@@ -623,7 +656,7 @@
             <li class="hiw-step">
               <span class="hiw-num">2</span>
               <div class="hiw-step-body">
-                <h3>Pay</h3>
+                <div class="hiw-step-head"><h3>Pay</h3><span class="hiw-xp">+25 XP</span></div>
                 <p>Card or wallet. For errands, your price is held until a rider takes it.</p>
                 <div class="hiw-chips">
                   <span class="hiw-chip is-dark">Card</span>
@@ -635,7 +668,7 @@
             <li class="hiw-step">
               <span class="hiw-num">3</span>
               <div class="hiw-step-body">
-                <h3>Get it</h3>
+                <div class="hiw-step-head"><h3>Get it</h3><span class="hiw-xp">+50 XP</span></div>
                 <p>A student rider brings it to your hostel and asks for your PIN.</p>
                 <div class="hiw-pin" aria-label="Delivery PIN 4821"><span>4</span><span>8</span><span>2</span><span class="is-last">1</span></div>
               </div>
@@ -643,12 +676,12 @@
           </ol>
         </div>
 
-        <p class="hiw-kicker hiw-more-kicker">{{ isChristmasSeason ? '✦ More than food · more ways to Christmas' : '✦ More than food · more ways to Erranders' }}</p>
+        <p class="hiw-kicker hiw-more-kicker">✦ Side quests · More than food · more ways to Erranders</p>
 
         <div class="hiw-cards">
           <NuxtLink to="/errands/custom" class="hiw-card hiw-errand">
             <div class="hiw-card-copy">
-              <p class="hiw-tag">Errands</p>
+              <div class="hiw-card-meta"><p class="hiw-tag">Side quest · Errands</p><span class="hiw-card-xp">+100 XP</span></div>
               <h3>Set your price.<br /><em>A student runs it.</em></h3>
               <p class="hiw-copy">Laundry, documents, groceries, anything legal. Chat with your rider while they are on the way.</p>
               <span class="hiw-card-btn is-salmon">Request an errand <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" /></span>
@@ -663,7 +696,7 @@
 
           <NuxtLink to="/dashboard/recurring-orders" class="hiw-card hiw-meals">
             <div class="hiw-card-copy">
-              <p class="hiw-tag">Meal Autopilot</p>
+              <div class="hiw-card-meta"><p class="hiw-tag">Side quest · Meal Autopilot</p><span class="hiw-card-xp">+150 XP</span></div>
               <h3>Lunch, every day,<br /><em>without asking twice.</em></h3>
               <span class="hiw-card-btn is-dark">Set it up <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" /></span>
             </div>
@@ -676,7 +709,7 @@
 
           <NuxtLink to="/market-pool" class="hiw-card hiw-swap">
             <div class="hiw-card-copy">
-              <p class="hiw-tag">Swap</p>
+              <div class="hiw-card-meta"><p class="hiw-tag">Side quest · Swap</p><span class="hiw-card-xp">+75 XP</span></div>
               <h3>Sell what you <em>don't</em><br /><em>use.</em></h3>
               <p class="hiw-copy">Fans, textbooks, mattresses. Cash or swap, escrow protected.</p>
               <span class="hiw-card-btn is-dark">Explore swaps <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" /></span>
@@ -1304,6 +1337,8 @@ const discoverShelves = computed(() => [
     title: 'Recommended',
     accent: 'for you.',
     subtitle: 'Featured vendors, open and ready to deliver.',
+    quest: 'Featured loot',
+    xp: '+10 XP',
     vendors: recommendedVendors.value,
     badge: 'Featured',
     showRating: true,
@@ -1316,6 +1351,8 @@ const discoverShelves = computed(() => [
     title: 'New to',
     accent: 'Erranders.',
     subtitle: 'Just joined. Fresh vendors, no reviews yet.',
+    quest: 'Fresh drop',
+    xp: '+15 XP',
     vendors: newShelfVendors.value,
     badge: 'New',
     showRating: false,
@@ -1328,6 +1365,8 @@ const discoverShelves = computed(() => [
     title: 'Trending',
     accent: 'this week.',
     subtitle: 'What students are ordering most right now.',
+    quest: 'Hot quest',
+    xp: '+20 XP',
     vendors: trendingVendors.value,
     badge: '',
     showRating: true,
@@ -4287,5 +4326,327 @@ useHead({
   .disc-empty { align-items: flex-start; padding: 18px; }
   .disc-empty h3 { font-size: 19px; }
   .disc-empty p { font-size: 10px; }
+}
+
+/* ── Campus campaign layer: game board, HUD and quest language across the home ── */
+.landing {
+  background-color: #FAF5EF;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='48'%20height='48'%3E%3Cpath%20d='M48%200H0v48'%20fill='none'%20stroke='%23F0E4D4'%20stroke-width='1.5'/%3E%3C/svg%3E");
+  background-size: 48px 48px;
+}
+
+.campaign-hud {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(1132px, calc(100% - 48px));
+  margin: 18px auto 0;
+  padding: 10px 14px;
+  border: 1px solid #E6D8C8;
+  border-radius: 18px;
+  background: #FFF8F1;
+  color: #1C1511;
+}
+
+.hiw > .campaign-hud {
+  width: 100%;
+  margin: 0 0 28px;
+}
+
+.campaign-level {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border: 1px solid #B94E22;
+  border-radius: 11px;
+  background: #B94E22;
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.campaign-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.campaign-kicker {
+  color: #B94E22;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.campaign-copy strong {
+  color: #1C1511;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.campaign-meter {
+  width: 140px;
+  height: 10px;
+  flex: 0 0 140px;
+  margin-left: auto;
+  overflow: hidden;
+  border: 1px solid #D9C4AA;
+  border-radius: 999px;
+  background: #E6D8C8;
+}
+
+.campaign-meter span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #FF5B18;
+}
+
+.campaign-coin {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border: 2px solid #C49245;
+  border-radius: 50%;
+  background: #F6C77E;
+  color: #6C4A18;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.campaign-reward {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  border: 1px solid #BDE3CC;
+  border-radius: 999px;
+  background: #E8F6EE;
+  padding: 6px 10px;
+  color: #1B7F4B;
+  font-size: 9.5px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.disc-top-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 11px;
+}
+
+.disc-top-head .disc-eyebrow {
+  margin: 0;
+}
+
+.disc-xp-pill {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  border: 1px solid #E6D8C8;
+  border-radius: 999px;
+  background: #FFF8F1;
+  padding: 5px 10px;
+  color: #B94E22;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.disc-panel-head-side {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.disc-quest-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  border: 1px solid #E6D8C8;
+  border-radius: 999px;
+  background: #FFF8F1;
+  padding: 5px 10px;
+  color: #5A4D45;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.disc-quest-pill b {
+  color: #B94E22;
+  font-weight: 900;
+}
+
+.disc-shelf.is-dark .disc-quest-pill {
+  border-color: rgba(255,255,255,.16);
+  background: rgba(255,255,255,.06);
+  color: #D7C6B5;
+}
+
+.disc-shelf.is-dark .disc-quest-pill b {
+  color: #F6C77E;
+}
+
+.hiw-step-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hiw-xp {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  border: 1px solid #EAC9AC;
+  border-radius: 999px;
+  background: #FFF0E5;
+  padding: 4px 9px;
+  color: #B94E22;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.hiw-num {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid #B94E22;
+  border-radius: 10px;
+  background: #B94E22;
+  color: #FFFFFF;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.hiw-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.hiw-card-meta .hiw-tag {
+  margin: 0;
+}
+
+.hiw-card-xp {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  border: 1px solid #C49245;
+  border-radius: 999px;
+  background: #F6C77E;
+  padding: 4px 9px;
+  color: #5E3A0C;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.wrapped-reward-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.wrapped-reward-badge {
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 999px;
+  padding: 5px 9px;
+  color: #F6C77E;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.wrapped-reward-level {
+  color: #FFF8F1;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.wrapped-reward-xp {
+  border: 1px solid #C49245;
+  border-radius: 999px;
+  background: #F6C77E;
+  padding: 5px 9px;
+  color: #5E3A0C;
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+@media (max-width: 640px) {
+  .campaign-hud {
+    width: calc(100% - 32px);
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    padding: 10px 12px;
+  }
+
+  .campaign-meter {
+    display: none;
+  }
+
+  .campaign-reward {
+    margin-left: auto;
+  }
+
+  .campaign-copy strong {
+    font-size: 11.5px;
+  }
+
+  .disc-top-head {
+    align-items: flex-start;
+  }
+
+  .disc-panel-head-side {
+    gap: 6px;
+  }
+
+  .disc-quest-pill {
+    padding: 4px 7px;
+    font-size: 8px;
+  }
+
+  .hiw > .campaign-hud {
+    margin-bottom: 22px;
+  }
+
+  .hiw-card-meta {
+    margin-bottom: 16px;
+  }
 }
 </style>
