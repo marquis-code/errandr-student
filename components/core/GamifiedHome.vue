@@ -588,43 +588,6 @@
             <div v-if="tooltipText" class="scene-tooltip" :class="`tip-${activeTip}`" role="tooltip">{{ tooltipText }}</div>
           </div>
 
-          <!-- transport controls -->
-          <div class="controls">
-            <button type="button" class="control-btn primary-control" :aria-label="playing ? 'Pause story' : 'Play story'" @click="togglePlay">
-              <svg v-if="playing" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" /><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" /></svg>
-              <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5v13l11-6.5Z" fill="currentColor" /></svg>
-              <span>{{ playing ? 'Pause' : 'Play' }}</span>
-            </button>
-            <button type="button" class="control-btn" aria-label="Replay story" @click="replay">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8a7.5 7.5 0 1 1 1.3 8.8M5 4v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
-              <span>Replay</span>
-            </button>
-            <div class="speed-group" role="group" aria-label="Playback speed">
-              <button
-                v-for="speedOption in speedOptions"
-                :key="speedOption"
-                type="button"
-                class="speed-btn"
-                :class="{ active: speed === speedOption }"
-                :aria-pressed="speed === speedOption"
-                @click="speed = speedOption"
-              >
-                {{ speedOption }}x
-              </button>
-            </div>
-            <label class="sr-only" for="story-timeline">Story timeline</label>
-            <input
-              id="story-timeline"
-              class="scrubber"
-              type="range"
-              min="0"
-              max="1"
-              step="0.001"
-              :value="t"
-              aria-label="Story timeline"
-              @input="onScrub"
-            />
-          </div>
         </div>
       </div>
 
@@ -715,7 +678,6 @@ const pricing: Record<OrderType, {
   print: { label: 'Print', noun: 'print job', vendorSign: 'PRINT SHOP', vendorAmount: 1200, ninjaAmount: 400 },
 }
 
-const speedOptions = [0.5, 1, 2]
 
 /** Timeline breakpoints. */
 const PICKUP_END = 0.22
@@ -783,7 +745,6 @@ const questStages = [
 
 const t = ref(0)
 const playing = ref(false)
-const speed = ref(1)
 const orderType = ref<OrderType>('food')
 const reducedMotion = ref(false)
 const deliveries = ref(0)
@@ -997,28 +958,6 @@ function completeDelivery() {
   }
 }
 
-function startStory() {
-  t.value = 0
-  runCounted.value = false
-  rating.value = 0
-  ratedThisRun.value = false
-  activeTip.value = null
-  playing.value = true
-}
-
-function replay() {
-  startStory()
-}
-
-function togglePlay() {
-  if (playing.value) {
-    playing.value = false
-  } else {
-    if (t.value >= 1) startStory()
-    else playing.value = true
-  }
-}
-
 function startGroupOrder() {
   emit('group-order')
 }
@@ -1034,14 +973,6 @@ function submitSearch() {
 
 function cleanName(name?: string) {
   return String(name || 'Store').replace(/\s*\(demo\)\s*/i, '').trim()
-}
-
-function onScrub(event: Event) {
-  const target = event.target as HTMLInputElement
-  playing.value = false
-  t.value = clamp01(Number(target.value))
-  runCounted.value = t.value >= HANDOVER_END
-  activeTip.value = null
 }
 
 function jumpTo(stage: (typeof questStages)[number]) {
@@ -1098,7 +1029,7 @@ function frame(now: number) {
   const delta = Math.min(100, now - lastFrame)
   lastFrame = now
   if (playing.value) {
-    const next = t.value + (delta / DURATION_MS) * speed.value
+    const next = t.value + delta / DURATION_MS
     if (next >= 1) {
       if (t.value < HANDOVER_END) completeDelivery()
       t.value = 0
