@@ -1,7 +1,7 @@
 <template>
   <section class="errandr-wrap">
     <div class="errandr-hero">
-      <!-- Decorative stars and coins sit on the page's dotted backdrop. -->
+      <!-- Decorative stars sit on the page's dotted backdrop. -->
       <div class="bg-layer" aria-hidden="true">
         <div class="star-field">
           <span
@@ -15,29 +15,6 @@
             </svg>
           </span>
         </div>
-      </div>
-
-      <!-- Clickable coins live in the margins, above the decorative grid -->
-      <div class="coin-field" role="group" aria-label="Collect coins">
-        <button
-          v-for="coin in coins"
-          v-show="coin.visible"
-          :key="coin.id"
-          type="button"
-          class="coin"
-          :class="[{ 'coin-left': coin.side === 'left', 'coin-right': coin.side === 'right', popping: coin.popping }]"
-          :style="{ top: coin.top + '%' }"
-          :aria-label="`Collect a gold coin. ${coinsCollected} collected so far.`"
-          @click="collectCoin(coin)"
-        >
-          <span class="coin-art" :style="{ animationDelay: coin.delay }">
-            <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="16" cy="16" r="13" fill="#F6C77E" stroke="#C49245" stroke-width="2" />
-              <circle cx="16" cy="16" r="8.5" fill="none" stroke="#FFE3B4" stroke-width="2" />
-              <path d="M16 9.5v13M12.5 13.2h7M12.5 18.8h7" fill="none" stroke="#9B6C2F" stroke-width="2" stroke-linecap="round" />
-            </svg>
-          </span>
-        </button>
       </div>
 
       <div class="hero-main">
@@ -626,13 +603,6 @@ const stars = [
   { id: 'st6', x: 97.4, y: 86, size: 11, delay: '1.1s' },
 ]
 
-const coins = ref([
-  { id: 'c1', side: 'left', top: 35, visible: true, popping: false, delay: '0s' },
-  { id: 'c2', side: 'right', top: 38, visible: true, popping: false, delay: '.7s' },
-  { id: 'c3', side: 'left', top: 72, visible: true, popping: false, delay: '1.3s' },
-  { id: 'c4', side: 'right', top: 75, visible: true, popping: false, delay: '.4s' },
-])
-
 const t = ref(0)
 const playing = ref(false)
 const orderType = ref<OrderType>(pickupPoints[0].orderType)
@@ -640,7 +610,6 @@ const reducedMotion = ref(false)
 const deliveries = ref(0)
 const xpPoints = ref(34)
 const runCounted = ref(false)
-const coinsCollected = ref(0)
 const rating = ref(0)
 const ratedThisRun = ref(false)
 const levelUpVisible = ref(false)
@@ -868,20 +837,6 @@ function rate(star: number) {
   }
 }
 
-function collectCoin(coin: (typeof coins.value)[number]) {
-  if (!coin.visible || coin.popping) return
-  coin.popping = true
-  coinsCollected.value += 1
-  xpPoints.value += 2
-  floatXp('+2 XP', 600)
-  later(() => {
-    coin.visible = false
-    coin.popping = false
-  }, 240)
-  later(() => {
-    coin.visible = true
-  }, 3000)
-}
 
 let rafId = 0
 let lastFrame = 0
@@ -977,7 +932,6 @@ onBeforeUnmount(() => {
 }
 
 .errandr-hero button:focus-visible,
-.errandr-hero input:focus-visible,
 .errandr-hero a:focus-visible {
   outline: 3px solid #1C1511;
   outline-offset: 2px;
@@ -1291,6 +1245,14 @@ onBeforeUnmount(() => {
 
 .search-input::placeholder {
   color: #8E7A65;
+}
+
+/* Keep the search input clean when focused; the light search-form border is enough. */
+.errandr-hero .search-input:focus,
+.errandr-hero .search-input:focus-visible {
+  outline: none;
+  box-shadow: none;
+  border-radius: 0;
 }
 
 .search-submit {
