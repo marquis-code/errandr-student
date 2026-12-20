@@ -294,8 +294,8 @@
                   </g>
 
                   <!-- Human figures adapted from Humaaans by Pablo Stanley (CC0) -->
-                  <!-- canteen: scrolls away during the run -->
-                  <g :transform="`translate(${canteenX} 0)`">
+                  <!-- pickup point: scrolls away during the run -->
+                  <g :transform="`translate(${pickupX} 0)`">
                     <rect x="18" y="224" width="10" height="212" fill="#A8673B" />
                     <rect x="172" y="224" width="10" height="212" fill="#A8673B" />
                     <path d="M0 198 200 198 214 224 -14 224Z" fill="#FFF8F1" />
@@ -304,7 +304,7 @@
                     <path d="M112 198 140 198 132 224 104 224Z" fill="#FF5B18" />
                     <path d="M168 198 196 198 188 224 160 224Z" fill="#FF5B18" />
                     <rect x="42" y="168" width="126" height="28" rx="6" fill="#FFF8F1" stroke="#E6D8C8" />
-                    <text x="105" y="187" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="700" fill="#1C1511">{{ current.vendorSign }}</text>
+                    <text x="105" y="187" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="700" fill="#1C1511">{{ pickupPoint.sign }}</text>
 
                     <!-- vendor at the counter (Humaaans, CC0) -->
                     <image href="/humaaans/vendor.svg" x="27.5" y="220" width="171" height="216" />
@@ -510,14 +510,13 @@ type Tip = 'vendor' | 'customer' | 'ninja-wallet' | 'vendor-wallet'
 const pricing: Record<OrderType, {
   label: string
   noun: string
-  vendorSign: string
   vendorAmount: number
   ninjaAmount: number
 }> = {
-  food: { label: 'Food', noun: 'order', vendorSign: 'CANTEEN', vendorAmount: 3500, ninjaAmount: 800 },
-  parcel: { label: 'Parcel', noun: 'parcel', vendorSign: 'PARCEL POINT', vendorAmount: 2200, ninjaAmount: 600 },
-  groceries: { label: 'Groceries', noun: 'groceries', vendorSign: 'GROCERY MART', vendorAmount: 4200, ninjaAmount: 700 },
-  print: { label: 'Print', noun: 'print job', vendorSign: 'PRINT SHOP', vendorAmount: 1200, ninjaAmount: 400 },
+  food: { label: 'Food', noun: 'order', vendorAmount: 3500, ninjaAmount: 800 },
+  parcel: { label: 'Parcel', noun: 'parcel', vendorAmount: 2200, ninjaAmount: 600 },
+  groceries: { label: 'Groceries', noun: 'groceries', vendorAmount: 4200, ninjaAmount: 700 },
+  print: { label: 'Print', noun: 'print job', vendorAmount: 1200, ninjaAmount: 400 },
 }
 
 
@@ -549,6 +548,33 @@ const campusDestinations = [
 ]
 const destinationIndex = ref(0)
 const destination = computed(() => campusDestinations[destinationIndex.value % campusDestinations.length])
+
+/**
+ * Pickup points. These can be shops, stalls, malls, markets or really any sender.
+ * The order type follows the pickup point so the bag icon and pricing make sense.
+ */
+const pickupPoints: Array<{ name: string; sign: string; orderType: OrderType }> = [
+  { name: 'the Supermarket', sign: 'SUPERMARKET', orderType: 'groceries' },
+  { name: 'the Shopping Mall', sign: 'MALL', orderType: 'groceries' },
+  { name: 'the Campus Kiosk', sign: 'CAMPUS KIOSK', orderType: 'food' },
+  { name: 'the Canteen', sign: 'CANTEEN', orderType: 'food' },
+  { name: 'the Restaurant', sign: 'RESTAURANT', orderType: 'food' },
+  { name: 'the Grocery Store', sign: 'GROCERY STORE', orderType: 'groceries' },
+  { name: 'the Mini-Mart', sign: 'MINI-MART', orderType: 'groceries' },
+  { name: 'the Pharmacy', sign: 'PHARMACY', orderType: 'parcel' },
+  { name: 'the Bookshop', sign: 'BOOKSHOP', orderType: 'parcel' },
+  { name: 'the Parcel Hub', sign: 'PARCEL HUB', orderType: 'parcel' },
+  { name: 'the Print Shop', sign: 'PRINT SHOP', orderType: 'print' },
+  { name: 'the Boutique', sign: 'BOUTIQUE', orderType: 'parcel' },
+  { name: 'the Food Court', sign: 'FOOD COURT', orderType: 'food' },
+  { name: 'the Market', sign: 'MARKET', orderType: 'groceries' },
+  { name: 'the Plaza', sign: 'PLAZA', orderType: 'groceries' },
+  { name: 'the Departmental Store', sign: 'DEPT. STORE', orderType: 'groceries' },
+  { name: 'the Campus Gate', sign: 'CAMPUS GATE', orderType: 'parcel' },
+  { name: 'the Street Vendor', sign: 'STREET VENDOR', orderType: 'food' },
+]
+const pickupIndex = ref(0)
+const pickupPoint = computed(() => pickupPoints[pickupIndex.value % pickupPoints.length])
 
 /** Timeline breakpoints. */
 const PICKUP_END = 0.22
@@ -609,7 +635,7 @@ const coins = ref([
 
 const t = ref(0)
 const playing = ref(false)
-const orderType = ref<OrderType>('food')
+const orderType = ref<OrderType>(pickupPoints[0].orderType)
 const reducedMotion = ref(false)
 const deliveries = ref(0)
 const xpPoints = ref(34)
@@ -661,7 +687,7 @@ const runEase = computed(() => easeInOutCubic(runRaw.value))
 const farShift = computed(() => -220 * runEase.value)
 const midShift = computed(() => -360 * runEase.value)
 const groundShift = computed(() => -600 * runEase.value)
-const canteenX = computed(() => 20 - 560 * runEase.value)
+const pickupX = computed(() => 20 - 560 * runEase.value)
 const dropoffX = computed(() => 980 - 650 * runEase.value)
 const customerBob = computed(() => Math.sin((t.value * (DURATION_MS / 1000)) / 1.8 * Math.PI * 2) * 1.7)
 
@@ -749,7 +775,7 @@ const ninjaWalletAmount = computed(() => Math.round(current.value.ninjaAmount * 
 const vendorWalletAmount = computed(() => Math.round(current.value.vendorAmount * walletCountProgress.value))
 
 const chipText = computed(() => {
-  if (t.value < PICKUP_END) return `Picking up your ${current.value.noun}`
+  if (t.value < PICKUP_END) return `Picking up from ${pickupPoint.value.name}`
   if (t.value < RUN_END) return `On the way to ${destination.value.name}`
   if (t.value < HANDOVER_END) return `Handing over your ${current.value.noun}`
   return 'Your order has arrived'
@@ -868,6 +894,8 @@ function frame(now: number) {
     if (next >= 1) {
       if (t.value < HANDOVER_END) completeDelivery()
       destinationIndex.value = (destinationIndex.value + 1) % campusDestinations.length
+      pickupIndex.value = (pickupIndex.value + 1) % pickupPoints.length
+      orderType.value = pickupPoints[pickupIndex.value].orderType
       t.value = 0
       runCounted.value = false
       rating.value = 0

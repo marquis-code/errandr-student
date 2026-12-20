@@ -963,7 +963,7 @@ const heroMessages: HeroMessage[] = [
  eyebrow: 'Why trek from New Hall to Gate under scorching sun? ',
  headlinePrefix: 'Why stress yourself on campus?',
  headlineHighlight: 'Just Errand It! ',
- subtext: 'From cafeteria meals to boutique items, pharmacy runs, and market pickups — consider it handled with speed.',
+ subtext: 'From cafeteria meals to boutique items, pharmacy runs, supermarket and mall pickups — consider it handled with speed.',
  },
 ];
 
