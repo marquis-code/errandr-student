@@ -480,7 +480,7 @@
                 Your year on campus,<br /><span class="italic text-[#F26A2E]">wrapped.</span>
               </h2>
               <p class="mt-3 max-w-md text-sm leading-6 text-white/65">
-                Your orders, your favourite vendor, and the Errand Ninja who knows your hostel better than Google Maps.
+                Your orders, your favourite vendor, and the Errand Ninja who knows every corner of your campus better than Google Maps.
               </p>
               <div class="wrapped-reward-row">
                 <span class="wrapped-reward-badge">Season pass</span>
@@ -669,7 +669,7 @@
               <span class="hiw-num">3</span>
               <div class="hiw-step-body">
                 <div class="hiw-step-head"><h3>Get it</h3><span class="hiw-xp">+50 XP</span></div>
-                <p>A student rider brings it to your hostel and asks for your PIN.</p>
+                <p>A student rider brings it anywhere on campus and asks for your PIN.</p>
                 <div class="hiw-pin" aria-label="Delivery PIN 4821"><span>4</span><span>8</span><span>2</span><span class="is-last">1</span></div>
               </div>
             </li>
@@ -689,7 +689,7 @@
             <div class="hiw-mock hiw-mock-errand">
               <div class="hiw-mock-head"><span>Collect my laundry from Block B</span><span class="hiw-fee">FEE HELD</span></div>
               <div class="hiw-price"><strong>₦1,200</strong><span>your price</span></div>
-              <div class="hiw-rider">Rider: On my way to your hostel</div>
+              <div class="hiw-rider">Rider: On my way to your lecture hall</div>
               <div class="hiw-chat">Great, I'm at the gate</div>
             </div>
           </NuxtLink>
@@ -853,13 +853,13 @@ const slides: Slide[] = [
     hint: 'Everyone pays their own share',
     ticket: {
       status: 'Waiting on 2 people',
-      title: 'Room 342 lunch',
+      title: 'Lecture hall lunch',
       sub: '4 people, one cart',
       steps: ['Opened', 'Joined', 'Ready', 'Paid'],
       at: 1,
       stubLabel: 'Invite code',
       stubValue: '4 B 2 K',
-      stubNote: 'Share it with your roommates',
+      stubNote: 'Share it with your friends',
     },
   },
   {
@@ -928,8 +928,7 @@ const slides: Slide[] = [
 ];
 
 /**
- * The hero copy from before the rebuild. Eight messages in the three campus languages plus the
- * plain one, rotating every five seconds, exactly as they were.
+ * Eight rotating campus-wide messages in the three campus languages plus the plain one.
  */
 type HeroMessage = { eyebrow: string; headlinePrefix: string; headlineHighlight: string; subtext: string };
 
@@ -939,21 +938,21 @@ const heroMessages: HeroMessage[] = [
  eyebrow: 'The sun is outside fighting everybody? Omo, rest!',
  headlinePrefix: 'Sun dey bake everybody outside?',
  headlineHighlight: 'Omo, Rest & Just Errand It! ',
- subtext: 'You stay cool in your hostel, we run the trek — hot food, cold drinks & packages delivered to your room! ',
+ subtext: 'You stay cool on campus, we run the trek — hot food, cold drinks & packages delivered to your hall, department or lecture hall! ',
  },
- // 2. Campus Slang (Downstairs Trek / Urgent Items)
+ // 2. Campus Slang (Campus Trek / Urgent Items)
  {
- eyebrow: 'Why bother trekking downstairs to pick up anything? ',
- headlinePrefix: 'Trek downstairs under this sun?',
- headlineHighlight: 'Just Errand It to Your Door! ',
- subtext: 'Some errands can wait, but that urgent package or warm meal? Errand Ninjas deliver straight to your floor.',
+ eyebrow: 'Why bother trekking across campus for anything? ',
+ headlinePrefix: 'Trek across campus under this sun?',
+ headlineHighlight: 'Just Errand It to Your Spot! ',
+ subtext: 'Some errands can wait, but that urgent package or warm meal? Errand Ninjas deliver straight to your lecture hall, lab or hall of residence.',
  },
- // 3. Yorùbá (Comfort & Doorstep Service)
+ // 3. Yorùbá (Comfort & Campus Service)
  {
  eyebrow: 'Oòrùn ń jó gbogbo èèyàn níta campus? ',
  headlinePrefix: 'Kí ló dé tí wàá fi fìyà jẹ ara ẹ?',
  headlineHighlight: 'Jókòó, Kàn Errand It! ',
- subtext: 'Má ṣe yọ ara ẹ lẹ́nu rárá. Ìwọ fọkàn balẹ̀ sínú hostel, àwọn Ninjas wa yóò gbé oúnjẹ dídùn dé bá ẹ!',
+ subtext: 'Má ṣe yọ ara ẹ lẹ́nu rárá. Ìwọ fọkàn balẹ̀ lórí campus, àwọn Ninjas wa yóò gbé oúnjẹ dídùn dé bá ẹ!',
  },
  // 4. Campus Slang (8am Lecture Hunger / Meal Schedule)
  {
@@ -966,22 +965,22 @@ const heroMessages: HeroMessage[] = [
  {
  eyebrow: 'Anwụ na-eti mmadụ niile na campus taa? ',
  headlinePrefix: 'Gịnị mere ị ga-eji gbaa ọsọ n\'anwụ?',
- headlineHighlight: 'Nọrọ Hostel, Just Errand It! ',
- subtext: 'Nwanne, zuru ike na hostel! Anyị ga-agbara gị ọsọ weta nri ụtọ na ngwugwu ọbụla bịarute gị aka.',
+ headlineHighlight: 'Nọrọ Campus, Just Errand It! ',
+ subtext: 'Nwanne, zuru ike na campus! Anyị ga-agbara gị ọsọ weta nri ụtọ na ngwugwu ọbụla bịarute gị aka.',
  },
- // 6. Pidgin (Roommates / Group Orders)
+ // 6. Pidgin (Friends / Group Orders)
  {
- eyebrow: 'Delivery fee dey choke you and your roommates? ',
+ eyebrow: 'Delivery fee dey choke you and your friends? ',
  headlinePrefix: 'Why pay solo delivery fee?',
  headlineHighlight: 'Split Am With Group Orders! ',
- subtext: 'Team up with your roomies or course mates, order together from your favorite vendors, and divide the cost sharp-sharp!',
+ subtext: 'Team up with your friends or course mates, order together from your favorite vendors, and divide the cost sharp-sharp!',
  },
  // 7. Hausa (Peace of Mind & Hot Meals)
  {
  eyebrow: 'Rana tana kona mutane a harabar makaranta? ',
  headlinePrefix: 'Kada ka wahalar da kanka a waje,',
  headlineHighlight: 'Kawai Errand It! ',
- subtext: 'Huta a daki lafiya! Ninjas zasu kawo maka abinci mai dumi da dukkan kayan bukata har kofar dakinka.',
+ subtext: 'Huta a harabar makaranta lafiya! Ninjas zasu kawo maka abinci mai dumi da dukkan kayan bukata a ko\'ina a harabar.',
  },
  // 8. Campus Relatable (The Classic Erranders Promise)
  {

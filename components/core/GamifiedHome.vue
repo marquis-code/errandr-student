@@ -374,17 +374,17 @@
                     <rect x="10" y="336" width="180" height="14" rx="7" fill="#D6A97A" />
                   </g>
 
-                  <!-- hostel: scrolls in and stops at the end -->
-                  <g :transform="`translate(${hostelX} 0)`">
+                  <!-- campus drop-off building: scrolls in and stops at the end -->
+                  <g :transform="`translate(${dropoffX} 0)`">
                     <rect x="10" y="214" width="244" height="222" rx="6" fill="#F8E9D8" />
                     <rect x="4" y="202" width="256" height="16" rx="4" fill="#EED1B2" />
                     <rect x="67" y="228" width="130" height="26" rx="6" fill="#FFF8F1" stroke="#E6D8C8" />
-                    <text x="132" y="246" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700" fill="#1C1511">HOSTEL</text>
+                    <text x="132" y="246" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700" fill="#1C1511">{{ destination.sign }}</text>
                     <rect x="36" y="282" width="40" height="36" rx="4" fill="#FFF8F1" stroke="#E6D8C8" />
                     <rect x="188" y="282" width="40" height="36" rx="4" fill="#FFF8F1" stroke="#E6D8C8" />
                     <rect x="98" y="256" width="74" height="180" rx="6" fill="#B67A48" />
                     <rect x="106" y="266" width="58" height="160" rx="3" fill="#A3663D" />
-                    <!-- customer at the hostel door (Humaaans, CC0) -->
+                    <!-- recipient at the campus drop-off (Humaaans, CC0) -->
                     <g :transform="`translate(0 ${customerBob})`">
                       <g transform="translate(260 0) scale(-1 1)">
                         <image href="/humaaans/customer.svg" x="50" y="234" width="160" height="202" />
@@ -611,6 +611,35 @@ const pricing: Record<OrderType, {
 }
 
 
+/**
+ * Campus destinations. The delivery loop rotates through these so the story never
+ * implies Erranders only delivers to hostels.
+ */
+const campusDestinations = [
+  { name: 'the Lecture Hall', sign: 'LECTURE HALL' },
+  { name: 'the Library', sign: 'LIBRARY' },
+  { name: 'the Department Office', sign: 'DEPT. OFFICE' },
+  { name: 'the Student Union Building', sign: 'STUDENT UNION' },
+  { name: 'the Laboratory', sign: 'LABORATORY' },
+  { name: 'the ICT Centre', sign: 'ICT CENTRE' },
+  { name: 'the Admin Block', sign: 'ADMIN BLOCK' },
+  { name: 'the Sports Complex', sign: 'SPORTS' },
+  { name: 'the Health Centre', sign: 'HEALTH CENTRE' },
+  { name: 'the Chapel', sign: 'CHAPEL' },
+  { name: 'the Mosque', sign: 'MOSQUE' },
+  { name: 'the Cafeteria', sign: 'CAFETERIA' },
+  { name: 'the Faculty Office', sign: 'FACULTY OFFICE' },
+  { name: 'the Auditorium', sign: 'AUDITORIUM' },
+  { name: 'the Bookshop', sign: 'BOOKSHOP' },
+  { name: 'the Studio', sign: 'STUDIO' },
+  { name: 'the Car Park', sign: 'CAR PARK' },
+  { name: 'the Campus Farm', sign: 'CAMPUS FARM' },
+  { name: 'the Main Gate', sign: 'MAIN GATE' },
+  { name: 'the Hall of Residence', sign: 'HOSTEL' },
+]
+const destinationIndex = ref(0)
+const destination = computed(() => campusDestinations[destinationIndex.value % campusDestinations.length])
+
 /** Timeline breakpoints. */
 const PICKUP_END = 0.22
 const RUN_END = 0.62
@@ -647,7 +676,7 @@ const sparkles = [
 
 const tooltips: Record<Tip, string> = {
   vendor: 'Vendor gets paid the moment you confirm delivery.',
-  customer: 'Your bag is handed over at your hostel door.',
+  customer: 'Your bag is handed over at the campus drop-off.',
   'ninja-wallet': 'The ninja’s payout lands the moment delivery is confirmed.',
   'vendor-wallet': 'The vendor gets paid the moment you confirm delivery.',
 }
@@ -733,7 +762,7 @@ const farShift = computed(() => -220 * runEase.value)
 const midShift = computed(() => -360 * runEase.value)
 const groundShift = computed(() => -600 * runEase.value)
 const canteenX = computed(() => 20 - 560 * runEase.value)
-const hostelX = computed(() => 980 - 650 * runEase.value)
+const dropoffX = computed(() => 980 - 650 * runEase.value)
 const customerBob = computed(() => Math.sin((t.value * (DURATION_MS / 1000)) / 1.8 * Math.PI * 2) * 1.7)
 
 const running = computed(() => t.value >= PICKUP_END && t.value < RUN_END)
@@ -821,7 +850,7 @@ const vendorWalletAmount = computed(() => Math.round(current.value.vendorAmount 
 
 const chipText = computed(() => {
   if (t.value < PICKUP_END) return `Picking up your ${current.value.noun}`
-  if (t.value < RUN_END) return 'On the way to your hostel'
+  if (t.value < RUN_END) return `On the way to ${destination.value.name}`
   if (t.value < HANDOVER_END) return `Handing over your ${current.value.noun}`
   return 'Your order has arrived'
 })
@@ -830,7 +859,11 @@ const sceneAriaLabel = computed(() =>
   `Illustrated errand story for ${current.value.label.toLowerCase()}: ${chipText.value}.`
 )
 
-const tooltipText = computed(() => (activeTip.value ? tooltips[activeTip.value] : ''))
+const tooltipText = computed(() => {
+  if (!activeTip.value) return ''
+  if (activeTip.value === 'customer') return `Your bag is handed over at ${destination.value.name}.`
+  return tooltips[activeTip.value]
+})
 
 function formatNaira(amount: number): string {
   return `₦${Math.round(amount).toLocaleString('en-NG')}`
@@ -944,6 +977,7 @@ function frame(now: number) {
     const next = t.value + delta / DURATION_MS
     if (next >= 1) {
       if (t.value < HANDOVER_END) completeDelivery()
+      destinationIndex.value = (destinationIndex.value + 1) % campusDestinations.length
       t.value = 0
       runCounted.value = false
       rating.value = 0
