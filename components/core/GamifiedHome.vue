@@ -350,6 +350,7 @@
                     </g>
                   </g>
 
+                  <!-- Human figures adapted from Humaaans by Pablo Stanley (CC0) -->
                   <!-- canteen: scrolls away during the run -->
                   <g :transform="`translate(${canteenX} 0)`">
                     <rect x="18" y="224" width="10" height="212" fill="#A8673B" />
@@ -362,19 +363,8 @@
                     <rect x="42" y="168" width="126" height="28" rx="6" fill="#FFF8F1" stroke="#E6D8C8" />
                     <text x="105" y="187" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="700" fill="#1C1511">{{ current.vendorSign }}</text>
 
-                    <!-- vendor, behind the counter -->
-                    <g>
-                      <rect x="91" y="288" width="44" height="56" rx="17" fill="#FFF8F1" />
-                      <path d="M99 300h28v20H99Z" fill="#FF5B18" opacity=".9" />
-                      <circle cx="113" cy="264" r="24" fill="#8D5A3B" />
-                      <path d="M89 257c2-22 46-22 48 0-9-9-38-9-48 0Z" fill="#1C1511" />
-                      <circle cx="104" cy="264" r="2.4" fill="#1C1511" />
-                      <circle cx="123" cy="264" r="2.4" fill="#1C1511" />
-                      <path d="M105 274c5 5 11 5 16 0" fill="none" stroke="#4C2A18" stroke-width="2.6" stroke-linecap="round" />
-                      <path d="M94 302c-8 6-10 14-11 21" fill="none" stroke="#8D5A3B" stroke-width="10" stroke-linecap="round" />
-                      <path d="M133 300c13 3 18 10 23 17" fill="none" stroke="#8D5A3B" stroke-width="10" stroke-linecap="round" />
-                      <circle cx="158" cy="319" r="7" fill="#8D5A3B" />
-                    </g>
+                    <!-- vendor at the counter (Humaaans, CC0) -->
+                    <image href="/humaaans/vendor.svg" x="27.5" y="220" width="171" height="216" />
                     <g fill="#FFF8F1" stroke="#E6D8C8" stroke-width="2">
                       <circle cx="62" cy="316" r="10" />
                       <circle cx="77" cy="300" r="7" />
@@ -392,28 +382,17 @@
                     <text x="132" y="246" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700" fill="#1C1511">HOSTEL</text>
                     <rect x="36" y="282" width="40" height="36" rx="4" fill="#FFF8F1" stroke="#E6D8C8" />
                     <rect x="188" y="282" width="40" height="36" rx="4" fill="#FFF8F1" stroke="#E6D8C8" />
-                    <rect x="98" y="302" width="74" height="134" rx="6" fill="#B67A48" />
-                    <rect x="106" y="312" width="58" height="114" rx="3" fill="#A3663D" />
-                    <!-- customer at the hostel door -->
+                    <rect x="98" y="256" width="74" height="180" rx="6" fill="#B67A48" />
+                    <rect x="106" y="266" width="58" height="160" rx="3" fill="#A3663D" />
+                    <!-- customer at the hostel door (Humaaans, CC0) -->
                     <g :transform="`translate(0 ${customerBob})`">
-                      <rect x="116" y="388" width="12" height="48" rx="6" fill="#2F4664" />
-                      <rect x="132" y="388" width="12" height="48" rx="6" fill="#2F4664" />
-                      <rect x="112" y="428" width="20" height="10" rx="5" fill="#F7E7CF" />
-                      <rect x="132" y="428" width="20" height="10" rx="5" fill="#F7E7CF" />
-                      <path d="M112 350Q130 338 148 350L146 392L114 392Z" fill="#3B82F6" />
-                      <circle cx="130" cy="324" r="22" fill="#8D5A3B" />
-                      <path d="M108 318c3-20 42-20 46 0-8-9-38-9-46 0Z" fill="#1C1511" />
-                      <circle cx="122" cy="324" r="2.3" fill="#1C1511" />
-                      <circle cx="138" cy="324" r="2.3" fill="#1C1511" />
-                      <path d="M122 333c5 4 11 4 16 0" fill="none" stroke="#4C2A18" stroke-width="2.4" stroke-linecap="round" />
-                      <path d="M116 353c-12 4-18 10-22 18" fill="none" stroke="#8D5A3B" stroke-width="10" stroke-linecap="round" />
-                      <path d="M145 353c-10 7-18 15-27 25" fill="none" stroke="#8D5A3B" stroke-width="10" stroke-linecap="round" />
-                      <circle cx="92" cy="372" r="7" fill="#8D5A3B" />
-                      <circle cx="116" cy="379" r="7" fill="#8D5A3B" />
+                      <g transform="translate(260 0) scale(-1 1)">
+                        <image href="/humaaans/customer.svg" x="50" y="234" width="160" height="202" />
+                      </g>
                     </g>
                   </g>
 
-                  <!-- Ninja: articulated limbs, run cycle, and face -->
+                  <!-- Ninja: Humaaans figure with run-cycle frames -->
                   <g class="ninja-jump" :class="{ 'is-jumping': ninjaJumping }">
                     <g v-if="ninjaSparkle" class="ninja-sparkles" :transform="`translate(${NINJA_X} 300)`" aria-hidden="true">
                       <g v-for="sp in sparkles" :key="sp.id" :transform="`translate(${sp.x} ${sp.y}) scale(${sp.size})`">
@@ -422,54 +401,7 @@
                     </g>
 
                     <g :transform="`translate(${NINJA_X} ${GROUND_Y + ninjaBob}) scale(${ninjaFlip} 1)`">
-                      <!-- legs: thigh and shin groups rotate at hip and knee -->
-                      <g :transform="`rotate(${leftThigh} -16 -74)`">
-                        <rect x="-26" y="-76" width="20" height="38" rx="9" fill="#3D5A80" />
-                        <g :transform="`rotate(${leftShin} -16 -40)`">
-                          <rect x="-25" y="-42" width="18" height="38" rx="8" fill="#2F4664" />
-                          <rect x="-31" y="-8" width="32" height="12" rx="6" fill="#F7E7CF" />
-                        </g>
-                      </g>
-                      <g :transform="`rotate(${rightThigh} 16 -74)`">
-                        <rect x="6" y="-76" width="20" height="38" rx="9" fill="#3D5A80" />
-                        <g :transform="`rotate(${rightShin} 16 -40)`">
-                          <rect x="7" y="-42" width="18" height="38" rx="8" fill="#2F4664" />
-                          <rect x="-1" y="-8" width="32" height="12" rx="6" fill="#F7E7CF" />
-                        </g>
-                      </g>
-
-                      <!-- arms: upper arm and forearm groups rotate at shoulder and elbow -->
-                      <g :transform="`rotate(${leftUpperArm} -34 -120)`">
-                        <rect x="-42" y="-124" width="16" height="34" rx="8" fill="#8D5A3B" />
-                        <g :transform="`rotate(${leftForearm} -34 -94)`">
-                          <rect x="-40" y="-96" width="13" height="32" rx="6.5" fill="#8D5A3B" />
-                          <circle cx="-33.5" cy="-64" r="8" fill="#8D5A3B" />
-                        </g>
-                      </g>
-                      <g :transform="`rotate(${rightUpperArm} 34 -120)`">
-                        <rect x="26" y="-124" width="16" height="34" rx="8" fill="#8D5A3B" />
-                        <g :transform="`rotate(${rightForearm} 34 -94)`">
-                          <rect x="27" y="-96" width="13" height="32" rx="6.5" fill="#8D5A3B" />
-                          <circle cx="33.5" cy="-64" r="8" fill="#8D5A3B" />
-                        </g>
-                      </g>
-
-                      <!-- tee drawn after the arms so the chest logo is always visible -->
-                      <path d="M-36 -126Q0 -138 36 -126L30 -72Q0 -64 -30 -72Z" fill="#FF5B18" />
-                      <path d="M-17 -126Q0 -118 17 -126" fill="none" stroke="#FFF8F1" stroke-width="4" stroke-linecap="round" opacity=".75" />
-                      <g transform="translate(-3 -109)" fill="none" stroke="#FFF8F1" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M-10 -4H8L10 13H-8Z" />
-                        <path d="M-6 -4C-6 -12 6 -12 6 -4" />
-                        <path d="M-20 -2h6M-21 5h6M-20 12h6" />
-                      </g>
-
-                      <!-- face: short black hair, friendly smile, not masked -->
-                      <rect x="-8" y="-148" width="16" height="18" fill="#8D5A3B" />
-                      <circle cx="0" cy="-164" r="26" fill="#8D5A3B" />
-                      <path d="M-26 -170C-23 -196 23 -196 26 -170C16 -182 -16 -182 -26 -170Z" fill="#1C1511" />
-                      <circle cx="-9" cy="-165" r="2.6" fill="#1C1511" />
-                      <circle cx="9" cy="-165" r="2.6" fill="#1C1511" />
-                      <path d="M-9 -153c6 6 12 6 18 0" fill="none" stroke="#4C2A18" stroke-width="2.8" stroke-linecap="round" />
+                      <image :href="ninjaImageHref" x="-85.5" y="-216" width="171" height="216" />
                     </g>
                   </g>
 
@@ -808,32 +740,12 @@ const running = computed(() => t.value >= PICKUP_END && t.value < RUN_END)
 const runPhase = computed(() => ((t.value * (DURATION_MS / 1000)) / 0.7) * Math.PI * 2)
 const bobPhase = computed(() => ((t.value * (DURATION_MS / 1000)) / 0.35) * Math.PI * 2)
 const runSwing = computed(() => Math.sin(runPhase.value))
-const pickupPose = computed(() => (t.value < PICKUP_END ? easeInOutCubic(clamp01(t.value / 0.12)) : 0))
-const handoverPose = computed(() => {
-  if (t.value < RUN_END) return 0
-  if (t.value < HANDOVER_END) return easeInOutCubic(clamp01((t.value - RUN_END) / (HANDOVER_END - RUN_END)))
-  return 1
+const ninjaImageHref = computed(() => {
+  if (!running.value) return '/humaaans/ninja-stand.svg'
+  return runSwing.value >= 0 ? '/humaaans/ninja-run-a.svg' : '/humaaans/ninja-run-b.svg'
 })
-
 const ninjaFlip = computed(() => (t.value < PICKUP_END ? -1 : 1))
 const ninjaBob = computed(() => (running.value ? -2.2 * Math.sin(bobPhase.value) : 0))
-
-const leftThigh = computed(() => (running.value ? 28 * runSwing.value : -3))
-const rightThigh = computed(() => (running.value ? -28 * runSwing.value : 3))
-const leftShin = computed(() => (running.value ? 28 * Math.max(0, -runSwing.value) : 3))
-const rightShin = computed(() => (running.value ? 28 * Math.max(0, runSwing.value) : 3))
-const leftUpperArm = computed(() => {
-  if (running.value) return -24 * runSwing.value
-  if (t.value < RUN_END) return -18 - 34 * pickupPose.value
-  return -55 * handoverPose.value
-})
-const rightUpperArm = computed(() => {
-  if (running.value) return 24 * runSwing.value
-  if (t.value < RUN_END) return -24 - 28 * pickupPose.value
-  return -55 * handoverPose.value
-})
-const leftForearm = computed(() => (running.value ? 34 * Math.max(0, runSwing.value) : t.value < RUN_END ? -10 - 8 * pickupPose.value : -12 * handoverPose.value))
-const rightForearm = computed(() => (running.value ? 34 * Math.max(0, -runSwing.value) : t.value < RUN_END ? -8 - 8 * pickupPose.value : -12 * handoverPose.value))
 
 const bag = computed(() => {
   const onBackX = NINJA_X + ninjaFlip.value * -34
@@ -1045,6 +957,11 @@ function frame(now: number) {
 }
 
 onMounted(() => {
+  // Preload the character frames so the run-cycle swap does not flicker.
+  for (const name of ['vendor', 'customer', 'ninja-stand', 'ninja-run-a', 'ninja-run-b']) {
+    const img = new Image()
+    img.src = `/humaaans/${name}.svg`
+  }
   reducedMotion.value = typeof window.matchMedia === 'function'
     ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
     : false
