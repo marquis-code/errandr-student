@@ -320,15 +320,13 @@ const loadStats = async (): Promise<void> => {
  * offer — without ever overriding a choice the visitor made on this screen.
  */
 /**
- * Suggest a campus before the visitor has chosen one.
+ * Restore an existing selection, or auto-select when there is no choice to make.
  *
- * Most people arrive already knowing their school, but the list has nearly two hundred
- * entries and an empty highlight gives them nothing to react to. Pre-highlighting a sensible
- * default — CMUL, where most early orders came from — means one tap confirms or one tap
- * changes, rather than a search through the whole list.
+ * A first-time visitor with several campus options must make an explicit pick.
+ * Silently pre-highlighting CMUL used to let a FUNAAB student tap Continue and
+ * land on the wrong campus, which is exactly the sort of mismatch a campus gate
+ * exists to prevent.
  */
-const SUGGESTED_CAMPUS_KEY = 'cmul';
-
 const maybeAutoSelect = (): void => {
   if (selected.value) return
 
@@ -339,15 +337,7 @@ const maybeAutoSelect = (): void => {
   }
   if (institutions.value.length === 1) {
     selected.value = institutions.value[0]
-    return
   }
-
-  const suggested = institutions.value.find((campus: any) =>
-    [campus.slug, campus.shortName, campus.code]
-      .filter(Boolean)
-      .some((v: string) => String(v).toLowerCase() === SUGGESTED_CAMPUS_KEY),
-  );
-  if (suggested) selected.value = suggested
 }
 
 const select = (campus: Institution): void => {
