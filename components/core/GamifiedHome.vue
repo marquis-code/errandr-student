@@ -40,45 +40,6 @@
         </button>
       </div>
 
-      <!-- Top HUD -->
-      <div class="hud-top">
-        <div class="hud-left">
-          <span class="level-badge" :aria-label="`Level ${level}`">{{ level }}</span>
-          <div class="hud-copy">
-            <span class="hud-level-label">Level {{ level }} · Courier</span>
-            <div
-              class="xp-track"
-              role="progressbar"
-              aria-label="Experience points toward the next level"
-              aria-valuemin="0"
-              aria-valuemax="100"
-              :aria-valuenow="Math.round(xpProgress)"
-            >
-              <span class="xp-fill" :style="{ width: xpProgress + '%' }"></span>
-            </div>
-          </div>
-          <div class="coin-counter" aria-live="polite" :aria-label="`${coinsCollected} coins collected`">
-            <svg viewBox="0 0 24 24" aria-hidden="true" class="mini-coin">
-              <circle cx="12" cy="12" r="9.5" fill="#F6C77E" stroke="#C49245" stroke-width="1.6" />
-              <path d="M12 7v10M9.2 9.6h5.6M9.2 14.4h5.6" fill="none" stroke="#9B6C2F" stroke-width="1.7" stroke-linecap="round" />
-            </svg>
-            <span>{{ coinsCollected }}</span>
-          </div>
-          <span v-if="xpFloatVisible" :key="xpFloatKey" class="xp-float" aria-live="polite">{{ xpFloatText }}</span>
-        </div>
-
-        <div class="hud-right">
-          <span class="chip">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.4 2.2c1.7 2.2 4.8 3 5.8 6.1 1 3.3-.8 6.9-4 8.1.1-2.2-.8-3.7-2.4-5.1.3 2.2-.6 3.8-2.3 5.5-1.6-1.4-2.2-3.3-1.8-5.3.5-2.4 2.6-3.9 3.3-5.7.4-1 .5-2.1 1.4-3.6Z" fill="#FF5B18" /></svg>
-            {{ streakDays }}-day streak
-          </span>
-          <span class="chip">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v3.2a4.5 4.5 0 0 1-4.5 4.5h-1A4.5 4.5 0 0 1 7 7.2V4Zm0 1.8H4.2v1.1A3.1 3.1 0 0 0 7.3 10m9.7-4.2h2.8v1.1A3.1 3.1 0 0 1 16.7 10M12 12.8V16m-3 3.2h6m-4.8 0v1.7h3.6V19.2" fill="none" stroke="#C4521F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
-            Campus rank #{{ rank }}
-          </span>
-        </div>
-      </div>
-
       <div class="hero-main">
         <!-- Copy column -->
         <div class="copy-col">
@@ -159,24 +120,6 @@
             </div>
           </div>
 
-          <div class="playbook" role="group" aria-label="Ways to use Erranders">
-            <NuxtLink to="/vendors" class="play play-primary">
-              <span class="play-icon"><UtensilsCrossed class="w-4 h-4" aria-hidden="true" /></span>
-              <span class="play-copy"><strong>Normal Order</strong><small>Food & store runs</small></span>
-            </NuxtLink>
-            <button type="button" class="play" @click="startGroupOrder">
-              <span class="play-icon"><Users class="w-4 h-4" aria-hidden="true" /></span>
-              <span class="play-copy"><strong>Group Order</strong><small>One cart, split pay</small></span>
-            </button>
-            <NuxtLink to="/dashboard/recurring-orders" class="play">
-              <span class="play-icon"><Repeat class="w-4 h-4" aria-hidden="true" /></span>
-              <span class="play-copy"><strong>Meal Autopilot</strong><small>Recurring deliveries</small></span>
-            </NuxtLink>
-            <NuxtLink to="/errands/custom" class="play">
-              <span class="play-icon"><PackageSearch class="w-4 h-4" aria-hidden="true" /></span>
-              <span class="play-copy"><strong>Custom Errand</strong><small>Laundry, parcels, anything</small></span>
-            </NuxtLink>
-          </div>
         </div>
 
         <!-- Scene column -->
@@ -523,38 +466,6 @@
         </div>
       </div>
 
-      <!-- Interactive quest tracker -->
-      <div class="quest-tracker" role="group" aria-label="Order progress">
-        <div class="quest-nodes-wrap">
-          <div class="quest-rail" aria-hidden="true">
-            <span
-              v-for="(stage, index) in questStages.slice(1)"
-              :key="stage.key"
-              class="quest-seg"
-              :class="{ done: t >= stage.doneAt }"
-              :style="{ left: index * 33.333 + '%' }"
-            ></span>
-          </div>
-          <div class="quest-nodes">
-            <button
-              v-for="(stage, index) in questStages"
-              :key="stage.key"
-              type="button"
-              class="quest-node"
-              :class="{ done: t >= stage.doneAt }"
-              :aria-label="`Jump to ${stage.label}`"
-              @click="jumpTo(stage)"
-            >
-              <span class="quest-dot">
-                <svg v-if="t >= stage.doneAt" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5 10 17l8.5-10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
-                <span v-else>{{ index + 1 }}</span>
-              </span>
-              <span class="quest-label">{{ stage.label }}</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
       <div v-if="levelUpVisible" class="level-up-banner" role="status">Level up! Level {{ levelUpLevel }}</div>
     </div>
   </section>
@@ -563,7 +474,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { onClickOutside } from '@vueuse/core'
-import { ArrowRight, PackageSearch, Repeat, Search, Users, UtensilsCrossed } from 'lucide-vue-next'
+import { ArrowRight, Search } from 'lucide-vue-next'
 
 type OrderType = 'food' | 'parcel' | 'groceries' | 'print'
 type HeroMessage = {
@@ -590,7 +501,6 @@ const emit = defineEmits<{
   (e: 'search-input'): void
   (e: 'search-close'): void
   (e: 'search-submit'): void
-  (e: 'group-order'): void
 }>()
 
 type Stage = 'idle' | 'pickup' | 'running' | 'handover' | 'delivered'
@@ -697,13 +607,6 @@ const coins = ref([
   { id: 'c4', side: 'right', top: 75, visible: true, popping: false, delay: '.4s' },
 ])
 
-const questStages = [
-  { key: 'placed', label: 'Order placed', doneAt: 0, jumpAt: 0 },
-  { key: 'picked', label: 'Picked up', doneAt: PICKUP_END, jumpAt: 0.23 },
-  { key: 'transit', label: 'On the way', doneAt: PICKUP_END, jumpAt: 0.44 },
-  { key: 'delivered', label: 'Delivered', doneAt: HANDOVER_END, jumpAt: 0.82 },
-]
-
 const t = ref(0)
 const playing = ref(false)
 const orderType = ref<OrderType>('food')
@@ -751,9 +654,6 @@ const easeInOutCubic = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2
 const easeOutCubic = (p: number) => 1 - Math.pow(1 - p, 3)
 
 const level = computed(() => 7 + Math.floor(deliveries.value / 3))
-const streakDays = computed(() => 5 + Math.floor(deliveries.value / 3))
-const rank = computed(() => Math.max(1, 3 - Math.floor(deliveries.value / 3)))
-const xpProgress = computed(() => Math.max(0, Math.min(100, (xpPoints.value / XP_PER_LEVEL) * 100)))
 
 const delivered = computed(() => t.value >= HANDOVER_END)
 const runRaw = computed(() => clamp01((t.value - PICKUP_END) / (RUN_END - PICKUP_END)))
@@ -903,10 +803,6 @@ function completeDelivery() {
   }
 }
 
-function startGroupOrder() {
-  emit('group-order')
-}
-
 function onQueryInput(event: Event) {
   emit('update:query', (event.target as HTMLInputElement).value)
   emit('search-input')
@@ -920,12 +816,6 @@ function cleanName(name?: string) {
   return String(name || 'Store').replace(/\s*\(demo\)\s*/i, '').trim()
 }
 
-function jumpTo(stage: (typeof questStages)[number]) {
-  playing.value = false
-  t.value = stage.jumpAt
-  runCounted.value = stage.jumpAt >= HANDOVER_END
-  activeTip.value = null
-}
 
 function punchNinja() {
   if (ninjaCooldown.value) return

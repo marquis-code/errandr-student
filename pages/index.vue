@@ -38,7 +38,6 @@
         @search-input="onSearchInput"
         @search-close="searchOpen = false"
         @search-submit="go"
-        @group-order="showStartGroupModal = true"
       />
 
       <!-- December landing hero: the same story as /christmas, reduced to one clear action. -->
@@ -504,17 +503,6 @@
         </div>
       </section>
 
-      <div class="campaign-hud" role="group" aria-label="Campus campaign: level 7 courier, quest 02 campus loot board, reward 25 XP">
-        <span class="campaign-level" aria-hidden="true">7</span>
-        <div class="campaign-copy">
-          <span class="campaign-kicker">Campus campaign</span>
-          <strong>Quest 02 · Campus loot board</strong>
-        </div>
-        <div class="campaign-meter" aria-hidden="true"><span style="width: 64%"></span></div>
-        <span class="campaign-coin" aria-hidden="true">₦</span>
-        <span class="campaign-reward">+25 XP</span>
-      </div>
-
       <!-- Discover shelves: Recommended / New / Trending -->
       <section class="disc">
         <div class="disc-top">
@@ -575,7 +563,6 @@
                 </div>
               </div>
               <div class="disc-panel-head-side">
-                <span class="disc-quest-pill">{{ shelf.quest }} <b>{{ shelf.xp }}</b></span>
                 <NuxtLink to="/vendors" class="disc-see">See all <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" /></NuxtLink>
               </div>
             </div>
@@ -624,17 +611,6 @@
 
             <!-- How it works + more ways: editorial two-column layout. -->
       <section class="hiw">
-        <div class="campaign-hud">
-          <span class="campaign-level" aria-hidden="true">7</span>
-          <div class="campaign-copy">
-            <span class="campaign-kicker">Campus campaign</span>
-            <strong>Quest 03 · How a run works</strong>
-          </div>
-          <div class="campaign-meter" aria-hidden="true"><span style="width: 78%"></span></div>
-          <span class="campaign-coin" aria-hidden="true">₦</span>
-          <span class="campaign-reward">+50 XP</span>
-        </div>
-
         <div class="hiw-top">
           <div class="hiw-intro">
             <p class="hiw-kicker">✦ Three moves · one delivery</p>
