@@ -3370,7 +3370,7 @@ onUnmounted(() => {
   font-weight: 600;
 }
 
-.meta-link :global(svg) {
+.meta-link svg {
   color: #d97706;
   fill: #d97706;
 }

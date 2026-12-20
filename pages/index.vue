@@ -27,8 +27,22 @@
     </section>
 
     <main>
+      <CoreGamifiedHome
+        v-model:query="q"
+        :suggestions="suggestions"
+        :searching="searchingVendors"
+        :show-suggestions="showSearchDropdown"
+        :messages="heroMessages"
+        :active-index="phrase"
+        @search-focus="searchOpen = true"
+        @search-input="onSearchInput"
+        @search-close="searchOpen = false"
+        @search-submit="go"
+        @group-order="showStartGroupModal = true"
+      />
+
       <!-- December landing hero: the same story as /christmas, reduced to one clear action. -->
-      <section v-if="isChristmasSeason" class="xmas-landing">
+      <section v-if="false" class="xmas-landing">
         <div class="xmas-landing-pattern" aria-hidden="true" />
 
         <div class="xmas-landing-inner">
@@ -207,7 +221,7 @@
 
       <!-- Hero: one sentence, one field, one object that explains the product. -->
       <section
-        v-else
+        v-else-if="false"
         class="hero"
         @mouseenter="pausedByPointer = true"
         @mouseleave="pausedByPointer = false"
@@ -688,6 +702,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { onClickOutside } from '@vueuse/core';
 import { ArrowRight, ArrowUpRight, ChevronDown, Clock, Flame, Heart, MapPin, Moon, PackageSearch, Repeat, Search, Sparkles, Star, Sun, Tag, Users, UtensilsCrossed } from 'lucide-vue-next';
 import LandingNavbar from '@/components/LandingNavbar.vue';
+import CoreGamifiedHome from '@/components/core/GamifiedHome.vue';
 import { useLandingPage } from '@/composables/modules/landing';
 import { useUser } from '@/composables/modules/auth/user';
 import { useInstitution } from '@/composables/useInstitution';
@@ -3130,7 +3145,7 @@ useHead({
   color: var(--ink);
 }
 
-.rating :global(svg) {
+.rating svg {
   color: #d97706;
   fill: #d97706;
 }
