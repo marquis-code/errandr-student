@@ -4328,12 +4328,7 @@ useHead({
   .disc-empty p { font-size: 10px; }
 }
 
-/* ── Campus campaign layer: game board, HUD and quest language across the home ── */
-.landing {
-  background-color: #FAF5EF;
-  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='48'%20height='48'%3E%3Cpath%20d='M48%200H0v48'%20fill='none'%20stroke='%23F0E4D4'%20stroke-width='1.5'/%3E%3C/svg%3E");
-  background-size: 48px 48px;
-}
+/* ── Campus campaign layer: HUD and quest language across the home ── */
 
 .campaign-hud {
   position: relative;

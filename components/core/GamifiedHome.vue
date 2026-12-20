@@ -1,16 +1,8 @@
 <template>
   <section class="errandr-wrap">
     <div class="errandr-hero">
-      <!-- Game-board background -->
+      <!-- Decorative stars and coins sit on the page's dotted backdrop. -->
       <div class="bg-layer" aria-hidden="true">
-        <svg class="tile-grid" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <defs>
-            <pattern :id="ids.tile" width="48" height="48" patternUnits="userSpaceOnUse">
-              <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#F0E4D4" stroke-width="1.5" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" :fill="`url(#${ids.tile})`" />
-        </svg>
         <div class="star-field">
           <span
             v-for="star in stars"
@@ -705,7 +697,6 @@ const GROUND_Y = 436
 const NINJA_X = 270
 
 const ids = {
-  tile: 'errandr-hero-tile-grid',
   far: 'errandr-hero-far',
   mid: 'errandr-hero-mid',
   groundDashes: 'errandr-hero-ground-dashes',
@@ -1107,7 +1098,7 @@ onBeforeUnmount(() => {
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap');
 
 .errandr-wrap {
-  background: #FAF5EF;
+  background: transparent;
   padding: 0;
 }
 
@@ -1126,7 +1117,7 @@ onBeforeUnmount(() => {
   overflow: visible;
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   color: #1C1511;
-  background: #FAF5EF;
+  background: transparent;
 }
 
 /* The Christmas page shell removes the 84px nav offset. Add it back inside the hero. */
@@ -1159,13 +1150,6 @@ onBeforeUnmount(() => {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-}
-
-.tile-grid {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
 }
 
 .star-field {
