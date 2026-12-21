@@ -259,19 +259,22 @@ const loadReports = async () => {
 };
 
 const loadOrders = async () => {
+  // The payment-help prompt deep-links here with the customer's unfinished orders.
+  const category = String(route.query.category || '');
+  if (category && categoryOptions.some((option) => option.value === category)) {
+    form.value.category = category;
+  }
+  const queryTitle = String(route.query.title || '');
+  if (queryTitle) form.value.title = queryTitle;
+  const queryDescription = String(route.query.description || '');
+  if (queryDescription) form.value.description = queryDescription;
+
   try {
     const res = await orders_api.getOrders();
-    orders.value = (res.data?.data || res.data || []).slice(0, 10);
-
-    // The payment-help prompt deep-links here with the customer's unfinished orders.
-    const category = String(route.query.category || '');
-    if (category && categoryOptions.some((option) => option.value === category)) {
-      form.value.category = category;
-    }
-    const queryTitle = String(route.query.title || '');
-    if (queryTitle) form.value.title = queryTitle;
-    const queryDescription = String(route.query.description || '');
-    if (queryDescription) form.value.description = queryDescription;
+    const payload = res.data?.data || res.data || [];
+    // `/orders/mine` returns { orders, total }; older callers treated it as a bare array.
+    const list = Array.isArray(payload) ? payload : (payload.orders || []);
+    orders.value = list.slice(0, 10);
 
     const orderId = String(route.query.order || '');
     if (orderId) {

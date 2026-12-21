@@ -1,5 +1,7 @@
 <template>
-  <UiModal
+  <Teleport to="body">
+    <div class="relative" style="z-index: 2147483100">
+      <UiModal
     :is-open="isOpen"
     title="Are you experiencing any issues with payment?"
     description="Please contact the customer service team to assist you in sorting it out."
@@ -61,7 +63,9 @@
         </button>
       </div>
     </div>
-  </UiModal>
+      </UiModal>
+    </div>
+  </Teleport>
 </template>
 
 <script setup lang="ts">
