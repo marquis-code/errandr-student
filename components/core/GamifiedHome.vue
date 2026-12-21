@@ -101,7 +101,7 @@
 
         <!-- Scene column -->
         <div class="scene-col">
-          <div class="scene-card" :data-stage="stage">
+          <div ref="sceneCardEl" class="scene-card" :data-stage="stage">
             <div class="scene-visual" :style="sceneVisualStyle">
               <svg
                 class="scene-svg"
@@ -386,7 +386,7 @@
               </div>
 
               <!-- rating row -->
-              <div v-if="delivered" class="rating-row" role="group" aria-label="Rate your Errand Ninja">
+              <div v-if="delivered" class="rating-row" :style="{ opacity: sceneOpacity }" role="group" aria-label="Rate your Errand Ninja">
                 <span class="rating-caption">Rate your ninja</span>
                 <div class="rating-stars">
                   <button
@@ -438,6 +438,16 @@
 
             <div class="scene-chip" aria-live="polite">{{ chipText }}</div>
             <div v-if="tooltipText" class="scene-tooltip" :class="`tip-${activeTip}`" role="tooltip">{{ tooltipText }}</div>
+            <button
+              type="button"
+              class="scene-toggle"
+              :aria-label="playing ? 'Pause animated errand story' : 'Play animated errand story'"
+              :title="playing ? 'Pause animation' : 'Play animation'"
+              @click="toggleScenePlayback"
+            >
+              <Pause v-if="playing" class="h-3.5 w-3.5" />
+              <Play v-else class="h-3.5 w-3.5" />
+            </button>
           </div>
 
         </div>
@@ -451,7 +461,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { onClickOutside } from '@vueuse/core'
-import { ArrowRight, Search } from 'lucide-vue-next'
+import { ArrowRight, Pause, Play, Search } from 'lucide-vue-next'
 
 type OrderType = 'food' | 'parcel' | 'groceries' | 'print'
 type HeroMessage = {
@@ -605,6 +615,10 @@ const stars = [
 
 const t = ref(0)
 const playing = ref(false)
+const sceneCardEl = ref<HTMLElement | null>(null)
+const inView = ref(true)
+const pageVisible = ref(true)
+const sceneStarted = ref(false)
 const orderType = ref<OrderType>(pickupPoints[0].orderType)
 const reducedMotion = ref(false)
 const deliveries = ref(0)
@@ -717,8 +731,13 @@ const dustB = computed(() => Math.sin(runPhase.value + 1.1) * 10)
 const dustC = computed(() => Math.sin(runPhase.value + 2.2) * 7)
 
 const sceneOpacity = computed(() => {
-  if (t.value <= FADE_START) return 1
-  return 1 - easeInOutCubic(clamp01((t.value - FADE_START) / (1 - FADE_START)))
+  // Keep the first render visible while the observer decides whether to play.
+  if (!playing.value && t.value === 0) return 1
+  if (t.value > FADE_START) {
+    return 1 - easeInOutCubic(clamp01((t.value - FADE_START) / (1 - FADE_START)))
+  }
+  // Fade back in after each loop reset instead of snapping to the new pickup.
+  return easeOutCubic(clamp01(t.value / 0.025))
 })
 const sceneInteractive = computed(() => sceneOpacity.value > 0.25)
 const sceneVisualStyle = computed(() => ({
@@ -731,12 +750,12 @@ const customerHotspotActive = computed(() => t.value > 0.55 && sceneInteractive.
 
 const bannerEase = computed(() => easeOutCubic(clamp01((t.value - HANDOVER_END) / 0.04)))
 const bannerStyle = computed(() => ({
-  opacity: bannerEase.value,
+  opacity: bannerEase.value * sceneOpacity.value,
   transform: `translate(-50%, ${(1 - bannerEase.value) * -18}px)`,
 }))
 const walletEase = computed(() => easeOutCubic(clamp01((t.value - (HANDOVER_END + 0.02)) / 0.08)))
 const walletStyle = computed(() => ({
-  opacity: walletEase.value,
+  opacity: walletEase.value * sceneOpacity.value,
   transform: `translate(-50%, ${(1 - walletEase.value) * 14}px)`,
 }))
 const walletCountProgress = computed(() => clamp01((t.value - (HANDOVER_END + 0.03)) / (FADE_START - (HANDOVER_END + 0.03))))
@@ -840,7 +859,11 @@ function rate(star: number) {
 
 let rafId = 0
 let lastFrame = 0
-function frame(now: number) {
+let loopRunning = false
+let sceneObserver: IntersectionObserver | null = null
+
+function tick(now: number) {
+  if (!loopRunning) return
   if (!lastFrame) lastFrame = now
   const delta = Math.min(100, now - lastFrame)
   lastFrame = now
@@ -860,7 +883,52 @@ function frame(now: number) {
       if (t.value >= HANDOVER_END && !runCounted.value) completeDelivery()
     }
   }
-  rafId = window.requestAnimationFrame(frame)
+  rafId = window.requestAnimationFrame(tick)
+}
+
+function startLoop() {
+  if (loopRunning) return
+  loopRunning = true
+  lastFrame = 0
+  rafId = window.requestAnimationFrame(tick)
+}
+
+function stopLoop() {
+  loopRunning = false
+  if (rafId) {
+    window.cancelAnimationFrame(rafId)
+    rafId = 0
+  }
+  lastFrame = 0
+}
+
+/** Only advance the story while it is both on screen and the tab is visible. */
+function syncLoop() {
+  if (playing.value && inView.value && pageVisible.value) startLoop()
+  else stopLoop()
+}
+
+function handleVisibilityChange() {
+  pageVisible.value = document.visibilityState !== 'hidden'
+  syncLoop()
+}
+
+function toggleScenePlayback() {
+  if (playing.value) {
+    playing.value = false
+    syncLoop()
+    return
+  }
+  // A deliberate Play after reduced-motion (or the very first load) starts the story.
+  if (!sceneStarted.value) {
+    t.value = 0
+    runCounted.value = false
+    rating.value = 0
+    ratedThisRun.value = false
+    sceneStarted.value = true
+  }
+  playing.value = true
+  syncLoop()
 }
 
 onMounted(() => {
@@ -872,17 +940,33 @@ onMounted(() => {
   reducedMotion.value = typeof window.matchMedia === 'function'
     ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
     : false
+  pageVisible.value = document.visibilityState !== 'hidden'
   if (reducedMotion.value) {
     t.value = FADE_START
     playing.value = false
   } else {
+    // Start just inside the fade so the first visible frame is never blank.
+    if (t.value === 0) t.value = 0.02
+    sceneStarted.value = true
     playing.value = true
   }
-  rafId = window.requestAnimationFrame(frame)
+
+  document.addEventListener('visibilitychange', handleVisibilityChange)
+  if ('IntersectionObserver' in window && sceneCardEl.value) {
+    sceneObserver = new IntersectionObserver((entries) => {
+      inView.value = entries[0]?.isIntersecting ?? true
+      syncLoop()
+    }, { threshold: 0.08 })
+    sceneObserver.observe(sceneCardEl.value)
+  }
+  syncLoop()
 })
 
 onBeforeUnmount(() => {
-  window.cancelAnimationFrame(rafId)
+  stopLoop()
+  sceneObserver?.disconnect()
+  sceneObserver = null
+  document.removeEventListener('visibilitychange', handleVisibilityChange)
   timers.forEach((id) => window.clearTimeout(id))
   timers.clear()
 })
@@ -1488,6 +1572,31 @@ onBeforeUnmount(() => {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.scene-toggle {
+  position: absolute;
+  top: 96px;
+  right: 32px;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid rgba(230, 216, 200, 0.95);
+  border-radius: 999px;
+  background: rgba(255, 248, 241, 0.94);
+  color: #1C1511;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(92, 53, 23, 0.12);
+  backdrop-filter: blur(6px);
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.scene-toggle:hover {
+  background: #FFFFFF;
+  transform: scale(1.05);
 }
 
 .scene-chip {
@@ -2458,12 +2567,172 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 900px) {
-  .scene-story {
-    transform: translate(480px, 662px) scale(0.5);
+  .errandr-hero {
+    min-height: 0;
+    height: auto;
+    padding: 16px 16px 22px;
   }
 
+  /* The Christmas shell removes the nav offset, so its hero clears the nav itself. */
+  :global(.landing.is-christmas .errandr-hero) {
+    min-height: 0;
+    height: auto;
+    padding-top: 88px;
+    padding-bottom: 22px;
+  }
+
+  .hero-main {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 18px;
+    margin-top: 16px;
+    padding-top: 0;
+  }
+
+  .copy-col {
+    width: 100%;
+  }
+
+  .carousel-eyebrow {
+    margin-bottom: 10px;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  .carousel-headline {
+    margin-bottom: 14px;
+    font-size: clamp(30px, 8.4vw, 36px);
+    line-height: 1.06;
+  }
+
+  .carousel-lede {
+    margin-bottom: 14px;
+    font-size: 14px;
+    line-height: 1.48;
+  }
+
+  .search-wrap {
+    max-width: 100%;
+    margin-bottom: 0;
+  }
+
+  .search-form {
+    height: 46px;
+  }
+
+  .search-input {
+    font-size: 12px;
+  }
+
+  .search-submit {
+    height: 36px;
+    padding: 0 12px;
+    font-size: 11px;
+  }
+
+  .scene-col {
+    position: relative;
+    inset: auto;
+    z-index: 2;
+    width: 100%;
+    height: auto;
+  }
+
+  .scene-card {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    border: 1px solid #E6D8C8;
+    border-radius: 22px;
+    background: #FFF1E2;
+    box-shadow: 0 18px 38px -26px rgba(92, 53, 23, 0.45);
+  }
+
+  .scene-svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .scene-chip {
+    display: block;
+    left: 12px;
+    top: 12px;
+    bottom: auto;
+    max-width: calc(100% - 64px);
+    padding: 5px 10px;
+    font-size: 10px;
+  }
+
+  /* The delivered banner occupies the top-centre slot at the end of the story. */
+  .scene-card[data-stage="delivered"] .scene-chip {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .delivery-banner {
+    top: 10px;
+    bottom: auto;
+    padding: 6px 12px;
+    font-size: 10px;
+  }
+
+  .wallet-row {
+    bottom: 44px;
+    gap: 6px;
+  }
+
+  .wallet-card {
+    min-width: 0;
+    padding: 6px 8px;
+    border-radius: 10px;
+    gap: 2px;
+  }
+
+  .wallet-title {
+    font-size: 9px;
+  }
+
+  .wallet-amount {
+    font-size: 12px;
+  }
+
+  .rating-row {
+    bottom: 8px;
+    gap: 4px;
+    padding: 4px 8px;
+  }
+
+  .rating-caption {
+    font-size: 10px;
+  }
+
+  .star-btn {
+    width: 18px;
+    height: 18px;
+  }
+
+  .star-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .rating-thanks {
+    font-size: 9px;
+  }
+
+  .scene-tooltip,
   .hotspot {
     display: none;
+  }
+
+  .scene-toggle {
+    top: 10px;
+    right: 10px;
+    width: 34px;
+    height: 34px;
   }
 }
 </style>
