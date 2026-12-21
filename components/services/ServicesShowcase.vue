@@ -9,70 +9,49 @@
           · {{ filteredServices.length }} {{ filteredServices.length === 1 ? 'service' : 'services' }}
         </p>
       </div>
-      <NuxtLink to="/errands/custom" class="shrink-0 rounded-lg bg-[#FF5C1A]/10 px-2.5 py-1.5 text-[11px] font-bold text-[#FF5C1A]">
-        Request a service
-      </NuxtLink>
-    </div>
-
-    <!-- Search & Filters Toolbar -->
-    <div class="flex flex-col gap-2 sm:flex-row sm:items-center bg-white p-2.5 rounded-xl border border-slate-200">
-      <!-- Search Input -->
-      <div class="relative flex-1">
-        <Search class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
-        <input
-          v-model="searchQuery"
-          type="text"
-          placeholder="Search barbers, hostel movers, fumigators, tutors..."
-          class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 focus:border-[#FF5C1A] focus:bg-white rounded-lg text-[13px] font-semibold text-slate-900 placeholder:text-slate-400 outline-none transition-all"
-        />
+      <div class="flex shrink-0 items-center gap-3">
         <button
-          v-if="searchQuery"
-          @click="searchQuery = ''"
-          class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+          v-if="hasActiveFilters"
+          type="button"
+          @click="resetFilters"
+          class="text-[11px] font-bold text-[#FF5C1A] hover:underline"
         >
-          <X class="w-4 h-4" />
+          Reset
         </button>
+        <NuxtLink to="/errands/custom" class="shrink-0 rounded-lg bg-[#FF5C1A]/10 px-2.5 py-1.5 text-[11px] font-bold text-[#FF5C1A]">
+          Request a service
+        </NuxtLink>
       </div>
-
-      <!-- Quick Location / Type Toggle -->
-      <button
-        type="button"
-        @click="comesToYouOnly = !comesToYouOnly"
-        class="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-[11.5px] font-bold transition-all border cursor-pointer"
-        :class="comesToYouOnly ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'"
-      >
-        <Navigation class="w-3.5 h-3.5 text-emerald-600" />
-        <span>Comes to your hostel</span>
-        <span
-          class="w-2 h-2 rounded-full"
-          :class="comesToYouOnly ? 'bg-emerald-500 animate-pulse' : 'bg-slate-300'"
-        ></span>
-      </button>
-
-      <!-- Reset Filter Button if active -->
-      <button
-        v-if="searchQuery || selectedCategory !== 'all' || comesToYouOnly"
-        @click="resetFilters"
-        class="px-3 py-2 text-xs font-bold text-[#FF5C1A] hover:bg-[#FF5C1A]/10 rounded-xl transition-colors shrink-0"
-      >
-        Reset
-      </button>
     </div>
 
-    <!-- Category Pills -->
+    <!-- Category chips + the comes-to-you filter, in one compact scroll row -->
     <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-      <button
-        v-for="cat in categoryList"
-        :key="cat.id"
-        @click="selectedCategory = cat.id"
-        class="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer"
-        :class="selectedCategory === cat.id
-          ? 'bg-[#FF5C1A] text-white shadow-md shadow-[#FF5C1A]/20 scale-102'
-          : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'"
-      >
-        <span>{{ cat.icon }}</span>
-        <span>{{ cat.label }}</span>
-      </button>
+      <template v-for="(cat, index) in categoryList" :key="cat.id">
+        <button
+          type="button"
+          @click="selectedCategory = cat.id"
+          class="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer"
+          :class="selectedCategory === cat.id
+            ? 'bg-[#FF5C1A] text-white shadow-md shadow-[#FF5C1A]/20 scale-102'
+            : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'"
+        >
+          <span>{{ cat.icon }}</span>
+          <span>{{ cat.label }}</span>
+        </button>
+        <button
+          v-if="index === 0"
+          type="button"
+          :aria-pressed="comesToYouOnly"
+          @click="comesToYouOnly = !comesToYouOnly"
+          class="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer"
+          :class="comesToYouOnly
+            ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
+            : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'"
+        >
+          <Navigation class="w-3 h-3" :class="comesToYouOnly ? 'text-white' : 'text-emerald-600'" />
+          <span>Comes to your hostel</span>
+        </button>
+      </template>
     </div>
 
     <!-- Loading Skeletons -->
@@ -191,17 +170,22 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
-import {
-  Search, X, Sparkles, Navigation, Clock, Wrench, ArrowRight, Layers
-} from 'lucide-vue-next';
+import { Sparkles, Navigation, Wrench, ArrowRight, Layers } from 'lucide-vue-next';
 import { services_api } from '@/api_factory/modules/services';
+
+const props = defineProps<{ searchQuery?: string }>();
+const emit = defineEmits<{ (e: 'reset-search'): void }>();
 
 const router = useRouter();
 const loading = ref(true);
 const services = ref<any[]>([]);
-const searchQuery = ref('');
+// The page-level search bar drives this directory, so there is only one search input.
+const searchQuery = computed(() => String(props.searchQuery || '').trim());
 const selectedCategory = ref('all');
 const comesToYouOnly = ref(false);
+const hasActiveFilters = computed(
+  () => !!searchQuery.value || selectedCategory.value !== 'all' || comesToYouOnly.value,
+);
 
 const categoryList = [
   { id: 'all', label: 'All Services', icon: '⚡' },
@@ -265,9 +249,9 @@ const filteredServices = computed(() => {
 });
 
 const resetFilters = () => {
-  searchQuery.value = '';
   selectedCategory.value = 'all';
   comesToYouOnly.value = false;
+  emit('reset-search');
 };
 
 /**

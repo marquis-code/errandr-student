@@ -7,12 +7,13 @@
           <ArrowLeft class="w-5 h-5" aria-hidden="true" />
         </button>
         <div class="s-top-title">
-          <b>Stores at {{ campusName }}</b>
-          <small>{{ openCount }} open now, {{ closedCount }} closed</small>
+          <b>{{ directoryLabel }} at {{ campusName }}</b>
+          <small v-if="activeDirectoryTab === 'stores'">{{ openCount }} open now, {{ closedCount }} closed</small>
+          <small v-else>Verified providers</small>
         </div>
         <div class="search s-search" role="search">
           <Search class="search-icon" aria-hidden="true" />
-          <input v-model="searchQuery" type="search" class="search-input" placeholder="Search stores or food" aria-label="Search stores" />
+          <input v-model="activeSearchQuery" type="search" class="search-input" :placeholder="searchPlaceholder" :aria-label="searchAriaLabel" />
         </div>
         <NuxtLink :to="activeGroupCode ? `/cart?group=${activeGroupCode}` : '/cart'" class="s-icon s-cart" aria-label="Cart">
           <ShoppingBag class="w-5 h-5" aria-hidden="true" />
@@ -26,7 +27,7 @@
       <div class="s-mobile-search">
         <div class="search" role="search">
           <Search class="search-icon" aria-hidden="true" />
-          <input v-model="searchQuery" type="search" class="search-input" placeholder="Search stores or food" aria-label="Search stores" />
+          <input v-model="activeSearchQuery" type="search" class="search-input" :placeholder="searchPlaceholder" :aria-label="searchAriaLabel" />
         </div>
       </div>
     </header>
@@ -35,7 +36,7 @@
       <section class="s-hero">
         <p class="s-eyebrow">DELIVERING TO {{ campusName }}</p>
         <div class="s-hero-row">
-          <h1>Stores at <em>{{ campusName }}.</em></h1>
+          <h1>{{ directoryLabel }} at <em>{{ campusName }}.</em></h1>
           <div class="s-switch" role="tablist" aria-label="Directory view">
             <button type="button" class="s-switch-btn" :class="{ on: activeDirectoryTab === 'stores' }" role="tab" :aria-selected="activeDirectoryTab === 'stores'" @click="activeDirectoryTab = 'stores'">
               <Store class="h-4 w-4" aria-hidden="true" /> Stores
@@ -45,10 +46,14 @@
             </button>
           </div>
         </div>
-        <p class="s-hero-sub"><span class="s-live-dot" /> {{ openCount }} open now <span>·</span> {{ closedCount }} closed</p>
+        <p v-if="activeDirectoryTab === 'stores'" class="s-hero-sub"><span class="s-live-dot" /> {{ openCount }} open now <span>·</span> {{ closedCount }} closed</p>
       </section>
 
-      <ServicesShowcase v-if="activeDirectoryTab === 'services'" />
+      <ServicesShowcase
+        v-if="activeDirectoryTab === 'services'"
+        :search-query="serviceSearchQuery"
+        @reset-search="serviceSearchQuery = ''"
+      />
 
       <template v-else>
         <!-- One row of categories, one sort menu. -->
@@ -286,6 +291,7 @@ const route = useRoute();
 const { activeCode } = useGroupOrder();
 const activeGroupCode = computed(() => String(route.query.group || activeCode.value || '').trim());
 const activeDirectoryTab = ref<'stores' | 'services'>((route.query.tab as string) === 'services' ? 'services' : 'stores');
+const directoryLabel = computed(() => (activeDirectoryTab.value === 'services' ? 'Services' : 'Stores'));
 
 watch(() => route.query.tab, (t) => {
   if (t === 'services') activeDirectoryTab.value = 'services';
@@ -295,7 +301,19 @@ const { globalFilter, setFilter, globalFiltersList } = useGlobalFilter();
 
 const loading = ref(true);
 const vendors = ref<any[]>([]);
-const searchQuery = ref(String(route.query.q || globalFilter.value || ''));
+const initialDirectoryQuery = String(route.query.q || globalFilter.value || '');
+const searchQuery = ref(initialDirectoryQuery);
+// Each directory keeps its own query, so switching tabs never carries store words into services (or vice versa).
+const serviceSearchQuery = ref(activeDirectoryTab.value === 'services' ? initialDirectoryQuery : '');
+const activeSearchQuery = computed({
+  get: () => (activeDirectoryTab.value === 'services' ? serviceSearchQuery.value : searchQuery.value),
+  set: (value: string) => {
+    if (activeDirectoryTab.value === 'services') serviceSearchQuery.value = value;
+    else searchQuery.value = value;
+  },
+});
+const searchPlaceholder = computed(() => (activeDirectoryTab.value === 'services' ? 'Search services' : 'Search stores or food'));
+const searchAriaLabel = computed(() => (activeDirectoryTab.value === 'services' ? 'Search services' : 'Search stores'));
 const selectedCategory = ref(route.query.category as string || 'all');
 const showOnlyOffers = ref(false);
 const showQuickDelivery = ref(false);
@@ -325,7 +343,9 @@ watch(globalFilter, (newVal) => {
 
 watch(() => route.query.q, (newQ) => {
   const next = String(newQ || '');
-  if (next !== searchQuery.value) {
+  if (activeDirectoryTab.value === 'services') {
+    if (next !== serviceSearchQuery.value) serviceSearchQuery.value = next;
+  } else if (next !== searchQuery.value) {
     searchQuery.value = next;
   }
 });
@@ -584,18 +604,24 @@ const fetchVendorsData = async () => {
 
 let searchTimeout: any;
 watch(searchQuery, () => {
+  if (activeDirectoryTab.value !== 'stores') return;
   if (searchTimeout) clearTimeout(searchTimeout);
   searchTimeout = setTimeout(() => {
     fetchVendorsData();
   }, 400);
 });
 
+watch(activeDirectoryTab, (tab) => {
+  if (tab === 'stores') fetchVendorsData();
+});
+
 onMounted(() => {
-  fetchVendorsData();
+  // The services tab loads its own directory; vendors are fetched only when Stores is active.
+  if (activeDirectoryTab.value === 'stores') fetchVendorsData();
   fetchFavorites();
 });
 
-useHead({ title: 'Vendors - Errandr' });
+useHead({ title: () => `${directoryLabel.value} - Errandr` });
 
 const getVendorColor = (name: string) => {
   if (!name) return 'bg-gray-400';
