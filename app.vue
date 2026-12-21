@@ -32,7 +32,7 @@
       <CorePwaInstallPrompt v-if="!showCampusPicker && !splashTarget && !isAuthRoute && !isOrderShareRoute && !isOnboardingRoute" />
       <ClientOnly>
         <CorePartnerFeedbackModal
-          v-if="!isAuthRoute && hasChosen && !showCampusPicker && !splashTarget && !onVendorSubdomain && !isWrappedRoute && !isOrderShareRoute && !isCareersRoute && !isOnboardingRoute"
+          v-if="!isAuthRoute && hasChosen && !showCampusPicker && !splashTarget && !onVendorSubdomain && !isWrappedRoute && !isOrderShareRoute && !isSupportRoute && !isCareersRoute && !isOnboardingRoute"
         />
       </ClientOnly>
       <CoreCallOverlay />
@@ -122,6 +122,11 @@ const isWrappedRoute = computed(
 // selected to follow their delivery.
 const isOrderShareRoute = computed(
   () => route.path.startsWith('/orders/share/'),
+)
+
+// Help pages should never be covered by a feedback request.
+const isSupportRoute = computed(
+  () => route.path === '/support' || route.path.startsWith('/support/'),
 )
 
 const isCareersRoute = computed(
