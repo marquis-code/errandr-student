@@ -2,10 +2,10 @@
   <div>
     <!-- Platform Closed Overlay -->
     <ClientOnly>
-      <CorePlatformClosed v-if="isPlatformClosed && !isWrappedRoute && !isAuthRoute && !isCareersRoute && !isOnboardingRoute" />
+      <CorePlatformClosed v-if="isPlatformClosed && !isWrappedRoute && !isOrderShareRoute && !isAuthRoute && !isCareersRoute && !isOnboardingRoute" />
     </ClientOnly>
 
-    <template v-if="!isPlatformClosed || isWrappedRoute || isAuthRoute || isCareersRoute || isOnboardingRoute">
+    <template v-if="!isPlatformClosed || isWrappedRoute || isOrderShareRoute || isAuthRoute || isCareersRoute || isOnboardingRoute">
       <VitePwaManifest />
       <UiToast />
       <CoreGlobalConfirmModal />
@@ -20,24 +20,24 @@
         <CoreCampusPicker v-if="showCampusPicker" @close="closePicker" />
       </ClientOnly>
 
-      <ChatWidget v-if="!isChristmasRoute && !isDecemberLanding && !isCampaignLanding && !isWrappedRoute && !isCareersRoute && !isOnboardingRoute" />
-      <CoreWhatsAppWidget v-if="!isChristmasRoute && !isDecemberLanding && !isCampaignLanding && !isWrappedRoute && !isCareersRoute && !isOnboardingRoute" />
+      <ChatWidget v-if="!isChristmasRoute && !isDecemberLanding && !isCampaignLanding && !isWrappedRoute && !isOrderShareRoute && !isCareersRoute && !isOnboardingRoute" />
+      <CoreWhatsAppWidget v-if="!isChristmasRoute && !isDecemberLanding && !isCampaignLanding && !isWrappedRoute && !isOrderShareRoute && !isCareersRoute && !isOnboardingRoute" />
 
       <!--
         Suppressed while the campus picker is open: on a first visit the push
         prompt was rendering on top of the picker, asking for notifications
         before the user had even chosen a campus.
       -->
-      <CorePushNotificationPrompt v-if="!showCampusPicker && !splashTarget && !isChristmasRoute && !isCampaignLanding && !isWrappedRoute && !isCareersRoute && !isOnboardingRoute" />
-      <CorePwaInstallPrompt v-if="!showCampusPicker && !splashTarget && !isAuthRoute && !isOnboardingRoute" />
+      <CorePushNotificationPrompt v-if="!showCampusPicker && !splashTarget && !isChristmasRoute && !isCampaignLanding && !isWrappedRoute && !isOrderShareRoute && !isCareersRoute && !isOnboardingRoute" />
+      <CorePwaInstallPrompt v-if="!showCampusPicker && !splashTarget && !isAuthRoute && !isOrderShareRoute && !isOnboardingRoute" />
       <ClientOnly>
         <CorePartnerFeedbackModal
-          v-if="!isAuthRoute && hasChosen && !showCampusPicker && !splashTarget && !onVendorSubdomain && !isWrappedRoute && !isCareersRoute && !isOnboardingRoute"
+          v-if="!isAuthRoute && hasChosen && !showCampusPicker && !splashTarget && !onVendorSubdomain && !isWrappedRoute && !isOrderShareRoute && !isCareersRoute && !isOnboardingRoute"
         />
       </ClientOnly>
       <CoreCallOverlay />
-      <RequirePhoneModal v-if="!showCampusPicker && !splashTarget && !isWrappedRoute && !isCareersRoute && !isOnboardingRoute" />
-      <GenderSetupModal v-if="!showCampusPicker && !splashTarget && !isWrappedRoute && !isCareersRoute && !isOnboardingRoute" />
+      <RequirePhoneModal v-if="!showCampusPicker && !splashTarget && !isWrappedRoute && !isOrderShareRoute && !isCareersRoute && !isOnboardingRoute" />
+      <GenderSetupModal v-if="!showCampusPicker && !splashTarget && !isWrappedRoute && !isOrderShareRoute && !isCareersRoute && !isOnboardingRoute" />
 
       <!-- Sits above every other overlay: it owns the screen while switching -->
       <ClientOnly>
@@ -113,6 +113,13 @@ const isWrappedRoute = computed(
   () => route.path === '/wrapped' || route.path.startsWith('/wrapped/'),
 )
 
+// A shared order is a public read-only tracker. Campus onboarding, support chat
+// and account prompts must not cover it, and the visitor does not need a campus
+// selected to follow their delivery.
+const isOrderShareRoute = computed(
+  () => route.path.startsWith('/orders/share/'),
+)
+
 const isCareersRoute = computed(
   () => route.path === '/careers' || route.path.startsWith('/careers/'),
 )
@@ -139,6 +146,7 @@ const showCampusPicker = computed(() =>
   !isChristmasRoute.value &&
   !isCampaignLanding.value &&
   !isWrappedRoute.value &&
+  !isOrderShareRoute.value &&
   !isCareersRoute.value &&
   !isOnboardingRoute.value &&
   !onVendorSubdomain.value

@@ -167,7 +167,7 @@
                 <span v-else class="grid h-12 w-12 place-items-center rounded-2xl bg-[#171310] text-sm font-black text-white">{{ riderInitials }}</span>
                 <div class="min-w-0">
                   <p class="truncate text-sm font-black text-gray-900">{{ order.rider.firstName }} {{ order.rider.lastName }}</p>
-                  <p class="mt-0.5 text-[11px] font-medium text-gray-400">On the delivery</p>
+                  <p class="mt-0.5 text-[11px] font-medium text-gray-400">{{ riderStatusText }}</p>
                 </div>
               </div>
               <div v-else class="mt-3 rounded-2xl bg-[#FAF8F5] p-4">
@@ -345,13 +345,26 @@ const destinationText = computed(() => {
 });
 
 const timeline = computed(() => {
-  const history = Array.isArray(order.value?.statusHistory) ? order.value.statusHistory : [];
+  const raw = Array.isArray(order.value?.statusHistory) ? order.value.statusHistory : [];
+  // Defensive: the API already collapses repeated same-status events, but keep
+  // this page clean if an older/other response includes them.
+  const history = raw.filter((event: any, index: number) =>
+    index === 0 || event.status !== raw[index - 1].status,
+  );
   return history.map((event: any, index: number) => ({
     status: event.status,
     at: event.timestamp,
     label: statusLabels[String(event.status || '').toLowerCase()] || humanizeStatus(event.status),
     isLatest: index === history.length - 1,
   }));
+});
+
+const riderStatusText = computed(() => {
+  const status = String(order.value?.status || '').toLowerCase();
+  if (status === 'delivered') return 'Delivered your order';
+  if (['picked_up', 'in_transit'].includes(status)) return 'On the way';
+  if (isCancelled.value) return 'Order closed';
+  return 'Assigned to this order';
 });
 
 const riderInitials = computed(() => {
