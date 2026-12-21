@@ -42,6 +42,9 @@
                 <p class="text-sm text-gray-500 mt-2 max-w-[16rem]">
                   It looks like you started an order but didn't complete the payment.
                 </p>
+                <p v-if="order?.orderNumber" class="mt-1 text-[11px] font-bold uppercase tracking-[0.14em] text-gray-400">
+                  Order #{{ order.orderNumber }}
+                </p>
 
                 <div v-if="order" class="w-full bg-gray-50 rounded-2xl p-4 mt-6 border border-gray-50 text-left">
                   <div class="flex items-center justify-between mb-2">
