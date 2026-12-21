@@ -38,12 +38,24 @@ export const useOrderChat = (
   let newMessageHandler: ((message: any) => void) | null = null;
   let userTypingHandler: ((data: any) => void) | null = null;
   let confirmedHandler: ((message: any) => void) | null = null;
+  let conversationKey = '';
+  let fetchSequence = 0;
 
   const fetchMessages = async () => {
     loading.value = true;
     const orderId = toValue(orderIdArg);
     const currentUserId = toValue(currentUserIdArg);
     const targetUserId = toValue(targetUserIdArg);
+    const requestKey = [orderId, currentUserId, targetUserId].join('|');
+    const sequence = ++fetchSequence;
+
+    // Never flash the previous order's bubbles while this thread loads.
+    if (conversationKey !== requestKey) {
+      conversationKey = requestKey;
+      messages.value = [];
+      isTyping.value = false;
+    }
+
     try {
       // Request only messages between this specific pair of users
       let url = `/chat/order/${orderId}`;
@@ -53,11 +65,13 @@ export const useOrderChat = (
         url += `?userA=${cleanCurrent}&userB=${cleanTarget}`;
       }
       const res = await api.get(url);
+      // A response for an older order must not overwrite the thread now open.
+      if (sequence !== fetchSequence || conversationKey !== requestKey) return;
       messages.value = res.data || [];
     } catch (e) {
-      console.error('Failed to fetch messages', e);
+      if (sequence === fetchSequence) console.error('Failed to fetch messages', e);
     } finally {
-      loading.value = false;
+      if (sequence === fetchSequence) loading.value = false;
     }
   };
 

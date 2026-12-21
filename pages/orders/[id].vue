@@ -458,12 +458,9 @@
  </div>
  </div>
  </div>
- <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-100 text-xs">
-   <span class="font-medium text-gray-500">
-     Pack Fee
-     <span v-if="pack.packType?.name || pack.name" class="text-gray-400">({{ pack.packType?.name || pack.name }})</span>
-   </span>
-   <span class="font-bold text-gray-900">₦{{ getOrderPackFee(pack).toLocaleString() }}</span>
+ <div v-if="!order.packs?.length && Number(order.packagingFee) > 0" class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-100 text-xs">
+   <span class="font-medium text-gray-500">Packaging Fee</span>
+   <span class="font-bold text-gray-900">₦{{ Number(order.packagingFee).toLocaleString() }}</span>
  </div>
  </div>
  </div>
@@ -703,6 +700,7 @@
 
  <OrderChat
  v-if="order"
+ :key="`${order._id}:${chatReceiverId}`"
  :is-open="isChatOpen"
  :order-id="order._id"
  :current-user-id="user?._id || ''"

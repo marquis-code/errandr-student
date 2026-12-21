@@ -875,6 +875,7 @@
   <!-- OrderChat Drawer -->
   <OrderChat
     v-if="order"
+    :key="`${order._id}:${chatReceiverId}`"
     :is-open="isChatOpen"
     :receiver-id="chatReceiverId"
     :receiver-name="chatReceiverName"
