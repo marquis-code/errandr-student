@@ -645,6 +645,22 @@
                          </div>
                          <p class="text-sm font-bold text-gray-900 shrink-0">₦{{ getReceiptItemLineTotal(item).toLocaleString() }}</p>
                        </div>
+
+                       <div v-if="section.isPack" class="pt-2.5 mt-1 border-t border-gray-200/70 space-y-1 text-xs">
+                         <div class="flex items-center justify-between text-gray-500">
+                           <span>
+                             Pack Fee
+                             <span v-if="section.packTypeLabel" class="text-gray-400">({{ section.packTypeLabel }})</span>
+                           </span>
+                           <span class="font-semibold text-gray-900">
+                             {{ section.packFee > 0 ? `₦${section.packFee.toLocaleString()}` : '₦0' }}
+                           </span>
+                         </div>
+                         <div class="flex items-center justify-between text-gray-700 font-bold">
+                           <span>Pack {{ section.number }} Total</span>
+                           <span>₦{{ (section.total + section.packFee).toLocaleString() }}</span>
+                         </div>
+                       </div>
                      </div>
                    </div>
 
@@ -669,9 +685,17 @@
                        <span class="text-gray-400">Service Fee</span>
                        <span class="text-gray-900 font-bold">₦{{ order.serviceFee?.toLocaleString() }}</span>
                      </div>
-                     <div v-if="order.packagingFee" class="flex justify-between text-sm">
-                       <span class="text-gray-400">Packaging Fee</span>
-                       <span class="text-gray-900 font-bold">₦{{ order.packagingFee?.toLocaleString() }}</span>
+                     <div v-if="order.packagingFee || expectedPacksTotal > 0" class="flex justify-between text-sm gap-2">
+                       <span class="text-gray-400">
+                         Packaging Fee
+                         <span v-if="order.packs?.length > 1" class="text-xs text-gray-400">({{ order.packs.length }} packs)</span>
+                       </span>
+                       <span class="text-gray-900 font-bold text-right">
+                         ₦{{ (order.packagingFee || 0).toLocaleString() }}
+                         <span v-if="expectedPacksTotal > (order.packagingFee || 0)" class="block text-[10px] font-medium text-amber-600">
+                           ₦{{ (order.packagingFee || 0).toLocaleString() }} billed at checkout (pack fee rate: ₦{{ expectedPacksTotal.toLocaleString() }})
+                         </span>
+                       </span>
                      </div>
                      <div v-if="order.platformProcessingFee" class="flex justify-between text-sm">
                        <span class="text-gray-400">Processing Fee</span>
@@ -1303,6 +1327,35 @@ const getGroupedCustomizations = (customizations: any[]) => {
   return Object.values(grouped);
 };
 
+const resolvePackFee = (o: any, pack: any, totalPacks: number) => {
+  if (typeof pack?.packType?.price === 'number' && Number.isFinite(pack.packType.price)) {
+    return Math.max(0, Number(pack.packType.price));
+  }
+  const orderPkg = Number(o?.packagingFee) || 0;
+  if (totalPacks <= 1) return Math.max(0, orderPkg);
+  if (orderPkg <= 0) return 0;
+
+  const packVendorId = String(pack?.vendor || '');
+  const groupEntry = Array.isArray(o?.vendors)
+    ? o.vendors.find((v: any) => String(v?.vendor?._id || v?.vendor || '') === packVendorId)
+    : null;
+  const vendorObj = groupEntry?.vendor || o?.vendor || {};
+  const vendorPacks = Array.isArray(vendorObj?.packs)
+    ? vendorObj.packs.filter((p: any) => p && p.isActive !== false)
+    : [];
+  const targetName = String(pack?.packType?.name || pack?.name || groupEntry?.selectedPack?.name || o?.selectedPack?.name || '').trim().toLowerCase();
+  const matched = targetName
+    ? vendorPacks.find((p: any) => String(p?.name || '').trim().toLowerCase() === targetName)
+    : null;
+  if (matched && typeof matched.price === 'number') {
+    return Math.max(0, Number(matched.price));
+  }
+  if (typeof groupEntry?.selectedPack?.price === 'number') return Math.max(0, Number(groupEntry.selectedPack.price));
+  if (typeof o?.selectedPack?.price === 'number') return Math.max(0, Number(o.selectedPack.price));
+  if (vendorPacks[0] && typeof vendorPacks[0].price === 'number') return Math.max(0, Number(vendorPacks[0].price));
+  return Math.max(0, Number(vendorObj?.packagingFee) || 0);
+};
+
 const receiptSections = computed(() => {
   const o = order.value;
   if (!o) return [];
@@ -1312,12 +1365,16 @@ const receiptSections = computed(() => {
     return packs.map((pack: any, idx: number) => {
       const rawName = String(pack?.name || '').trim();
       const packLabel = rawName && !/^pack\s*\d+$/i.test(rawName) ? rawName : '';
+      const packTypeLabel = String(pack?.packType?.name || packLabel || '').trim();
       const total = pack.items.reduce((sum: number, item: any) => sum + getReceiptItemLineTotal(item), 0);
+      const packFee = resolvePackFee(o, pack, packs.length);
       return {
         key: pack._id || pack.packId || `pack-${idx}`,
         isPack: true,
         number: idx + 1,
         packLabel,
+        packTypeLabel,
+        packFee,
         storeName: isMultiStore && pack.vendor ? stopVendorName(pack.vendor) : '',
         items: pack.items,
         total,
@@ -1330,12 +1387,20 @@ const receiptSections = computed(() => {
       isPack: false,
       number: 1,
       packLabel: '',
+      packTypeLabel: '',
+      packFee: 0,
       storeName: '',
       items: Array.isArray(o.items) ? o.items : [],
       total: Number(o.subtotal) || 0,
     },
   ];
 });
+
+const expectedPacksTotal = computed(() =>
+  receiptSections.value
+    .filter((s: any) => s.isPack)
+    .reduce((sum: number, s: any) => sum + (Number(s.packFee) || 0), 0),
+);
 const openPhoto = (url: string) => window.open(url, '_blank');
 
 // Chat state

@@ -1453,8 +1453,11 @@
                   <!-- Pack Items -->
                   <div v-for="(pack, pIndex) in cartStore.getVendorStats(vendorId).packs" :key="pack.id" class="space-y-3 mb-6 relative">
                     <div v-if="!isPharmacyCart" class="flex items-center gap-3 relative z-10">
-                      <div class="h-7 px-3 bg-gray-900 text-white rounded-lg flex items-center justify-center text-sm font-black tracking-wider whitespace-nowrap">{{ pack.name || `P${pIndex + 1}` }}</div>
+                      <div class="h-7 px-3 bg-gray-900 text-white rounded-lg flex items-center justify-center text-sm font-black tracking-wider whitespace-nowrap">Pack {{ pIndex + 1 }}{{ pack.name && !/^pack\s*\d+$/i.test(pack.name) ? ` · ${pack.name}` : '' }}</div>
                       <div class="h-px flex-1 bg-gray-100"></div>
+                      <span v-if="getPackContainerFee(vendorId, vendorsMetadata[vendorId], pack.items, pack) > 0" class="text-xs font-bold text-gray-600 bg-gray-100 px-2.5 py-1 rounded-lg whitespace-nowrap">
+                        Pack Fee: ₦{{ getPackContainerFee(vendorId, vendorsMetadata[vendorId], pack.items, pack).toLocaleString() }}
+                      </span>
                     </div>
                     
                     <div class="space-y-3">
@@ -1824,9 +1827,14 @@
                 </div>
               </div>
               <div v-for="(pack, pIndex) in cartStore.getVendorStats(vendorId).packs" :key="'mb-pack-' + pack.id" class="pl-3 border-l-2 border-gray-50 space-y-3">
-                <div class="flex items-center justify-between">
-                  <span class="pack-chip">{{ pack.name || `Pack ${pIndex + 1}` }}</span>
-                  <button type="button" class="link-danger" @click="cartStore.removePack(vendorId, pack.id)">Remove</button>
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="pack-chip">Pack {{ pIndex + 1 }}{{ pack.name && !/^pack\s*\d+$/i.test(pack.name) ? ` · ${pack.name}` : '' }}</span>
+                    <span v-if="!isPharmacyCart && getPackContainerFee(vendorId, vendorsMetadata[vendorId], pack.items, pack) > 0" class="text-[11px] font-bold text-gray-500">
+                      · Pack Fee ₦{{ getPackContainerFee(vendorId, vendorsMetadata[vendorId], pack.items, pack).toLocaleString() }}
+                    </span>
+                  </div>
+                  <button type="button" class="link-danger shrink-0" @click="cartStore.removePack(vendorId, pack.id)">Remove</button>
                 </div>
                 <div v-for="(item, iIndex) in pack.items" :key="'mb-item-'+iIndex" class="flex items-start gap-3">
                   <div class="w-11 h-11 bg-gray-50 rounded-lg overflow-hidden border border-gray-50 shrink-0 mt-1">

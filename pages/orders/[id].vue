@@ -424,6 +424,13 @@
  </div>
  </div>
  </div>
+ <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-100 text-xs">
+   <span class="font-medium text-gray-500">
+     Pack Fee
+     <span v-if="pack.packType?.name || pack.name" class="text-gray-400">({{ pack.packType?.name || pack.name }})</span>
+   </span>
+   <span class="font-bold text-gray-900">₦{{ getOrderPackFee(pack).toLocaleString() }}</span>
+ </div>
  </div>
  </div>
 
@@ -453,6 +460,13 @@
  </div>
  </div>
  </div>
+ </div>
+ <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-100 text-xs">
+   <span class="font-medium text-gray-500">
+     Pack Fee
+     <span v-if="pack.packType?.name || pack.name" class="text-gray-400">({{ pack.packType?.name || pack.name }})</span>
+   </span>
+   <span class="font-bold text-gray-900">₦{{ getOrderPackFee(pack).toLocaleString() }}</span>
  </div>
  </div>
  </div>
@@ -1006,6 +1020,29 @@ const getGroupedCustomizations = (customizations: any[]) => {
   });
   return Object.values(grouped);
 };
+const getOrderPackFee = (pack: any): number => {
+  if (typeof pack?.packType?.price === 'number' && Number.isFinite(pack.packType.price)) {
+    return Math.max(0, Number(pack.packType.price));
+  }
+  const o = order.value;
+  if (!o) return 0;
+  const packsCount = Array.isArray(o.packs) ? o.packs.length : 1;
+  const totalPkg = Number(o.packagingFee) || 0;
+  if (packsCount <= 1) return Math.max(0, totalPkg);
+  if (totalPkg <= 0) return 0;
+  const vendorPacks = Array.isArray(o.vendor?.packs)
+    ? o.vendor.packs.filter((p: any) => p && p.isActive !== false)
+    : [];
+  const targetName = String(pack?.packType?.name || pack?.name || o.selectedPack?.name || '').trim().toLowerCase();
+  const matched = targetName
+    ? vendorPacks.find((p: any) => String(p?.name || '').trim().toLowerCase() === targetName)
+    : null;
+  if (matched && typeof matched.price === 'number') return Math.max(0, Number(matched.price));
+  if (typeof o.selectedPack?.price === 'number') return Math.max(0, Number(o.selectedPack.price));
+  if (vendorPacks[0] && typeof vendorPacks[0].price === 'number') return Math.max(0, Number(vendorPacks[0].price));
+  return Math.max(0, Number(o.vendor?.packagingFee) || 0);
+};
+
 const order = ref<any>(null);
 const answeringFee = ref(false);
 
