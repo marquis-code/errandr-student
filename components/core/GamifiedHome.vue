@@ -101,7 +101,7 @@
 
         <!-- Scene column -->
         <div class="scene-col">
-          <div ref="sceneCardEl" class="scene-card" :data-stage="stage">
+          <div ref="sceneCardEl" class="scene-card" :class="[`scene-order-${pickupPoint.orderType}`, `scene-stage-${stage}`]" :style="sceneThemeStyle" :data-stage="stage">
             <div class="scene-visual" :style="sceneVisualStyle">
               <svg
                 class="scene-svg"
@@ -116,6 +116,17 @@
                     <rect width="1440" height="900" />
                   </clipPath>
 
+                  <radialGradient id="errandr-hero-pickup-glow">
+                    <stop offset="0" stop-color="var(--scene-accent, #FF5B18)" stop-opacity=".18" />
+                    <stop offset=".62" stop-color="var(--scene-accent, #FF5B18)" stop-opacity=".05" />
+                    <stop offset="1" stop-color="var(--scene-accent, #FF5B18)" stop-opacity="0" />
+                  </radialGradient>
+                  <radialGradient id="errandr-hero-destination-glow">
+                    <stop offset="0" stop-color="var(--scene-destination-accent, #3B6CE0)" stop-opacity=".18" />
+                    <stop offset=".62" stop-color="var(--scene-destination-accent, #3B6CE0)" stop-opacity=".05" />
+                    <stop offset="1" stop-color="var(--scene-destination-accent, #3B6CE0)" stop-opacity="0" />
+                  </radialGradient>
+
                   <g :id="ids.far">
                     <g fill="#FFF8F1">
                       <ellipse cx="64" cy="96" rx="32" ry="12" />
@@ -123,11 +134,11 @@
                       <ellipse cx="510" cy="116" rx="34" ry="12" />
                       <ellipse cx="486" cy="104" rx="20" ry="14" />
                     </g>
-                    <g fill="#F4DFC9">
+                    <g fill="var(--scene-far, #F4DFC9)">
                       <rect x="18" y="252" width="216" height="184" rx="6" />
-                      <rect x="10" y="238" width="232" height="18" rx="4" fill="#EED1B2" />
+                      <rect x="10" y="238" width="232" height="18" rx="4" fill="var(--scene-roof, #EED1B2)" />
                     </g>
-                    <g fill="#E7C6A7">
+                    <g fill="var(--scene-window, #E7C6A7)">
                       <rect x="36" y="270" width="16" height="166" />
                       <rect x="74" y="270" width="16" height="166" />
                       <rect x="112" y="270" width="16" height="166" />
@@ -136,15 +147,15 @@
                     </g>
                     <rect x="54" y="286" width="148" height="58" rx="5" fill="#FFF8F1" opacity=".74" />
                     <g>
-                      <rect x="314" y="178" width="66" height="258" fill="#F4DFC9" />
-                      <rect x="304" y="162" width="86" height="20" rx="4" fill="#EED1B2" />
+                      <rect x="314" y="178" width="66" height="258" fill="var(--scene-far, #F4DFC9)" />
+                      <rect x="304" y="162" width="86" height="20" rx="4" fill="var(--scene-roof, #EED1B2)" />
                       <circle cx="347" cy="200" r="18" fill="#FFF8F1" stroke="#E6D8C8" stroke-width="4" />
                       <path d="M347 188v12l9 6" fill="none" stroke="#5A4D45" stroke-width="3" stroke-linecap="round" />
-                      <rect x="340" y="240" width="14" height="60" fill="#E7C6A7" />
+                      <rect x="340" y="240" width="14" height="60" fill="var(--scene-window, #E7C6A7)" />
                     </g>
                     <g>
-                      <rect x="432" y="264" width="156" height="172" rx="5" fill="#F4DFC9" />
-                      <rect x="424" y="248" width="172" height="18" rx="4" fill="#EED1B2" />
+                      <rect x="432" y="264" width="156" height="172" rx="5" fill="var(--scene-far, #F4DFC9)" />
+                      <rect x="424" y="248" width="172" height="18" rx="4" fill="var(--scene-roof, #EED1B2)" />
                       <rect x="454" y="286" width="30" height="28" fill="#FFF8F1" opacity=".72" />
                       <rect x="506" y="286" width="30" height="28" fill="#FFF8F1" opacity=".72" />
                       <rect x="454" y="338" width="30" height="28" fill="#FFF8F1" opacity=".72" />
@@ -155,21 +166,21 @@
                   <g :id="ids.mid">
                     <g>
                       <rect x="48" y="356" width="10" height="80" rx="4" fill="#B67A48" />
-                      <circle cx="53" cy="332" r="34" fill="#8FAF7A" />
-                      <circle cx="31" cy="350" r="22" fill="#8FAF7A" />
-                      <circle cx="78" cy="348" r="22" fill="#7EA66B" />
+                      <circle cx="53" cy="332" r="34" fill="var(--scene-leaf, #8FAF7A)" />
+                      <circle cx="31" cy="350" r="22" fill="var(--scene-leaf, #8FAF7A)" />
+                      <circle cx="78" cy="348" r="22" fill="var(--scene-leaf-dark, #7EA66B)" />
                     </g>
                     <g>
                       <rect x="238" y="350" width="10" height="86" rx="4" fill="#B67A48" />
-                      <circle cx="243" cy="326" r="32" fill="#8FAF7A" />
-                      <circle cx="222" cy="346" r="20" fill="#7EA66B" />
-                      <circle cx="268" cy="344" r="21" fill="#8FAF7A" />
+                      <circle cx="243" cy="326" r="32" fill="var(--scene-leaf, #8FAF7A)" />
+                      <circle cx="222" cy="346" r="20" fill="var(--scene-leaf-dark, #7EA66B)" />
+                      <circle cx="268" cy="344" r="21" fill="var(--scene-leaf, #8FAF7A)" />
                     </g>
                     <g>
                       <rect x="484" y="356" width="10" height="80" rx="4" fill="#B67A48" />
-                      <circle cx="489" cy="332" r="34" fill="#8FAF7A" />
-                      <circle cx="467" cy="350" r="22" fill="#7EA66B" />
-                      <circle cx="514" cy="348" r="22" fill="#8FAF7A" />
+                      <circle cx="489" cy="332" r="34" fill="var(--scene-leaf, #8FAF7A)" />
+                      <circle cx="467" cy="350" r="22" fill="var(--scene-leaf-dark, #7EA66B)" />
+                      <circle cx="514" cy="348" r="22" fill="var(--scene-leaf, #8FAF7A)" />
                     </g>
                     <g>
                       <rect x="128" y="300" width="6" height="136" fill="#6D6358" />
@@ -195,19 +206,19 @@
                   </g>
 
                   <g :id="ids.groundDashes">
-                    <rect x="24" y="490" width="70" height="7" rx="3.5" fill="#DFB78B" />
-                    <rect x="144" y="490" width="70" height="7" rx="3.5" fill="#DFB78B" />
-                    <rect x="264" y="490" width="70" height="7" rx="3.5" fill="#DFB78B" />
-                    <rect x="384" y="490" width="70" height="7" rx="3.5" fill="#DFB78B" />
-                    <rect x="504" y="490" width="70" height="7" rx="3.5" fill="#DFB78B" />
+                    <rect x="24" y="490" width="70" height="7" rx="3.5" fill="var(--scene-ground-line, #DFB78B)" />
+                    <rect x="144" y="490" width="70" height="7" rx="3.5" fill="var(--scene-ground-line, #DFB78B)" />
+                    <rect x="264" y="490" width="70" height="7" rx="3.5" fill="var(--scene-ground-line, #DFB78B)" />
+                    <rect x="384" y="490" width="70" height="7" rx="3.5" fill="var(--scene-ground-line, #DFB78B)" />
+                    <rect x="504" y="490" width="70" height="7" rx="3.5" fill="var(--scene-ground-line, #DFB78B)" />
                   </g>
                 </defs>
 
                 <g :clip-path="`url(#${ids.clip})`">
-                  <rect width="1440" height="900" fill="#FFF1E2" />
+                  <rect width="1440" height="900" fill="var(--scene-sky, #FFF1E2)" />
 
                   <!-- open sky and clouds -->
-                  <g class="cloud-layer" fill="#FFF8F1" opacity=".92" aria-hidden="true">
+                  <g class="cloud-layer" fill="var(--scene-cloud, #FFF8F1)" opacity=".92" aria-hidden="true">
                     <g transform="translate(150 150)">
                       <ellipse cx="0" cy="0" rx="112" ry="31" />
                       <ellipse cx="-52" cy="-19" rx="64" ry="35" />
@@ -242,14 +253,14 @@
                       <use :href="`#${ids.mid}`" x="600" />
                       <use :href="`#${ids.mid}`" x="1200" />
                     </g>
-                    <rect x="0" y="436" width="1800" height="124" fill="#F6E2C8" />
-                    <rect x="0" y="436" width="1800" height="5" fill="#E9C9A6" />
+                    <rect x="0" y="436" width="1800" height="124" fill="var(--scene-ground, #F6E2C8)" />
+                    <rect x="0" y="436" width="1800" height="5" fill="var(--scene-ground-edge, #E9C9A6)" />
                     <g :transform="`translate(${groundShift} 0)`">
                       <use :href="`#${ids.groundDashes}`" />
                       <use :href="`#${ids.groundDashes}`" x="600" />
                       <use :href="`#${ids.groundDashes}`" x="1200" />
                     </g>
-                    <line x1="0" y1="449" x2="1800" y2="449" stroke="#DFB78B" stroke-width="5" stroke-dasharray="70 50" opacity=".8" />
+                    <line x1="0" y1="449" x2="1800" y2="449" stroke="var(--scene-ground-line, #DFB78B)" stroke-width="5" stroke-dasharray="70 50" opacity=".8" />
                   </g>
 
                   <!-- foreground story stage -->
@@ -273,15 +284,27 @@
                   <!-- Human figures adapted from Humaaans by Pablo Stanley (CC0) -->
                   <!-- pickup point: scrolls away during the run -->
                   <g :transform="`translate(${pickupX} 0)`">
+                    <ellipse cx="100" cy="338" rx="180" ry="168" fill="url(#errandr-hero-pickup-glow)" />
                     <rect x="18" y="224" width="10" height="212" fill="#A8673B" />
                     <rect x="172" y="224" width="10" height="212" fill="#A8673B" />
                     <path d="M0 198 200 198 214 224 -14 224Z" fill="#FFF8F1" />
-                    <path d="M0 198 28 198 20 224 -14 224Z" fill="#FF5B18" />
-                    <path d="M56 198 84 198 76 224 48 224Z" fill="#FF5B18" />
-                    <path d="M112 198 140 198 132 224 104 224Z" fill="#FF5B18" />
-                    <path d="M168 198 196 198 188 224 160 224Z" fill="#FF5B18" />
-                    <rect x="42" y="168" width="126" height="28" rx="6" fill="#FFF8F1" stroke="#E6D8C8" />
+                    <path d="M0 198 28 198 20 224 -14 224Z" fill="var(--scene-accent, #FF5B18)" />
+                    <path d="M56 198 84 198 76 224 48 224Z" fill="var(--scene-accent, #FF5B18)" />
+                    <path d="M112 198 140 198 132 224 104 224Z" fill="var(--scene-accent, #FF5B18)" />
+                    <path d="M168 198 196 198 188 224 160 224Z" fill="var(--scene-accent, #FF5B18)" />
+                    <rect x="42" y="168" width="126" height="28" rx="6" fill="#FFF8F1" stroke="var(--scene-accent, #E6D8C8)" />
                     <text x="105" y="187" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="700" fill="#1C1511">{{ pickupPoint.sign }}</text>
+
+                    <!-- pickup environment token -->
+                    <g class="scene-emblem pickup-emblem" :transform="`translate(105 128)`">
+                      <g class="scene-emblem-bob">
+                        <circle cx="2" cy="3" r="27" fill="#000" opacity=".08" />
+                        <circle r="27" fill="#FFF8F1" stroke-width="3" class="scene-emblem-ring" />
+                        <g transform="translate(-15 -15)">
+                          <component :is="pickupLook.icon" width="30" height="30" :stroke-width="2.4" class="scene-emblem-icon" aria-hidden="true" />
+                        </g>
+                      </g>
+                    </g>
 
                     <!-- vendor at the counter (Humaaans, CC0) -->
                     <image href="/humaaans/vendor.svg" x="27.5" y="220" width="171" height="216" />
@@ -296,10 +319,22 @@
 
                   <!-- campus drop-off building: scrolls in and stops at the end -->
                   <g :transform="`translate(${dropoffX} 0)`">
+                    <ellipse cx="132" cy="328" rx="210" ry="188" fill="url(#errandr-hero-destination-glow)" />
                     <rect x="10" y="214" width="244" height="222" rx="6" fill="#F8E9D8" />
-                    <rect x="4" y="202" width="256" height="16" rx="4" fill="#EED1B2" />
-                    <rect x="67" y="228" width="130" height="26" rx="6" fill="#FFF8F1" stroke="#E6D8C8" />
+                    <rect x="4" y="202" width="256" height="16" rx="4" fill="var(--scene-roof, #EED1B2)" />
+                    <rect x="67" y="228" width="130" height="26" rx="6" fill="#FFF8F1" stroke="var(--scene-destination-accent, #E6D8C8)" />
                     <text x="132" y="246" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700" fill="#1C1511">{{ destination.sign }}</text>
+
+                    <!-- destination environment token -->
+                    <g class="scene-emblem destination-emblem" :transform="`translate(132 170)`">
+                      <g class="scene-emblem-bob">
+                        <circle cx="2" cy="3" r="27" fill="#000" opacity=".08" />
+                        <circle r="27" fill="#FFF8F1" stroke-width="3" class="scene-emblem-ring" />
+                        <g transform="translate(-15 -15)">
+                          <component :is="destinationLook.icon" width="30" height="30" :stroke-width="2.4" class="scene-emblem-icon" aria-hidden="true" />
+                        </g>
+                      </g>
+                    </g>
                     <rect x="36" y="282" width="40" height="36" rx="4" fill="#FFF8F1" stroke="#E6D8C8" />
                     <rect x="188" y="282" width="40" height="36" rx="4" fill="#FFF8F1" stroke="#E6D8C8" />
                     <rect x="98" y="256" width="74" height="180" rx="6" fill="#B67A48" />
@@ -329,7 +364,7 @@
                   <g :transform="`translate(${bag.x} ${bag.y}) rotate(${bag.rot})`">
                     <path d="M-13 -25C-13 -43 13 -43 13 -25" fill="none" stroke="#B67A48" stroke-width="4" stroke-linecap="round" />
                     <rect x="-21" y="-27" width="42" height="52" rx="5" fill="#D9A66B" />
-                    <rect x="-12" y="-10" width="24" height="19" rx="4" fill="#FF5B18" />
+                    <rect x="-12" y="-10" width="24" height="19" rx="4" fill="var(--scene-accent, #FF5B18)" />
                     <g v-if="orderType === 'food'" transform="translate(0 0)" fill="none" stroke="#FFF8F1" stroke-width="2.2" stroke-linecap="round">
                       <path d="M-7 0h14l-2 6H-5Z" />
                       <path d="M-4 4h8M-3 -3c0-2 2-2 2 0M2 -3c0-2 2-2 2 0" />
@@ -436,7 +471,12 @@
               ></button>
             </div>
 
-            <div class="scene-chip" aria-live="polite">{{ chipText }}</div>
+            <div class="scene-chip" aria-live="polite">
+              <span class="scene-chip-text">{{ chipText }}</span>
+              <span class="scene-chip-pips" aria-hidden="true">
+                <span v-for="step in 4" :key="step" :class="{ done: questStep >= step }"></span>
+              </span>
+            </div>
             <div v-if="tooltipText" class="scene-tooltip" :class="`tip-${activeTip}`" role="tooltip">{{ tooltipText }}</div>
           </div>
 
@@ -451,7 +491,14 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { onClickOutside } from '@vueuse/core'
-import { ArrowRight, Search } from 'lucide-vue-next'
+import {
+  ArrowRight, Search,
+  ShoppingCart, ShoppingBag, Store, Utensils, Soup, Salad, Warehouse,
+  Pill, BookOpen, Package, Printer, Shirt, Sandwich, ShoppingBasket,
+  Building2, DoorOpen, Drumstick,
+  GraduationCap, Briefcase, Users, FlaskConical, Laptop, Dumbbell,
+  HeartPulse, Church, MoonStar, Ticket, Clapperboard, Car, Sprout, Home,
+} from 'lucide-vue-next'
 
 type OrderType = 'food' | 'parcel' | 'groceries' | 'print'
 type HeroMessage = {
@@ -553,6 +600,93 @@ const pickupPoints: Array<{ name: string; sign: string; orderType: OrderType }> 
 const pickupIndex = ref(0)
 const pickupPoint = computed(() => pickupPoints[pickupIndex.value % pickupPoints.length])
 
+/** The environment look for pickup and destination edge cases. */
+const pickupLooks: Record<string, { icon: any; accent: string }> = {
+  SUPERMARKET: { icon: ShoppingCart, accent: '#2F9E6A' },
+  MALL: { icon: ShoppingBag, accent: '#0891B2' },
+  'CAMPUS KIOSK': { icon: Store, accent: '#F97316' },
+  CANTEEN: { icon: Utensils, accent: '#E08A12' },
+  RESTAURANT: { icon: Soup, accent: '#E4572E' },
+  'GROCERY STORE': { icon: Salad, accent: '#4D9A3A' },
+  'MINI-MART': { icon: Warehouse, accent: '#8B5CF6' },
+  PHARMACY: { icon: Pill, accent: '#E11D48' },
+  BOOKSHOP: { icon: BookOpen, accent: '#C18416' },
+  'PARCEL HUB': { icon: Package, accent: '#3B6CE0' },
+  'PRINT SHOP': { icon: Printer, accent: '#7C4DDB' },
+  BOUTIQUE: { icon: Shirt, accent: '#DB2777' },
+  'FOOD COURT': { icon: Sandwich, accent: '#EA7C1F' },
+  MARKET: { icon: ShoppingBasket, accent: '#25A244' },
+  PLAZA: { icon: Building2, accent: '#0E7490' },
+  'DEPT. STORE': { icon: Store, accent: '#4F46E5' },
+  'CAMPUS GATE': { icon: DoorOpen, accent: '#64748B' },
+  'STREET VENDOR': { icon: Drumstick, accent: '#D97706' },
+}
+
+const destinationLooks: Record<string, { icon: any; accent: string }> = {
+  'LECTURE HALL': { icon: GraduationCap, accent: '#4F46E5' },
+  LIBRARY: { icon: BookOpen, accent: '#C18416' },
+  'DEPT. OFFICE': { icon: Briefcase, accent: '#0F766E' },
+  'STUDENT UNION': { icon: Users, accent: '#DB2777' },
+  LABORATORY: { icon: FlaskConical, accent: '#0891B2' },
+  'ICT CENTRE': { icon: Laptop, accent: '#2563EB' },
+  'ADMIN BLOCK': { icon: Building2, accent: '#475569' },
+  SPORTS: { icon: Dumbbell, accent: '#059669' },
+  'HEALTH CENTRE': { icon: HeartPulse, accent: '#E11D48' },
+  CHAPEL: { icon: Church, accent: '#B45309' },
+  MOSQUE: { icon: MoonStar, accent: '#15803D' },
+  CAFETERIA: { icon: Utensils, accent: '#F97316' },
+  'FACULTY OFFICE': { icon: Briefcase, accent: '#1D4ED8' },
+  AUDITORIUM: { icon: Ticket, accent: '#8B5CF6' },
+  BOOKSHOP: { icon: BookOpen, accent: '#C18416' },
+  STUDIO: { icon: Clapperboard, accent: '#C026D3' },
+  'CAR PARK': { icon: Car, accent: '#64748B' },
+  'CAMPUS FARM': { icon: Sprout, accent: '#65A30D' },
+  'MAIN GATE': { icon: DoorOpen, accent: '#64748B' },
+  HOSTEL: { icon: Home, accent: '#A16207' },
+}
+
+const pickupLook = computed(() => pickupLooks[pickupPoint.value.sign] || { icon: Store, accent: '#F97316' })
+const destinationLook = computed(() => destinationLooks[destination.value.sign] || { icon: GraduationCap, accent: '#4F46E5' })
+
+/** The backdrop palette changes with the errand kind. */
+const sceneOrderThemes: Record<OrderType, {
+  sky: string; ground: string; groundEdge: string; line: string;
+  far: string; roof: string; window: string; leaf: string; leafDark: string; cloud: string;
+}> = {
+  food: {
+    sky: '#FFF3E6', ground: '#F6E2C8', groundEdge: '#E9C9A6', line: '#DFB78B',
+    far: '#F4DFC9', roof: '#EED1B2', window: '#E7C6A7', leaf: '#8FAF7A', leafDark: '#7EA66B', cloud: '#FFF8F1',
+  },
+  groceries: {
+    sky: '#F0F8EE', ground: '#DDEBD9', groundEdge: '#CDE2C9', line: '#AFC9A9',
+    far: '#DDEDD8', roof: '#C9E2C4', window: '#B9D7B3', leaf: '#6FA85F', leafDark: '#5E9652', cloud: '#FBFEF7',
+  },
+  parcel: {
+    sky: '#EEF4FF', ground: '#DCE5F8', groundEdge: '#C9D6F0', line: '#A9BCE3',
+    far: '#DDE5F6', roof: '#C9D5F0', window: '#B7C7E9', leaf: '#7895C8', leafDark: '#6684B9', cloud: '#FBFCFF',
+  },
+  print: {
+    sky: '#F6F1FF', ground: '#E8E0F8', groundEdge: '#D7CCF0', line: '#B9A9E3',
+    far: '#E5DCF6', roof: '#D4C6EF', window: '#C3B2E7', leaf: '#9D8BC9', leafDark: '#8875B8', cloud: '#FEFBFF',
+  },
+}
+
+const sceneOrder = computed(() => sceneOrderThemes[pickupPoint.value.orderType] || sceneOrderThemes.food)
+const sceneThemeStyle = computed<Record<string, string>>(() => ({
+  '--scene-sky': sceneOrder.value.sky,
+  '--scene-ground': sceneOrder.value.ground,
+  '--scene-ground-edge': sceneOrder.value.groundEdge,
+  '--scene-ground-line': sceneOrder.value.line,
+  '--scene-far': sceneOrder.value.far,
+  '--scene-roof': sceneOrder.value.roof,
+  '--scene-window': sceneOrder.value.window,
+  '--scene-leaf': sceneOrder.value.leaf,
+  '--scene-leaf-dark': sceneOrder.value.leafDark,
+  '--scene-cloud': sceneOrder.value.cloud,
+  '--scene-accent': pickupLook.value.accent,
+  '--scene-destination-accent': destinationLook.value.accent,
+}))
+
 /** Timeline breakpoints. */
 const PICKUP_END = 0.22
 const RUN_END = 0.62
@@ -646,6 +780,8 @@ const stage = computed<Stage>(() => {
   return 'delivered'
 })
 
+const questStep = computed(() => ({ idle: 0, pickup: 1, running: 2, handover: 3, delivered: 4 }[stage.value] || 0))
+
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v))
 const lerp = (a: number, b: number, p: number) => a + (b - a) * p
 const easeInOutCubic = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2)
@@ -680,7 +816,8 @@ const bag = computed(() => {
   const vendorHand = { x: 172, y: 316 }
   const ninjaHand = { x: 236, y: 321 }
   const ninjaHandover = { x: 300, y: GROUND_Y - 108 }
-  const customerHand = { x: 430, y: GROUND_Y - 82 }
+  // The bag is tilted 8° at hand-off; aim its handle top at the customer's hand.
+  const customerHand = { x: 405, y: GROUND_Y - 90.4 + customerBob.value }
 
   if (t.value < PICKUP_END) {
     const p = clamp01(t.value / PICKUP_END)
@@ -1549,6 +1686,9 @@ onBeforeUnmount(() => {
   left: 16px;
   top: 16px;
   z-index: 7;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   max-width: calc(100% - 180px);
   padding: 7px 12px;
   border: 1px solid #E6D8C8;
@@ -1561,6 +1701,65 @@ onBeforeUnmount(() => {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.scene-chip-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scene-chip-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+}
+
+.scene-chip-pips > span {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(28, 21, 17, 0.16);
+  transition: background 0.25s ease, transform 0.25s ease;
+}
+
+.scene-chip-pips > span.done {
+  background: var(--scene-accent, #FF5B18);
+  transform: scale(1.1);
+}
+
+/* Environment emblems give each pickup/destination edge case its own identity. */
+.scene-emblem-bob {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: emblem-bob 2.8s ease-in-out infinite;
+}
+
+.destination-emblem .scene-emblem-bob {
+  animation-delay: -1.1s;
+}
+
+.pickup-emblem .scene-emblem-ring {
+  stroke: var(--scene-accent, #FF5B18);
+}
+
+.destination-emblem .scene-emblem-ring {
+  stroke: var(--scene-destination-accent, #3B6CE0);
+}
+
+.pickup-emblem .scene-emblem-icon {
+  color: var(--scene-accent, #FF5B18);
+}
+
+.destination-emblem .scene-emblem-icon {
+  color: var(--scene-destination-accent, #3B6CE0);
+}
+
+@keyframes emblem-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
 }
 
 .delivery-banner {
@@ -2285,6 +2484,7 @@ onBeforeUnmount(() => {
   .xp-float,
   .level-up-banner,
   .ninja-jump.is-jumping,
+  .scene-emblem-bob,
   .sparkle {
     animation: none !important;
   }
@@ -2370,7 +2570,8 @@ onBeforeUnmount(() => {
   aspect-ratio: auto;
   border: 0;
   border-radius: 0;
-  background: #FFF1E2;
+  background: var(--scene-sky, #FFF1E2);
+  transition: background-color 0.4s ease;
 }
 
 .scene-svg {
