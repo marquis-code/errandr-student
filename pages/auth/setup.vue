@@ -65,14 +65,6 @@
           </label>
           
           <label class="flex items-center gap-4 p-4 border border-gray-50 rounded-xl hover:bg-gray-50 cursor-pointer transition-colors">
-            <input type="checkbox" v-model="form.preferences.smsNotifications" class="w-5 h-5 accent-[#FF5C1A] rounded border-gray-300" />
-            <div class="flex-1">
-              <p class="font-bold text-gray-900">SMS Notifications</p>
-              <p class="text-sm text-gray-500">Get text messages when your order arrives</p>
-            </div>
-          </label>
-
-          <label class="flex items-center gap-4 p-4 border border-gray-50 rounded-xl hover:bg-gray-50 cursor-pointer transition-colors">
             <input type="checkbox" v-model="form.preferences.marketingPromos" class="w-5 h-5 accent-[#FF5C1A] rounded border-gray-300" />
             <div class="flex-1">
               <p class="font-bold text-gray-900">Promotions & Offers</p>
@@ -101,9 +93,8 @@
               <span class="text-gray-500 text-sm block mb-1">Active Notifications</span>
               <div class="flex gap-2 flex-wrap">
                 <span v-if="form.preferences.emailNotifications" class="px-2 py-1 bg-[#FF5C1A]/10 text-[#FF5C1A] text-sm font-bold rounded-md">Email</span>
-                <span v-if="form.preferences.smsNotifications" class="px-2 py-1 bg-[#FF5C1A]/10 text-[#FF5C1A] text-sm font-bold rounded-md">SMS</span>
                 <span v-if="form.preferences.marketingPromos" class="px-2 py-1 bg-[#FF5C1A]/10 text-[#FF5C1A] text-sm font-bold rounded-md">Promos</span>
-                <span v-if="!form.preferences.emailNotifications && !form.preferences.smsNotifications && !form.preferences.marketingPromos" class="text-gray-400 text-sm font-medium">None selected</span>
+                <span v-if="!form.preferences.emailNotifications && !form.preferences.marketingPromos" class="text-gray-400 text-sm font-medium">None selected</span>
               </div>
             </div>
           </div>
@@ -154,7 +145,6 @@ const form = reactive({
   dateOfBirth: '',
   preferences: {
     emailNotifications: true,
-    smsNotifications: true,
     pushNotifications: true,
     marketingPromos: true
   }

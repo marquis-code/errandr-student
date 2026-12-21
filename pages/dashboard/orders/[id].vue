@@ -110,15 +110,6 @@
                        <Copy class="w-3.5 h-3.5" />
                        <span>Copy Code</span>
                      </button>
-
-                     <button 
-                       @click="resendPinSms"
-                       :disabled="isResendingPin"
-                       class="flex-1 sm:flex-initial px-4 py-2.5 bg-[#FF5C1A] hover:bg-[#e6511a] active:scale-95 text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 shadow-sm disabled:opacity-50"
-                     >
-                       <Loader2 v-if="isResendingPin" class="w-3.5 h-3.5 animate-spin" />
-                       <span v-else>📲 SMS to Phone</span>
-                     </button>
                    </div>
                  </div>
                </div>
@@ -2265,27 +2256,7 @@ const copyVerificationCode = async () => {
   }
 };
 
-const isResendingPin = ref(false);
-const resendPinSms = async () => {
-  if (!order.value?._id || isResendingPin.value) return;
-  isResendingPin.value = true;
-  try {
-    await api.post(`/orders/${order.value._id}/resend-delivery-pin`);
-    showToast({
-      title: 'PIN Sent!',
-      message: 'Your 4-digit Delivery PIN has been sent to your phone via SMS.',
-      toastType: 'success'
-    });
-  } catch (e: any) {
-    showToast({
-      title: 'Notice',
-      message: e?.response?.data?.message || 'Could not send SMS. Please view the code directly on this screen.',
-      toastType: 'info'
-    });
-  } finally {
-    isResendingPin.value = false;
-  }
-};
+;
 
 const showArrivalModal = ref(false);
 const hasSeenArrivalModal = ref(false);

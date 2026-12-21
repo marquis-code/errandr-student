@@ -27,7 +27,6 @@ interface User {
   preferences?: {
     emailNotifications: boolean;
     pushNotifications: boolean;
-    smsNotifications: boolean;
     marketingPromos: boolean;
   };
 }

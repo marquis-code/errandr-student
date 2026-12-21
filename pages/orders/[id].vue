@@ -170,15 +170,6 @@
  <Copy class="w-3.5 h-3.5" />
  <span>Copy Code</span>
  </button>
-
- <button 
- @click="resendPinSms"
- :disabled="isResendingPin"
- class="flex-1 sm:flex-initial px-4 py-2.5 bg-[#FF5C1A] hover:bg-[#e6511a] active:scale-95 text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 shadow-sm disabled:opacity-50"
- >
- <Loader2 v-if="isResendingPin" class="w-3.5 h-3.5 animate-spin" />
- <span v-else>📲 SMS to Phone</span>
- </button>
  </div>
  </div>
  </div>
@@ -877,16 +868,7 @@
      <div class="flex flex-col gap-2 w-full">
        <button @click="copyVerificationCodeAndClose" class="w-full h-12 rounded-xl bg-[#FF5C1A] text-white font-bold flex items-center justify-center gap-2 hover:bg-[#e6511a] transition-colors shadow-lg shadow-[#FF5C1A]/20">
          <ShieldCheck class="w-4 h-4" /> Copy Code
-       </button>
-       <button 
-         @click="resendPinSms"
-         :disabled="isResendingPin"
-         class="w-full h-11 rounded-xl bg-gray-100 text-gray-800 font-bold flex items-center justify-center gap-2 hover:bg-gray-200 transition-colors disabled:opacity-50 text-xs"
-       >
-         <Loader2 v-if="isResendingPin" class="w-3.5 h-3.5 animate-spin" />
-         <span v-else>📲 SMS Code to My Phone</span>
-       </button>
-     </div>
+       </button>     </div>
    </div>
  </div>
 
@@ -1475,43 +1457,7 @@ watch(() => order.value?.status, (newStatus) => {
 // ── Verification PIN Arrival Modal ──
 const showArrivalModal = ref(false);
 const hasSeenArrivalModal = ref(false);
-const isResendingPin = ref(false);
-
-const closeArrivalModal = () => {
-  showArrivalModal.value = false;
-  hasSeenArrivalModal.value = true;
-};
-
-const copyVerificationCode = async () => {
-  if (!order.value?.deliveryPin) return;
-  try {
-    await navigator.clipboard.writeText(order.value.deliveryPin);
-    showToast({ title: 'Copied!', message: 'Verification code copied to clipboard.', toastType: 'success' });
-  } catch (err) {
-    showToast({ title: 'Failed', message: 'Could not copy code.', toastType: 'error' });
-  }
-};
-
-const copyVerificationCodeAndClose = async () => {
-  await copyVerificationCode();
-  closeArrivalModal();
-};
-
-const resendPinSms = async () => {
-  if (!order.value?._id) return;
-  isResendingPin.value = true;
-  try {
-    const res = await api.post(`/orders/${order.value._id}/resend-delivery-pin`);
-    if (res?.data?.deliveryPin) {
-      order.value.deliveryPin = res.data.deliveryPin;
-    }
-    showToast({ title: 'PIN Sent!', message: 'Delivery PIN sent to your phone via SMS.', toastType: 'success' });
-  } catch (err: any) {
-    showToast({ title: 'Notice', message: err?.response?.data?.message || 'Could not send SMS PIN right now.', toastType: 'info' });
-  } finally {
-    isResendingPin.value = false;
-  }
-};
+;
 
 watch(() => order.value?.status, (newStatus) => {
   if ((newStatus === 'in_transit' || newStatus === 'picked_up') && !hasSeenArrivalModal.value) {
