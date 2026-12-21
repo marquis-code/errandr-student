@@ -1815,7 +1815,7 @@
                       type="button"
                       class="pick-item"
                       :class="{ on: selectedPacks[vendorId]?.name === packOption.name }"
-                      @click="selectedPacks[vendorId] = packOption; openPack = ''"
+                      @click="choosePack(vendorId, packOption); openPack = ''"
                     >
                       <span>{{ packOption.name }} · ₦{{ Number(packOption.price || 0).toLocaleString() }}</span>
                       <Check v-if="selectedPacks[vendorId]?.name === packOption.name" class="w-4 h-4" aria-hidden="true" />
@@ -3388,6 +3388,33 @@ const computedTotalDeliveryFee = computed(() => {
   return isDormDelivery.value ? Math.round(total * 0.5) : Math.round(total);
 });
 
+const resolveVendorPackPrice = (vId: string, vendorMeta: any, pack?: any) => {
+  const activePacks = (vendorMeta?.packs || []).filter((p: any) => p && p.isActive !== false);
+  const chosen = selectedPacks.value[vId];
+  const findByName = (name?: string) => {
+    if (!name) return null;
+    const needle = String(name).trim().toLowerCase();
+    return activePacks.find((p: any) => String(p?.name || '').trim().toLowerCase() === needle) || null;
+  };
+  const matched = findByName(pack?.packType?.name) || findByName(pack?.name) || findByName(chosen?.name);
+  const price = Number(
+    matched?.price ??
+    pack?.packType?.price ??
+    chosen?.price ??
+    activePacks[0]?.price ??
+    vendorMeta?.packagingFee ??
+    0,
+  );
+  return Math.max(0, Math.round(price));
+};
+
+const getPackContainerFee = (vId: string, vendorMeta: any, items: any[], pack?: any) => {
+  if (!Array.isArray(items) || items.length === 0) return 0;
+  if (items.every((i: any) => String(i.name || '').toLowerCase().includes('motee chip'))) return 0;
+  if (items.some((i: any) => i.isPackagingFeeIncluded === true)) return 0;
+  return resolveVendorPackPrice(vId, vendorMeta, pack);
+};
+
 const getVendorPackagingFee = (vId: string, stats: any, vendorMeta: any) => {
   /*
    * A pharmacy does not sell packaging — its medicines come in the manufacturer's box.
@@ -3395,30 +3422,22 @@ const getVendorPackagingFee = (vId: string, stats: any, vendorMeta: any) => {
   const kind = String(vendorMeta?.vendorType || vendorMeta?.category || '').toLowerCase();
   if (kind === 'pharmacy') return 0;
 
-  const cartItems: any[] = (stats?.packs || []).flatMap((p: any) => p.items || []);
-
-  // A pack of chips needs no packaging.
-  if (cartItems.length && cartItems.every((i: any) => String(i.name || '').toLowerCase().includes('motee chip'))) {
-    return 0;
+  if (groupOrder.value) {
+    const participantPacks = (groupOrder.value.participants || [])
+      .map((p: any) => (p.items || []).filter((i: any) => String(i?.vendorId?._id || i?.vendorId || '') === String(vId)))
+      .filter((items: any[]) => items.length > 0);
+    if (participantPacks.length > 0) {
+      return participantPacks.reduce((sum: number, items: any[]) => sum + getPackContainerFee(vId, vendorMeta, items), 0);
+    }
   }
 
-  // If the vendor already builds packaging into the item price, charging again would double-bill.
-  if (cartItems.some((i: any) => i.isPackagingFeeIncluded === true)) {
-    return 0;
-  }
+  const nonEmptyPacks = (stats?.packs || []).filter((p: any) => Array.isArray(p?.items) && p.items.length > 0);
+  if (!nonEmptyPacks.length) return 0;
 
-  /*
-   * One packaging charge per store, taken from the pack the customer actually chose.
-   *
-   * This used to sum `pack.packType.price` once per internal pack group, so the number depended on how the cart happened to be split and a selected pack could be missed
-   * entirely — the label said "Big Pack · ₦200" while the total ignored it. The chosen pack is now the single source of truth, with the vendor's first active pack and
-   * then the vendor's default fee as fallbacks, so a choice always reaches the total.
-   */
-  const chosen = selectedPacks.value[vId];
-  const activePacks = (vendorMeta?.packs || []).filter((p: any) => p && p.isActive !== false);
-  const price = Number(chosen?.price ?? activePacks[0]?.price ?? vendorMeta?.packagingFee ?? 0);
-
-  return Math.max(0, Math.round(price));
+  return nonEmptyPacks.reduce(
+    (sum: number, pack: any) => sum + getPackContainerFee(vId, vendorMeta, pack.items || [], pack),
+    0,
+  );
 };
 
 const computedTotalPackagingFee = computed(() => {
