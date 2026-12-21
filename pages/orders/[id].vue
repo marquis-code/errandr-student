@@ -924,6 +924,11 @@ import { useRoute, useRouter } from '#imports';
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
 import { orders_api } from '@/api_factory/modules/orders';
 import OrderChat from '@/components/core/OrderChat.vue';
+
+definePageMeta({
+  // A new order id is a new page, never the previous order's chat/state.
+  key: route => route.path,
+});
 import OrderTimeline from '@/components/orders/OrderTimeline.vue';
 import OrderShareButton from '@/components/orders/OrderShareButton.vue';
 import UiModal from '@/components/ui/UiModal.vue';
@@ -1639,6 +1644,36 @@ watch(order, () => {
     clearInterval(reconciliationInterval);
   }
 });
+
+/*
+ * Defence in depth for order-to-order navigation: drop the old chat and order
+ * before fetching the new one, so a reused page can never show old bubbles.
+ */
+watch(
+  () => route.params.id,
+  async (newId, oldId) => {
+    if (!newId || newId === oldId) return;
+    isChatOpen.value = false;
+    chatReceiverId.value = '';
+    chatReceiverName.value = '';
+    chatReceiverAvatar.value = '';
+    showSupportModal.value = false;
+    showPostDeliveryModal.value = false;
+    isDelayed.value = false;
+    order.value = null;
+    clearTimeout(supportTimer);
+    try {
+      await fetchOrder();
+      setupSupportTimer();
+      if (order.value?.erranderLocation?.coordinates) {
+        erranderLocation.value = order.value.erranderLocation.coordinates;
+      }
+      checkAutoOpenChat();
+    } catch (e) {
+      console.error('Failed to load the new order after route change', e);
+    }
+  },
+);
 
 
 const formatDate = (dateStr: string) => {

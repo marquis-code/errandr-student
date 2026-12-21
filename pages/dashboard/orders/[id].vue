@@ -1278,7 +1278,10 @@ import OrderShareButton from '@/components/orders/OrderShareButton.vue';
 import MapboxMap from '@/components/ui/MapboxMap.vue';
 
 definePageMeta({
-  layout: 'student'
+  layout: 'student',
+  // Order pages must remount for a different order. Without this the dashboard
+  // reused the old component and kept the previous order and chat on screen.
+  key: route => route.path
 })
 
 const route = useRoute();
@@ -2312,6 +2315,39 @@ onBeforeUnmount(() => {
   }
   clearTimeout(pingBannerTimeout);
 });
+
+/*
+ * Navigating between two dashboard orders may reuse this page component.
+ * Clear the previous order and its chat immediately, then load the new one.
+ * The page key above is the primary fix; this guard keeps the data layer safe
+ * even if a router transition does not remount the page.
+ */
+watch(
+  () => route.params.id,
+  async (newId, oldId) => {
+    if (!newId || newId === oldId) return;
+    isChatOpen.value = false;
+    chatReceiverId.value = '';
+    chatReceiverName.value = '';
+    chatReceiverAvatar.value = '';
+    isDelayed.value = false;
+    showSupportModal.value = false;
+    showPostDeliveryModal.value = false;
+    showCancelOrderModal.value = false;
+    order.value = null;
+    clearTimeout(supportTimer);
+    try {
+      await fetchOrder();
+      setupSupportTimer();
+      if (order.value?.erranderLocation?.coordinates) {
+        erranderLocation.value = order.value.erranderLocation.coordinates;
+      }
+      checkAutoOpenChat();
+    } catch (e) {
+      console.error('Failed to load the new order after route change', e);
+    }
+  },
+);
 
 // Order Tracking Stepper Logic
 const CUSTOM_ERRAND_STEPS = [

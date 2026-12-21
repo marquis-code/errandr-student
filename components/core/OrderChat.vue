@@ -483,6 +483,25 @@ watch(messages, () => {
  scrollToBottom();
 }, { deep: true });
 
+// Thread switch safety net: the parent keys this component by order+receiver,
+// but a reused parent must still never leave the previous order's composer or
+// bubbles in place.
+watch(
+  () => [props.orderId, props.currentUserId, props.receiverId],
+  (next, previous) => {
+    const changed = next.some((value, index) => String(value ?? '') !== String(previous?.[index] ?? ''));
+    if (!changed) return;
+    newMsgText.value = '';
+    showEmojiPicker.value = false;
+    replyingTo.value = null;
+    if (props.isOpen) {
+      setupListeners();
+      fetchMessages();
+      scrollToBottom();
+    }
+  },
+);
+
 onMounted(() => {
  if (props.isOpen) {
  setupListeners();
