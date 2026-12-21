@@ -6,6 +6,7 @@ interface Toast {
   message: string
   type: 'success' | 'error' | 'warning' | 'info' | 'notification'
   action?: () => void
+  duration: number
 }
 
 const toasts = ref<Toast[]>([])
@@ -26,6 +27,7 @@ export const useToast = () => {
     type: 'success' | 'error' | 'warning' | 'info' | 'notification' = 'success',
     action?: () => void,
     title?: string,
+    duration = 5000,
   ) => {
     // Only one error on screen at a time.
     //
@@ -41,7 +43,7 @@ export const useToast = () => {
     if (duplicate) return
 
     const id = counter++
-    toasts.value.push({ id, title, message, type, action })
+    toasts.value.push({ id, title, message, type, action, duration })
 
     // Drop the oldest rather than growing without limit.
     if (toasts.value.length > MAX_VISIBLE) {
@@ -51,7 +53,7 @@ export const useToast = () => {
     if (process.client) {
       window.setTimeout(() => {
         removeToast(id)
-      }, 5000)
+      }, duration)
     }
   }
 

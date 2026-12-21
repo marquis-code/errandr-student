@@ -15,10 +15,10 @@ export const useCustomToast = () => {
   const { showToast: _showToast } = useToast()
   
   const showToast = (options: ToastOptions) => {
-    const { title, message, toastType, action } = options
+    const { title, message, toastType, action, duration } = options
     
     // Pass title to the new _showToast signature
-    return _showToast(message, toastType, action, title)
+    return _showToast(message, toastType, action, title, duration)
   }
   
   return {
