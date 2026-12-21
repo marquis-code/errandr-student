@@ -25,7 +25,7 @@
           <NuxtLink to="/errands/custom">Errands</NuxtLink>
           <NuxtLink to="/dashboard/recurring-orders">Meal Autopilot</NuxtLink>
           <NuxtLink to="/market-pool">Declutter</NuxtLink>
-          <a href="https://decluttered.erranders.org" target="_blank" rel="noopener noreferrer">Student Barter</a>
+          <a href="https://decluttered.up.railway.app/" target="_blank" rel="noopener noreferrer">Student Barter</a>
         </div>
 
         <div class="footer-col">
