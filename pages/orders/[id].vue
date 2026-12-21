@@ -398,7 +398,7 @@
  </div>
 
  <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
- <div v-for="item in pack.items" :key="item.product" class="flex items-start gap-3 p-3 rounded-xl border border-gray-50 hover:bg-gray-50/50 transition-colors">
+ <div v-for="(item, iIdx) in pack.items" :key="item._id || `${item.product}-${iIdx}`" class="flex items-start gap-3 p-3 rounded-xl border border-gray-50 hover:bg-gray-50/50 transition-colors">
  <div class="w-12 h-12 rounded-lg overflow-hidden bg-gray-50 border border-gray-50 shrink-0">
  <img :src="item.image || '/placeholder-food.jpg'" class="w-full h-full object-cover" />
  </div>
@@ -428,7 +428,7 @@
  </div>
 
  <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-3">
- <div v-for="item in order.items" :key="item.product" class="flex items-start gap-3 p-3 rounded-xl border border-gray-50 hover:bg-gray-50/50 transition-colors">
+ <div v-for="(item, iIdx) in order.items" :key="item._id || `${item.product}-${iIdx}`" class="flex items-start gap-3 p-3 rounded-xl border border-gray-50 hover:bg-gray-50/50 transition-colors">
  <div class="w-12 h-12 rounded-lg overflow-hidden bg-gray-50 border border-gray-50 shrink-0">
  <img :src="item.image || '/placeholder-food.jpg'" class="w-full h-full object-cover" />
  </div>

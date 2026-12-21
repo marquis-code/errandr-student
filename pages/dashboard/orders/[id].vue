@@ -575,42 +575,76 @@
 
                 <!-- Receipt Summary -->
                 <div v-if="order.type !== 'custom_errand'" class="p-5 rounded-2xl border border-gray-50">
-                   <h4 class="text-[11px] font-bold text-gray-400 mb-4  uppercase flex items-center gap-1.5">
-                     <Utensils class="w-3.5 h-3.5" /> Receipt Summary
-                   </h4>
+                   <div class="flex items-center justify-between gap-2 mb-4">
+                     <h4 class="text-[11px] font-bold text-gray-400 uppercase flex items-center gap-1.5">
+                       <Utensils class="w-3.5 h-3.5" /> Receipt Summary
+                     </h4>
+                     <span v-if="order.packs?.length > 0" class="text-[10px] font-bold text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
+                       {{ order.packs.length }} {{ order.packs.length === 1 ? 'Pack' : 'Packs' }}
+                     </span>
+                   </div>
 
-                   <div class="space-y-3">
-                     <div v-for="item in order.items" :key="item._id" class="flex items-center justify-between gap-3">
-                       <div class="flex items-center gap-2.5">
-                         <div class="w-9 h-9 rounded-lg bg-gray-50 border border-gray-50 overflow-hidden shrink-0 relative">
-                           <img v-if="item.image" :src="item.image" class="w-full h-full object-cover" />
-                           <div v-else class="w-full h-full bg-gray-100 flex items-center justify-center"><Utensils class="w-4 h-4 text-gray-300" /></div>
+                   <div class="space-y-4">
+                     <div
+                       v-for="(section, sIdx) in receiptSections"
+                       :key="section.key"
+                       :class="section.isPack ? 'p-3.5 rounded-xl bg-gray-50/70 border border-gray-100 space-y-3' : 'space-y-3'"
+                     >
+                       <div v-if="section.isPack" class="flex items-center justify-between gap-2 pb-2 border-b border-gray-200/70">
+                         <div class="flex items-center gap-2 min-w-0 flex-wrap">
+                           <span class="px-2 py-0.5 rounded-md bg-gray-900 text-white text-[10px] font-bold shrink-0">
+                             Pack {{ section.number }}
+                           </span>
+                           <span v-if="section.packLabel" class="text-xs font-semibold text-gray-700 truncate">
+                             {{ section.packLabel }}
+                           </span>
+                           <span v-if="section.storeName" class="text-[10px] font-semibold text-[#FF5C1A] bg-orange-50 px-1.5 py-0.5 rounded truncate">
+                             {{ section.storeName }}
+                           </span>
                          </div>
-                         <div>
-                            <h5 v-if="item.status === 'substituted'" class="text-sm font-bold text-gray-900 flex flex-col gap-1">
-                              <div class="flex items-center gap-2 flex-wrap">
-                                <span class="text-gray-400 line-through">{{ item.substitutedWith?.originalName }}</span>
-                                <span class="text-[10px] text-gray-400">➔</span>
-                                <span class="text-blue-600 font-bold">{{ item.name }}</span>
-                                <span class="px-1.5 py-0.5 rounded text-[8px] font-bold bg-blue-100 text-blue-600">Substituted</span>
-                              </div>
-                            </h5>
-                            <h5 v-else class="text-sm font-bold text-gray-900 line-clamp-1 flex items-center gap-2">
-                              {{ item.name }}
-                              <span v-if="item.status === 'pending_substitute'" class="px-1.5 py-0.5 rounded text-[8px] font-bold bg-amber-100 text-amber-600">Substitute Pending</span>
-                            </h5>
-                            <p class="text-[11px] text-gray-400 mt-0.5">Qty: <span class="text-gray-700 font-bold">{{ item.quantity }}</span></p>
-                            
-                            <button v-if="item.status === 'pending_substitute'" @click="resumeSubstitute(item)" class="mt-2 text-[10px] font-bold bg-[#FF5C1A] text-white px-2 py-1 rounded shadow-sm hover:bg-[#E04D12] active:scale-95 transition-all w-fit block">
-                              Review Substitute Option
-                            </button>
-                            
-                            <div v-if="item.status === 'substituted' && item.substitutedWith?.note" class="mt-1.5 bg-amber-50 rounded p-1.5 border border-amber-100">
-                              <p class="text-[10px] text-amber-700 ">"{{ item.substitutedWith.note }}"</p>
-                            </div>
-                         </div>
+                         <span class="text-xs font-bold text-gray-900 shrink-0">
+                           ₦{{ section.total.toLocaleString() }}
+                         </span>
                        </div>
-                       <p class="text-sm font-bold text-gray-900 shrink-0">₦{{ ((item.price || 0) * (item.quantity || 1)).toLocaleString() }}</p>
+
+                       <div v-for="(item, iIdx) in section.items" :key="item._id || `${section.key}-${item.product || iIdx}`" class="flex items-start justify-between gap-3">
+                         <div class="flex items-start gap-2.5 min-w-0">
+                           <div class="w-9 h-9 rounded-lg bg-white border border-gray-100 overflow-hidden shrink-0 relative">
+                             <img v-if="item.image" :src="item.image" class="w-full h-full object-cover" />
+                             <div v-else class="w-full h-full bg-gray-100 flex items-center justify-center"><Utensils class="w-4 h-4 text-gray-300" /></div>
+                           </div>
+                           <div class="min-w-0">
+                              <h5 v-if="item.status === 'substituted'" class="text-sm font-bold text-gray-900 flex flex-col gap-1">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                  <span class="text-gray-400 line-through">{{ item.substitutedWith?.originalName }}</span>
+                                  <span class="text-[10px] text-gray-400">➔</span>
+                                  <span class="text-blue-600 font-bold">{{ item.name }}</span>
+                                  <span class="px-1.5 py-0.5 rounded text-[8px] font-bold bg-blue-100 text-blue-600">Substituted</span>
+                                </div>
+                              </h5>
+                              <h5 v-else class="text-sm font-bold text-gray-900 line-clamp-1 flex items-center gap-2">
+                                {{ item.name }}
+                                <span v-if="item.status === 'pending_substitute'" class="px-1.5 py-0.5 rounded text-[8px] font-bold bg-amber-100 text-amber-600">Substitute Pending</span>
+                              </h5>
+                              <p class="text-[11px] text-gray-400 mt-0.5">Qty: <span class="text-gray-700 font-bold">{{ item.quantity }}</span></p>
+                              <div v-if="item.customizations?.length" class="mt-1 space-y-0.5 pl-2 border-l-2 border-gray-200">
+                                <p v-for="(c, cIdx) in getGroupedCustomizations(item.customizations)" :key="cIdx" class="text-[10px] font-medium text-gray-500">
+                                  + {{ c.quantity > 1 ? `${c.quantity}x ` : '' }}{{ formatCustomizationLabel(c) }}
+                                  <span v-if="c.price > 0" class="text-gray-400">(+₦{{ c.price.toLocaleString() }})</span>
+                                </p>
+                              </div>
+
+                              <button v-if="item.status === 'pending_substitute'" @click="resumeSubstitute(item)" class="mt-2 text-[10px] font-bold bg-[#FF5C1A] text-white px-2 py-1 rounded shadow-sm hover:bg-[#E04D12] active:scale-95 transition-all w-fit block">
+                                Review Substitute Option
+                              </button>
+
+                              <div v-if="item.status === 'substituted' && item.substitutedWith?.note" class="mt-1.5 bg-amber-50 rounded p-1.5 border border-amber-100">
+                                <p class="text-[10px] text-amber-700">"{{ item.substitutedWith.note }}"</p>
+                              </div>
+                           </div>
+                         </div>
+                         <p class="text-sm font-bold text-gray-900 shrink-0">₦{{ getReceiptItemLineTotal(item).toLocaleString() }}</p>
+                       </div>
                      </div>
                    </div>
 
@@ -1234,6 +1268,74 @@ const stopVendorName = (vendorId: string) => {
   );
   return match?.storeName || 'Store';
 };
+
+const getReceiptItemLineTotal = (item: any) => {
+  const explicit = Number(item?.subtotal);
+  if (Number.isFinite(explicit) && explicit > 0) return explicit;
+  return (Number(item?.price) || 0) * (Number(item?.quantity) || 1);
+};
+
+const formatCustomizationLabel = (custom: any): string => {
+  if (!custom) return '';
+  const name = String(custom.name || '').trim();
+  const selected = String(custom.selected || '').trim();
+  if (/^\d+$/.test(name) && Number(name) >= 50) {
+    return selected ? `${selected}: ₦${Number(name).toLocaleString()}` : `Size: ₦${Number(name).toLocaleString()}`;
+  }
+  if (selected && !/^(add-on|add-ons|extra|extras|customization|customizations)$/i.test(selected) && selected.toLowerCase() !== name.toLowerCase()) {
+    return `${selected}: ${name}`;
+  }
+  return name;
+};
+
+const getGroupedCustomizations = (customizations: any[]) => {
+  if (!Array.isArray(customizations)) return [];
+  const grouped: Record<string, any> = {};
+  for (const c of customizations) {
+    const key = `${c.selected || ''}_${c.name}`;
+    if (grouped[key]) {
+      grouped[key].quantity += 1;
+      grouped[key].price += Number(c.price) || 0;
+    } else {
+      grouped[key] = { ...c, price: Number(c.price) || 0, quantity: 1 };
+    }
+  }
+  return Object.values(grouped);
+};
+
+const receiptSections = computed(() => {
+  const o = order.value;
+  if (!o) return [];
+  const packs = Array.isArray(o.packs) ? o.packs.filter((p: any) => Array.isArray(p?.items) && p.items.length > 0) : [];
+  if (packs.length > 0) {
+    const isMultiStore = (o.vendors?.length || 0) > 1;
+    return packs.map((pack: any, idx: number) => {
+      const rawName = String(pack?.name || '').trim();
+      const packLabel = rawName && !/^pack\s*\d+$/i.test(rawName) ? rawName : '';
+      const total = pack.items.reduce((sum: number, item: any) => sum + getReceiptItemLineTotal(item), 0);
+      return {
+        key: pack._id || pack.packId || `pack-${idx}`,
+        isPack: true,
+        number: idx + 1,
+        packLabel,
+        storeName: isMultiStore && pack.vendor ? stopVendorName(pack.vendor) : '',
+        items: pack.items,
+        total,
+      };
+    });
+  }
+  return [
+    {
+      key: 'flat-items',
+      isPack: false,
+      number: 1,
+      packLabel: '',
+      storeName: '',
+      items: Array.isArray(o.items) ? o.items : [],
+      total: Number(o.subtotal) || 0,
+    },
+  ];
+});
 const openPhoto = (url: string) => window.open(url, '_blank');
 
 // Chat state
