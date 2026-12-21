@@ -670,7 +670,7 @@
           <!-- ============================================ -->
           <!-- DESKTOP CART SIDEBAR                         -->
           <!-- ============================================ -->
-          <aside class="hidden lg:block lg:w-[360px] shrink-0">
+          <aside class="hidden lg:block lg:w-[360px] xl:w-[400px] shrink-0">
             <div class="sticky top-24 space-y-6">
               
               <!-- Group Participants -->
@@ -772,17 +772,17 @@
                   <ShoppingCart class="w-4 h-4 text-parentPrimary" />
                 </div>
 
-                <div v-if="cart.getVendorStats(vendor._id).itemCount > 0" class="p-4 space-y-4">
+                <div v-if="cart.getVendorStats(vendor._id).itemCount > 0" class="p-5 space-y-4">
                   <div v-for="(pack, pIndex) in cart.getVendorStats(vendor._id).packs" :key="pack.id" class="space-y-3">
                     <!-- Pack Header -->
                     <div v-if="isFoodVendor" class="flex items-center justify-between">
-                      <span class="text-[10px] font-medium bg-gray-900 text-white px-3 py-1 rounded-lg">{{ pack.name || `${packTerm} ${pIndex + 1}` }}</span>
+                      <span class="text-xs font-semibold bg-gray-900 text-white px-3 py-1 rounded-lg">{{ pack.name || `${packTerm} ${pIndex + 1}` }}</span>
                       <div class="flex items-center gap-1">
                         <button @click="duplicatePack(vendor._id, pack)" class="p-1.5 text-gray-400 hover:text-parentPrimary transition-all" :title="`Duplicate ${packTerm.toLowerCase()}`">
-                          <Copy class="w-3.5 h-3.5" />
+                          <Copy class="w-4 h-4" />
                         </button>
                         <button @click="cart.removePack(vendor._id, pack.id)" class="p-1.5 text-gray-400 hover:text-rose-500 transition-all" :title="`Remove ${packTerm.toLowerCase()}`">
-                          <Trash2 class="w-3.5 h-3.5" />
+                          <Trash2 class="w-4 h-4" />
                         </button>
                       </div>
                     </div>
@@ -790,19 +790,19 @@
                     <div v-if="vendor.packs && vendor.packs.length > 0 && vendor.requiresTakeawayPack" class="mt-2 relative">
                       <div
                         @click="openPackDropdowns[pack.id + 'desktop'] = !openPackDropdowns[pack.id + 'desktop']"
-                        class="w-full bg-gray-50/50 text-[10px] py-1.5 px-2 rounded-lg border border-gray-25 cursor-pointer flex items-center justify-between hover:border-parentPrimary/50 transition-colors"
+                        class="w-full bg-gray-50/70 text-xs py-2 px-3 rounded-lg border border-gray-200/80 cursor-pointer flex items-center justify-between hover:border-parentPrimary/50 transition-colors"
                       >
-                        <span class="font-medium text-gray-700">
+                        <span class="font-medium text-gray-700 truncate pr-2">
                           {{ pack.packType?.name || pack.name }} · ₦{{ pack.packType?.price?.toLocaleString() || vendor.packs.find((p: any) => p.name === (pack.packType?.name || pack.name))?.price?.toLocaleString() }}
                         </span>
-                        <ChevronDown class="w-3 h-3 text-gray-400" />
+                        <ChevronDown class="w-3.5 h-3.5 text-gray-400 shrink-0" />
                       </div>
-                      <div v-if="openPackDropdowns[pack.id + 'desktop']" class="absolute z-10 w-full mt-1 bg-white border border-gray-50 rounded-lg shadow-sm border border-gray-50 overflow-hidden">
+                      <div v-if="openPackDropdowns[pack.id + 'desktop']" class="absolute z-10 w-full mt-1 bg-white border border-gray-100 rounded-lg shadow-md overflow-hidden">
                         <div
                           v-for="(vp, vpIdx) in vendor.packs.filter((p: any) => p.isActive !== false)"
                           :key="vpIdx"
                           @click="cart.setPackType(vendor._id, pack.id, { name: vp.name, price: vp.price }); openPackDropdowns[pack.id + 'desktop'] = false"
-                          class="px-2 py-1.5 text-[10px] font-medium text-gray-700 hover:bg-gray-50 cursor-pointer flex justify-between items-center"
+                          class="px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 cursor-pointer flex justify-between items-center"
                           :class="{ 'bg-parentPrimary/5 text-parentPrimary': (pack.packType?.name || pack.name) === vp.name }"
                         >
                           <span>{{ vp.name }}</span>
@@ -811,27 +811,27 @@
                       </div>
                     </div>
                     <!-- Pack Items -->
-                    <div class="space-y-2">
-                      <div v-for="(item, iIndex) in pack.items" :key="item.productId + iIndex" class="flex items-center gap-3">
-                        <div class="w-11 h-11 rounded-lg overflow-hidden shrink-0 border border-gray-50 bg-gray-50 relative">
+                    <div class="space-y-3">
+                      <div v-for="(item, iIndex) in pack.items" :key="item.productId + iIndex" class="flex items-start gap-3">
+                        <div class="w-12 h-12 rounded-xl overflow-hidden shrink-0 border border-gray-100 bg-gray-50 relative">
                           <video v-if="item.image && item.image.match(/\.(mp4|webm|ogg|mov)/i)" :src="item.image" class="w-full h-full object-cover" autoplay loop muted playsinline></video>
                           <img v-else :src="item.image || (isFoodVendor ? '/placeholder-food.jpg' : '/placeholder-store.jpg')" class="w-full h-full object-cover" />
                         </div>
                         <div class="flex-1 min-w-0">
-                          <p class="text-sm font-medium text-gray-900 truncate">{{ toTitleCase(item.name) }}</p>
-                          <div v-if="item.customizations && item.customizations.length > 0" class="mt-0.5 space-y-0.5 mb-1">
-                            <p v-for="(c, cIdx) in item.customizations" :key="cIdx" class="text-[10px] font-medium text-gray-400 leading-tight line-clamp-1">
+                          <p class="text-sm font-semibold text-gray-900 leading-snug line-clamp-2">{{ toTitleCase(item.name) }}</p>
+                          <div v-if="item.customizations && item.customizations.length > 0" class="mt-0.5 space-y-0.5">
+                            <p v-for="(c, cIdx) in item.customizations" :key="cIdx" class="text-xs font-medium text-gray-400 leading-snug line-clamp-1">
                               + {{ c.name }} <span v-if="c.price > 0">(₦{{ c.price.toLocaleString() }})</span>
                             </p>
                           </div>
-                          <div class="text-right">
-                            <p class="text-sm font-medium text-parentPrimary">₦{{ ((item.subtotal || item.price || 0) / (item.quantity || 1)).toLocaleString() }}</p>
-                          </div>
                         </div>
-                        <div class="flex items-center gap-1 bg-gray-50 rounded-lg p-1 border border-gray-50 shrink-0">
-                          <button @click="cart.updateItemQuantity(vendor._id, pack.id, iIndex, item.quantity - 1)" class="w-6 h-6 rounded-md bg-white text-gray-500 flex items-center justify-center hover:text-rose-500 transition-all text-sm font-bold shadow-sm">−</button>
-                          <span class="text-sm font-medium min-w-[16px] text-center">{{ item.quantity }}</span>
-                          <button @click="cart.updateItemQuantity(vendor._id, pack.id, iIndex, item.quantity + 1)" class="w-6 h-6 rounded-md bg-white text-gray-500 flex items-center justify-center hover:text-parentPrimary transition-all text-sm font-bold shadow-sm">+</button>
+                        <div class="shrink-0 flex flex-col items-end gap-1.5">
+                          <p class="text-sm font-semibold text-parentPrimary whitespace-nowrap">₦{{ ((item.subtotal || item.price || 0) / (item.quantity || 1)).toLocaleString() }}</p>
+                          <div class="flex items-center gap-1 bg-gray-50 rounded-lg p-1 border border-gray-100">
+                            <button @click="cart.updateItemQuantity(vendor._id, pack.id, iIndex, item.quantity - 1)" class="w-6 h-6 rounded-md bg-white text-gray-500 flex items-center justify-center hover:text-rose-500 transition-all text-sm font-bold shadow-sm">−</button>
+                            <span class="text-xs font-semibold min-w-[18px] text-center">{{ item.quantity }}</span>
+                            <button @click="cart.updateItemQuantity(vendor._id, pack.id, iIndex, item.quantity + 1)" class="w-6 h-6 rounded-md bg-white text-gray-500 flex items-center justify-center hover:text-parentPrimary transition-all text-sm font-bold shadow-sm">+</button>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -844,15 +844,15 @@
                   
                   <!-- Leave Note (Desktop) -->
                   <div class="pt-4 mt-4 border-t border-gray-100">
-                    <button @click="openVendorNoteModal" class="w-full flex items-center justify-between p-3 rounded-xl hover:bg-gray-50 transition-colors border border-gray-50">
-                      <div class="flex items-center gap-3 text-left">
-                        <FileText class="w-5 h-5 text-gray-600 stroke-[2]" />
-                        <div class="min-w-0">
+                    <button @click="openVendorNoteModal" class="w-full flex items-center justify-between gap-3 p-3 rounded-xl hover:bg-gray-50 transition-colors border border-gray-100">
+                      <div class="flex items-center gap-3 text-left flex-1 min-w-0">
+                        <FileText class="w-5 h-5 text-gray-600 stroke-[2] shrink-0" />
+                        <div class="flex-1 min-w-0">
                           <p class="text-sm font-bold text-gray-900 mb-0.5">Leave a note</p>
-                          <p class="text-[10px] font-medium text-gray-400 truncate w-32">{{ cart.vendorNotes.value[vendor._id] || 'Any requests...' }}</p>
+                          <p class="text-xs font-medium text-gray-400 truncate">{{ cart.vendorNotes.value[vendor._id] || 'Any requests, instructions...' }}</p>
                         </div>
                       </div>
-                      <ChevronRight class="w-4 h-4 text-gray-400" />
+                      <ChevronRight class="w-4 h-4 text-gray-400 shrink-0" />
                     </button>
                   </div>
 
@@ -3940,13 +3940,13 @@ onUnmounted(() => {
 /* ===== Store menu redesign ===== */
 .vendor-profile-page { background-color: #fdf6ef; background-image: radial-gradient(rgba(105,72,38,.13) 1px, transparent 1px); background-size: 22px 22px; --vp-bg: transparent; --vp-surface: #fffdf9; --vp-soft: #f7eee4; --vp-line: #e8ded2; --vp-control-border: #e4d8ca; --vp-ink: #17110c; --vp-mute: #827365; }
 .vendor-shell { background: transparent; }
-.vendor-profile-page :deep(.max-w-\[1400px\]) { max-width: 1180px !important; }
+.vendor-profile-page :deep(.max-w-\[1400px\]) { max-width: 1260px !important; }
 .vendor-profile-page { padding-top: 18px; }
 /* The product column must be allowed to shrink beside the cart aside; otherwise the
    horizontal packs rail forces the whole main column to its content width on desktop. */
 .vendor-profile-page .flex-1.space-y-10 { min-width: 0; }
-.hero { max-width: 1180px; margin: 0 auto; padding: 0 16px 10px; background: transparent; }
-.hero-topbar { max-width: 1180px; margin: 0 auto 16px; padding: 0; }
+.hero { max-width: 1260px; margin: 0 auto; padding: 0 16px 10px; background: transparent; }
+.hero-topbar { max-width: 1260px; margin: 0 auto 16px; padding: 0; }
 .hero-nav-btn { height: 38px; padding: 0 15px; border: 1px solid #e4d8ca; border-radius: 999px; background: #fffdf9; color: #17110c; font-size: 11px; font-weight: 800; }
 .hero-actions-right { gap: 6px; }
 .hero-btn { width: 40px; height: 40px; border: 0; border-radius: 999px; background: #17110c; color: #fff; }
@@ -3980,10 +3980,13 @@ onUnmounted(() => {
 .cat-title { color: #17110c; font-size: clamp(27px, 3vw, 36px); line-height: .95; font-weight: 900; letter-spacing: -.06em; }
 .cat-title em { color: #f26a2e; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-weight: 400; letter-spacing: -.04em; }
 .cat-count { color: #8e7f71; font-size: 10px; font-weight: 700; }
-.vendor-profile-page aside { width: 288px !important; position: sticky; top: 78px; align-self: flex-start; }
+.vendor-profile-page aside { width: 360px !important; position: sticky; top: 78px; align-self: flex-start; }
+@media (min-width: 1280px) {
+  .vendor-profile-page aside { width: 400px !important; }
+}
 .packs-card { border: 1px solid #e8ded2 !important; border-radius: 18px !important; background: #fffdf9 !important; box-shadow: 0 7px 20px rgba(50,30,12,.05) !important; }
-.packs-card > div:first-child { background: #fffdf9 !important; border-bottom-color: #eee4d8 !important; padding: 15px 17px !important; }
-.packs-title { color: #8f7f70 !important; font-size: 9px !important; font-weight: 900 !important; letter-spacing: .12em; text-transform: uppercase; }
+.packs-card > div:first-child { background: #fffdf9 !important; border-bottom-color: #eee4d8 !important; padding: 16px 20px !important; }
+.packs-title { color: #8f7f70 !important; font-size: 11px !important; font-weight: 900 !important; letter-spacing: .12em; text-transform: uppercase; }
 .packs-cta { background: #f26a2e !important; border: 0 !important; border-radius: 12px !important; color: #fff !important; font-size: 12px !important; font-weight: 900 !important; padding: 13px !important; }
 .pcard { border: 1px solid #e8ded2; border-radius: 17px; background: #fff; box-shadow: 0 6px 17px rgba(50,30,12,.04); }
 .pcard-media { height: 188px; background: #f1e8dc; }
