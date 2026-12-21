@@ -2059,27 +2059,81 @@ const getBasePrice = (product: any) => {
   return product.discountPrice || product.pricePerPortion || product.bundlePrice || product.price || 0;
 };
 
-const isAbsolutePricingGroup = (group: any, product: any) => {
-  if (!group || !group.options || !product) return false;
+const getExplicitOptionPrice = (option: any): number => {
+  if (!option) return 0;
+  const raw = option.price ?? option.priceDelta ?? 0;
+  const num = Number(raw);
+  return Number.isFinite(num) ? num : 0;
+};
+
+/**
+ * Matches options whose label itself is a standalone Naira amount (e.g. "400", "700", "₦1,000"),
+ * while rejecting sizes/quantities with units ("500ml", "2 wraps", "10pcs").
+ */
+const parseNumericPriceLabel = (name?: string): number | null => {
+  const raw = String(name || '').trim();
+  const match = raw.match(/^(?:₦|ngn\s*)?\s*(\d{2,6}(?:,\d{3})*)(?:\.00)?$/i);
+  if (!match) return null;
+  const value = Number(match[1].replace(/,/g, ''));
+  return Number.isFinite(value) && value >= 50 ? value : null;
+};
+
+const isNamedPriceGroup = (group: any, product: any): boolean => {
+  const opts = group?.options;
+  if (!Array.isArray(opts) || opts.length < 2 || !product) return false;
+  const parsed = opts.map((opt: any) => parseNumericPriceLabel(opt?.name));
+  if (parsed.some((v: number | null) => v === null)) return false;
+
+  const explicitPrices = opts.map((opt: any) => getExplicitOptionPrice(opt));
+  const allZero = explicitPrices.every((p: number) => p === 0);
+  const matchesAnyLabelPrice = opts.some((opt: any, idx: number) => {
+    const exp = explicitPrices[idx];
+    return exp > 0 && exp === parsed[idx] && exp >= getBasePrice(product);
+  });
+  if (!allZero && !matchesAnyLabelPrice) return false;
+
+  const base = getBasePrice(product);
+  const distinctValues = new Set(parsed).size;
+  return base === 0 || parsed.includes(base) || (distinctValues >= 2 && parsed.every((v: number | null) => (v ?? 0) >= 100));
+};
+
+const isAbsolutePricingGroup = (group: any, product: any): boolean => {
+  const opts = group?.options;
+  if (!Array.isArray(opts) || opts.length === 0 || !product) return false;
+  if (isNamedPriceGroup(group, product)) return true;
+
   const base = getBasePrice(product);
   if (base === 0) return false;
-  return group.options.some((opt: any) => opt.price === base);
+  const prices = opts.map((opt: any) => getExplicitOptionPrice(opt));
+  const distinct = new Set(prices).size;
+  return distinct >= 2 && prices.some((p: number) => p === base) && prices.every((p: number) => p >= base);
 };
 
-const getModifierPriceDelta = (option: any, group: any, product: any) => {
-  if (isAbsolutePricingGroup(group, product)) {
-    return option.price - getBasePrice(product);
+const getResolvedAbsolutePrice = (option: any, group: any, product: any): number => {
+  if (isNamedPriceGroup(group, product)) {
+    const labelPrice = parseNumericPriceLabel(option?.name);
+    if (labelPrice !== null) return labelPrice;
   }
-  return option.priceDelta || option.price || 0;
+  return getExplicitOptionPrice(option);
 };
 
-const formatModifierPrice = (option: any, group: any, product: any) => {
+const getModifierPriceDelta = (option: any, group: any, product: any): number => {
   if (isAbsolutePricingGroup(group, product)) {
-    return `₦${option.price.toLocaleString()}`;
-  } else {
-    const p = option.priceDelta || option.price || 0;
-    return p > 0 ? `+₦${p.toLocaleString()}` : '';
+    return getResolvedAbsolutePrice(option, group, product) - getBasePrice(product);
   }
+  return getExplicitOptionPrice(option);
+};
+
+const formatModifierPrice = (option: any, group: any, product: any): string => {
+  if (isAbsolutePricingGroup(group, product)) {
+    const resolved = getResolvedAbsolutePrice(option, group, product);
+    const delta = resolved - getBasePrice(product);
+    return delta > 0
+      ? `₦${resolved.toLocaleString()} (+₦${delta.toLocaleString()})`
+      : `₦${resolved.toLocaleString()}`;
+  }
+  const p = getExplicitOptionPrice(option);
+  return p > 0 ? `+₦${p.toLocaleString()}` : '';
 };
 
 const handleCustomizationChange = (group: any, option: any, isAdd: boolean, isModifier: boolean = false) => {
