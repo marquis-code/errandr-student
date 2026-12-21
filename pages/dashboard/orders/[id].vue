@@ -1527,6 +1527,12 @@ const checkAutoOpenChat = () => {
 };
 
 const { showToast } = useCustomToast();
+
+const notifyPaymentHelp = () => {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('errandr:payment-help'));
+  }
+};
 const { user } = useUser();
 const { balance, fetchWallet } = useWallet();
 const { initializePayment, verifyPayment, payWithWallet } = usePayments();
@@ -1694,12 +1700,14 @@ onMounted(async () => {
                showPostDeliveryModal.value = true;
              } else if (!vRes || vRes.type === 'ERROR') {
                showToast({ title: 'Payment not confirmed', message: vData?.message || 'Could not confirm payment.', toastType: 'error' });
+               notifyPaymentHelp();
              } else {
                showToast({ title: 'Payment Successful', message: 'Payment confirmed! Your order is being processed.', toastType: 'success' });
              }
            }
          } catch (e: any) {
            console.error('Payment verification error:', e);
+           notifyPaymentHelp();
            // The server says why — 'Payment amount mismatch' is the useful one, and a generic
            // 'could not confirm' hides it from the person who just paid.
            const reason =
@@ -1953,9 +1961,13 @@ const payForErrand = async () => {
      });
      const authUrl = data?.data?.authorization_url || data?.authorization_url;
      if (authUrl) window.location.href = authUrl;
-     else showToast({ title: 'Error', message: 'Payment gateway unavailable', toastType: 'error' });
+     else {
+       showToast({ title: 'Error', message: 'Payment gateway unavailable', toastType: 'error' });
+       notifyPaymentHelp();
+     }
   } catch(e) {
      showToast({ title: 'Error', message: 'Could not initialize payment', toastType: 'error' });
+     notifyPaymentHelp();
   } finally {
      isInitializingPayment.value = false;
   }

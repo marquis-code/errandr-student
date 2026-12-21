@@ -160,6 +160,7 @@ const categoryOptions = [
   { label: '😤 Rider or Vendor Behavior', value: 'rude_behavior' },
   { label: '💰 Overcharging / Refund Request', value: 'overcharging' },
   { label: '🧹 Hygiene or Pack Concerns', value: 'hygiene' },
+  { label: '💳 Payment Issue', value: 'payment_issue' },
   { label: '📋 General Platform Support', value: 'other' }
 ];
 
@@ -261,6 +262,16 @@ const loadOrders = async () => {
   try {
     const res = await orders_api.getOrders();
     orders.value = (res.data?.data || res.data || []).slice(0, 10);
+
+    // The payment-help prompt deep-links here with the customer's unfinished orders.
+    const category = String(route.query.category || '');
+    if (category && categoryOptions.some((option) => option.value === category)) {
+      form.value.category = category;
+    }
+    const queryTitle = String(route.query.title || '');
+    if (queryTitle) form.value.title = queryTitle;
+    const queryDescription = String(route.query.description || '');
+    if (queryDescription) form.value.description = queryDescription;
 
     const orderId = String(route.query.order || '');
     if (orderId) {

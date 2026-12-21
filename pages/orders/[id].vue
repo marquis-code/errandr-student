@@ -1107,6 +1107,12 @@ const { user } = useUser();
 const { initializePayment, verifyPayment } = usePayments();
 const { showToast } = useCustomToast();
 
+const notifyPaymentHelp = () => {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('errandr:payment-help'));
+  }
+};
+
 const payForOrder = async () => {
   if (!order.value?._id) return;
   processingPayment.value = true;
@@ -1127,9 +1133,11 @@ const payForOrder = async () => {
       window.location.href = authUrl;
     } else {
       showToast({ title: 'Error', message: 'Could not initialize payment gateway', toastType: 'error' });
+      notifyPaymentHelp();
     }
   } catch (e) {
     showToast({ title: 'Error', message: 'Failed to initialize payment', toastType: 'error' });
+    notifyPaymentHelp();
   } finally {
     processingPayment.value = false;
   }
@@ -1599,6 +1607,7 @@ onMounted(async () => {
      const isTipReturn = route.query.tip_order === 'true' || metaType === 'ninja_tip' || hadPendingTip;
 
      if (!vRes || vRes.type === 'ERROR' || vData?.status !== 'success') {
+       notifyPaymentHelp();
        if (isTipReturn) {
          showToast({
            title: 'Tip verification failed',

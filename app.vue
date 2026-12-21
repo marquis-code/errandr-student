@@ -36,6 +36,9 @@
         />
       </ClientOnly>
       <CoreCallOverlay />
+      <ClientOnly>
+        <PaymentIssuePrompt />
+      </ClientOnly>
       <RequirePhoneModal v-if="!showCampusPicker && !splashTarget && !isWrappedRoute && !isOrderShareRoute && !isCareersRoute && !isOnboardingRoute" />
       <GenderSetupModal v-if="!showCampusPicker && !splashTarget && !isWrappedRoute && !isOrderShareRoute && !isCareersRoute && !isOnboardingRoute" />
 
@@ -72,6 +75,7 @@ import { useInstitution, isVendorSubdomainHost, getSelectedInstitutionId } from 
 
 import { useAuth } from '@/composables/modules/auth'
 import { useMarketPoolStore } from '@/stores/marketPool'
+import PaymentIssuePrompt from '@/components/orders/PaymentIssuePrompt.vue'
 
 const isPlatformClosed = ref(false)
 

@@ -5,6 +5,11 @@ export const orders_api = {
     return GATEWAY_ENDPOINT_WITH_AUTH.get('/orders/mine');
   },
 
+  /** Unfinished/repeatedly retried payment orders, used to show the payment-help prompt. */
+  getPaymentHelp: () => {
+    return GATEWAY_ENDPOINT_WITH_AUTH.get('/orders/payment-help');
+  },
+
   getAllOrders: () => {
     return GATEWAY_ENDPOINT_WITH_AUTH.get('/orders');
   },

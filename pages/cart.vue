@@ -2192,6 +2192,12 @@ const formattedTopupAmount = computed({
 });
 const paymentError = ref('');
 
+const notifyPaymentHelp = () => {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('errandr:payment-help'));
+  }
+};
+
 const promoCodeInput = ref('');
 const promoCodeObj = ref<any>(null);
 const promoDiscount = ref(0);
@@ -3860,10 +3866,12 @@ onMounted(async () => {
         }
       } else {
         paymentError.value = 'Payment failed. Please try again.';
+        notifyPaymentHelp();
         placing.value = false;
       }
     } catch (e) {
       paymentError.value = 'Could not verify payment.';
+      notifyPaymentHelp();
       placing.value = false;
     }
   }
@@ -4270,12 +4278,14 @@ const startPayment = async () => {
       else {
         placing.value = false;
         paymentError.value = 'Initialization failed.';
+        notifyPaymentHelp();
         showToast({ title: 'Error', message: 'Payment gateway unavailable', toastType: 'error' });
       }
     }
   } catch (e: any) { 
     placing.value = false; 
-    paymentError.value = 'Checkout failed.'; 
+    paymentError.value = 'Checkout failed.';
+    notifyPaymentHelp();
     showToast({ title: 'Payment could not start', message: apiErrorMessage(e), toastType: 'error' });
   }
 };
