@@ -369,9 +369,12 @@
           <div class="flex-1 space-y-10">
             <!-- Bundles / Packs for Restaurant Layout -->
             <section id="combos-promos" class="scroll-mt-32" v-if="packs.length > 0">
-              <div class="flex items-center gap-3 mb-5">
-                <h2 class="text-lg font-medium text-gray-900 tracking-tight">Combos &amp; Promos</h2>
-                <div class="h-px bg-gray-100 flex-1"></div>
+              <div class="mb-5 flex flex-wrap items-center gap-3">
+                <div class="flex items-center gap-2.5">
+                  <span class="h-6 w-1.5 rounded-full bg-parentPrimary"></span>
+                  <h2 class="text-xl font-black tracking-tight text-gray-900">Combos &amp; Promos</h2>
+                </div>
+                <div class="h-px flex-1 bg-gray-100"></div>
                 <!-- Desktop Scroll Navigation Arrows -->
                 <div class="hidden md:flex items-center gap-1.5">
                   <button 
@@ -391,11 +394,11 @@
                     <ChevronRight class="w-4 h-4" />
                   </button>
                 </div>
-                <span class="text-sm font-bold text-gray-400">{{ packs.length }} items</span>
+                <span class="inline-flex items-center rounded-full border border-gray-100 bg-white px-3 py-1 text-xs font-bold text-gray-500 shadow-xs">{{ packs.length }} {{ packs.length === 1 ? 'combo' : 'combos' }}</span>
               </div>
               <div 
                 ref="combosScrollContainer"
-                class="flex gap-3 overflow-x-auto pb-3 snap-x scroll-smooth select-none custom-desktop-scrollbar cursor-grab active:cursor-grabbing"
+                class="flex gap-4 overflow-x-auto pb-4 snap-x scroll-smooth select-none custom-desktop-scrollbar cursor-grab active:cursor-grabbing"
                 @wheel.passive="handleCombosWheel"
                 @mousedown="startCombosDrag"
                 @mouseleave="stopCombosDrag"
@@ -406,22 +409,57 @@
                   v-for="pack in packs" 
                   :key="pack._id"
                   @click="openProductModal(pack)"
-                  class="relative bg-gray-50 border border-gray-50 rounded-xl p-4 w-[280px] md:w-[320px] max-w-[85vw] shrink-0 snap-start cursor-pointer hover:bg-gray-100 hover:border-parentPrimary/20 hover:shadow-sm transition-all flex flex-col justify-between overflow-hidden"
-                  :class="{ 'opacity-50 grayscale pointer-events-none': isProductOutOfStock(pack) }"
+                  class="group relative flex w-[300px] md:w-[352px] max-w-[86vw] shrink-0 snap-start cursor-pointer flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-[0_10px_30px_rgba(15,23,42,0.06)] transition-all duration-300 hover:-translate-y-0.5 hover:border-parentPrimary/30 hover:shadow-[0_16px_40px_rgba(15,23,42,0.12)]"
+                  :class="{ 'opacity-60 grayscale pointer-events-none': isProductOutOfStock(pack) }"
                 >
-                  <div v-if="pack.isPrepaidByPlatform" class="absolute top-0 right-0 z-10 px-2 py-1 bg-indigo-500 text-white rounded-bl-lg shadow-sm text-[9px] font-bold uppercase ">
-                    Promo
+                  <!-- Combo image: pack image first, then component image, then store logo -->
+                  <div class="relative h-40 md:h-44 shrink-0 overflow-hidden bg-gray-100">
+                    <video
+                      v-if="getMediaItems(pack)[0]?.type === 'video'"
+                      :src="getMediaItems(pack)[0]?.url"
+                      class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      autoplay
+                      loop
+                      muted
+                      playsinline
+                    ></video>
+                    <img
+                      v-else-if="getMediaItems(pack)[0]?.url"
+                      :src="getMediaItems(pack)[0]?.url"
+                      :alt="pack.name"
+                      class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      loading="lazy"
+                    />
+                    <div v-else class="flex h-full w-full items-center justify-center bg-gradient-to-br from-orange-50 via-amber-50 to-rose-50">
+                      <Package class="h-12 w-12 text-orange-300" />
+                    </div>
+                    <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 via-black/5 to-transparent"></div>
+                    <div class="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-gray-900 shadow-sm backdrop-blur-sm">
+                      <Package class="h-3 w-3 text-parentPrimary" /> Combo
+                    </div>
+                    <div v-if="pack.isPrepaidByPlatform" class="absolute right-3 top-3 rounded-full bg-indigo-500 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-white shadow-sm">
+                      Promo
+                    </div>
                   </div>
-                  <div>
-                    <h4 class="font-bold text-gray-900 mb-1 text-[15px] pr-10 leading-tight">{{ pack.name }}</h4>
-                    <p class="text-sm text-gray-500 mb-3 line-clamp-2 leading-relaxed">{{ pack.description || 'Bundle items' }}</p>
-                  </div>
-                  <div class="text-sm font-bold text-gray-900 mt-auto flex items-center justify-between">
-                    <span>₦{{ (pack.bundlePrice || pack.price || 0).toLocaleString() }}</span>
-                    <span v-if="isProductOutOfStock(pack)" class="text-[10px] font-bold text-rose-500 uppercase tracking-wider bg-rose-50 px-2 py-1 rounded">Out of stock</span>
-                    <span v-else-if="pack.trackStock && pack.stockQuantity <= 5" class="text-[9px] font-bold text-amber-500 bg-amber-50 px-1.5 py-0.5 rounded">{{ pack.stockQuantity }} left</span>
-                    <div v-else class="w-8 h-8 rounded-full bg-gray-900 text-white flex items-center justify-center shadow-sm">
-                      <Plus class="w-4 h-4" />
+                  <div class="flex flex-1 flex-col p-4">
+                    <h4 class="line-clamp-2 text-[17px] font-black leading-snug tracking-tight text-gray-900">{{ pack.name }}</h4>
+                    <p class="mt-1.5 line-clamp-3 min-h-[3.75rem] text-[13px] font-medium leading-relaxed text-gray-600">{{ pack.description || 'Bundle items' }}</p>
+                    <div class="mt-auto flex items-end justify-between gap-3 border-t border-dashed border-gray-100 pt-4">
+                      <div>
+                        <p class="text-[9px] font-black uppercase tracking-[0.16em] text-gray-400">Combo price</p>
+                        <p class="mt-0.5 text-xl font-black tracking-tight text-gray-900">₦{{ (pack.bundlePrice || pack.price || 0).toLocaleString() }}</p>
+                      </div>
+                      <span v-if="isProductOutOfStock(pack)" class="rounded-full bg-rose-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-rose-500">Out of stock</span>
+                      <span v-else-if="pack.trackStock && pack.stockQuantity <= 5" class="rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-bold text-amber-600">{{ pack.stockQuantity }} left</span>
+                      <button
+                        v-else
+                        type="button"
+                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gray-900 text-white shadow-sm transition-all group-hover:bg-parentPrimary group-hover:scale-105"
+                        aria-label="Customize combo"
+                        @click.stop="openProductModal(pack)"
+                      >
+                        <Plus class="h-4 w-4" />
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -1963,7 +2001,10 @@ const getMediaItems = (product: any) => {
   // Fallback to vendor logo or banner for combos
   if (items.length === 0 && vendor.value) {
     if (vendor.value.logo) items.push({ type: isVideo(vendor.value.logo) ? 'video' : 'image', url: vendor.value.logo });
-    else if (vendor.value.bannerUrl) items.push({ type: isVideo(vendor.value.bannerUrl) ? 'video' : 'image', url: vendor.value.bannerUrl });
+    else if (vendor.value.banner || vendor.value.bannerUrl) {
+      const bannerUrl = vendor.value.banner || vendor.value.bannerUrl;
+      items.push({ type: isVideo(bannerUrl) ? 'video' : 'image', url: bannerUrl });
+    }
   }
   
   return items;
