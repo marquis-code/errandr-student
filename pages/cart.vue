@@ -3841,7 +3841,7 @@ onMounted(async () => {
     }
   }
 
-  await fetchBulkMetadata(activeGroupVendorIds.value);
+  await fetchBulkMetadata(activeGroupVendorIds.value, true);
 
   // Initialize selected packs
   cartStore.allVendorIds.value.forEach(vId => {
@@ -3863,7 +3863,9 @@ onMounted(async () => {
     isMysteryBox.value = data.mystery || false;
     isDormDelivery.value = data.dorm || false;
     paymentMethod.value = data.paymentMethod || 'card';
-    scheduledDate.value = data.scheduledDate || '';
+    // Only restore a saved schedule when the active cart actually requires scheduling;
+    // otherwise a stale date from an older session silently triggers pre-order validation.
+    scheduledDate.value = isPreOrderCart.value ? (data.scheduledDate || '') : '';
   } else if (user.value) {
     recipientName.value = `${user.value.firstName || ''} ${user.value.lastName || ''}`.trim();
     recipientPhone.value = user.value.phone || '';
@@ -3881,8 +3883,14 @@ onMounted(async () => {
 
 });
 
+watch(isPreOrderCart, (preOrder) => {
+  if (!preOrder && !groupOrder.value?.isPreOrder && scheduledDate.value) {
+    scheduledDate.value = '';
+  }
+});
+
 watch([recipientName, recipientPhone, specificAddress, deliveryOption, deliveryMode, isMysteryBox, isDormDelivery, paymentMethod, scheduledDate], ([name, phone, address, delivery, dMode, mystery, dorm, method, date]) => {
-  localStorage.setItem('errandr_checkout_data', JSON.stringify({ name, phone, address, delivery, deliveryMode: dMode, mystery, dorm, paymentMethod: method, scheduledDate: date }));
+  localStorage.setItem('errandr_checkout_data', JSON.stringify({ name, phone, address, delivery, deliveryMode: dMode, mystery, dorm, paymentMethod: method, scheduledDate: isPreOrderCart.value ? date : '' }));
 });
 
 watch([isWithinLuth, outsideCampusLocation], ([inside, loc]) => {
@@ -3894,9 +3902,9 @@ watch([isWithinLuth, outsideCampusLocation], ([inside, loc]) => {
 watch(
   activeGroupVendorIds,
   async (ids) => {
-    const missing = (ids || []).filter((id) => id && !vendorsMetadata.value?.[id]);
-    if (missing.length) {
-      await fetchBulkMetadata(missing);
+    const validIds = (ids || []).filter(Boolean);
+    if (validIds.length) {
+      await fetchBulkMetadata(validIds, true);
     }
   },
   { immediate: true, deep: true },
@@ -4006,7 +4014,7 @@ const startPayment = async () => {
         try {
           await initiateCheckout(splitGroupType.value, {
             isPreOrder: isPreOrderCart.value,
-            scheduledDate: scheduledDate.value,
+            scheduledDate: isPreOrderCart.value ? scheduledDate.value : '',
           });
           placing.value = false;
           await nextTick();
@@ -4198,7 +4206,7 @@ const startPayment = async () => {
            deliveryLocation: deliveryCoordinates.value ? { type: 'Point', coordinates: deliveryCoordinates.value } : undefined,
            locationType: isWithinLuth.value ? 'inside_campus' : outsideCampusLocation.value,
            isPreOrder: isPreOrderCart.value,
-           scheduledDate: scheduledDate.value,
+           scheduledDate: isPreOrderCart.value ? scheduledDate.value : '',
          };
          await submitGroupCheckout('WALLET_PAYMENT', groupDeliveryDetails);
          showToast({ title: 'Success', message: 'Group Order payment successful!', toastType: 'success' });
@@ -4221,8 +4229,8 @@ const startPayment = async () => {
     } else {
       const amount = Math.round(serverTotal > 0 ? serverTotal : finalTotal.value);
       const metadata = groupOrder.value 
-         ? { isGroupCheckout: true, activeCode: activeCode.value, deliveryOption: deliveryOption.value, deliveryMode: deliveryMode.value, recipientName: recipientName.value, recipientPhone: recipientPhone.value, specificAddress: specificAddress.value, deliveryLocation: deliveryCoordinates.value ? { type: 'Point', coordinates: deliveryCoordinates.value } : undefined, locationType: isWithinLuth.value ? 'inside_campus' : outsideCampusLocation.value, isPreOrder: isPreOrderCart.value, scheduledDate: scheduledDate.value }
-         : { orderIds, vendorIds: cartStore.allVendorIds.value, deliveryOption: deliveryOption.value, recipientName: recipientName.value, recipientPhone: recipientPhone.value, specificAddress: specificAddress.value, isMysteryBox: isMysteryBox.value, isDormDelivery: isDormDelivery.value, isPreOrder: isPreOrderCart.value, scheduledDate: scheduledDate.value };
+         ? { isGroupCheckout: true, activeCode: activeCode.value, deliveryOption: deliveryOption.value, deliveryMode: deliveryMode.value, recipientName: recipientName.value, recipientPhone: recipientPhone.value, specificAddress: specificAddress.value, deliveryLocation: deliveryCoordinates.value ? { type: 'Point', coordinates: deliveryCoordinates.value } : undefined, locationType: isWithinLuth.value ? 'inside_campus' : outsideCampusLocation.value, isPreOrder: isPreOrderCart.value, scheduledDate: isPreOrderCart.value ? scheduledDate.value : '' }
+         : { orderIds, vendorIds: cartStore.allVendorIds.value, deliveryOption: deliveryOption.value, recipientName: recipientName.value, recipientPhone: recipientPhone.value, specificAddress: specificAddress.value, isMysteryBox: isMysteryBox.value, isDormDelivery: isDormDelivery.value, isPreOrder: isPreOrderCart.value, scheduledDate: isPreOrderCart.value ? scheduledDate.value : '' };
          
       const data = await initializePayment({
         amount,
@@ -4369,7 +4377,7 @@ const preCreateOrders = async (): Promise<{ ids: string[]; total: number }> => {
         customerLocation: customerLocation.value || undefined,
         customerLocationConsent: locationConsent.value === true,
         deliveryOption: deliveryOption.value, deliveryMode: deliveryMode.value, isDiscreet: isDiscreetOrder.value, recipientName: recipientName.value, recipientPhone: recipientPhone.value, specificAddress: specificAddress.value, deliveryAddress: specificAddress.value, deliveryLocation: deliveryCoordinates.value ? { type: 'Point', coordinates: deliveryCoordinates.value } : undefined, isGroupOrder: true, groupId: activeCode.value, isGroupLeader: participant.user._id === groupOrder.value.host._id,
-        isPreOrder: isPreOrderCart.value, scheduledDate: scheduledDate.value,
+        isPreOrder: isPreOrderCart.value, scheduledDate: isPreOrderCart.value ? scheduledDate.value : '',
         vendorNote: cartStore.vendorNotes.value[vendorId] || '',
         promoCode: promoCodeObj.value?.code || undefined,
         locationType: isWithinLuth.value ? 'inside_campus' : outsideCampusLocation.value,
@@ -4464,7 +4472,7 @@ const preCreateOrders = async (): Promise<{ ids: string[]; total: number }> => {
       isDormDelivery: isDormDelivery.value,
       isDiscreet: isDiscreetOrder.value,
       isPreOrder: isPreOrderCart.value,
-      scheduledDate: scheduledDate.value,
+      scheduledDate: isPreOrderCart.value ? scheduledDate.value : '',
       wantsNotification: wantsNotification.value,
       notifyEmail: notifyEmail.value,
       useFreeDeliveryToken: useFreeDeliveryToken.value,

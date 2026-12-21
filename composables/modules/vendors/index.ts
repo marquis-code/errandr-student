@@ -19,8 +19,8 @@ export const useVendors = () => {
     }
   };
 
-  const fetchVendorMetadata = async (id: string) => {
-    if (vendorsMetadata.value[id]) return vendorsMetadata.value[id];
+  const fetchVendorMetadata = async (id: string, force = false) => {
+    if (!force && vendorsMetadata.value[id]) return vendorsMetadata.value[id];
     try {
       const res = await vendors_api.getById(id);
       vendorsMetadata.value[id] = res.data;
@@ -31,9 +31,9 @@ export const useVendors = () => {
     }
   };
 
-  const fetchBulkMetadata = async (ids: string[]) => {
+  const fetchBulkMetadata = async (ids: string[], force = false) => {
     for (const id of ids) {
-      await fetchVendorMetadata(id);
+      await fetchVendorMetadata(id, force);
     }
   };
 
