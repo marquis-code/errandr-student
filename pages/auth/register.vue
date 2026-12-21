@@ -124,9 +124,16 @@ const form = reactive({
 const validatingReferral = ref(false)
 const institutions = ref<any[]>([])
 const loadingInstitutions = ref(true)
+const campusLabel = (inst: any) => {
+  const name = String(inst?.name || '').trim()
+  const short = String(inst?.shortName || inst?.city || '').trim()
+  if (!name) return short
+  if (!short || name.toLowerCase().includes(short.toLowerCase())) return name
+  return `${name} (${short})`
+}
 const campusOptions = computed(() => [
   ...institutions.value.map((inst: any) => ({
-    label: `${inst.name}${inst.shortName ? ` (${inst.shortName})` : ''}`,
+    label: campusLabel(inst),
     value: inst._id,
   })),
   { label: "My campus isn't listed — add it", value: 'other', pinned: true },
