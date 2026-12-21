@@ -6,7 +6,14 @@
       <section class="hero" :class="heroTone">
         <div class="hero-top">
           <p class="hero-id">Order #{{ order._id?.slice(-8) }}</p>
-          <span class="hero-state">{{ heroLabel }}</span>
+          <div class="flex items-center gap-2">
+            <OrderShareButton
+              :order-id="order._id"
+              :order-number="order.orderNumber"
+              :recipient-name="order.recipientName"
+            />
+            <span class="hero-state">{{ heroLabel }}</span>
+          </div>
         </div>
 
         <h1 class="hero-title">{{ heroTitle }}</h1>
@@ -1275,6 +1282,7 @@ import { useWallet } from '@/composables/modules/wallets';
 import { useRealtimeSocket } from '@/composables/core/useRealtimeSocket';
 import { useSocket } from '@/composables/useSocket';
 import { GATEWAY_ENDPOINT_WITH_AUTH as api } from '@/api_factory/axios.config';
+import OrderShareButton from '@/components/orders/OrderShareButton.vue';
 import MapboxMap from '@/components/ui/MapboxMap.vue';
 
 definePageMeta({

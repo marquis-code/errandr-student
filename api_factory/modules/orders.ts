@@ -54,6 +54,21 @@ export const orders_api = {
     return GATEWAY_ENDPOINT_WITH_AUTH.get('/orders/track/guest', { params: { orderNumber, email } });
   },
 
+  /** Owner creates/reuses an unguessable read-only tracking link. */
+  shareOrder: (id: string) => {
+    return GATEWAY_ENDPOINT_WITH_AUTH.post(`/orders/${id}/share`);
+  },
+
+  /** Owner turns off the current public tracking link. */
+  revokeOrderShare: (id: string) => {
+    return GATEWAY_ENDPOINT_WITH_AUTH.delete(`/orders/${id}/share`);
+  },
+
+  /** Public tracking view for someone who was sent an order share link. */
+  getSharedOrder: (token: string) => {
+    return GATEWAY_ENDPOINT.get(`/orders/shared/${token}`);
+  },
+
   cancelTrackedOrder: (orderNumber: string, email: string) => {
     return GATEWAY_ENDPOINT_WITH_AUTH.put('/orders/track/cancel', { orderNumber, email });
   },

@@ -192,7 +192,7 @@ instanceArray.forEach((instance) => {
         const isWrappedPath = typeof window !== 'undefined' &&
           (window.location.pathname === '/wrapped' || window.location.pathname.startsWith('/wrapped/'));
         const isPublicPath = typeof window !== 'undefined' && 
-          (publicPaths.includes(window.location.pathname) || window.location.pathname.startsWith('/vendors/') || isWrappedPath);
+          (publicPaths.includes(window.location.pathname) || window.location.pathname.startsWith('/vendors/') || window.location.pathname.startsWith('/orders/share/') || isWrappedPath);
         
         // NEVER log the user out if they are on a public page or viewing public resources
         if (!isPublicPath) {
@@ -217,11 +217,13 @@ instanceArray.forEach((instance) => {
         // backend does not know about (or a failing count) must fall through to
         // the normal site silently instead of shouting at every visitor.
         const isCampusLookup = err.config?.url?.includes('/institutions');
+        // The shared-order page renders its own invalid/revoked-link state.
+        const isOrderShareLookup = err.config?.url?.includes('/orders/shared/');
         // A structured error that the caller renders itself (for example the wallet shortfall, which opens a card option) must not
         // also fire a global toast — the customer would see an error and a choice at the same time.
         const isHandledByCaller = err.response.data?.code === 'insufficient_funds';
 
-        if (err.response.data.message && !isGroupOrderCheck && !isVendorCheck && !isCampusLookup && !isHandledByCaller) {
+        if (err.response.data.message && !isGroupOrderCheck && !isVendorCheck && !isCampusLookup && !isOrderShareLookup && !isHandledByCaller) {
           getToast()({
             title: "Error",
             message: err?.response?.data?.message || err?.response?.data?.error || "An error occured",
@@ -235,7 +237,7 @@ instanceArray.forEach((instance) => {
         };
       } else if (err.response.status === 500) {
         // Same carve-out as the 4xx branch above: a campus count is decoration.
-        if (!err.config?.url?.includes('/institutions')) {
+        if (!err.config?.url?.includes('/institutions') && !err.config?.url?.includes('/orders/shared/')) {
           getToast()({
             title: "Error",
             message: err?.response?.data?.message || err?.response?.data?.error || "An error occured",

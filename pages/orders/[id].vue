@@ -61,7 +61,13 @@
  </div>
  </div>
  
- <div class="flex items-center justify-end sm:justify-start">
+ <div class="flex items-center justify-end sm:justify-start gap-2">
+ <OrderShareButton
+ v-if="order"
+ :order-id="order._id"
+ :order-number="order.orderNumber"
+ :recipient-name="order.recipientName"
+ />
  <!-- <button 
          v-if="order?.type !== 'custom_errand'"
          @click="reorder" 
@@ -939,6 +945,7 @@ import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
 import { orders_api } from '@/api_factory/modules/orders';
 import OrderChat from '@/components/core/OrderChat.vue';
 import OrderTimeline from '@/components/orders/OrderTimeline.vue';
+import OrderShareButton from '@/components/orders/OrderShareButton.vue';
 import UiModal from '@/components/ui/UiModal.vue';
 import { useCustomToast } from '@/composables/core/useCustomToast';
 import { useConfirmModal } from '@/composables/core/useConfirmModal';
