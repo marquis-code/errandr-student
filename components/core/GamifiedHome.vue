@@ -438,16 +438,6 @@
 
             <div class="scene-chip" aria-live="polite">{{ chipText }}</div>
             <div v-if="tooltipText" class="scene-tooltip" :class="`tip-${activeTip}`" role="tooltip">{{ tooltipText }}</div>
-            <button
-              type="button"
-              class="scene-toggle"
-              :aria-label="playing ? 'Pause animated errand story' : 'Play animated errand story'"
-              :title="playing ? 'Pause animation' : 'Play animation'"
-              @click="toggleScenePlayback"
-            >
-              <Pause v-if="playing" class="h-3.5 w-3.5" />
-              <Play v-else class="h-3.5 w-3.5" />
-            </button>
           </div>
 
         </div>
@@ -461,7 +451,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { onClickOutside } from '@vueuse/core'
-import { ArrowRight, Pause, Play, Search } from 'lucide-vue-next'
+import { ArrowRight, Search } from 'lucide-vue-next'
 
 type OrderType = 'food' | 'parcel' | 'groceries' | 'print'
 type HeroMessage = {
@@ -618,7 +608,6 @@ const playing = ref(false)
 const sceneCardEl = ref<HTMLElement | null>(null)
 const inView = ref(true)
 const pageVisible = ref(true)
-const sceneStarted = ref(false)
 const orderType = ref<OrderType>(pickupPoints[0].orderType)
 const reducedMotion = ref(false)
 const deliveries = ref(0)
@@ -913,24 +902,6 @@ function handleVisibilityChange() {
   syncLoop()
 }
 
-function toggleScenePlayback() {
-  if (playing.value) {
-    playing.value = false
-    syncLoop()
-    return
-  }
-  // A deliberate Play after reduced-motion (or the very first load) starts the story.
-  if (!sceneStarted.value) {
-    t.value = 0
-    runCounted.value = false
-    rating.value = 0
-    ratedThisRun.value = false
-    sceneStarted.value = true
-  }
-  playing.value = true
-  syncLoop()
-}
-
 onMounted(() => {
   // Preload the character frames so the run-cycle swap does not flicker.
   for (const name of ['vendor', 'customer', 'ninja-stand', 'ninja-run-a', 'ninja-run-b']) {
@@ -947,7 +918,6 @@ onMounted(() => {
   } else {
     // Start just inside the fade so the first visible frame is never blank.
     if (t.value === 0) t.value = 0.02
-    sceneStarted.value = true
     playing.value = true
   }
 
@@ -1572,31 +1542,6 @@ onBeforeUnmount(() => {
   display: block;
   width: 100%;
   height: 100%;
-}
-
-.scene-toggle {
-  position: absolute;
-  top: 96px;
-  right: 32px;
-  z-index: 10;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border: 1px solid rgba(230, 216, 200, 0.95);
-  border-radius: 999px;
-  background: rgba(255, 248, 241, 0.94);
-  color: #1C1511;
-  cursor: pointer;
-  box-shadow: 0 4px 14px rgba(92, 53, 23, 0.12);
-  backdrop-filter: blur(6px);
-  transition: background 0.18s ease, transform 0.18s ease;
-}
-
-.scene-toggle:hover {
-  background: #FFFFFF;
-  transform: scale(1.05);
 }
 
 .scene-chip {
@@ -2635,8 +2580,10 @@ onBeforeUnmount(() => {
     position: relative;
     inset: auto;
     z-index: 2;
-    width: 100%;
+    width: calc(100% + 32px);
     height: auto;
+    margin-left: -16px;
+    margin-right: -16px;
   }
 
   .scene-card {
@@ -2645,10 +2592,10 @@ onBeforeUnmount(() => {
     width: 100%;
     height: auto;
     aspect-ratio: 4 / 3;
-    border: 1px solid #E6D8C8;
-    border-radius: 22px;
-    background: #FFF1E2;
-    box-shadow: 0 18px 38px -26px rgba(92, 53, 23, 0.45);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
   }
 
   .scene-svg {
@@ -2656,12 +2603,18 @@ onBeforeUnmount(() => {
     height: 100%;
   }
 
+  /* Fade only the artwork into the page; the stage chip and result cards stay crisp. */
+  .scene-visual {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  }
+
   .scene-chip {
     display: block;
     left: 12px;
     top: 12px;
     bottom: auto;
-    max-width: calc(100% - 64px);
+    max-width: calc(100% - 32px);
     padding: 5px 10px;
     font-size: 10px;
   }
@@ -2726,13 +2679,6 @@ onBeforeUnmount(() => {
   .scene-tooltip,
   .hotspot {
     display: none;
-  }
-
-  .scene-toggle {
-    top: 10px;
-    right: 10px;
-    width: 34px;
-    height: 34px;
   }
 }
 </style>
