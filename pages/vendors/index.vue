@@ -1579,6 +1579,9 @@ const getInitials = (name: string) => {
   .s-avatar { display: none; }
   .s-mobile-search { display: block; max-width: 1180px; margin: 8px auto 0; }
   .s-mobile-search .search { height: 43px; border: 1px solid #e8ded2; border-radius: 14px; background: #fff; padding: 0 13px; }
+  .s-mobile-search .search:focus-within { border-color: #e8ded2; box-shadow: none; }
+  .s-mobile-search .search-input:focus,
+  .s-mobile-search .search-input:focus-visible { outline: none; box-shadow: none; }
   .s-mobile-search .search-icon { color: #a19384; }
   .s-mobile-search .search-input { height: 43px; color: #17110c; font-size: 12px; font-weight: 600; }
   .s-mobile-search .search-input::placeholder { color: #a19384; }
