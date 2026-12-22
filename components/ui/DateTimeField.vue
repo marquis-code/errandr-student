@@ -22,13 +22,23 @@
     </button>
 
     <Teleport to="body">
-      <Transition name="datetime-pop" @after-enter="placePopover">
+      <Transition name="datetime-backdrop">
+        <div
+          v-if="open && isSheet"
+          aria-hidden="true"
+          class="fixed inset-0 z-[999] bg-gray-900/40 backdrop-blur-[1px]"
+          @click="close"
+        />
+      </Transition>
+      <Transition :name="isSheet ? 'datetime-sheet' : 'datetime-pop'" @after-enter="placePopover">
         <div
           v-if="open"
           ref="popoverRef"
           role="dialog"
+          :aria-modal="isSheet ? 'true' : undefined"
           aria-label="Choose delivery date and time"
-          class="fixed z-[1000] max-h-[calc(100vh-24px)] overflow-y-auto rounded-2xl border border-gray-100 bg-white p-3 shadow-[0_22px_50px_-20px_rgba(15,23,42,0.45)]"
+          class="datetime-panel fixed z-[1000] max-h-[calc(100vh-24px)] overflow-y-auto rounded-2xl border border-gray-100 bg-white p-3 shadow-[0_22px_50px_-20px_rgba(15,23,42,0.45)]"
+          :class="{ 'is-sheet': isSheet }"
           :style="popoverStyle"
         >
         <!-- Header: months and years are tappable, so any date is a couple of taps away -->
@@ -234,6 +244,7 @@ const rootRef = ref<HTMLElement | null>(null)
 const triggerRef = ref<HTMLButtonElement | null>(null)
 const popoverRef = ref<HTMLElement | null>(null)
 const open = ref(false)
+const isSheet = ref(false)
 const popoverStyle = ref<Record<string, string>>({})
 const view = ref<'days' | 'months' | 'years'>('days')
 const cursor = ref(new Date())
@@ -368,6 +379,10 @@ const syncDraft = () => {
 
 const placePopover = async () => {
   await nextTick()
+  if (isSheet.value) {
+    popoverStyle.value = {}
+    return
+  }
   const trigger = triggerRef.value?.getBoundingClientRect()
   if (!trigger) return
   if (trigger.bottom <= 0 || trigger.top >= window.innerHeight) {
@@ -386,6 +401,7 @@ const placePopover = async () => {
 
 const toggle = () => {
   if (props.disabled) return
+  syncViewport()
   if (!open.value) {
     syncDraft()
     view.value = 'days'
@@ -461,6 +477,26 @@ const setPeriod = (value: 'AM' | 'PM') => {
   else if (value === 'AM' && isPm) draftHour.value -= 12
 }
 
+const syncViewport = () => {
+  if (typeof window === 'undefined') return
+  isSheet.value = window.innerWidth < 768
+}
+
+let bodyLocked = false
+let previousBodyOverflow = ''
+const syncBodyLock = () => {
+  if (typeof document === 'undefined') return
+  const shouldLock = open.value && isSheet.value
+  if (shouldLock && !bodyLocked) {
+    previousBodyOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    bodyLocked = true
+  } else if (!shouldLock && bodyLocked) {
+    document.body.style.overflow = previousBodyOverflow
+    bodyLocked = false
+  }
+}
+
 const onPointerDown = (event: Event) => {
   if (!open.value) return
   const target = event.target as Node
@@ -480,6 +516,17 @@ watch(() => props.disabled, (disabled) => {
   if (disabled) close()
 })
 
+watch(isSheet, (sheet) => {
+  if (!open.value) return
+  if (sheet) {
+    popoverStyle.value = {}
+  } else {
+    requestAnimationFrame(() => { void placePopover() })
+  }
+})
+
+watch([open, isSheet], syncBodyLock)
+
 watch(open, async (visible) => {
   resizeObserver?.disconnect()
   resizeObserver = null
@@ -492,11 +539,13 @@ watch(open, async (visible) => {
 })
 
 const onViewportChange = () => {
+  syncViewport()
   if (!open.value) return
   requestAnimationFrame(() => { void placePopover() })
 }
 
 onMounted(() => {
+  syncViewport()
   document.addEventListener('pointerdown', onPointerDown, true)
   document.addEventListener('keydown', onKeydown)
   window.addEventListener('scroll', onViewportChange, true)
@@ -505,6 +554,10 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   resizeObserver?.disconnect()
+  if (bodyLocked) {
+    document.body.style.overflow = previousBodyOverflow
+    bodyLocked = false
+  }
   document.removeEventListener('pointerdown', onPointerDown, true)
   document.removeEventListener('keydown', onKeydown)
   window.removeEventListener('scroll', onViewportChange, true)
@@ -521,5 +574,48 @@ onBeforeUnmount(() => {
 .datetime-pop-leave-to {
   opacity: 0;
   transform: translateY(-4px);
+}
+
+.datetime-panel.is-sheet {
+  top: auto !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  max-height: 92vh;
+  border-right: 0;
+  border-bottom: 0;
+  border-left: 0;
+  border-radius: 25px 25px 0 0;
+  padding: 16px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -24px 60px -20px rgba(15, 23, 42, 0.45);
+}
+
+@supports (height: 100dvh) {
+  .datetime-panel.is-sheet {
+    max-height: 92dvh;
+  }
+}
+
+.datetime-backdrop-enter-active,
+.datetime-backdrop-leave-active {
+  transition: opacity 0.2s ease;
+}
+.datetime-backdrop-enter-from,
+.datetime-backdrop-leave-to {
+  opacity: 0;
+}
+
+.datetime-sheet-enter-active {
+  transition: transform 0.44s cubic-bezier(0.22, 1.2, 0.36, 1), opacity 0.2s ease;
+}
+.datetime-sheet-leave-active {
+  transition: transform 0.28s cubic-bezier(0.4, 0, 1, 1), opacity 0.18s ease;
+}
+.datetime-sheet-enter-from,
+.datetime-sheet-leave-to {
+  transform: translateY(100%);
+  opacity: 0.85;
 }
 </style>
