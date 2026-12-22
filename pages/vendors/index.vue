@@ -461,10 +461,25 @@ const showClosed = ref(false);
 const categories = [
   { key: 'all', label: 'All' },
   { key: 'food', label: 'Food' },
+  { key: 'mini-mart', label: 'Mini-Mart' },
   { key: 'snacks', label: 'Snacks' },
   { key: 'pharmacy', label: 'Pharmacy' },
   { key: 'services', label: 'Services' },
 ];
+
+/** Mini-marts can be saved with the legacy groceries/provisions labels; keep them in one directory chip. */
+const matchesDirectoryCategory = (vendor: any, key: string) => {
+  const wanted = String(key || '').toLowerCase();
+  const category = String(vendor?.category || '').toLowerCase();
+  const vendorType = String(vendor?.vendorType || '').toLowerCase();
+  const tags = Array.isArray(vendor?.tags) ? vendor.tags.map((t: any) => String(t).toLowerCase()) : [];
+  if (wanted === 'mini-mart') {
+    return vendorType === 'mini-mart'
+      || ['mini-mart', 'minimart', 'mini mart', 'groceries', 'provisions'].includes(category)
+      || tags.some((t: string) => ['mini-mart', 'minimart', 'groceries', 'provisions'].includes(t));
+  }
+  return category === wanted;
+};
 
 const sortOptions = [
   { value: 'latest', label: 'Best match' },
@@ -507,7 +522,7 @@ const filteredVendors = computed(() => {
   if (selectedCategory.value === 'favorites') {
     filtered = filtered.filter((v) => isVendorFavorited(v._id));
   } else if (selectedCategory.value !== 'all') {
-    filtered = filtered.filter((v) => v.category === selectedCategory.value);
+    filtered = filtered.filter((v) => matchesDirectoryCategory(v, selectedCategory.value));
   }
 
   // Offers

@@ -27,6 +27,9 @@
           <p class="mt-0.5 text-[11.5px] leading-snug text-gray-600">
             ₦{{ Number(order.erranderFeeProposal.amount).toLocaleString() }} to collect and pay this store on your behalf.
           </p>
+          <p v-if="Number(order.erranderFeeProposal.amount) > Number(order.deliveryFee || 0)" class="mt-1 text-[10.5px] leading-snug text-amber-700">
+            The difference above the delivery fee you already paid is charged to your wallet.
+          </p>
         </div>
         <span class="shrink-0 rounded-lg bg-white px-2 py-1 text-[13px] font-black text-amber-800">
           ₦{{ Number(order.erranderFeeProposal.amount).toLocaleString() }}
@@ -1042,11 +1045,33 @@ const answerFee = async (accept: boolean) => {
   if (!order.value?._id || answeringFee.value) return;
   answeringFee.value = true;
   try {
-    await api.post(`/orders/${order.value._id}/hosted-fee/respond`, { accept });
+    const res = await api.post(`/orders/${order.value._id}/hosted-fee/respond`, { accept });
+    const body = res?.data?.data ?? res?.data ?? res;
+    const previousFee = Number(order.value.deliveryFee || 0);
+    const fee = Number(order.value.erranderFeeProposal?.amount || 0);
     order.value.erranderFeeProposal = { ...order.value.erranderFeeProposal, status: accept ? 'accepted' : 'rejected' };
-    if (accept) order.value.total = Number(order.value.total || 0) + Number(order.value.erranderFeeProposal.amount || 0);
-  } catch {
-    // leave the banner up so they can try again
+    if (accept) {
+      const delta = Number(body?.delta ?? (fee - previousFee));
+      order.value.deliveryFee = fee;
+      order.value.erranderPayout = fee;
+      order.value.total = Math.max(0, Number(order.value.total || 0) + delta);
+      order.value.erranderFeeProposal.delta = delta;
+      order.value.erranderFeeProposal.charged = Number(body?.charged ?? 0);
+      order.value.erranderFeeProposal.refunded = Number(body?.refunded ?? 0);
+      if (Number(body?.charged) > 0) {
+        showToast({ title: 'Fee approved', message: `₦${Number(body.charged).toLocaleString()} was charged to your wallet.`, toastType: 'success' });
+      } else if (Number(body?.refunded) > 0) {
+        showToast({ title: 'Fee approved', message: `₦${Number(body.refunded).toLocaleString()} is back in your wallet.`, toastType: 'success' });
+      } else {
+        showToast({ title: 'Fee approved', message: 'Your ninja can now pay the store.', toastType: 'success' });
+      }
+    }
+  } catch (e: any) {
+    showToast({
+      title: 'Could not approve the fee',
+      message: e?.response?.data?.message || e?.data?.message || e?.message || 'Try again.',
+      toastType: 'error',
+    });
   } finally {
     answeringFee.value = false;
   }

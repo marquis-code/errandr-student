@@ -1153,6 +1153,10 @@
                   <span>Service charge</span>
                   <span class="text-gray-900 font-bold">₦{{ computedTotalServiceFee.toLocaleString() }}</span>
                 </div>
+                <div v-if="computedHostedStoreFee > 0" class="flex justify-between items-center text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors">
+                  <span>Hosted store handling</span>
+                  <span class="text-gray-900 font-bold">₦{{ computedHostedStoreFee.toLocaleString() }}</span>
+                </div>
                 <div v-if="isBirthday" class="flex justify-between items-center text-sm font-bold text-[#008950]">
                   <span class="flex items-center gap-1"><Gift class="w-3.5 h-3.5" aria-hidden="true" /> Birthday treat</span>
                   <span class="font-bold">-₦{{ computedBirthdayDiscount.toLocaleString() }}</span>
@@ -1558,6 +1562,10 @@
                   <div class="flex justify-between items-center text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors">
                     <span>Service charge</span>
                     <span class="text-gray-900 font-bold">₦{{ computedTotalServiceFee.toLocaleString() }}</span>
+                  </div>
+                  <div v-if="computedHostedStoreFee > 0" class="flex justify-between items-center text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors">
+                    <span>Hosted store handling</span>
+                    <span class="text-gray-900 font-bold">₦{{ computedHostedStoreFee.toLocaleString() }}</span>
                   </div>
                   
                   <!-- Discounts Area -->
@@ -2478,6 +2486,9 @@ const platformDropoffServiceFee = ref(300);
 const platformHostelDeliveryFee = ref(300);
 const platformWithinSchoolFee = ref(450);
 const platformOutsideSchoolFee = ref(700);
+const platformHostedStoreFeeType = ref<'flat' | 'percentage'>('flat');
+const platformHostedStoreFeeValue = ref(300);
+const platformHostedBaseErrandFee = ref(500);
 
 /**
  * The three places a delivery can go, and what each costs.
@@ -3033,6 +3044,9 @@ const fetchPlatformSettings = async () => {
       platformHostelDeliveryFee.value = res.data.hostelDeliveryFee ?? platformRoomDeliveryFee.value;
       platformWithinSchoolFee.value = res.data.withinSchoolFee ?? 450;
       platformOutsideSchoolFee.value = res.data.outsideSchoolFee ?? 700;
+      platformHostedStoreFeeType.value = res.data.hostedStoreFeeType === 'percentage' ? 'percentage' : 'flat';
+      platformHostedStoreFeeValue.value = Number(res.data.hostedStoreFeeValue ?? 300) || 0;
+      platformHostedBaseErrandFee.value = Number(res.data.hostedBaseErrandFee ?? 500) || 0;
     }
 
     /*
@@ -3350,7 +3364,7 @@ const examBrethrenActive = ref(false);
 
 const isNightOwl = computed(() => false);
 
-const computedTotalDeliveryFee = computed(() => {
+const computedBaseDeliveryFee = computed(() => {
   if (isNightOwl.value) return 0;
   const currentUser = user.value as any;
   if (currentUser?.campusPrimeActive && currentUser?.campusPrimeExpiry && new Date(currentUser.campusPrimeExpiry) > new Date()) return 0;
@@ -3400,6 +3414,34 @@ const computedTotalDeliveryFee = computed(() => {
   }
 
   return isDormDelivery.value ? Math.round(total * 0.5) : Math.round(total);
+});
+
+const hasHostedStoreInCart = computed(() => {
+  const ids = groupOrder.value ? activeGroupVendorIds.value : cartStore.allVendorIds.value;
+  return (ids || []).some((id) => String(vendorsMetadata.value?.[id]?.fulfillmentMode || '') === 'platform_buys');
+});
+
+const computedHostedStoreFee = computed(() => {
+  let fee = 0;
+  const ids = groupOrder.value ? activeGroupVendorIds.value : cartStore.allVendorIds.value;
+  for (const id of (ids || [])) {
+    const meta = vendorsMetadata.value?.[id];
+    if (String(meta?.fulfillmentMode || '') !== 'platform_buys') continue;
+    const stats: any = cartStore.getVendorStats(id);
+    const subtotal = Number(stats?.subtotal) || 0;
+    fee += platformHostedStoreFeeType.value === 'percentage'
+      ? Math.round((subtotal * Math.min(100, Number(platformHostedStoreFeeValue.value) || 0)) / 100)
+      : Number(platformHostedStoreFeeValue.value) || 0;
+  }
+  return Math.round(fee);
+});
+
+/** A hosted trip must clear the minimum errand fee the backend applies before it is sent to riders. */
+const computedTotalDeliveryFee = computed(() => {
+  const base = computedBaseDeliveryFee.value;
+  return hasHostedStoreInCart.value
+    ? Math.max(base, Number(platformHostedBaseErrandFee.value) || 0)
+    : base;
 });
 
 const resolveVendorPackPrice = (vId: string, vendorMeta: any, pack?: any) => {
@@ -3668,7 +3710,7 @@ const groupSubtotal = computed(() => {
 });
 
 const subtotalBeforeFee = computed(() =>
-  currentSubtotal.value + computedTotalDeliveryFee.value + computedTotalPackagingFee.value + computedTotalServiceFee.value - computedBirthdayDiscount.value - computedTokenDiscount.value - computedPromoDiscount.value - computedBrethrenDiscount.value - computedComboPromoDiscount.value
+  currentSubtotal.value + computedTotalDeliveryFee.value + computedTotalPackagingFee.value + computedTotalServiceFee.value + computedHostedStoreFee.value - computedBirthdayDiscount.value - computedTokenDiscount.value - computedPromoDiscount.value - computedBrethrenDiscount.value - computedComboPromoDiscount.value
 );
 
 const computedPaystackFee = computed(() => {
