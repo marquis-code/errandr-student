@@ -974,13 +974,13 @@
                 </div>
               </div>
               <div class="p-4 sm:p-5">
-                <label class="text-sm font-medium text-gray-400 tracking-wider block mb-2 pl-1">Select Delivery Date</label>
-                <input 
+                <label class="text-sm font-medium text-gray-400 tracking-wider block mb-2 pl-1">Select Delivery Date & Time</label>
+                <UiDateTimeField
                   v-model="scheduledDate"
-                  type="datetime-local"
                   :min="minPreOrderDate"
+                  :allowed-weekdays="allowedDays"
                   :disabled="groupOrder?.status === 'locked' && Boolean(groupOrder?.scheduledDate)"
-                  class="w-full bg-gray-50 border border-transparent focus:border-parentPrimary/20 rounded-xl px-4 py-3 text-base font-bold text-gray-900 outline-none transition-all disabled:opacity-70"
+                  placeholder="Choose a delivery date and time"
                 />
                 <p v-if="scheduleErrorMessage" class="mt-2 text-xs font-bold leading-relaxed text-rose-600">{{ scheduleErrorMessage }}</p>
                 <div class="mt-3 text-sm font-bold text-gray-400 space-y-1">
@@ -1025,7 +1025,9 @@
                         v-model="notifyEmail"
                         type="email"
                         placeholder="Enter your email address"
-                        class="w-full bg-white border border-gray-25 focus:border-parentPrimary/50 rounded-xl px-4 py-3 text-sm font-medium text-gray-900 outline-none transition-all"
+                        class="w-full bg-white border border-gray-300 focus:border-parentPrimary focus:ring-4 focus:ring-parentPrimary/10 rounded-xl px-4 py-3 text-sm font-medium text-gray-900 outline-none transition-all placeholder:text-gray-400"
+                        aria-label="Email address for opening notification"
+                        autocomplete="email"
                       />
                     </div>
                   </Transition>
@@ -2025,6 +2027,7 @@ import StartGroupOrderModal from '@/components/core/StartGroupOrderModal.vue';
 import { useUser } from '@/composables/modules/auth/user';
 import { users_api } from '@/api_factory/modules/users';
 import UiDateField from '@/components/ui/DateField.vue';
+import UiDateTimeField from '@/components/ui/DateTimeField.vue';
 import { useCart } from '@/composables/modules/cart';
 import { useGroupOrder } from '@/composables/modules/group-order';
 import { useCustomToast } from '@/composables/core/useCustomToast';
